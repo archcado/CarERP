@@ -241,34 +241,41 @@
   <main class="ml-[280px] flex-1 flex flex-col min-h-screen">
     <!-- TopNavBar (Shared Component) -->
     <header
-      class="flex justify-between items-center h-[70px] px-margin-desktop sticky top-0 z-40 bg-sidebar-bg border-b border-primary-container shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)]">
-      <div class="ml-auto flex items-center justify-end gap-4">
-        <!-- Trailing Icon Actions -->
-        <button
-          class="text-on-primary-container hover:text-gold-accent cursor-pointer transition-colors opacity-80 transition-opacity">
-          <span class="material-symbols-outlined" data-icon="notifications">notifications</span>
-        </button>
-        <button
-          class="text-on-primary-container hover:text-gold-accent cursor-pointer transition-colors opacity-80 transition-opacity">
-          <span class="material-symbols-outlined" data-icon="settings">settings</span>
-        </button>
-        <div class="h-8 w-px bg-primary-container"></div>
-        <!-- Trailing Secondary Action -->
-        <div class="flex items-center gap-3 cursor-pointer group">
-          <div class="w-10 h-10 rounded-full bg-primary-container overflow-hidden border border-primary-container">
-            <img alt="使用者頭像" class="w-full h-full object-cover" src="../../assets/images/avatar-default.jpg" />
-          </div>
-          <div class="text-left">
-            <p class="font-label-md text-label-md text-on-primary group-hover:text-gold-accent transition-colors">
-              王大明
-            </p>
-            <p class="font-label-sm text-label-sm text-on-primary-container">
-              系統管理員
-            </p>
-          </div>
+        class="h-[70px] bg-sidebar-bg border-b border-primary-container flex items-center justify-between px-margin-desktop sticky top-0 z-30 w-full shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)]"
+      >
+        <div class="ml-auto flex items-center justify-end gap-4">
+          <button
+            class="p-2 text-on-primary-container hover:text-gold-accent transition-colors rounded-full hover:bg-primary-container relative"
+          >
+            <span class="material-symbols-outlined">notifications</span>
+            <span
+              class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full"
+            ></span>
+          </button>
+          <button
+            class="p-2 text-on-primary-container hover:text-gold-accent transition-colors rounded-full hover:bg-primary-container"
+          >
+            <span class="material-symbols-outlined">settings</span>
+          </button>
+          <div class="h-8 w-px bg-primary-container"></div>
+          <button
+            class="flex items-center gap-3 hover:bg-primary-container p-1.5 rounded-full pr-4 transition-colors"
+          >
+            <img
+              alt="Profile"
+              class="w-10 h-10 rounded-full object-cover border border-primary-container"
+              data-alt="A professional headshot of an Asian male executive in a sharp navy suit, clean corporate background, high key lighting, crisp focus, projecting authority and approachability suitable for an enterprise dashboard profile picture."
+              src="../../assets/images/avatar-default.jpg"
+            />
+            <div class="text-left">
+              <p class="text-label-md font-label-md text-on-primary">王大明</p>
+              <p class="text-[10px] font-label-sm text-on-primary-container">
+                系統管理員
+              </p>
+            </div>
+          </button>
         </div>
-      </div>
-    </header>
+      </header>
     <!-- Page Content Canvas -->
     <div class="w-full erp-page-a erp-page-container">
       <!-- Page Header & CTA -->
@@ -529,9 +536,8 @@
                 </td>
                 <td class="py-4 px-6 text-right">
                   <div class="erp-table-actions">
-                    <button class="erp-btn-sm is-secondary" onclick="
-                          window.location.href = './order-detail.html?id=ORD001'
-                        ">
+                    <button class="erp-btn-sm is-secondary" onclick="openViewOrderModal('ORD001')"
+                        >
                       查看
                     </button>
                     <button class="erp-btn-sm is-primary" onclick="openEditOrderModal('ORD001')">
@@ -565,9 +571,8 @@
                 </td>
                 <td class="py-4 px-6 text-right">
                   <div class="erp-table-actions">
-                    <button class="erp-btn-sm is-secondary" onclick="
-                          window.location.href = './order-detail.html?id=ORD002'
-                        ">
+                    <button class="erp-btn-sm is-secondary" onclick="openViewOrderModal('ORD002')"
+                        >
                       查看
                     </button>
                     <button class="erp-btn-sm is-primary" onclick="openEditOrderModal('ORD002')">
@@ -601,9 +606,8 @@
                 </td>
                 <td class="py-4 px-6 text-right">
                   <div class="erp-table-actions">
-                    <button class="erp-btn-sm is-secondary" onclick="
-                          window.location.href = './order-detail.html?id=ORD003'
-                        ">
+                    <button class="erp-btn-sm is-secondary" check-modal-open="checkModal"
+                        >
                       查看
                     </button>
                     <button class="erp-btn-sm is-primary" onclick="openEditOrderModal('ORD003')">
@@ -637,9 +641,7 @@
                 </td>
                 <td class="py-4 px-6 text-right">
                   <div class="erp-table-actions">
-                    <button class="erp-btn-sm is-secondary" onclick="
-                          window.location.href = './order-detail.html?id=ORD004'
-                        ">
+                    <button class="erp-btn-sm is-secondary" check-modal-open="checkModal">
                       查看
                     </button>
                     <button class="erp-btn-sm is-primary" onclick="openEditOrderModal('ORD004')">
@@ -690,6 +692,133 @@
         </div>
       </div>
     </div>
+     <!-- 查看訂單 Modal -->
+  <div id="viewOrderModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-tertiary/60 backdrop-blur-sm overflow-y-auto modal-backup" onclick="if(event.target===this)closeCheckOrderModal()" check-order-modal="checkModal">
+    <div class="bg-surface-elevated w-full max-w-5xl rounded-xl shadow-2xl border border-surface-border flex flex-col max-h-[90vh] my-auto">
+
+      <!--Check Modal Header -->
+      <div class="flex items-start justify-between px-8 py-6 border-b border-surface-border bg-surface-container-low rounded-t-xl">
+        <div>
+          <h2 class="font-headline-md text-headline-md text-on-surface">查看銷售訂單</h2>
+          <p id="editOrderSubtitle" class="font-body-sm text-body-sm text-on-surface-variant mt-1">訂單編號：ORD-02</p>
+        </div>
+        <button type="button" onclick="closeCheckOrderModal()" class="p-2 text-on-surface-variant hover:text-primary transition-colors rounded-full hover:bg-surface-variant">
+          <span class="material-symbols-outlined text-2xl">close</span>
+        </button>
+      </div>
+
+      <!--Check Modal Body -->
+      <div class="flex-1 overflow-y-auto px-8 py-8 bg-surface space-y-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+
+          <!--Check Left: 客戶資訊 -->
+          <div class="space-y-5">
+            <div class="flex items-center gap-2 pb-2 border-b border-surface-border">
+              <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
+              <h3 class="font-label-md text-label-md text-secondary uppercase tracking-wider">客戶資訊</h3>
+            </div>
+            <div class="space-y-1.5">
+              <label class="font-label-md text-label-md text-on-surface-variant block">客戶姓名</label>
+              <span id="view-customerName" class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" >
+            </span></div>
+                
+            <div class="space-y-1.5">
+              <label class="font-label-md text-label-md text-on-surface-variant block">聯絡電話</label>
+              <input type="tel" id="editPhone"
+                class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
+            </div>
+            <div class="space-y-1.5">
+              <label class="font-label-md text-label-md text-on-surface-variant block">電子郵件</label>
+              <input type="email" id="editEmail"
+                class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
+            </div>
+            <div class="space-y-1.5">
+              <label class="font-label-md text-label-md text-on-surface-variant block">付款方式</label>
+              <div class="relative">
+                <select id="editPayment" class="w-full appearance-none bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all pr-10">
+                  <option value="">選擇付款方式</option>
+                  <option value="cash">現金匯款</option>
+                  <option value="loan">銀行貸款</option>
+                  <option value="lease">企業租賃</option>
+                </select>
+                <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[20px]">expand_more</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: 車輛與成交資訊 -->
+          <div class="space-y-5">
+            <div class="flex items-center gap-2 pb-2 border-b border-surface-border">
+              <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
+              <h3 class="font-label-md text-label-md text-secondary uppercase tracking-wider">車輛與成交資訊</h3>
+            </div>
+            <div class="space-y-1.5">
+              <label class="font-label-md text-label-md text-on-surface-variant block">車籍資料</label>
+              <div class="flex gap-3">
+                <input type="text" id="editPlateInput"
+                  class="flex-1 bg-surface-container-lowest border-2 border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary outline-none transition-all" />
+                <button type="button" onclick="editModalFillVehicle()" class="erp-btn-secondary is-lg whitespace-nowrap">一鍵帶入</button>
+              </div>
+            </div>
+            <div id="editVehicleCard" class="bg-surface-container-low border border-surface-border rounded-lg p-4 space-y-2">
+              <h4 id="editVehicleTitle" class="font-headline-md text-headline-md text-on-surface"></h4>
+              <div class="flex flex-wrap gap-x-5 gap-y-1 font-body-sm text-body-sm text-on-surface-variant">
+                <span id="editVehicleColor"></span>
+                <span id="editVehicleModel"></span>
+              </div>
+              <div>
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-label-sm font-label-sm bg-secondary-fixed text-on-secondary-fixed-variant">預計在庫</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="space-y-1.5">
+                <label class="font-label-md text-label-md text-on-surface-variant block">成交價格</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 font-body-sm text-body-sm text-on-surface-variant">NT$</span>
+                  <input type="text" id="editPrice"
+                    class="w-full bg-surface-container-lowest border border-outline-variant rounded pl-11 pr-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
+                </div>
+              </div>
+              <div class="space-y-1.5">
+                <label class="font-label-md text-label-md text-on-surface-variant block">已付訂金</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 font-body-sm text-body-sm text-on-surface-variant">NT$</span>
+                  <input type="text" id="editDeposit"
+                    class="w-full bg-surface-container-lowest border border-outline-variant rounded pl-11 pr-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
+                </div>
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              <label class="font-label-md text-label-md text-on-surface-variant block">預計交車日期</label>
+              <input type="date" id="editDeliveryDate"
+                class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 備註與特殊要求 -->
+        <div class="space-y-2">
+          <div class="flex items-center gap-2 pb-2 border-b border-surface-border">
+            <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
+            <h3 class="font-label-md text-label-md text-secondary uppercase tracking-wider">備註與特殊要求</h3>
+          </div>
+          <textarea id="editNotes" rows="4"
+            class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-3 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all resize-none"
+            placeholder="請輸入任何關於此訂單的額外說明事項..."></textarea>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-8 py-5 border-t border-surface-border bg-surface flex justify-end gap-4 rounded-b-xl">
+        <button type="button" onclick="closeCheckOrderModal()" class="erp-btn-secondary is-lg">取消</button>
+        <button type="button" class="erp-btn-primary is-lg">
+          <span class="material-symbols-outlined text-[18px]">save</span>
+          更新訂單
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- 編輯訂單 Modal -->
   <div id="editOrderModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-tertiary/60 backdrop-blur-sm overflow-y-auto modal-backup" onclick="if(event.target===this)closeEditOrderModal()">
     <div class="bg-surface-elevated w-full max-w-5xl rounded-xl shadow-2xl border border-surface-border flex flex-col max-h-[90vh] my-auto">
@@ -885,6 +1014,38 @@
   // 等網頁元素都載入完成後執行
   (function () {
     // 1. 抓到畫面上所有有 data-modal-open 和 data-modal-close 的按鈕
+    const modalOpens = document.querySelectorAll("[check-modal-open");
+    const modalCloses = document.querySelectorAll("[data-modal-close]");
+
+    // 2. 【開啟功能】幫每個「開啟按鈕」綁定點擊事件
+    modalOpens.forEach((trigger) => {
+      trigger.addEventListener("click", () => {
+        const targetId = trigger.getAttribute("data-modal-open"); // 拿到 "editVehicleModal"
+        const modal = document.getElementById(targetId);          // 抓到該視窗
+        if (!modal) return;
+        
+        modal.classList.remove("hidden"); // 移除隱藏
+        modal.classList.add("flex");      // 變成 flex 顯示出來
+      });
+    });
+
+    // 3. 【關閉功能】幫每個「關閉按鈕」綁定點擊事件
+    modalCloses.forEach((closeBtn) => {
+      closeBtn.addEventListener("click", () => {
+        // 尋找離這個關閉按鈕最近的、有 .modal-backup 類別的父層元素
+        const modal = closeBtn.closest(".modal-backup");
+        if (!modal) return;
+
+        modal.classList.remove("flex");   // 移除顯示
+        modal.classList.add("hidden");    // 重新隱藏起來
+      });
+    });
+  })();
+</script>
+<script>
+  // 等網頁元素都載入完成後執行
+  (function () {
+    // 1. 抓到畫面上所有有 data-modal-open 和 data-modal-close 的按鈕
     const modalOpens = document.querySelectorAll("[data-modal-open]");
     const modalCloses = document.querySelectorAll("[data-modal-close]");
 
@@ -912,6 +1073,15 @@
       });
     });
   })();
+
+  function openViewOrderModal (orderId) {
+    let x = orderData[orderId];
+    let modal = document.getElementById("viewOrderModal");
+    document.getElementById("view-customerName").textContent = x.name;
+
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+    };
 </script>
 </body>
 

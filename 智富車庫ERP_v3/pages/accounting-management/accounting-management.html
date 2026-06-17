@@ -431,6 +431,20 @@
             </article>
             <article class="erp-kpi-card">
               <div class="erp-kpi-head">
+                <span class="erp-kpi-title">已成交數</span>
+                <span class="erp-kpi-icon"
+                  ><span class="material-symbols-outlined"
+                    >check_circle</span
+                  ></span
+                >
+              </div>
+              <div class="erp-kpi-value-row">
+                <span class="erp-kpi-value erp-kpi-value-large">9</span>
+                <span class="erp-kpi-unit">輛</span>
+              </div>
+            </article>
+            <article class="erp-kpi-card">
+              <div class="erp-kpi-head">
                 <span class="erp-kpi-title">收車總額</span>
                 <span class="erp-kpi-icon"
                   ><span class="material-symbols-outlined">payments</span></span
@@ -509,20 +523,6 @@
                 <span class="erp-kpi-unit !text-on-primary-container">TWD</span>
               </div>
             </article>
-            <article class="erp-kpi-card">
-              <div class="erp-kpi-head">
-                <span class="erp-kpi-title">已成交數</span>
-                <span class="erp-kpi-icon"
-                  ><span class="material-symbols-outlined"
-                    >check_circle</span
-                  ></span
-                >
-              </div>
-              <div class="erp-kpi-value-row">
-                <span class="erp-kpi-value erp-kpi-value-large">9</span>
-                <span class="erp-kpi-unit">輛</span>
-              </div>
-            </article>
           </section>
 
           <section
@@ -558,7 +558,7 @@
                     <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">編號</th>
                     <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">車牌號碼</th>
                     <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">廠牌</th>
-                    <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">型式</th>
+                    <!-- <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">型式</th> -->
                     <th class="py-3 px-4 font-label-md text-label-md text-primary text-right whitespace-nowrap">收車價</th>
                     <th class="py-3 px-4 font-label-md text-label-md text-primary text-right whitespace-nowrap">整備價</th>
                     <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">認證</th>
@@ -575,14 +575,14 @@
                   >
                     <td class="py-3 px-4 text-on-surface-variant whitespace-nowrap"
                     >
-                      ACC-2310-001
+                      ACC-001
                     </td>
                     <td class="py-3 px-4 font-semibold text-primary whitespace-nowrap"
                     >
                       ABC-1234
                     </td>
                     <td class="py-3 px-4">Toyota</td>
-                    <td class="py-3 px-4">RAV4 2.0</td>
+                    <!-- <td class="py-3 px-4">RAV4 2.0</td> -->
                     <td class="py-3 px-4 text-right font-semibold whitespace-nowrap"
                     >
                       650,000
@@ -606,7 +606,7 @@
                           data-modal-open="viewModal"
                           type="button"
                         >
-                          查看詳情
+                          查看
                         </button>
                         <button
                           class="erp-btn-sm is-secondary"
@@ -644,14 +644,14 @@
                   >
                     <td class="py-3 px-4 text-on-surface-variant whitespace-nowrap"
                     >
-                      ACC-2310-002
+                      ACC-002
                     </td>
                     <td class="py-3 px-4 font-semibold text-primary whitespace-nowrap"
                     >
                       DEF-5678
                     </td>
                     <td class="py-3 px-4">Honda</td>
-                    <td class="py-3 px-4">CR-V 1.5</td>
+                    <!-- <td class="py-3 px-4">CR-V 1.5</td> -->
                     <td class="py-3 px-4 text-right font-semibold whitespace-nowrap"
                     >
                       720,000
@@ -678,7 +678,7 @@
                           data-modal-open="viewModal"
                           type="button"
                         >
-                          查看詳情
+                          查看
                         </button>
                         <button
                           class="erp-btn-sm is-secondary"
@@ -716,7 +716,8 @@
                   <tr
                     class="bg-surface-container-low border-t-2 border-primary-container font-body-sm text-body-sm text-on-surface"
                   >
-                    <td class="py-3 px-4 text-right font-semibold" colspan="4">
+                  <!-- colspan是調整總計金額的間距 -->
+                    <td class="py-3 px-4 text-right font-semibold" colspan="3">
                       總計金額：
                     </td>
                     <td class="py-3 px-4 text-right font-semibold whitespace-nowrap"
@@ -784,7 +785,8 @@
             </div>
           </section>
 
-          <section
+          <!-- 目前不需要 -->
+          <!-- <section
             class="erp-summary-card rounded-xl px-6 py-5 flex flex-col md:flex-row md:items-center justify-between gap-4 text-surface-bright ambient-shadow"
           >
             <div
@@ -806,7 +808,7 @@
                 >+ 450,000 TWD</span
               >
             </div>
-          </section>
+          </section> -->
         </main>
       </div>
     </div>
@@ -947,7 +949,7 @@
       </div>
     </div>
 
-    <!-- 查看詳情 Modal -->
+    <!-- 查看 Modal -->
     <div
       class="fixed inset-0 z-50 hidden items-center justify-center p-4 erp-modal-overlay"
       data-modal="viewModal"
