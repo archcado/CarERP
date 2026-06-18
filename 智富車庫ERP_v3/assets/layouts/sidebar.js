@@ -48,7 +48,7 @@
     </a>
     <a data-sidebar-page="accounting" data-sidebar-href="pages/accounting-management/accounting-management.html" href="../../pages/accounting-management/accounting-management.html">
       <span class="material-symbols-outlined">shopping_cart</span>
-      <span class="font-label-md text-label-md">會計管理</span>
+      <span class="font-label-md text-label-md">帳務管理</span>
     </a>
     <a data-sidebar-page="registry" data-sidebar-href="pages/vehicle-registry/vehicle-registry.html" href="../../pages/vehicle-registry/vehicle-registry.html">
       <span class="material-symbols-outlined">credit_card</span>

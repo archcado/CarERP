@@ -395,15 +395,15 @@
                 <tr class="border-b border-surface-border bg-surface-container-low/50 erp-table-header">
                   <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">編號</th>
                   <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">車牌號碼</th>
-                  <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">廠牌</th>
+                  <!-- <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">廠牌</th> -->
                   <!-- <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">車型</th>
                   <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">年份</th>
                   <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">排氣量（CC）</th>
                   <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">車身顏色</th> -->
-                  <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">採購價格（萬）</th>
-                  <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">成本（萬）</th>
+                  <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">採購價格</th>
+                  <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">成本</th>
                   <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">採購日期</th>
-                  <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap text-right">操作</th>
+                  <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap text-center w-px">操作</th>
                 </tr>
               </thead>
               <tbody class="font-body-sm text-body-sm text-on-surface erp-table-body">
@@ -412,13 +412,13 @@
                   <td class="py-3 px-4 font-semibold whitespace-nowrap">
                     ABC-1234
                   </td>
-                  <td class="py-3 px-4">賓士</td>
+                  <!-- <td class="py-3 px-4">賓士</td> -->
                   <!-- <td class="py-3 px-4">S400</td>
                   <td class="py-3 px-4">2016</td>
                   <td class="py-3 px-4 text-on-surface-variant">3.0L</td>
                   <td class="py-3 px-4">白色</td> -->
-                  <td class="py-3 px-4">100</td>
-                  <td class="py-3 px-4">30</td>
+                  <td class="py-3 px-4">1.000,000</td>
+                  <td class="py-3 px-4">300,000</td>
                   <td class="py-3 px-4 whitespace-nowrap">2024/06/01</td>
                   <td class="py-3 px-4 text-right">
                     <div class="erp-table-actions justify-end">
@@ -475,7 +475,7 @@
           <!-- 這是icon，可能可以不用 -->
           <!-- <span class="material-symbols-outlined text-gold-accent">shopping_cart</span> -->
           <h3 class="font-headline-md text-headline-md text-primary">
-            新增採購紀錄
+            編輯採購紀錄
           </h3>
         </div>
         <button class="text-on-surface-variant hover:text-primary transition-colors" data-modal-close="procurementModal"
@@ -513,12 +513,12 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
           <div class="space-y-2">
-            <label class="block font-label-md text-label-md text-on-surface-variant">採購價格（萬元）
+            <label class="block font-label-md text-label-md text-on-surface-variant">採購價格
               <span class="text-on-surface-variant/50">（必填）</span></label>
             <input class="erp-modal-input" type="number" />
           </div>
           <div class="space-y-2">
-            <label class="block font-label-md text-label-md text-on-surface-variant">成本（萬元）
+            <label class="block font-label-md text-label-md text-on-surface-variant">成本
               <span class="text-on-surface-variant/50">（必填）</span></label>
             <input class="erp-modal-input" type="number" />
           </div>
