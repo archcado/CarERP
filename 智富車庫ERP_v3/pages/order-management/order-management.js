@@ -60,59 +60,31 @@ const orderData = {
 //幫文件加入一個監聽事件，等 DOM 載入完成這件事發生後，就執行裡面的程式碼
 document.addEventListener("DOMContentLoaded", function () {
 
-    ////這是新增按鈕部分////
-
-    //先綁定每一個data-modal-open
+    //先綁定每一個data-modal-open，按下新增、編輯、查看按鈕的觸發事件
     let ModalOpen = document.querySelectorAll("[data-modal-open]");
 
     ModalOpen.forEach(function (btn) {
         btn.addEventListener("click", function () {
             openmodal(btn);
-            openeditmodal(btn);
-
         });
     });
 
-    //點擊後的邏輯處理
+    //點擊新增、編輯、查看按鈕後的邏輯處理
     function openmodal(btn) {
-        let addopenid = btn.getAttribute("data-modal-open");
-        let openaddmodal = document.getElementById(addopenid);
+        let openid = btn.getAttribute("data-modal-open");
+        let result = document.getElementById(openid);
 
-        openaddmodal.classList.remove("hidden");
-        openaddmodal.classList.add("flex");
+        result.classList.remove("hidden");
+        result.classList.add("flex");
     };
 
-
-    ///點擊X或取消按鈕觸發事件///
-
-    //先綁定每一個data-modal-close
-    let Modalclose = document.querySelectorAll("[data-modal-close]");
-
-    Modalclose.forEach(function (btn) {
-        btn.addEventListener("click", function () {
-            closemodal(btn);
-        })
-    });
-
-    //點擊後的邏輯處理
-    function closemodal(btn) {
-        let closeaddmodal = btn.closest(".modal-backup")
-
-        closeaddmodal.classList.remove("flex");
-        closeaddmodal.classList.add("hidden");
-
-    };
-
-    ////這是編輯按鈕部分////
-
-    //點擊編輯按鈕觸發事件
+    //點擊編輯按鈕後帶入資料
     function openeditmodal(btn) {
-        let editopenid = btn.getAttribute("data-modal-open")
         let editorderid = btn.getAttribute("data-order-id")
 
         if (editorderid) {
             let orderId = orderData[editorderid]
-    
+
             document.getElementById("editCustomerName").value = orderId.name;
             document.getElementById("editPhone").value = orderId.phone;
             document.getElementById("editEmail").value = orderId.email;
@@ -124,7 +96,26 @@ document.addEventListener("DOMContentLoaded", function () {
             document.getElementById("editNotes").value = orderId.notes;
         } else {
             
-
         }
+    };
+
+
+    //先綁定每一個data-modal-close， 按下X或取消按鈕的觸發事件
+    let Modalclose = document.querySelectorAll("[data-modal-close]");
+
+    Modalclose.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            closemodal(btn);
+        })
+    });
+
+    //點擊X、取消邏輯處理
+    function closemodal(btn) {
+        let closeid = btn.getAttribute("data-modal-close")
+        let result = document.getElementById(closeid)
+
+        result.classList.remove("flex");
+        result.classList.add("hidden");
+
     };
 });

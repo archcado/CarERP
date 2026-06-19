@@ -39,7 +39,7 @@
         {
           page: "accounting",
           href: "accounting-management.html",
-          label: "會計記錄",
+          label: "銷售帳務",
         },
         {
           page: "procurement",
