@@ -44,7 +44,7 @@
         {
           page: "procurement",
           href: "procurement-management.html",
-          label: "採購管理",
+          label: "採購帳務",
         },
       ],
     },
