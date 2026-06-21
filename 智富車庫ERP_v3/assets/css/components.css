@@ -158,6 +158,7 @@ input[type="text"][readonly] {
   border-radius: 16px;
 }
 
+
 /* ============================================================
    PAGE TEMPLATE SYSTEM
    Three canonical layouts for the ERP. Apply to content canvas wrapper.
@@ -557,14 +558,13 @@ input[type="text"][readonly] {
 
 .erp-table td {
   height: 64px;
-  padding: 0 24px;
+  padding: 0 18px;
   font-size: 14px;
   font-weight: 400;
   color: #2b140a;
   border-bottom: 1px solid #efe6e1;
   vertical-align: middle;
   white-space: nowrap;
-  overflow: hidden;
   text-overflow: ellipsis;
 }
 
@@ -575,20 +575,24 @@ input[type="text"][readonly] {
   text-overflow: clip;
 }
 
+.erp-col-number {
+  width: 90px;
+}
+
 .erp-col-year {
-  width: 96px;
+  width: 100px;
 }
 
 .erp-col-plate {
-  width: 128px;
+  width: 140px;
 }
 
 .erp-col-brand {
-  width: 120px;
+  width: 140px;
 }
 
 .erp-col-model {
-  width: 148px;
+  width: 140px;
 }
 
 .erp-col-type {
@@ -612,19 +616,19 @@ input[type="text"][readonly] {
 }
 
 .erp-col-amount {
-  width: 124px;
+  width: 110px;
 }
 
 .erp-col-amount-lg {
-  width: 136px;
+  width: 140px;
 }
 
 .erp-col-status {
-  width: 124px;
+  width: 110px;
 }
 
 .erp-col-action {
-  width: 164px;
+  width: 220px;
 }
 
 .erp-col-center {
@@ -646,7 +650,6 @@ input[type="text"][readonly] {
 }
 
 .erp-table td:first-child {
-  font-weight: 600;
   color: #2b140a;
 }
 
@@ -810,11 +813,8 @@ input[type="text"][readonly] {
 
 /* First column: rank identifier with gold accent */
 .erp-ranking-table td:first-child {
-  font-weight: 700;
-  font-size: 13px;
-  color: #a67c2d;
-  text-align: center;
-  letter-spacing: 0.02em;
+  font-weight: 600;
+  color: #2b140a;
 }
 
 /* Top performer row highlight */
