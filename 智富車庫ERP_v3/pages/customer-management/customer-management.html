@@ -265,7 +265,7 @@
           </button>
           <button class="erp-btn-primary is-lg" data-modal-open="addCustomerModal">
             <span class="material-symbols-outlined text-[18px]">add</span>
-            新增客戶
+            新增客戶資料
           </button>
         </div>
       </div>
@@ -331,19 +331,19 @@
                   客戶姓名
                 </th>
                 <th class="py-4 px-6 font-label-md text-label-md text-primary whitespace-nowrap">
+                  負責業務
+                </th>
+                <th class="py-4 px-6 font-label-md text-label-md text-primary whitespace-nowrap">
                   聯絡電話
                 </th>
                 <!-- <th class="py-4 px-6 font-label-md text-label-md text-primary whitespace-nowrap">
                   偏好車型
                 </th> -->
                 <th class="py-4 px-6 font-label-md text-label-md text-primary whitespace-nowrap">
-                  客戶狀態
-                </th>
-                <th class="py-4 px-6 font-label-md text-label-md text-primary whitespace-nowrap">
                   客戶來源
                 </th>
                 <th class="py-4 px-6 font-label-md text-label-md text-primary whitespace-nowrap">
-                  負責業務
+                  客戶狀態
                 </th>
                 <th class="py-4 px-6 font-label-md text-label-md text-primary text-center whitespace-nowrap">
                   操作
@@ -356,24 +356,28 @@
                 <td class="py-4 px-6 text-on-surface-variant whitespace-nowrap">C001</td>
                 <td class="py-4 px-6 whitespace-nowrap">2023-10-24</td>
                 <td class="py-4 px-6 font-medium">王小明</td>
+                <td class="py-4 px-6">王大明</td>
                 <td class="py-4 px-6">0912-345-678</td>
                 <!-- <td class="py-4 px-6">S-Class 350d</td> -->
+                <td class="py-4 px-6 text-on-surface-variant">8891汽車網</td>
                 <td class="py-4 px-6">
                   <span class="erp-badge is-neutral">洽談中</span>
                 </td>
-                <td class="py-4 px-6 text-on-surface-variant">8891汽車網</td>
-                <td class="py-4 px-6">王大明</td>
-                <td class="py-4 px-6 text-center">
-                  <div class="erp-table-actions justify-center">
+                <td class="py-4 px-6 pr-8 text-center">
+                  <div class="erp-table-actions">
                     <button class="erp-btn-sm is-secondary"
                       onclick="window.location.href='../sales-center/salesperson-customers.html?customerId=C001'">
                       查看
                     </button>
-                    <button class="erp-btn-sm is-primary" data-edit-customer data-id="C001" data-date="2023-10-24"
+                    <button class="erp-btn-sm is-secondary" data-edit-customer data-id="C001" data-date="2023-10-24"
                       data-category="" data-name="王小明" data-phone="0912-345-678" data-car="S-Class 350d"
                       data-budget="400 - 450" data-year="" data-color="" data-payment="" data-loan="" data-trade=""
                       data-sales="王大明" data-status="洽談中" data-source="8891汽車網" data-note="">
                       編輯
+                    </button>
+                    <button class="erp-btn-sm is-primary"
+                      onclick="">
+                      刪除
                     </button>
                   </div>
                 </td>
@@ -383,24 +387,28 @@
                 <td class="py-4 px-6 text-on-surface-variant whitespace-nowrap">C002</td>
                 <td class="py-4 px-6 whitespace-nowrap">2023-10-23</td>
                 <td class="py-4 px-6 font-medium">林佳玲</td>
+                <td class="py-4 px-6">王大明</td>
                 <td class="py-4 px-6">0988-123-456</td>
                 <!-- <td class="py-4 px-6">Macan S</td> -->
+                <td class="py-4 px-6 text-on-surface-variant">Facebook 粉絲專頁</td>
                 <td class="py-4 px-6">
                   <span class="erp-badge is-warning">已預約賞車</span>
                 </td>
-                <td class="py-4 px-6 text-on-surface-variant">Facebook 粉絲專頁</td>
-                <td class="py-4 px-6">王大明</td>
                 <td class="py-4 px-6 text-center">
-                  <div class="erp-table-actions justify-center">
+                  <div class="erp-table-actions">
                     <button class="erp-btn-sm is-secondary"
                       onclick="window.location.href='../sales-center/salesperson-customers.html?customerId=C002'">
                       查看
                     </button>
-                    <button class="erp-btn-sm is-primary" data-edit-customer data-id="C002" data-date="2023-10-23"
+                    <button class="erp-btn-sm is-secondary" data-edit-customer data-id="C002" data-date="2023-10-23"
                       data-category="" data-name="林佳玲" data-phone="0988-123-456" data-car="Macan S"
                       data-budget="350 - 400" data-year="" data-color="" data-payment="" data-loan="" data-trade=""
                       data-sales="王大明" data-status="已預約賞車" data-source="Facebook 粉絲專頁" data-note="">
                       編輯
+                    </button>
+                    <button class="erp-btn-sm is-primary"
+                      onclick="">
+                      刪除
                     </button>
                   </div>
                 </td>
@@ -410,24 +418,28 @@
                 <td class="py-4 px-6 text-on-surface-variant whitespace-nowrap">C003</td>
                 <td class="py-4 px-6 whitespace-nowrap">2023-10-21</td>
                 <td class="py-4 px-6 font-medium">張建國</td>
+                <td class="py-4 px-6">李佳玲</td>
                 <td class="py-4 px-6">0933-987-654</td>
                 <!-- <td class="py-4 px-6">Cayenne Coupe</td> -->
+                <td class="py-4 px-6 text-on-surface-variant">LINE 官方帳號</td>
                 <td class="py-4 px-6">
                   <span class="erp-badge is-neutral">洽談中</span>
                 </td>
-                <td class="py-4 px-6 text-on-surface-variant">LINE 官方帳號</td>
-                <td class="py-4 px-6">李佳玲</td>
                 <td class="py-4 px-6 text-center">
-                  <div class="erp-table-actions justify-center">
+                  <div class="erp-table-actions">
                     <button class="erp-btn-sm is-secondary"
                       onclick="window.location.href='../sales-center/salesperson-customers.html?customerId=C003'">
                       查看
                     </button>
-                    <button class="erp-btn-sm is-primary" data-edit-customer data-id="C003" data-date="2023-10-21"
+                    <button class="erp-btn-sm is-secondary" data-edit-customer data-id="C003" data-date="2023-10-21"
                       data-category="" data-name="張建國" data-phone="0933-987-654" data-car="Cayenne Coupe"
                       data-budget="500萬以上" data-year="" data-color="" data-payment="" data-loan="" data-trade=""
                       data-sales="李佳玲" data-status="洽談中" data-source="LINE 官方帳號" data-note="">
                       編輯
+                    </button>
+                    <button class="erp-btn-sm is-primary"
+                      onclick=""> 
+                      刪除
                     </button>
                   </div>
                 </td>
@@ -437,24 +449,28 @@
                 <td class="py-4 px-6 text-on-surface-variant whitespace-nowrap">C004</td>
                 <td class="py-4 px-6 whitespace-nowrap">2023-10-18</td>
                 <td class="py-4 px-6 font-medium">黃先生</td>
+                <td class="py-4 px-6">王大明</td>
                 <td class="py-4 px-6">0955-444-333</td>
                 <!-- <td class="py-4 px-6">G-Class 500</td> -->
+                <td class="py-4 px-6 text-on-surface-variant">客戶介紹</td>
                 <td class="py-4 px-6">
                   <span class="erp-badge is-success">已簽約付款</span>
                 </td>
-                <td class="py-4 px-6 text-on-surface-variant">客戶介紹</td>
-                <td class="py-4 px-6">王大明</td>
                 <td class="py-4 px-6 text-center">
-                  <div class="erp-table-actions justify-center">
+                  <div class="erp-table-actions">
                     <button class="erp-btn-sm is-secondary"
                       onclick="window.location.href='../sales-center/salesperson-customers.html?customerId=C004'">
                       查看
                     </button>
-                    <button class="erp-btn-sm is-primary" data-edit-customer data-id="C004" data-date="2023-10-18"
+                    <button class="erp-btn-sm is-secondary" data-edit-customer data-id="C004" data-date="2023-10-18"
                       data-category="" data-name="黃先生" data-phone="0955-444-333" data-car="G-Class 500"
                       data-budget="800萬以上" data-year="" data-color="" data-payment="" data-loan="" data-trade=""
                       data-sales="王大明" data-status="已簽約付款" data-source="客戶介紹" data-note="">
                       編輯
+                    </button>
+                    <button class="erp-btn-sm is-primary"
+                      onclick="">
+                      刪除
                     </button>
                   </div>
                 </td>
@@ -464,25 +480,29 @@
                 <td class="py-4 px-6 text-on-surface-variant whitespace-nowrap">C005</td>
                 <td class="py-4 px-6 whitespace-nowrap">2023-10-10</td>
                 <td class="py-4 px-6 font-medium">陳怡君</td>
+                <td class="py-4 px-6">王大明</td>
                 <td class="py-4 px-6">0922-555-888</td>
                 <!-- <td class="py-4 px-6">GLE 300d</td> -->
-                <td class="py-4 px-6">
-                  <span class="erp-badge is-success">已交車完成</span>
-                </td>
                 <td class="py-4 px-6 text-on-surface-variant">WeWanted 購好幫</td>
-                <td class="py-4 px-6">王大明</td>
+                <td class="py-4 px-6">
+                  <span class="erp-badge is-danger  ">已交車完成</span>
+                </td>
                 <td class="py-4 px-6 text-center">
-                  <div class="erp-table-actions justify-center">
+                  <div class="erp-table-actions">
                     
                     <button class="erp-btn-sm is-secondary"
                       onclick="window.location.href='../sales-center/salesperson-customers.html?customerId=C005'">
                       查看
                     </button>
-                    <button class="erp-btn-sm is-primary" data-edit-customer data-id="C005" data-date="2023-10-10"
+                    <button class="erp-btn-sm is-secondary" data-edit-customer data-id="C005" data-date="2023-10-10"
                       data-category="" data-name="陳怡君" data-phone="0922-555-888" data-car="GLE 300d"
                       data-budget="300 - 350" data-year="" data-color="" data-payment="" data-loan="" data-trade=""
                       data-sales="王大明" data-status="已交車完成" data-source="WeWanted 購好幫" data-note="">
                       編輯
+                    </button>
+                    <button class="erp-btn-sm is-primary"
+                      onclick="">
+                      刪除
                     </button>
                   </div>
                 </td>
