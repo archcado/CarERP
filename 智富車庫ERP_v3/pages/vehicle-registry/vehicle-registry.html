@@ -1,4 +1,4 @@
-﻿<!-- 車?管? -->
+﻿<!-- 車籍資料 -->
 <!doctype html>
 
 <html lang="zh-TW">
@@ -306,63 +306,68 @@
           <table class="w-full text-left border-collapse erp-table">
             <thead>
               <tr class="border-b border-surface-border bg-surface-container-low erp-table-header">
+                <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant">編號</th>
                 <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant">年份</th>
                 <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant">車牌號碼</th>
                 <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant">廠牌</th>
                 <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant">車型</th>
                 <!-- <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant">燃料類型</th>
                   <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant">車身顏色</th> -->
-                <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant text-right">里程數</th>
+                <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant">里程數</th>
                 <!-- <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant text-center">認證狀態</th> -->
-                <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant text-right">售價</th>
-                <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant text-center">狀態</th>
-                <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant text-right">操作</th>
+                <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant">售價</th>
+                <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant">狀態</th>
+                <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant">操作</th>
               </tr>
             </thead>
             <tbody class="font-body-sm text-body-sm text-on-surface erp-table-body">
               <tr class="border-b border-surface-border hover:bg-surface-container-lowest transition-colors">
+                <td class="px-4 py-3 erp-col-number">VH-001</td>
                 <td class="px-4 py-3 erp-col-year">2024</td>
                 <td class="px-4 py-3 font-medium erp-col-plate">ABC-1234</td>
                 <td class="px-4 py-3 erp-col-brand">Toyota</td>
                 <td class="px-4 py-3 erp-col-model">Corolla Cross</td>
                 <!-- <td class="px-4 py-3 erp-col-type">汽油</td>
                   <td class="px-4 py-3 erp-col-color">白色</td> -->
-                <td class="px-4 py-3 erp-col-mileage erp-num">8,000</td>
+                <td class="px-4 py-3 erp-col-mileage">8,000</td>
                 <!-- <td class="px-4 py-3 erp-col-status text-center">可認證</td> -->
-                <td class="px-4 py-3 font-medium erp-col-amount-lg erp-num">
+                <td class="px-4 py-3 font-medium erp-col-amount-lg">
                   $798,000
                 </td>
-                <td class="px-4 py-3 erp-col-status text-center">
+                <td class="px-4 py-3 erp-col-status">
                   <span class="erp-badge is-success"> 販售中 </span>
                 </td>
                 <td class="px-4 py-3 text-right erp-col-action">
                   <div class="erp-table-actions">
                     <button class="erp-btn-sm is-secondary">查看</button>
-                    <button class="erp-btn-sm is-primary" onclick="openModal()">
+                    <button class="erp-btn-sm is-secondary" onclick="openModal()">
                       編輯
                     </button>
+                    <button class="erp-btn-sm is-primary">刪除</button>
                   </div>
                 </td>
               </tr>
               <tr class="border-b border-surface-border hover:bg-surface-container-lowest transition-colors">
+                <td class="px-4 py-3 erp-col-number">VH-002</td>
                 <td class="px-4 py-3 erp-col-year">2022</td>
                 <td class="px-4 py-3 font-medium erp-col-plate">XYZ-9876</td>
                 <td class="px-4 py-3 erp-col-brand">Mercedes-Benz</td>
                 <td class="px-4 py-3 erp-col-model">GLC 300</td>
                 <!-- <td class="px-4 py-3 erp-col-type">油電</td>
                   <td class="px-4 py-3 erp-col-color">黑色</td> -->
-                <td class="px-4 py-3 erp-col-mileage erp-num">24,500</td>
+                <td class="px-4 py-3 erp-col-mileage">24,500</td>
                 <!-- <td class="px-4 py-3 erp-col-status text-center">CPO認證</td> -->
-                <td class="px-4 py-3 font-medium erp-col-amount-lg erp-num">
+                <td class="px-4 py-3 font-medium erp-col-amount">
                   $2,150,000
                 </td>
-                <td class="px-4 py-3 erp-col-status text-center">
+                <td class="px-4 py-3 erp-col-status">
                   <span class="erp-badge is-neutral"> 已售出 </span>
                 </td>
                 <td class="px-4 py-3 text-right erp-col-action">
                   <div class="erp-table-actions">
                     <button class="erp-btn-sm is-secondary">查看</button>
-                    <button class="erp-btn-sm is-primary">編輯</button>
+                    <button class="erp-btn-sm is-secondary">編輯</button>
+                    <button class="erp-btn-sm is-primary">刪除</button>
                   </div>
                 </td>
               </tr>

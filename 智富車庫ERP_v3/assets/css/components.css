@@ -557,14 +557,13 @@ input[type="text"][readonly] {
 
 .erp-table td {
   height: 64px;
-  padding: 0 24px;
+  padding: 0 18px;
   font-size: 14px;
   font-weight: 400;
   color: #2b140a;
   border-bottom: 1px solid #efe6e1;
   vertical-align: middle;
   white-space: nowrap;
-  overflow: hidden;
   text-overflow: ellipsis;
 }
 
@@ -575,12 +574,16 @@ input[type="text"][readonly] {
   text-overflow: clip;
 }
 
+.erp-col-number {
+  width: 72px;
+}
+
 .erp-col-year {
-  width: 96px;
+  width: 72px;
 }
 
 .erp-col-plate {
-  width: 128px;
+  width: 110px;
 }
 
 .erp-col-brand {
@@ -612,15 +615,15 @@ input[type="text"][readonly] {
 }
 
 .erp-col-amount {
-  width: 124px;
+  width: 110px;
 }
 
 .erp-col-amount-lg {
-  width: 136px;
+  width: 110px;
 }
 
 .erp-col-status {
-  width: 124px;
+  width: 110px;
 }
 
 .erp-col-action {
@@ -646,7 +649,6 @@ input[type="text"][readonly] {
 }
 
 .erp-table td:first-child {
-  font-weight: 600;
   color: #2b140a;
 }
 
@@ -810,11 +812,8 @@ input[type="text"][readonly] {
 
 /* First column: rank identifier with gold accent */
 .erp-ranking-table td:first-child {
-  font-weight: 700;
-  font-size: 13px;
-  color: #a67c2d;
-  text-align: center;
-  letter-spacing: 0.02em;
+  font-weight: 600;
+  color: #2b140a;
 }
 
 /* Top performer row highlight */

@@ -11,14 +11,14 @@
       role: "業務主管",
       pages: {
         "sales-center.html": "staff",
-        "customer-assignment.html": "assignment",
+        "customer-distribute.html": "distribute",
         "personal-sales-funnel.html": "funnel",
       },
       items: [
         { page: "staff", href: "sales-center.html", label: "業務人員管理" },
         {
-          page: "assignment",
-          href: "customer-assignment.html",
+          page: "distribute",
+          href: "customer-distribute.html",
           label: "客戶分配",
         },
         {
