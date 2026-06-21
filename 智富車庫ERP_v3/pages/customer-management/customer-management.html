@@ -186,6 +186,17 @@
 
     .customer-table .erp-table-actions {
       flex-wrap: nowrap;
+      width: 160px;
+    }
+
+    .customer-table .erp-table-status-sm {
+      flex-wrap: nowrap;
+      width: 120px;
+    }
+
+    .customer-table .erp-table-status-m {
+      flex-wrap: nowrap;
+      width: 150px;
     }
 
     select.appearance-none {
@@ -321,31 +332,31 @@
           <table class="w-full text-left border-collapse min-w-full erp-table">
             <thead>
               <tr class="border-b border-surface-border bg-surface-container-low/50 erp-table-header">
-                <th class="py-4 px-6 font-label-md text-label-md text-primary whitespace-nowrap">
+                <th class="py-4 px-6 font-label-md text-label-md text-primary whitespace-nowrap erp-table-status-sm">
                   客戶編號
                 </th>
-                <th class="py-4 px-6 font-label-md text-label-md text-primary whitespace-nowrap">
+                <th class="py-4 px-6 font-label-md text-label-md text-primary whitespace-nowrap erp-table-status-sm">
                   建立日期
                 </th>
-                <th class="py-4 px-6 font-label-md text-label-md text-primary whitespace-nowrap">
+                <th class="py-4 px-6 font-label-md text-label-md text-primary whitespace-nowrap erp-table-status-sm">
                   客戶姓名
                 </th>
-                <th class="py-4 px-6 font-label-md text-label-md text-primary whitespace-nowrap">
+                <th class="py-4 px-6 font-label-md text-label-md text-primary whitespace-nowrap erp-table-status-sm">
                   負責業務
                 </th>
-                <th class="py-4 px-6 font-label-md text-label-md text-primary whitespace-nowrap">
+                <th class="py-4 px-6 font-label-md text-label-md text-primary whitespace-nowrap erp-table-status-m">
                   聯絡電話
                 </th>
                 <!-- <th class="py-4 px-6 font-label-md text-label-md text-primary whitespace-nowrap">
                   偏好車型
                 </th> -->
-                <th class="py-4 px-6 font-label-md text-label-md text-primary whitespace-nowrap">
+                <th class="py-4 px-6 font-label-md text-label-md text-primary whitespace-nowrap erp-table-status-m">
                   客戶來源
                 </th>
-                <th class="py-4 px-6 font-label-md text-label-md text-primary whitespace-nowrap">
+                <th class="py-4 px-6 font-label-md text-label-md text-primary whitespace-nowrap erp-table-status-m">
                   客戶狀態
                 </th>
-                <th class="py-4 px-6 font-label-md text-label-md text-primary text-center whitespace-nowrap">
+                <th class="py-4 px-6 font-label-md text-label-md text-primary text-center whitespace-nowrap erp-table-actions">
                   操作
                 </th>
               </tr>
@@ -390,7 +401,7 @@
                 <td class="py-4 px-6">王大明</td>
                 <td class="py-4 px-6">0988-123-456</td>
                 <!-- <td class="py-4 px-6">Macan S</td> -->
-                <td class="py-4 px-6 text-on-surface-variant">Facebook 粉絲專頁</td>
+                <td class="py-4 px-6 text-on-surface-variant">FB粉絲專頁</td>
                 <td class="py-4 px-6">
                   <span class="erp-badge is-warning">已預約賞車</span>
                 </td>
@@ -403,7 +414,7 @@
                     <button class="erp-btn-sm is-secondary" data-edit-customer data-id="C002" data-date="2023-10-23"
                       data-category="" data-name="林佳玲" data-phone="0988-123-456" data-car="Macan S"
                       data-budget="350 - 400" data-year="" data-color="" data-payment="" data-loan="" data-trade=""
-                      data-sales="王大明" data-status="已預約賞車" data-source="Facebook 粉絲專頁" data-note="">
+                      data-sales="王大明" data-status="已預約賞車" data-source="FB粉絲專頁" data-note="">
                       編輯
                     </button>
                     <button class="erp-btn-sm is-primary"
@@ -738,7 +749,7 @@
                     class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all appearance-none">
                     <option value="">請選擇來源</option>
                     <option>8891汽車網</option>
-                    <option>Facebook 粉絲專頁</option>
+                    <option>FB粉絲專頁</option>
                     <option>LINE 官方帳號</option>
                     <option>客戶介紹</option>
                   </select>
@@ -964,7 +975,7 @@
                     class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all appearance-none">
                     <option value="">請選擇來源</option>
                     <option>8891汽車網</option>
-                    <option>Facebook 粉絲專頁</option>
+                    <option>FB粉絲專頁</option>
                     <option>LINE 官方帳號</option>
                     <option>客戶介紹</option>
                     <option>WeWanted 購好幫</option>
