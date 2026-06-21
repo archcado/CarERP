@@ -17,11 +17,6 @@
     <h1 class="font-headline-md text-headline-md font-bold text-on-primary">
       智富車庫 ERP
     </h1>
-    <p
-      class="font-label-md text-label-md text-on-primary-container mt-1 tracking-wider"
-    >
-      Automotive Management System
-    </p>
   </div>
 
   <!-- Navigation -->
@@ -64,7 +59,7 @@
   <div class="p-6 border-t border-primary-container">
     <div class="text-on-primary-container text-xs space-y-1">
       <div>系統版本 v1.0.0</div>
-      <div>智富車庫 Automotive ERP</div>
+      <div>智富車庫</div>
     </div>
   </div>
 </aside>`;
