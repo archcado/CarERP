@@ -313,58 +313,6 @@
         font-weight: 600;
       }
 
-      /* 銷售階段標籤：固定尺寸，避免文字長度造成欄位跑版*/
-      .sales-stage-badge {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 96px;
-        min-height: 32px;
-        padding: 6px 12px;
-        border: 1px solid transparent;
-        border-radius: 9999px;
-        font-size: 13px;
-        font-weight: 600;
-        line-height: 1;
-        white-space: nowrap;
-        vertical-align: middle;
-      }
-
-      /* 待分配業務 */
-      .sales-stage-badge.is-unassigned {
-        color: #4f4540;
-        background-color: #ebe0db;
-      }
-
-      /* 需求已確認 */
-      .sales-stage-badge.is-confirmed {
-        color: #6f625c;
-        background-color: #f4efea;
-      }
-
-      /* 已到店體驗 */
-      .sales-stage-badge.is-experience {
-        color: #55433a;
-        background-color: #f9ddd1;
-      }
-
-      /* 報價已送出 */
-      .sales-stage-badge.is-quoted {
-        color: #5d4201;
-        background-color: #ffdea5;
-      }
-
-      /* 合約已簽署 */
-      .sales-stage-badge.is-contracted {
-        color: #6e4f1d;
-        background-color: #f3e8cf;
-      }
-      /* 交易已完成 */
-      .sales-stage-badge.is-completed {
-        color: #35654d;
-        background-color: #e7f2eb;
-      }
-
       .customer-detail-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -828,9 +776,7 @@
                 >
                   客戶姓名
                 </h3>
-                <span
-                  id="modalCustomerStage"
-                  class="sales-stage-badge is-confirmed"
+                <span id="modalCustomerStage" class="erp-badge is-neutral"
                   >需求已確認</span
                 >
               </div>
@@ -1242,17 +1188,17 @@
         const normalizedStage = String(stage ?? "").trim();
 
         const stageClassMap = {
-          待分配業務: "is-unassigned",
-          需求已確認: "is-confirmed",
-          已到店體驗: "is-experience",
-          報價已送出: "is-quoted",
-          合約已簽署: "is-contracted",
-          交易已完成: "is-completed",
+          待分配業務: "is-neutral",
+          需求已確認: "is-neutral",
+          已到店體驗: "is-warning",
+          報價已送出: "is-warning",
+          合約已簽署: "is-success",
+          交易已完成: "is-success",
         };
 
-        const stageClass = stageClassMap[normalizedStage] ?? "is-unassigned";
+        const stageClass = stageClassMap[normalizedStage] ?? "is-neutral";
 
-        return `sales-stage-badge ${stageClass}`;
+        return `erp-badge ${stageClass}`;
       }
 
       function getCustomerById(customerId) {
@@ -1283,7 +1229,6 @@
 
         tableBody.innerHTML = pageRows
           .map((customer) => {
-            const avatarText = customer.name.charAt(0);
             const nextFollowUpClass = customer.isOverdue
               ? "overdue-text"
               : "text-on-surface";
@@ -1303,14 +1248,9 @@
             return `
               <tr class="hover:bg-surface-container-lowest transition-colors">
                 <td class="py-4 px-5 font-body-md text-body-md text-sidebar-bg font-medium">
-                  <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center font-label-md">
-                      ${avatarText}
-                    </div>
-                    <div>
-                      <div>${customer.name}</div>
-                      <div class="font-label-sm text-label-sm text-on-surface-variant">${customer.id}</div>
-                    </div>
+                  <div>
+                    <div>${customer.name}</div>
+                    <div class="font-label-sm text-label-sm text-on-surface-variant">${customer.id}</div>
                   </div>
                 </td>
                 <td class="py-4 px-5 font-body-sm text-body-sm text-on-surface">${customer.phone}</td>
