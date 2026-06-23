@@ -616,7 +616,7 @@
                   aria-label="篩選銷售階段"
                 >
                   <option value="">全部階段</option>
-                  <option value="待分配業務">待分配業務</option>
+                  <option value="待分配客戶">待分配客戶</option>
                   <option value="需求已確認">需求已確認</option>
                   <option value="已到店體驗">已到店體驗</option>
                   <option value="報價已送出">報價已送出</option>
@@ -990,7 +990,7 @@
             preferredVehicle: "Honda CR-V",
             budget: "NT$100–125 萬",
             source: "門市來客",
-            stage: "待分配業務",
+            stage: "待分配客戶",
             lastContact: "2026/06/21",
             nextFollowUp: "2026/06/25",
             isOverdue: false,
@@ -1088,7 +1088,7 @@
             preferredVehicle: "Ford Focus",
             budget: "NT$60–80 萬",
             source: "Google 搜尋",
-            stage: "待分配業務",
+            stage: "待分配客戶",
             lastContact: "2026/06/21",
             nextFollowUp: "2026/06/26",
             isOverdue: false,
@@ -1188,7 +1188,7 @@
         const normalizedStage = String(stage ?? "").trim();
 
         const stageClassMap = {
-          待分配業務: "is-neutral",
+          待分配客戶: "is-neutral",
           需求已確認: "is-neutral",
           已到店體驗: "is-warning",
           報價已送出: "is-warning",
