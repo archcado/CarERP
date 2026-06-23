@@ -1,4 +1,4 @@
-﻿<!-- 車籍資料 -->
+<!-- 車籍資料 -->
 <!doctype html>
 
 <html lang="zh-TW">
@@ -342,12 +342,12 @@
                   <span class="erp-badge is-success"> 販售中 </span>
                 </td>
                 <td class="px-4 py-3 text-right erp-col-action">
-                  <div class="erp-table-actions">
-                    <button class="erp-btn-sm is-secondary" onclick="openViewModal()">查看</button>
-                    <button class="erp-btn-sm is-secondary" onclick="openModal()">
-                      編輯
-                    </button>
-                    <button class="erp-btn-sm is-primary">刪除</button>
+                  <div class="erp-table-actions justify-center">
+                    <button class="erp-btn-sm is-secondary" onclick="openViewModal()" type="button"
+                      data-modal-open="viewModal">查看</button>
+                    <button class="erp-btn-sm is-secondary" onclick="openModal()" type="button"
+                      data-modal-open="recordModal">編輯</button>
+                    <button class="erp-btn-sm is-primary" type="button" data-modal-open="deleteModal">刪除</button>
                   </div>
                 </td>
               </tr>
@@ -368,10 +368,11 @@
                   <span class="erp-badge is-neutral"> 已售出 </span>
                 </td>
                 <td class="px-4 py-3 text-right erp-col-action">
-                  <div class="erp-table-actions">
-                    <button class="erp-btn-sm is-secondary">查看</button>
-                    <button class="erp-btn-sm is-secondary">編輯</button>
-                    <button class="erp-btn-sm is-primary">刪除</button>
+                  <div class="erp-table-actions justify-center">
+                    <button class="erp-btn-sm is-secondary" onclick="openViewModal()" type="button" data-modal-open="viewModal">查看</button>
+                    <button class="erp-btn-sm is-secondary" onclick="openModal()" type="button"
+                      data-modal-open="recordModal">編輯</button>
+                    <button class="erp-btn-sm is-primary" type="button" data-modal-open="deleteModal">刪除</button>
                   </div>
                 </td>
               </tr>
@@ -646,7 +647,9 @@ ACC環景、CarPlay</textarea>
   </div>
 
   <!-- view Modal Form -->
-  <div class="fixed inset-0 z-50 hidden bg-sidebar-bg/60 backdrop-blur-sm items-center justify-center p-4 erp-modal-overlay" id="viewModal" >
+  <div
+    class="fixed inset-0 z-50 hidden bg-sidebar-bg/60 backdrop-blur-sm items-center justify-center p-4 erp-modal-overlay"
+    id="viewModal">
     <div
       class="erp-modal-panel bg-surface-elevated w-full max-w-[720px] rounded-xl border border-surface-border overflow-hidden flex flex-col max-h-[90vh]">
 
@@ -687,16 +690,16 @@ ACC環景、CarPlay</textarea>
                 編號
               </p>
 
-              <p class="font-body-md text-body-md text-on-surface font-semibold">
+              <p class="font-body-md text-body-md text-on-surface font-semibold" >
                 VH-001
               </p>
             </div>
             <div>
-              <p class="font-label-md text-label-md text-on-surface-variant">
+              <p class="font-label-md text-label-md text-on-surface-variant" >
                 車牌號碼
               </p>
 
-              <p class="font-body-md text-body-md text-on-surface font-semibold">
+              <p class="font-body-md text-body-md text-on-surface font-semibold" >
                 ABC-1234
               </p>
             </div>
@@ -705,7 +708,7 @@ ACC環景、CarPlay</textarea>
                 年份
               </p>
 
-              <p class="font-body-md text-body-md text-on-surface">
+              <p class="font-body-md text-body-md text-on-surface" >
                 2024
               </p>
             </div>
@@ -714,7 +717,7 @@ ACC環景、CarPlay</textarea>
                 廠牌
               </p>
 
-              <p class="font-body-md text-body-md text-on-surface">
+              <p class="font-body-md text-body-md text-on-surface" >
                 Toyota
               </p>
             </div>
@@ -723,7 +726,7 @@ ACC環景、CarPlay</textarea>
                 車型
               </p>
 
-              <p class="font-body-md text-body-md text-on-surface">
+              <p class="font-body-md text-body-md text-on-surface" >
                 Corolla Cross
               </p>
             </div>
@@ -887,7 +890,7 @@ ACC環景、CarPlay</textarea>
       }
     });
 
-    // Modal Logic
+    // Modal Logic -> 可查看可編輯
     const modal = document.getElementById("formModal");
 
     function openModal() {
@@ -914,8 +917,9 @@ ACC環景、CarPlay</textarea>
       }
     });
 
-    // view Modal Form
+    // view Modal Form -> 只能查看不能編輯
     const viewModal = document.getElementById("viewModal");
+
 
     function openViewModal() {
       viewModal.classList.remove("hidden");
@@ -923,7 +927,6 @@ ACC環景、CarPlay</textarea>
 
       document.body.style.overflow = "hidden";
     }
-
 
     function closeViewModal() {
       viewModal.classList.add("hidden");
