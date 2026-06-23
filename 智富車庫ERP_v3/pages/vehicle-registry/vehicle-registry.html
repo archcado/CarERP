@@ -219,7 +219,7 @@
 </head>
 
 <body class="flex bg-surface text-on-surface antialiased min-h-screen">
-  <!-- Sidebar Navigation -->
+
   <!-- Sidebar Navigation -->
   <script>
     window.currentPage = "registry";
@@ -267,6 +267,7 @@
         </div>
       </div>
     </header>
+
     <!-- Page Canvas -->
     <div class="flex-1 overflow-x-hidden overflow-y-auto erp-page-a erp-page-container is-header-offset">
       <div class="erp-main-page-header flex flex-wrap items-center justify-between">
@@ -307,7 +308,9 @@
             <thead>
               <tr class="border-b border-surface-border bg-surface-container-low erp-table-header">
                 <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant erp-col-number">編號</th>
-                <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant erp-col-year text-center">年份</th>
+                <th
+                  class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant erp-col-year text-center">
+                  年份</th>
                 <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant erp-col-plate">車牌號碼</th>
                 <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant erp-col-brand">廠牌</th>
                 <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant erp-col-model">車型</th>
@@ -315,7 +318,8 @@
                   <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant">車身顏色</th> -->
                 <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant erp-col-status">里程數</th>
                 <!-- <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant text-center">認證狀態</th> -->
-                <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant erp-col-amount-lg">售價</th>
+                <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant erp-col-amount-lg">售價
+                </th>
                 <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant erp-col-status">狀態</th>
                 <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant text-center">操作</th>
               </tr>
@@ -339,7 +343,7 @@
                 </td>
                 <td class="px-4 py-3 text-right erp-col-action">
                   <div class="erp-table-actions">
-                    <button class="erp-btn-sm is-secondary">查看</button>
+                    <button class="erp-btn-sm is-secondary" onclick="openViewModal()">查看</button>
                     <button class="erp-btn-sm is-secondary" onclick="openModal()">
                       編輯
                     </button>
@@ -377,6 +381,8 @@
       </div>
     </div>
   </main>
+
+
   <!-- add Modal Form -->
   <div class="modal-overlay fixed inset-0 bg-sidebar-bg/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
     id="addmodal">
@@ -508,6 +514,9 @@
     id="formModal">
     <div
       class="modal-content bg-surface-elevated w-full max-w-4xl rounded-xl ambient-shadow border border-surface-border flex flex-col max-h-[90vh]">
+
+
+
       <!-- Modal Header -->
       <div class="flex items-center justify-between px-6 py-4 border-b border-surface-border">
         <h3 class="font-headline-md text-headline-md text-on-surface">
@@ -635,6 +644,214 @@ ACC環景、CarPlay</textarea>
       </div>
     </div>
   </div>
+
+  <!-- view Modal Form -->
+  <div class="fixed inset-0 z-50 hidden bg-sidebar-bg/60 backdrop-blur-sm items-center justify-center p-4 erp-modal-overlay" id="viewModal" >
+    <div
+      class="erp-modal-panel bg-surface-elevated w-full max-w-[720px] rounded-xl border border-surface-border overflow-hidden flex flex-col max-h-[90vh]">
+
+      <!-- Header -->
+      <div class="px-8 py-6 border-b border-surface-border flex items-center justify-between bg-surface-container-low">
+
+        <div>
+          <h3 class="font-headline-md text-headline-md text-primary">
+            車籍資料詳情
+          </h3>
+          <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+            VH-001
+          </p>
+        </div>
+
+        <button class="text-on-surface-variant hover:text-primary" onclick="closeViewModal()">
+          <span class="material-symbols-outlined">
+            close
+          </span>
+        </button>
+
+      </div>
+
+      <!-- Body -->
+      <div class="p-8 overflow-y-auto flex-1 space-y-6">
+
+        <!-- 車輛基本資訊 -->
+        <div>
+          <div class="flex items-center gap-2 mb-4 pb-2 border-b border-surface-border">
+            <span class="w-1 h-5 bg-secondary rounded-full"></span>
+            <h4 class="font-label-md text-label-md text-secondary">
+              車輛基本資訊
+            </h4>
+          </div>
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+            <div>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                編號
+              </p>
+
+              <p class="font-body-md text-body-md text-on-surface font-semibold">
+                VH-001
+              </p>
+            </div>
+            <div>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                車牌號碼
+              </p>
+
+              <p class="font-body-md text-body-md text-on-surface font-semibold">
+                ABC-1234
+              </p>
+            </div>
+            <div>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                年份
+              </p>
+
+              <p class="font-body-md text-body-md text-on-surface">
+                2024
+              </p>
+            </div>
+            <div>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                廠牌
+              </p>
+
+              <p class="font-body-md text-body-md text-on-surface">
+                Toyota
+              </p>
+            </div>
+            <div>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                車型
+              </p>
+
+              <p class="font-body-md text-body-md text-on-surface">
+                Corolla Cross
+              </p>
+            </div>
+            <div>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                車身顏色
+              </p>
+
+              <p class="font-body-md text-body-md text-on-surface">
+                白色
+              </p>
+            </div>
+          </div>
+        </div>
+        <!-- 車況資訊 -->
+        <div>
+          <div class="flex items-center gap-2 mb-4 pb-2 border-b border-surface-border">
+            <span class="w-1 h-5 bg-secondary rounded-full"></span>
+            <h4 class="font-label-md text-label-md text-secondary">
+              車況資訊
+            </h4>
+          </div>
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+            <div>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                里程數
+              </p>
+
+              <p class="font-body-md text-body-md text-on-surface">
+                8,000 KM
+              </p>
+            </div>
+            <div>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                燃料類型
+              </p>
+
+              <p class="font-body-md text-body-md text-on-surface">
+                汽油
+              </p>
+            </div>
+            <div>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                排氣量
+              </p>
+
+              <p class="font-body-md text-body-md text-on-surface">
+                1798 cc
+              </p>
+            </div>
+            <div>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                車身號碼
+              </p>
+
+              <p class="font-body-md text-body-md text-on-surface">
+                JTDBR32E000000001
+              </p>
+            </div>
+          </div>
+        </div>
+        <!-- 販售資訊 -->
+        <div>
+          <div class="flex items-center gap-2 mb-4 pb-2 border-b border-surface-border">
+            <span class="w-1 h-5 bg-secondary rounded-full"></span>
+            <h4 class="font-label-md text-label-md text-secondary">
+              販售資訊
+            </h4>
+          </div>
+
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+            <div>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                售價
+              </p>
+
+              <p class="font-body-md text-body-md text-gold-accent font-semibold">
+                $798,000
+              </p>
+
+            </div>
+            <div>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                認證狀態
+              </p>
+
+              <span class="erp-badge is-success">
+                可認證
+              </span>
+            </div>
+            <div>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                車輛狀態
+              </p>
+
+              <span class="erp-badge is-success">
+                販售中
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 備註 -->
+        <div>
+          <div class="flex items-center gap-2 mb-4 pb-2 border-b border-surface-border">
+            <span class="w-1 h-5 bg-secondary rounded-full"></span>
+            <h4 class="font-label-md text-label-md text-secondary">
+              備註
+            </h4>
+          </div>
+
+          <p class="font-body-md text-body-md text-on-surface">
+            ACC環景、CarPlay
+          </p>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-8 py-5 bg-surface-container-low border-t border-surface-border flex justify-end">
+
+        <button class="erp-btn-secondary is-lg" onclick="closeViewModal()">
+          關閉
+        </button>
+
+      </div>
+    </div>
+  </div>
+
   <script>
     // Dropdown Logic
     const userBtn = document.getElementById("userMenuBtn");
@@ -694,6 +911,31 @@ ACC環景、CarPlay</textarea>
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && modal.classList.contains("active")) {
         closeModal();
+      }
+    });
+
+    // view Modal Form
+    const viewModal = document.getElementById("viewModal");
+
+    function openViewModal() {
+      viewModal.classList.remove("hidden");
+      viewModal.classList.add("flex");
+
+      document.body.style.overflow = "hidden";
+    }
+
+
+    function closeViewModal() {
+      viewModal.classList.add("hidden");
+      viewModal.classList.remove("flex");
+
+      document.body.style.overflow = "";
+    }
+
+
+    viewModal.addEventListener("click", (e) => {
+      if (e.target === viewModal) {
+        closeViewModal();
       }
     });
   </script>
