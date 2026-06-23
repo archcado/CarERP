@@ -14,10 +14,6 @@
       href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
       rel="stylesheet"
     />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
-      rel="stylesheet"
-    />
     <script id="tailwind-config">
       tailwind.config = {
         darkMode: "class",
@@ -229,23 +225,30 @@
         >
           <!-- Column 1: 業務概覽 -->
           <div
-            class="bg-surface-elevated rounded-xl shadow-[0_16px_32px_-16px_rgba(20,8,4,0.08)] border border-surface-border p-6 flex flex-col gap-6 "
+            class="bg-surface-elevated rounded-xl shadow-[0_16px_32px_-16px_rgba(20,8,4,0.08)] border border-surface-border p-6 flex flex-col gap-6"
           >
             <div
-              class="flex items-center gap-2 text-on-surface border-b border-surface-border pb-4"
+              class="flex items-center justify-between border-b border-surface-border pb-4"
             >
+              <div class="flex items-center gap-2 text-on-surface">
+                <span
+                  class="material-symbols-outlined text-gold-accent"
+                  style="font-variation-settings: &quot;FILL&quot; 1"
+                  >work</span
+                >
+                <h3 class="font-headline-md text-headline-md">本月業務概覽</h3>
+              </div>
               <span
-                class="material-symbols-outlined text-gold-accent"
-                style="font-variation-settings: &quot;FILL&quot; 1"
-                >work</span
+                class="bg-success-muted/10 text-success-muted font-label-sm text-label-sm px-2 py-1 rounded"
+                title="本卡片統計期間"
+                >2026/06</span
               >
-              <h3 class="font-headline-md text-headline-md">業務概覽</h3>
             </div>
             <div class="flex flex-col items-center justify-center py-4">
               <p
                 class="font-label-md text-label-md text-on-surface-variant mb-2"
               >
-                成交率
+                本月成交率
               </p>
               <div
                 class="font-headline-xl text-headline-xl text-gold-accent font-bold mb-4"
@@ -253,7 +256,7 @@
                 68%
               </div>
               <p class="font-label-sm text-label-sm text-outline-variant mb-3">
-                累計目標達成率（截至本月）
+                本月累計目標達成率
               </p>
               <div
                 class="w-full bg-surface-container h-2 rounded-full overflow-hidden"
@@ -281,7 +284,7 @@
                   42
                 </div>
                 <div class="font-label-sm text-label-sm text-outline-variant">
-                  潛在客戶
+                  本月新增客戶
                 </div>
               </div>
               <div
@@ -298,7 +301,7 @@
                   18
                 </div>
                 <div class="font-label-sm text-label-sm text-outline-variant">
-                  追蹤中
+                  本月追蹤中
                 </div>
               </div>
               <div
@@ -315,13 +318,13 @@
                   24
                 </div>
                 <div class="font-label-sm text-label-sm text-outline-variant">
-                  已成交
+                  本月已成交
                 </div>
               </div>
             </div>
             <div class="flex flex-col gap-4 pt-2">
               <h4 class="font-label-md text-label-md text-on-surface-variant">
-                業務成交率
+                2026/06 業務成交率
               </h4>
               <div class="flex flex-col gap-3">
                 <div>
@@ -377,7 +380,7 @@
           </div>
           <!-- Column 2: 財務 -->
           <div
-            class="bg-surface-elevated rounded-xl shadow-[0_16px_32px_-16px_rgba(20,8,4,0.08)] border border-surface-border p-6 flex flex-col gap-6 "
+            class="bg-surface-elevated rounded-xl shadow-[0_16px_32px_-16px_rgba(20,8,4,0.08)] border border-surface-border p-6 flex flex-col gap-6"
           >
             <div
               class="flex items-center justify-between border-b border-surface-border pb-4"
@@ -388,11 +391,12 @@
                   style="font-variation-settings: &quot;FILL&quot; 1"
                   >insert_chart</span
                 >
-                <h3 class="font-headline-md text-headline-md">財務報表</h3>
+                <h3 class="font-headline-md text-headline-md">本月財務摘要</h3>
               </div>
               <span
                 class="bg-success-muted/10 text-success-muted font-label-sm text-label-sm px-2 py-1 rounded"
-                >2026</span
+                title="本卡片統計期間"
+                >2026/06</span
               >
             </div>
             <div class="grid grid-cols-2 gap-4">
@@ -410,7 +414,7 @@
                 <div
                   class="font-label-sm text-label-sm text-outline-variant mb-1"
                 >
-                  總庫存
+                  截至本月庫存
                 </div>
                 <div class="font-headline-lg text-headline-lg text-gold-accent">
                   87 <span class="font-label-sm text-outline-variant"></span>
@@ -430,7 +434,7 @@
                 <div
                   class="font-label-sm text-label-sm text-outline-variant mb-1"
                 >
-                  總銷量
+                  本月銷量
                 </div>
                 <div
                   class="font-headline-lg text-headline-lg text-success-muted"
@@ -443,25 +447,25 @@
               class="flex flex-col gap-3 py-4 border-y border-surface-border font-body-sm text-body-sm"
             >
               <div class="flex justify-between items-center">
-                <span class="text-on-surface-variant">總收入</span>
+                <span class="text-on-surface-variant">本月收入</span>
                 <span class="text-gold-accent font-semibold"
                   >NT$ 12,480,000</span
                 >
               </div>
               <div class="flex justify-between items-center">
-                <span class="text-on-surface-variant">總成本</span>
+                <span class="text-on-surface-variant">本月成本</span>
                 <span class="text-error-muted font-semibold"
                   >NT$ 8,950,000</span
                 >
               </div>
               <div class="flex justify-between items-center">
-                <span class="text-on-surface-variant">毛利金額</span>
+                <span class="text-on-surface-variant">本月毛利</span>
                 <span class="text-gold-accent font-semibold"
                   >NT$ 3,530,000</span
                 >
               </div>
               <div class="flex justify-between items-center">
-                <span class="text-on-surface-variant">毛利率</span>
+                <span class="text-on-surface-variant">本月毛利率</span>
                 <span class="text-gold-accent font-semibold">28.3%</span>
               </div>
             </div>
@@ -471,7 +475,7 @@
               <span class="material-symbols-outlined text-[16px]"
                 >trending_up</span
               >
-              <span class="">收較去+5.2%</span>
+              <span>較上月收入 +5.2%</span>
             </div>
           </div>
           <!-- Column 3: 車輛概覽 -->
@@ -479,14 +483,21 @@
             class="bg-surface-elevated rounded-xl shadow-[0_16px_32px_-16px_rgba(20,8,4,0.08)] border border-surface-border p-6 flex flex-col gap-6"
           >
             <div
-              class="flex items-center gap-2 text-on-surface border-b border-surface-border pb-4"
+              class="flex items-center justify-between gap-3 border-b border-surface-border pb-4"
             >
+              <div class="flex items-center gap-2 text-on-surface">
+                <span
+                  class="material-symbols-outlined text-gold-accent"
+                  style="font-variation-settings: &quot;FILL&quot; 1"
+                  >directions_car</span
+                >
+                <h3 class="font-headline-md text-headline-md">即時庫存</h3>
+              </div>
               <span
-                class="material-symbols-outlined text-gold-accent"
-                style="font-variation-settings: &quot;FILL&quot; 1"
-                >directions_car</span
+                class="bg-success-muted/10 text-success-muted font-label-sm text-label-sm px-2 py-1 rounded whitespace-nowrap"
+                title="車輛狀態最後更新時間"
+                >截至 2026/06/23 09:45</span
               >
-              <h3 class="font-headline-md text-headline-md">車輛概覽</h3>
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div
@@ -573,6 +584,53 @@
                 >
               </div>
             </div>
+
+            <div class="flex flex-col gap-3 py-4 border-y border-surface-border">
+              <div class="flex items-center justify-between gap-3">
+                <h4 class="font-label-md text-label-md text-on-surface-variant">
+                  本月車輛營運 KPI
+                </h4>
+                <span
+                  class="bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm px-2 py-1 rounded"
+                  >2026/06</span
+                >
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="rounded-lg bg-surface-container-low p-3">
+                  <div class="font-label-sm text-label-sm text-outline-variant mb-1">
+                    本月入庫車輛
+                  </div>
+                  <div class="font-headline-md text-headline-md text-on-surface">
+                    18
+                  </div>
+                </div>
+                <div class="rounded-lg bg-surface-container-low p-3">
+                  <div class="font-label-sm text-label-sm text-outline-variant mb-1">
+                    本月售出車輛
+                  </div>
+                  <div class="font-headline-md text-headline-md text-success-muted">
+                    24
+                  </div>
+                </div>
+                <div class="rounded-lg bg-surface-container-low p-3">
+                  <div class="font-label-sm text-label-sm text-outline-variant mb-1">
+                    平均庫存天數
+                  </div>
+                  <div class="font-headline-md text-headline-md text-gold-accent">
+                    36 <span class="font-label-sm text-outline-variant">天</span>
+                  </div>
+                </div>
+                <div class="rounded-lg bg-surface-container-low p-3">
+                  <div class="font-label-sm text-label-sm text-outline-variant mb-1">
+                    本月成交率
+                  </div>
+                  <div class="font-headline-md text-headline-md text-gold-accent">
+                    27.6%
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <!-- 車輛庫存分析 -->
             <!-- <div
               class="flex flex-col gap-3 py-4 border-y border-surface-border"
@@ -631,9 +689,8 @@
                 </div>
               </div>
             </div> -->
-            <!-- <div class="flex flex-col gap-3 mt-auto"> -->
               <h4 class="font-label-md text-label-md text-on-surface-variant">
-                近期入庫車輛
+                本月最新入庫車輛
               </h4>
               <ul class="flex flex-col gap-2 font-body-sm text-body-sm">
                 <li
