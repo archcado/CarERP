@@ -124,18 +124,22 @@
       body {
         background-color: #fff8f5;
       }
+
       .erp-btn-primary {
         background-color: #2d1e17;
         color: #ffffff;
         transition: all 0.2s;
       }
+
       .erp-btn-primary:hover {
         opacity: 0.9;
       }
+
       .erp-input {
         border: 1px solid #d2c3be;
         transition: all 0.2s;
       }
+
       .erp-input:focus {
         outline: none;
         box-shadow: 0 0 0 3px rgba(45, 30, 23, 0.1);
@@ -143,8 +147,8 @@
       }
     </style>
   </head>
+
   <body class="min-h-screen flex flex-col font-sans text-on-surface">
-    <!-- Topbar -->
     <header
       class="h-[70px] bg-primary-container flex items-center justify-center text-surface-bright shadow-sm fixed top-0 w-full z-50"
     >
@@ -157,11 +161,10 @@
         智富車庫 ERP 系統
       </h1>
     </header>
-    <!-- Main Content -->
+
     <main
       class="flex-grow flex flex-col lg:flex-row items-center justify-center pt-[70px] p-gutter gap-12 container mx-auto max-w-container-max-width"
     >
-      <!-- Login Card -->
       <div
         class="bg-surface-container-lowest rounded-xl shadow-[0_4px_24px_rgba(45,30,23,0.08)] w-full max-w-[560px] mt-[50px] p-8 flex flex-col items-center border border-outline-variant"
       >
@@ -174,18 +177,20 @@
             >directions_car</span
           >
         </div>
+
         <h2
           class="font-headline-md text-headline-md mb-2 text-center text-on-surface"
         >
           歡迎登入
         </h2>
+
         <p
           class="font-body-sm text-body-sm text-on-surface-variant mb-8 text-center"
         >
           請輸入您的帳號與密碼
         </p>
+
         <form class="w-full" id="loginForm" onsubmit="handleLogin(event)">
-          <!-- Account Field -->
           <div class="mb-4 w-full">
             <label
               class="block font-title-sm text-title-sm text-on-surface mb-2"
@@ -200,13 +205,15 @@
               <input
                 class="erp-input w-full h-[48px] pl-10 pr-4 rounded-lg bg-surface font-body-md text-body-md"
                 id="account"
+                name="account"
+                autocomplete="username"
                 placeholder="請輸入帳號"
-                required=""
+                required
                 type="text"
               />
             </div>
           </div>
-          <!-- Password Field -->
+
           <div class="mb-4 w-full">
             <label
               class="block font-title-sm text-title-sm text-on-surface mb-2"
@@ -221,14 +228,17 @@
               <input
                 class="erp-input w-full h-[48px] pl-10 pr-10 rounded-lg bg-surface font-body-md text-body-md"
                 id="password"
+                name="password"
+                autocomplete="current-password"
                 placeholder="請輸入密碼"
-                required=""
+                required
                 type="password"
               />
               <button
                 class="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface transition-colors"
                 onclick="togglePassword()"
                 type="button"
+                aria-label="顯示或隱藏密碼"
               >
                 <span class="material-symbols-outlined" id="eyeIcon"
                   >visibility</span
@@ -236,10 +246,11 @@
               </button>
             </div>
           </div>
-          <!-- Helpers -->
+
           <div class="flex items-center justify-between mb-8 w-full">
             <label class="flex items-center gap-2 cursor-pointer">
               <input
+                id="rememberMe"
                 class="rounded border-outline-variant text-primary-container focus:ring-primary-container h-4 w-4"
                 type="checkbox"
               />
@@ -247,13 +258,14 @@
                 >記住我</span
               >
             </label>
+
             <a
               class="font-body-sm text-body-sm text-primary-container font-semibold hover:underline transition-colors"
               href="#"
               >忘記密碼?</a
             >
           </div>
-          <!-- Login Button -->
+
           <button
             class="erp-btn-primary w-full h-[48px] rounded-lg font-title-sm text-title-sm flex items-center justify-center gap-2 bg-primary-container"
             type="submit"
@@ -261,14 +273,16 @@
             登入
             <span class="material-symbols-outlined">login</span>
           </button>
-          <!-- Alert Area -->
+
           <div
             class="mt-4 hidden p-3 rounded-lg font-body-sm text-body-sm text-center"
             id="loginAlert"
+            role="status"
+            aria-live="polite"
           ></div>
         </form>
       </div>
-      <!-- RBAC Diagram -->
+
       <div
         class="bg-surface-container-lowest rounded-xl shadow-[0_4px_24px_rgba(45,30,23,0.06)] w-full max-w-[800px] p-8 hidden lg:block border border-outline-variant"
       >
@@ -280,8 +294,8 @@
           >
           權限分級 (RBAC Diagram)
         </h3>
+
         <div class="grid grid-cols-3 gap-6 relative">
-          <!-- System Admin -->
           <div
             class="bg-primary-container/5 rounded-xl p-6 border border-primary-container/10 flex flex-col items-center"
           >
@@ -310,7 +324,7 @@
               admin / admin123
             </div>
           </div>
-          <!-- Accountant -->
+
           <div
             class="bg-surface-container-high rounded-xl p-6 border border-outline-variant flex flex-col items-center"
           >
@@ -339,7 +353,7 @@
               accounting / acc123
             </div>
           </div>
-          <!-- Sales -->
+
           <div
             class="bg-surface-container-low rounded-xl p-6 border border-outline-variant flex flex-col items-center"
           >
@@ -371,25 +385,48 @@
         </div>
       </div>
     </main>
-    <!-- Footer -->
+
     <footer class="py-6 text-center font-body-sm text-body-sm text-outline">
       © 2026 Car ERP 系統｜版本 1.0.0
     </footer>
+
     <script>
+      const DASHBOARD_URL = "../dashboard/dashboard.html";
+      const USER_STORAGE_KEY = "carErpCurrentUser";
+
+      const demoUsers = {
+        admin: {
+          password: "admin123",
+          displayName: "王大明",
+          role: "ADMIN",
+          roleName: "系統管理員",
+        },
+        accounting: {
+          password: "acc123",
+          displayName: "李雅婷",
+          role: "ACCOUNTING",
+          roleName: "會計人員",
+        },
+        sales: {
+          password: "sales123",
+          displayName: "陳志豪",
+          role: "SALES",
+          roleName: "業務人員",
+        },
+      };
+
       function togglePassword() {
         const pwdInput = document.getElementById("password");
         const eyeIcon = document.getElementById("eyeIcon");
-        if (pwdInput.type === "password") {
-          pwdInput.type = "text";
-          eyeIcon.textContent = "visibility_off";
-        } else {
-          pwdInput.type = "password";
-          eyeIcon.textContent = "visibility";
-        }
+        const showPassword = pwdInput.type === "password";
+
+        pwdInput.type = showPassword ? "text" : "password";
+        eyeIcon.textContent = showPassword ? "visibility_off" : "visibility";
       }
 
       function showAlert(message, type) {
         const alertDiv = document.getElementById("loginAlert");
+
         alertDiv.textContent = message;
         alertDiv.classList.remove(
           "hidden",
@@ -404,36 +441,64 @@
             "bg-error-container",
             "text-on-error-container",
           );
-        } else {
-          alertDiv.classList.add(
-            "bg-primary-container/10",
-            "text-primary-container",
-          );
+          return;
         }
+
+        alertDiv.classList.add(
+          "bg-primary-container/10",
+          "text-primary-container",
+        );
+      }
+
+      function saveCurrentUser(user, rememberMe) {
+        const userData = JSON.stringify({
+          account: user.account,
+          displayName: user.displayName,
+          role: user.role,
+          roleName: user.roleName,
+          loginAt: new Date().toISOString(),
+        });
+
+        localStorage.removeItem(USER_STORAGE_KEY);
+        sessionStorage.removeItem(USER_STORAGE_KEY);
+
+        const targetStorage = rememberMe ? localStorage : sessionStorage;
+        targetStorage.setItem(USER_STORAGE_KEY, userData);
       }
 
       function handleLogin(event) {
         event.preventDefault();
+
         const account = document.getElementById("account").value.trim();
-        const password = document.getElementById("password").value.trim();
+        const password = document.getElementById("password").value;
+        const rememberMe = document.getElementById("rememberMe").checked;
+        const matchedUser = demoUsers[account];
 
         if (!account || !password) {
           showAlert("請填寫帳號與密碼", "error");
           return;
         }
 
-        if (account === "admin" && password === "admin123") {
-          showAlert("登入成功，角色：系統管理員", "success");
-          setTimeout(() => (window.location.href = "#"), 1000);
-        } else if (account === "accounting" && password === "acc123") {
-          showAlert("登入成功，角色：會計人員", "success");
-          setTimeout(() => (window.location.href = "#"), 1000);
-        } else if (account === "sales" && password === "sales123") {
-          showAlert("登入成功，角色：業務人員", "success");
-          setTimeout(() => (window.location.href = "#"), 1000);
-        } else {
+        if (!matchedUser || matchedUser.password !== password) {
           showAlert("帳號或密碼錯誤", "error");
+          return;
         }
+
+        saveCurrentUser(
+          {
+            account,
+            displayName: matchedUser.displayName,
+            role: matchedUser.role,
+            roleName: matchedUser.roleName,
+          },
+          rememberMe,
+        );
+
+        showAlert(`登入成功，角色：${matchedUser.roleName}`, "success");
+
+        setTimeout(() => {
+          window.location.href = DASHBOARD_URL;
+        }, 700);
       }
     </script>
   </body>

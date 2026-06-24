@@ -5,13 +5,10 @@
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <title>智富車庫 ERP - 儀表板</title>
+    <title>智富車庫 ERP - 儀表板</title>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link
       href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"
-      rel="stylesheet"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
       rel="stylesheet"
     />
     <link
@@ -203,7 +200,9 @@
           </button>
           <div class="h-8 w-px bg-primary-container"></div>
           <button
-            class="flex items-center gap-3 hover:bg-primary-container p-1.5 rounded-full pr-4 transition-colors"
+            class="flex items-center gap-3 p-1.5 rounded-full pr-4 cursor-default"
+            type="button"
+            aria-label="目前登入者"
           >
             <img
               alt="Profile"
@@ -212,8 +211,16 @@
               src="../../assets/images/avatar-default.jpg"
             />
             <div class="text-left hidden md:block">
-              <p class="text-label-md font-label-md text-on-primary">王大明</p>
-              <p class="text-[10px] font-label-sm text-on-primary-container">
+              <p
+                id="current-user-name"
+                class="text-label-md font-label-md text-on-primary"
+              >
+                王大明
+              </p>
+              <p
+                id="current-user-role"
+                class="text-[10px] font-label-sm text-on-primary-container"
+              >
                 系統管理員
               </p>
             </div>
@@ -229,461 +236,462 @@
         >
           <!-- Column 1: 業務概覽 -->
           <div
-            class="bg-surface-elevated rounded-xl shadow-[0_16px_32px_-16px_rgba(20,8,4,0.08)] border border-surface-border p-6 flex flex-col gap-6 "
+            class="bg-surface-elevated rounded-xl shadow-[0_16px_32px_-16px_rgba(20,8,4,0.08)] border border-surface-border p-6 flex flex-col gap-5"
           >
-            <div
-              class="flex items-center gap-2 text-on-surface border-b border-surface-border pb-4"
-            >
-              <span
-                class="material-symbols-outlined text-gold-accent"
-                style="font-variation-settings: &quot;FILL&quot; 1"
-                >work</span
-              >
-              <h3 class="font-headline-md text-headline-md">業務概覽</h3>
-            </div>
-            <div class="flex flex-col items-center justify-center py-4">
-              <p
-                class="font-label-md text-label-md text-on-surface-variant mb-2"
-              >
-                成交率
-              </p>
-              <div
-                class="font-headline-xl text-headline-xl text-gold-accent font-bold mb-4"
-              >
-                68%
+            <div class="border-b border-surface-border pb-4">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2 text-on-surface">
+                  <span
+                    class="material-symbols-outlined text-gold-accent"
+                    style="font-variation-settings: &quot;FILL&quot; 1"
+                    >work</span
+                  >
+                  <h3 class="font-headline-md text-headline-md">本月業務概覽</h3>
+                </div>
+                <span
+                  class="bg-success-muted/10 text-success-muted font-label-sm text-label-sm px-2 py-1 rounded whitespace-nowrap"
+                  title="本卡片統計期間"
+                  >2026/06</span
+                >
               </div>
-              <p class="font-label-sm text-label-sm text-outline-variant mb-3">
-                累計目標達成率（截至本月）
+              <p class="mt-3 min-h-[48px] font-body-sm text-body-sm text-on-surface-variant leading-6">
+                統計目前待分配客戶、本月完成交易案件，以及仍在銷售流程中的追蹤案件。
               </p>
-              <div
-                class="w-full bg-surface-container h-2 rounded-full overflow-hidden"
-              >
-                <div
-                  class="bg-gold-accent h-full rounded-full"
-                  style="width: 68%"
-                ></div>
-              </div>
             </div>
-            <div
-              class="grid grid-cols-3 gap-2 py-4 border-y border-surface-border"
-            >
+
+            <div class="flex flex-col gap-4">
               <div
-                class="text-center p-2 rounded-lg bg-surface-container-low cursor-pointer"
+                class="border border-surface-border rounded-lg p-4 cursor-pointer transition-colors hover:bg-surface-container-low"
                 onclick="
                   event.stopPropagation();
                   window.location.href =
-                    '../customer-management/customer-management.html';
+                    '../customer-management/customer-management.html?status=unassigned';
                 "
               >
-                <div
-                  class="font-headline-md text-headline-md text-on-surface mb-1"
-                >
-                  42
+                <div class="flex items-start justify-between gap-4">
+                  <div>
+                    <div class="font-label-md text-label-md text-on-surface mb-1">
+                      待分配客戶
+                    </div>
+                    <p class="font-label-sm text-label-sm text-outline">
+                      截至目前尚未指派負責業務的有效客戶
+                    </p>
+                  </div>
+                  <span class="material-symbols-outlined text-gold-accent opacity-70"
+                    >person_add</span
+                  >
                 </div>
-                <div class="font-label-sm text-label-sm text-outline-variant">
-                  潛在客戶
-                </div>
-              </div>
-              <div
-                class="text-center p-2 rounded-lg bg-surface-container-low cursor-pointer"
-                onclick="
-                  event.stopPropagation();
-                  window.location.href =
-                    '../customer-management/customer-management.html?status=tracking';
-                "
-              >
-                <div
-                  class="font-headline-md text-headline-md text-gold-accent mb-1"
-                >
-                  18
-                </div>
-                <div class="font-label-sm text-label-sm text-outline-variant">
-                  追蹤中
+                <div class="mt-4 font-headline-lg text-headline-lg text-gold-accent">
+                  18 <span class="font-label-sm text-outline-variant">位</span>
                 </div>
               </div>
+
               <div
-                class="text-center p-2 rounded-lg bg-surface-container-low cursor-pointer"
+                class="border border-surface-border rounded-lg p-4 cursor-pointer transition-colors hover:bg-surface-container-low"
                 onclick="
                   event.stopPropagation();
                   window.location.href =
                     '../order-management/order-management.html?status=closed';
                 "
               >
-                <div
-                  class="font-headline-md text-headline-md text-success-muted mb-1"
-                >
-                  24
+                <div class="flex items-start justify-between gap-4">
+                  <div>
+                    <div class="font-label-md text-label-md text-on-surface mb-1">
+                      交易已完成
+                    </div>
+                    <p class="font-label-sm text-label-sm text-outline">
+                      本月已完成付款與交車流程的成交案件
+                    </p>
+                  </div>
+                  <span class="material-symbols-outlined text-success-muted opacity-70"
+                    >task_alt</span
+                  >
                 </div>
-                <div class="font-label-sm text-label-sm text-outline-variant">
-                  已成交
+                <div class="mt-4 font-headline-lg text-headline-lg text-success-muted">
+                  24 <span class="font-label-sm text-outline-variant">筆</span>
                 </div>
               </div>
-            </div>
-            <div class="flex flex-col gap-4 pt-2">
-              <h4 class="font-label-md text-label-md text-on-surface-variant">
-                業務成交率
-              </h4>
-              <div class="flex flex-col gap-3">
-                <div>
-                  <div
-                    class="flex justify-between font-label-sm text-label-sm mb-1"
-                  >
-                    <span class="text-on-surface">王大明</span>
-                    <span class="text-gold-accent font-bold">75%</span>
+
+              <div class="border border-surface-border rounded-lg p-4">
+                <div class="flex items-start justify-between gap-4">
+                  <div>
+                    <div class="font-label-md text-label-md text-on-surface mb-1">
+                      目前追蹤案件
+                    </div>
+                    <p class="font-label-sm text-label-sm text-outline">
+                      目前仍在銷售流程中，尚待後續處理與結果確認的案件
+
+                    </p>
                   </div>
-                  <div
-                    class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden"
+                  <span class="material-symbols-outlined text-gold-accent opacity-70"
+                    >conversion_path</span
                   >
-                    <div
-                      class="bg-gold-accent h-full rounded-full"
-                      style="width: 75%"
-                    ></div>
-                  </div>
                 </div>
-                <div>
-                  <div
-                    class="flex justify-between font-label-sm text-label-sm mb-1"
-                  >
-                    <span class="text-on-surface"></span>
-                    <span class="text-gold-accent font-bold">62%</span>
-                  </div>
-                  <div
-                    class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden"
-                  >
-                    <div
-                      class="bg-success-muted h-full rounded-full"
-                      style="width: 62%"
-                    ></div>
-                  </div>
-                </div>
-                <div>
-                  <div
-                    class="flex justify-between font-label-sm text-label-sm mb-1"
-                  >
-                    <span class="text-on-surface"></span>
-                    <span class="text-gold-accent font-bold">55%</span>
-                  </div>
-                  <div
-                    class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden"
-                  >
-                    <div
-                      class="bg-outline-variant h-full rounded-full"
-                      style="width: 55%"
-                    ></div>
-                  </div>
+                <div class="mt-4 font-headline-lg text-headline-lg text-gold-accent">
+                  35 <span class="font-label-sm text-outline-variant">筆</span>
                 </div>
               </div>
             </div>
           </div>
-          <!-- Column 2: 財務 -->
-          <div
-            class="bg-surface-elevated rounded-xl shadow-[0_16px_32px_-16px_rgba(20,8,4,0.08)] border border-surface-border p-6 flex flex-col gap-6 "
+          <!-- Column 2: 依登入角色顯示 -->
+          <section
+            id="role-dashboard-panel"
+            class="bg-surface-elevated rounded-xl shadow-[0_16px_32px_-16px_rgba(20,8,4,0.08)] border border-surface-border p-6 flex flex-col gap-5"
+            aria-live="polite"
           >
-            <div
-              class="flex items-center justify-between border-b border-surface-border pb-4"
-            >
-              <div class="flex items-center gap-2 text-on-surface">
+            <div class="border-b border-surface-border pb-4">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2 text-on-surface">
+                  <span
+                    id="role-panel-icon"
+                    class="material-symbols-outlined text-gold-accent"
+                    style="font-variation-settings: &quot;FILL&quot; 1"
+                    >insert_chart</span
+                  >
+                  <h3
+                    id="role-panel-title"
+                    class="font-headline-md text-headline-md"
+                  >
+                    本月財務摘要
+                  </h3>
+                </div>
+
                 <span
-                  class="material-symbols-outlined text-gold-accent"
-                  style="font-variation-settings: &quot;FILL&quot; 1"
-                  >insert_chart</span
+                  id="role-panel-period"
+                  class="bg-success-muted/10 text-success-muted font-label-sm text-label-sm px-2 py-1 rounded whitespace-nowrap"
+                  title="本卡片統計期間"
+                  >2026/06</span
                 >
-                <h3 class="font-headline-md text-headline-md">財務報表</h3>
               </div>
-              <span
-                class="bg-success-muted/10 text-success-muted font-label-sm text-label-sm px-2 py-1 rounded"
-                >2026</span
+
+              <p
+                id="role-panel-description"
+                class="mt-3 min-h-[48px] font-body-sm text-body-sm text-on-surface-variant leading-6"
               >
+                彙整本月車輛收購金額、成交銷售金額，以及車輛銷售產生的毛利。
+              </p>
             </div>
-            <div class="grid grid-cols-2 gap-4">
-              <div
-                class="border border-surface-border rounded-lg p-4 flex flex-col items-center justify-center cursor-pointer"
-                onclick="
-                  event.stopPropagation();
-                  window.location.href =
-                    '../document-management/document-management.html';
-                "
-              >
-                <span class="material-symbols-outlined text-gold-accent mb-2"
-                  >garage</span
-                >
-                <div
-                  class="font-label-sm text-label-sm text-outline-variant mb-1"
-                >
-                  總庫存
-                </div>
-                <div class="font-headline-lg text-headline-lg text-gold-accent">
-                  87 <span class="font-label-sm text-outline-variant"></span>
-                </div>
-              </div>
-              <div
-                class="border border-surface-border rounded-lg p-4 flex flex-col items-center justify-center cursor-pointer"
-                onclick="
-                  event.stopPropagation();
-                  window.location.href =
-                    '../order-management/order-management.html';
-                "
-              >
-                <span class="material-symbols-outlined text-success-muted mb-2"
-                  >directions_car</span
-                >
-                <div
-                  class="font-label-sm text-label-sm text-outline-variant mb-1"
-                >
-                  總銷量
-                </div>
-                <div
-                  class="font-headline-lg text-headline-lg text-success-muted"
-                >
-                  24 <span class="font-label-sm text-outline-variant"></span>
-                </div>
-              </div>
-            </div>
+
             <div
-              class="flex flex-col gap-3 py-4 border-y border-surface-border font-body-sm text-body-sm"
-            >
-              <div class="flex justify-between items-center">
-                <span class="text-on-surface-variant">總收入</span>
-                <span class="text-gold-accent font-semibold"
-                  >NT$ 12,480,000</span
-                >
-              </div>
-              <div class="flex justify-between items-center">
-                <span class="text-on-surface-variant">總成本</span>
-                <span class="text-error-muted font-semibold"
-                  >NT$ 8,950,000</span
-                >
-              </div>
-              <div class="flex justify-between items-center">
-                <span class="text-on-surface-variant">毛利金額</span>
-                <span class="text-gold-accent font-semibold"
-                  >NT$ 3,530,000</span
-                >
-              </div>
-              <div class="flex justify-between items-center">
-                <span class="text-on-surface-variant">毛利率</span>
-                <span class="text-gold-accent font-semibold">28.3%</span>
-              </div>
-            </div>
-            <div
-              class="bg-success-muted/5 p-3 rounded-lg flex items-center gap-2 mt-auto text-success-muted font-label-sm text-label-sm"
-            >
-              <span class="material-symbols-outlined text-[16px]"
-                >trending_up</span
-              >
-              <span class="">收較去+5.2%</span>
-            </div>
-          </div>
-          <!-- Column 3: 車輛概覽 -->
+              id="role-panel-cards"
+              class="flex flex-1 flex-col gap-4"
+            ></div>
+          </section>
+          <!-- Column 3: 即時車況 -->
           <div
-            class="bg-surface-elevated rounded-xl shadow-[0_16px_32px_-16px_rgba(20,8,4,0.08)] border border-surface-border p-6 flex flex-col gap-6"
+            class="bg-surface-elevated rounded-xl shadow-[0_16px_32px_-16px_rgba(20,8,4,0.08)] border border-surface-border p-6 flex flex-col gap-5"
           >
-            <div
-              class="flex items-center gap-2 text-on-surface border-b border-surface-border pb-4"
-            >
-              <span
-                class="material-symbols-outlined text-gold-accent"
-                style="font-variation-settings: &quot;FILL&quot; 1"
-                >directions_car</span
+            <div class="border-b border-surface-border pb-4">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2 text-on-surface">
+                  <span
+                    class="material-symbols-outlined text-gold-accent"
+                    style="font-variation-settings: &quot;FILL&quot; 1"
+                    >directions_car</span
+                  >
+                  <h3 class="font-headline-md text-headline-md">即時車況</h3>
+                </div>
+                <span
+                  class="bg-success-muted/10 text-success-muted font-label-sm text-label-sm px-2 py-1 rounded whitespace-nowrap"
+                  title="車況資料最後更新時間"
+                  >截至 2026/06/23 09:45</span
+                >
+              </div>
+              <p
+                class="mt-3 min-h-[48px] font-body-sm text-body-sm text-on-surface-variant leading-6"
               >
-              <h3 class="font-headline-md text-headline-md">車輛概覽</h3>
+                呈現目前庫存車輛的檢查與整備狀況，協助掌握車況正常、待檢查及需整備的車輛數量。
+              </p>
             </div>
-            <div class="grid grid-cols-2 gap-3">
+
+            <div class="flex flex-1 flex-col gap-4">
               <div
-                class="border border-surface-border rounded-lg p-3 flex justify-between items-center"
+                class="border border-surface-border rounded-lg p-4 flex flex-1 flex-col justify-between"
               >
-                <div>
-                  <div
-                    class="font-label-sm text-label-sm text-outline-variant mb-1"
-                  >
-                    販售中車輛
-                  </div>
-                  <div
-                    class="font-headline-md text-headline-md text-success-muted"
-                  >
-                    52
-                    <span class="font-label-sm text-outline-variant"></span>
-                  </div>
-                </div>
-                <span
-                  class="material-symbols-outlined text-success-muted opacity-50"
-                  >check_circle</span
-                >
-              </div>
-              <div
-                class="border border-surface-border rounded-lg p-3 flex justify-between items-center"
-              >
-                <div>
-                  <div
-                    class="font-label-sm text-label-sm text-outline-variant mb-1"
-                  >
-                    維修中車輛
-                  </div>
-                  <div
-                    class="font-headline-md text-headline-md text-error-muted"
-                  >
-                    12
-                    <span class="font-label-sm text-outline-variant"></span>
-                  </div>
-                </div>
-                <span
-                  class="material-symbols-outlined text-error-muted opacity-50"
-                  >build</span
-                >
-              </div>
-              <div
-                class="border border-surface-border rounded-lg p-3 flex justify-between items-center"
-              >
-                <div>
-                  <div
-                    class="font-label-sm text-label-sm text-outline-variant mb-1"
-                  >
-                    已預約交車
-                  </div>
-                  <div
-                    class="font-headline-md text-headline-md text-on-surface"
-                  >
-                    15
-                    <span class="font-label-sm text-outline-variant"></span>
-                  </div>
-                </div>
-                <span
-                  class="material-symbols-outlined text-on-surface opacity-50"
-                  >event_available</span
-                >
-              </div>
-              <div
-                class="border border-surface-border rounded-lg p-3 flex justify-between items-center"
-              >
-                <div>
-                  <div
-                    class="font-label-sm text-label-sm text-outline-variant mb-1"
-                  >
-                    運送中車輛
-                  </div>
-                  <div
-                    class="font-headline-md text-headline-md text-gold-accent"
-                  >
-                    8 <span class="font-label-sm text-outline-variant"></span>
-                  </div>
-                </div>
-                <span
-                  class="material-symbols-outlined text-gold-accent opacity-50"
-                  >local_shipping</span
-                >
-              </div>
-            </div>
-            <!-- 車輛庫存分析 -->
-            <!-- <div
-              class="flex flex-col gap-3 py-4 border-y border-surface-border"
-            >
-              <h4
-                class="font-label-md text-label-md text-on-surface-variant mb-1"
-              >
-                車庫庫存分析
-              </h4>
-              <div>
-                <div
-                  class="flex justify-between font-label-sm text-label-sm mb-1"
-                >
-                  <span class="text-on-surface">轎車</span>
-                  <span class="text-on-surface-variant">38 </span>
-                </div>
-                <div
-                  class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden"
-                >
-                  <div
-                    class="bg-on-surface h-full rounded-full"
-                    style="width: 45%"
-                  ></div>
-                </div>
-              </div>
-              <div>
-                <div
-                  class="flex justify-between font-label-sm text-label-sm mb-1"
-                >
-                  <span class="text-on-surface">SUV</span>
-                  <span class="text-on-surface-variant">29 </span>
-                </div>
-                <div
-                  class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden"
-                >
-                  <div
-                    class="bg-error-muted h-full rounded-full"
-                    style="width: 35%"
-                  ></div>
-                </div>
-              </div>
-              <div>
-                <div
-                  class="flex justify-between font-label-sm text-label-sm mb-1"
-                >
-                  <span class="text-on-surface">跑車</span>
-                  <span class="text-on-surface-variant">20 </span>
-                </div>
-                <div
-                  class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden"
-                >
-                  <div
-                    class="bg-gold-accent h-full rounded-full"
-                    style="width: 20%"
-                  ></div>
-                </div>
-              </div>
-            </div> -->
-            <!-- <div class="flex flex-col gap-3 mt-auto"> -->
-              <h4 class="font-label-md text-label-md text-on-surface-variant">
-                近期入庫車輛
-              </h4>
-              <ul class="flex flex-col gap-2 font-body-sm text-body-sm">
-                <li
-                  class="flex items-center justify-between border-b border-surface-container pb-2"
-                >
-                  <div class="flex items-center gap-2">
-                    <span
-                      class="material-symbols-outlined text-[16px] text-outline-variant"
-                      >directions_car</span
-                    >
-                    <span class="text-on-surface">Toyota Camry 2025</span>
+                <div class="flex items-start justify-between gap-4">
+                  <div>
+                    <div class="font-label-md text-label-md text-on-surface mb-1">
+                      車況正常
+                    </div>
+                    <p class="font-label-sm text-label-sm text-outline">
+                      已完成檢查且目前無需進一步處理的庫存車輛
+                    </p>
                   </div>
                   <span
-                    class="bg-success-muted/10 text-success-muted font-label-sm text-label-sm px-2 py-0.5 rounded"
-                    >2026/06/03</span
+                    class="material-symbols-outlined text-success-muted opacity-70"
+                    >verified</span
                   >
-                </li>
-                <li
-                  class="flex items-center justify-between border-b border-surface-container pb-2"
+                </div>
+                <div
+                  class="mt-4 font-headline-lg text-headline-lg text-success-muted"
                 >
-                  <div class="flex items-center gap-2">
-                    <span
-                      class="material-symbols-outlined text-[16px] text-outline-variant"
-                      >directions_car</span
-                    >
-                    <span class="text-on-surface">BMW X5 2025</span>
+                  52 <span class="font-label-sm text-outline-variant">輛</span>
+                </div>
+              </div>
+
+              <div
+                class="border border-surface-border rounded-lg p-4 flex flex-1 flex-col justify-between"
+              >
+                <div class="flex items-start justify-between gap-4">
+                  <div>
+                    <div class="font-label-md text-label-md text-on-surface mb-1">
+                      待檢查
+                    </div>
+                    <p class="font-label-sm text-label-sm text-outline">
+                      尚待完成車況檢查與結果確認的庫存車輛
+                    </p>
                   </div>
                   <span
-                    class="bg-success-muted/10 text-success-muted font-label-sm text-label-sm px-2 py-0.5 rounded"
-                    >2026/06/02</span
+                    class="material-symbols-outlined text-gold-accent opacity-70"
+                    >fact_check</span
                   >
-                </li>
-                <li class="flex items-center justify-between">
-                  <div class="flex items-center gap-2">
-                    <span
-                      class="material-symbols-outlined text-[16px] text-outline-variant"
-                      >directions_car</span
-                    >
-                    <span class="text-on-surface">Ford Ranger 2025</span>
+                </div>
+                <div
+                  class="mt-4 font-headline-lg text-headline-lg text-gold-accent"
+                >
+                  12 <span class="font-label-sm text-outline-variant">輛</span>
+                </div>
+              </div>
+
+              <div
+                class="border border-surface-border rounded-lg p-4 flex flex-1 flex-col justify-between"
+              >
+                <div class="flex items-start justify-between gap-4">
+                  <div>
+                    <div class="font-label-md text-label-md text-on-surface mb-1">
+                      需整備
+                    </div>
+                    <p class="font-label-sm text-label-sm text-outline">
+                      檢查後需進行保養、修繕或美容整備的庫存車輛
+                    </p>
                   </div>
                   <span
-                    class="bg-success-muted/10 text-success-muted font-label-sm text-label-sm px-2 py-0.5 rounded"
-                    >2026/06/01</span
+                    class="material-symbols-outlined text-error-muted opacity-70"
+                    >build</span
                   >
-                </li>
-              </ul>
+                </div>
+                <div
+                  class="mt-4 font-headline-lg text-headline-lg text-error-muted"
+                >
+                  8 <span class="font-label-sm text-outline-variant">輛</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </main>
+
+    <script>
+      (() => {
+        const LOGIN_URL = "../login/login.html";
+        const USER_STORAGE_KEY = "carErpCurrentUser";
+
+        const dashboardByRole = {
+          ADMIN: {
+            icon: "insert_chart",
+            title: "本月財務摘要",
+            period: "2026/06",
+            description:
+              "彙整本月車輛收購金額、成交銷售金額，以及車輛銷售產生的毛利。",
+            cards: [
+              {
+                title: "本月收車總額",
+                description: "本月完成收購程序之車輛收購金額總和",
+                value: "NT$ 8,950,000",
+                icon: "car_tag",
+                tone: "error",
+              },
+              {
+                title: "本月成交金額",
+                description: "本月已完成成交訂單之車輛銷售金額總和",
+                value: "NT$ 12,480,000",
+                icon: "payments",
+                tone: "gold",
+              },
+              {
+                title: "本月銷售毛利",
+                description: "本月成交金額扣除對應成交車輛的收車成本",
+                value: "NT$ 3,530,000",
+                icon: "monitoring",
+                tone: "success",
+              },
+            ],
+          },
+
+          ACCOUNTING: {
+            icon: "account_balance_wallet",
+            title: "本月帳務摘要",
+            period: "2026/06",
+            description:
+              "彙整本月實際收款、支出及待收款項，協助掌握帳務處理進度與資金狀況。",
+            cards: [
+              {
+                title: "本月收款金額",
+                description: "本月已完成入帳之訂金、尾款與其他收款總和",
+                value: "NT$ 11,980,000",
+                icon: "price_check",
+                tone: "success",
+              },
+              {
+                title: "本月支出金額",
+                description: "本月已完成支付之收車、整備與營運支出總和",
+                value: "NT$ 9,200,000",
+                icon: "payments",
+                tone: "error",
+              },
+              {
+                title: "待收款金額",
+                description: "已成立交易但尚未完成收款之應收款項總和",
+                value: "NT$ 500,000",
+                icon: "pending_actions",
+                tone: "gold",
+              },
+            ],
+          },
+
+          SALES: {
+            icon: "receipt_long",
+            title: "本月訂單概覽",
+            period: "2026/06",
+            description:
+              "彙整個人本月成交、處理中及待交車訂單，協助掌握銷售執行進度。",
+            cards: [
+              {
+                title: "本月成交訂單",
+                description: "本月由本人負責並已確認成交的有效訂單",
+                value: "8",
+                unit: "筆",
+                icon: "task_alt",
+                tone: "success",
+              },
+              {
+                title: "處理中訂單",
+                description: "目前仍在報價、簽約或付款流程中的訂單",
+                value: "12",
+                unit: "筆",
+                icon: "pending_actions",
+                tone: "gold",
+              },
+              {
+                title: "待交車訂單",
+                description: "已完成簽約並等待辦理交車程序的訂單",
+                value: "5",
+                unit: "筆",
+                icon: "car_rental",
+                tone: "default",
+              },
+            ],
+          },
+        };
+
+        const toneClasses = {
+          success: {
+            icon: "text-success-muted opacity-70",
+            value: "text-success-muted",
+          },
+          gold: {
+            icon: "text-gold-accent opacity-70",
+            value: "text-gold-accent",
+          },
+          error: {
+            icon: "text-error-muted opacity-60",
+            value: "text-error-muted",
+          },
+          default: {
+            icon: "text-on-surface opacity-60",
+            value: "text-on-surface",
+          },
+        };
+
+        function getCurrentUser() {
+          const rawUser =
+            sessionStorage.getItem(USER_STORAGE_KEY) ||
+            localStorage.getItem(USER_STORAGE_KEY);
+
+          if (!rawUser) {
+            return null;
+          }
+
+          try {
+            return JSON.parse(rawUser);
+          } catch (error) {
+            sessionStorage.removeItem(USER_STORAGE_KEY);
+            localStorage.removeItem(USER_STORAGE_KEY);
+            return null;
+          }
+        }
+
+        function createMetricCard(card) {
+          const tone = toneClasses[card.tone] || toneClasses.default;
+          const unit = card.unit
+            ? `<span class="font-label-sm text-outline-variant">${card.unit}</span>`
+            : "";
+
+          return `
+            <div
+              class="border border-surface-border rounded-lg p-4 flex flex-1 flex-col justify-between"
+            >
+              <div class="flex items-start justify-between gap-4">
+                <div>
+                  <div class="font-label-md text-label-md text-on-surface mb-1">
+                    ${card.title}
+                  </div>
+                  <p class="font-label-sm text-label-sm text-outline">
+                    ${card.description}
+                  </p>
+                </div>
+
+                <span class="material-symbols-outlined ${tone.icon}">
+                  ${card.icon}
+                </span>
+              </div>
+
+              <div
+                class="mt-4 font-headline-md text-headline-md font-semibold ${tone.value}"
+              >
+                ${card.value} ${unit}
+              </div>
+            </div>
+          `;
+        }
+
+        function renderDashboard(user) {
+          const config =
+            dashboardByRole[user.role] || dashboardByRole.ADMIN;
+
+          document.getElementById("current-user-name").textContent =
+            user.displayName || user.account || "使用者";
+
+          document.getElementById("current-user-role").textContent =
+            user.roleName || "未指定角色";
+
+          document.getElementById("role-panel-icon").textContent =
+            config.icon;
+
+          document.getElementById("role-panel-title").textContent =
+            config.title;
+
+          document.getElementById("role-panel-period").textContent =
+            config.period;
+
+          document.getElementById("role-panel-description").textContent =
+            config.description;
+
+          document.getElementById("role-panel-cards").innerHTML =
+            config.cards.map(createMetricCard).join("");
+        }
+
+        const currentUser = getCurrentUser();
+
+        if (!currentUser) {
+          window.location.replace(LOGIN_URL);
+          return;
+        }
+
+        renderDashboard(currentUser);
+      })();
+    </script>
+
   </body>
 </html>

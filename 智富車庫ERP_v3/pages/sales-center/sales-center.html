@@ -1,9 +1,10 @@
 <!-- 業務中心 -->
 <!doctype html>
-<html lang="en">
+<html lang="zh-TW">
   <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>智富車庫 ERP - 業務中心</title>
     <title>智富車庫 ERP - 業務中心</title>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link
@@ -183,6 +184,25 @@
       .material-symbols-outlined.filled {
         font-variation-settings: "FILL" 1;
       }
+
+      .ambient-shadow {
+        box-shadow:
+          0 16px 32px -4px rgba(20, 8, 4, 0.08),
+          0 8px 16px -8px rgba(20, 8, 4, 0.04);
+      }
+
+      .custom-scrollbar::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .custom-scrollbar::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .custom-scrollbar::-webkit-scrollbar-thumb {
+        background-color: #ebe1d9;
+        border-radius: 20px;
+      }
     </style>
     <link href="../../assets/css/components.css" rel="stylesheet" />
   </head>
@@ -207,15 +227,27 @@
           class="erp-page-container is-header-offset flex flex-col gap-8 erp-page-b"
         >
           <!-- Page Header -->
-          <div class="erp-main-page-header flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div
+            class="erp-main-page-header flex flex-col md:flex-row md:items-end justify-between gap-6"
+          >
             <div>
               <h3 class="erp-main-page-title">業務中心</h3>
               <p class="erp-main-page-desc">管理業務人員與銷售績效</p>
             </div>
             <div class="flex flex-wrap items-center gap-3">
-              <button class="erp-btn-primary is-lg">
-                <span class="material-symbols-outlined text-[18px]" data-icon="add">add</span>
-                新增業務人員
+              <button
+                id="openAddBusinessModal"
+                class="erp-btn-primary is-lg"
+                type="button"
+                aria-haspopup="dialog"
+                aria-controls="addBusinessModal"
+              >
+                <span
+                  class="material-symbols-outlined text-[18px]"
+                  data-icon="add"
+                  >add</span
+                >
+                新增業務
               </button>
             </div>
           </div>
@@ -253,7 +285,7 @@
                 </div>
               </div>
               <div class="erp-kpi-value-row">
-                <span class="erp-kpi-value">780</span>
+                <span class="erp-kpi-value">NT$780</span>
                 <span class="erp-kpi-unit">萬</span>
               </div>
             </div>
@@ -265,7 +297,7 @@
                 </div>
               </div>
               <div class="erp-kpi-value-row">
-                <span class="erp-kpi-value">180</span>
+                <span class="erp-kpi-value">NT$180</span>
                 <span class="erp-kpi-unit">萬</span>
               </div>
             </div>
@@ -332,18 +364,9 @@
                       S001
                     </td>
                     <td class="py-4 px-6">
-                      <div class="flex items-center gap-3">
-                        <!-- 應該不用 -->
-                        <!-- <div
-                          class="w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant font-label-md"
-                        >
-                          王
-                        </div> -->
-                        <span
-                          class="font-body-sm text-body-sm text-on-surface"
-                          >王大明</span
-                        >
-                      </div>
+                      <span class="font-label-md text-label-md text-sidebar-bg"
+                        >王大明</span
+                      >
                     </td>
                     <td
                       class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
@@ -358,11 +381,18 @@
                     <td
                       class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
                     >
-                      2,600,000元
+                      NT$2,600,000
                     </td>
                     <td class="py-4 px-6 text-right">
                       <div class="erp-table-actions">
-                        <button class="erp-btn-sm is-secondary">
+                        <button
+                          type="button"
+                          class="erp-btn-sm is-secondary"
+                          onclick="
+                            window.location.href =
+                              'salesperson-customers.html?salespersonId=S001'
+                          "
+                        >
                           查看客戶
                         </button>
                         <button class="erp-btn-sm is-secondary">編輯</button>
@@ -380,18 +410,9 @@
                       S002
                     </td>
                     <td class="py-4 px-6">
-                      <div class="flex items-center gap-3">
-                        <!-- 應該不用 -->
-                        <!-- <div
-                          class="w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant font-label-md"
-                        >
-                          陳
-                        </div> -->
-                        <span
-                          class="font-body-sm text-body-sm text-on-surface"
-                          >陳怡君</span
-                        >
-                      </div>
+                      <span class="font-label-md text-label-md text-sidebar-bg"
+                        >陳怡君</span
+                      >
                     </td>
                     <td
                       class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
@@ -406,11 +427,18 @@
                     <td
                       class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
                     >
-                      2,100,000元
+                      NT$2,100,000
                     </td>
                     <td class="py-4 px-6 text-right">
                       <div class="erp-table-actions">
-                        <button class="erp-btn-sm is-secondary">
+                        <button
+                          type="button"
+                          class="erp-btn-sm is-secondary"
+                          onclick="
+                            window.location.href =
+                              'salesperson-customers.html?salespersonId=S002'
+                          "
+                        >
                           查看客戶
                         </button>
                         <button class="erp-btn-sm is-secondary">編輯</button>
@@ -425,5 +453,232 @@
         </div>
       </div>
     </main>
+
+    <!-- 新增業務人員彈窗 -->
+    <div
+      id="addBusinessModal"
+      class="hidden fixed inset-0 z-[100] bg-sidebar-bg/40 backdrop-blur-md items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="addBusinessModalTitle"
+      aria-hidden="true"
+    >
+      <div
+        class="bg-surface-elevated w-full max-w-[600px] max-h-[calc(100vh-32px)] rounded-xl ambient-shadow border border-surface-border flex flex-col overflow-hidden"
+      >
+        <!-- Modal Header -->
+        <div
+          class="flex items-center justify-between px-8 py-6 border-b border-surface-border bg-surface-container-lowest"
+        >
+          <h2
+            id="addBusinessModalTitle"
+            class="font-headline-md text-headline-md text-primary"
+          >
+            新增業務人員
+          </h2>
+          <button
+            type="button"
+            class="text-on-surface-variant hover:text-primary transition-colors focus:outline-none rounded-full p-1 hover:bg-surface-container-low"
+            data-close-add-business-modal
+            aria-label="關閉新增業務人員彈窗"
+          >
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+
+        <!-- Modal Body -->
+        <div
+          class="px-8 py-6 overflow-y-auto custom-scrollbar flex-1 bg-surface-container-lowest"
+        >
+          <form class="space-y-5" id="addBusinessForm">
+            <div class="flex flex-col space-y-1.5">
+              <label
+                class="font-label-md text-label-md text-on-surface-variant"
+                for="businessId"
+                >業務編號</label
+              >
+              <input
+                class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 font-body-md text-body-md text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-colors shadow-sm placeholder:text-on-surface-variant/40"
+                id="businessId"
+                name="businessId"
+                placeholder="請輸入業務編號"
+                type="text"
+                required
+              />
+            </div>
+
+            <div class="flex flex-col space-y-1.5">
+              <label
+                class="font-label-md text-label-md text-on-surface-variant"
+                for="businessName"
+                >姓名</label
+              >
+              <input
+                class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 font-body-md text-body-md text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-colors shadow-sm placeholder:text-on-surface-variant/40"
+                id="businessName"
+                name="name"
+                placeholder="請輸入姓名"
+                type="text"
+                required
+              />
+            </div>
+
+            <div class="flex flex-col space-y-1.5">
+              <label
+                class="font-label-md text-label-md text-on-surface-variant"
+                for="birthday"
+                >生日</label
+              >
+              <input
+                class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 font-body-md text-body-md text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-colors shadow-sm"
+                id="birthday"
+                name="birthday"
+                type="date"
+              />
+            </div>
+
+            <div class="flex flex-col space-y-1.5">
+              <label
+                class="font-label-md text-label-md text-on-surface-variant"
+                for="idNumber"
+                >身分證字號</label
+              >
+              <input
+                class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 font-body-md text-body-md text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-colors shadow-sm placeholder:text-on-surface-variant/40"
+                id="idNumber"
+                name="idNumber"
+                placeholder="請輸入身分證字號"
+                type="text"
+              />
+            </div>
+
+            <div class="flex flex-col space-y-1.5">
+              <label
+                class="font-label-md text-label-md text-on-surface-variant"
+                for="mobilePhone"
+                >手機號碼</label
+              >
+              <input
+                class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 font-body-md text-body-md text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-colors shadow-sm placeholder:text-on-surface-variant/40"
+                id="mobilePhone"
+                name="mobilePhone"
+                placeholder="請輸入手機號碼"
+                type="tel"
+              />
+            </div>
+
+            <div class="flex flex-col space-y-1.5">
+              <label
+                class="font-label-md text-label-md text-on-surface-variant"
+                for="email"
+                >電子郵件</label
+              >
+              <input
+                class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 font-body-md text-body-md text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-colors shadow-sm placeholder:text-on-surface-variant/40"
+                id="email"
+                name="email"
+                placeholder="請輸入電子郵件"
+                type="email"
+              />
+            </div>
+
+            <div class="flex flex-col space-y-1.5 pb-2">
+              <label
+                class="font-label-md text-label-md text-on-surface-variant"
+                for="remarks"
+                >備註</label
+              >
+              <textarea
+                class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-3 font-body-md text-body-md text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-colors shadow-sm resize-none custom-scrollbar placeholder:text-on-surface-variant/40"
+                id="remarks"
+                name="remarks"
+                placeholder="請輸入備註內容"
+                rows="3"
+              ></textarea>
+            </div>
+          </form>
+        </div>
+
+        <!-- Modal Footer -->
+        <div
+          class="flex items-center justify-end px-8 py-5 border-t border-surface-border bg-surface-container-low gap-4"
+        >
+          <button
+            class="erp-btn-secondary is-md"
+            type="button"
+            data-close-add-business-modal
+          >
+            取消
+          </button>
+          <button
+            class="erp-btn-primary is-md"
+            form="addBusinessForm"
+            type="submit"
+          >
+            儲存
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        const modal = document.getElementById("addBusinessModal");
+        const openButton = document.getElementById("openAddBusinessModal");
+        const closeButtons = modal.querySelectorAll(
+          "[data-close-add-business-modal]",
+        );
+        const form = document.getElementById("addBusinessForm");
+        const firstInput = document.getElementById("businessId");
+
+        function openModal() {
+          modal.classList.remove("hidden");
+          modal.classList.add("flex");
+          modal.setAttribute("aria-hidden", "false");
+          document.body.style.overflow = "hidden";
+          requestAnimationFrame(() => firstInput.focus());
+        }
+
+        function closeModal() {
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
+          modal.setAttribute("aria-hidden", "true");
+          document.body.style.overflow = "hidden";
+          openButton.focus();
+        }
+
+        openButton.addEventListener("click", openModal);
+
+        closeButtons.forEach((button) => {
+          button.addEventListener("click", closeModal);
+        });
+
+        modal.addEventListener("click", (event) => {
+          if (event.target === modal) {
+            closeModal();
+          }
+        });
+
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && !modal.classList.contains("hidden")) {
+            closeModal();
+          }
+        });
+
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+
+          if (!form.reportValidity()) {
+            return;
+          }
+
+          const formData = Object.fromEntries(new FormData(form).entries());
+          console.log("新增業務人員表單資料：", formData);
+          alert("表單資料已取得；目前尚未串接後端資料庫。");
+          form.reset();
+          closeModal();
+        });
+      })();
+    </script>
   </body>
 </html>
