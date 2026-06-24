@@ -6,11 +6,16 @@
   const INACTIVE_ICON_CLASS =
     "material-symbols-outlined mr-3 text-on-primary-container group-hover:text-gold-accent";
   const ACTIVE_ICON_CLASS = "material-symbols-outlined mr-3 text-gold-accent";
+  const MOBILE_BREAKPOINT = 1024;
+  const SIDEBAR_OPEN_CLASS = "is-open";
+  const OVERLAY_VISIBLE_CLASS = "is-visible";
+  const BODY_LOCK_CLASS = "erp-sidebar-lock-scroll";
 
   const SIDEBAR_MARKUP = `
 <!-- Sidebar Navigation -->
 <aside
-  class="fixed left-0 top-0 h-full w-[250px] bg-sidebar-bg z-40 flex flex-col shadow-lg transition-all duration-300 ease-in-out md:flex hidden"
+  id="erp-sidebar"
+  class="erp-sidebar fixed left-0 top-0 h-full w-[250px] bg-sidebar-bg z-[60] flex flex-col shadow-lg transition-all duration-300 ease-in-out"
 >
   <!-- Logo -->
   <div class="px-6 py-8">
@@ -135,5 +140,117 @@
     });
   }
 
+  function isMobileViewport() {
+    return window.innerWidth < MOBILE_BREAKPOINT;
+  }
+
+  function ensureOverlay() {
+    let overlay = document.getElementById("erp-sidebar-overlay");
+    if (!overlay) {
+      overlay = document.createElement("div");
+      overlay.id = "erp-sidebar-overlay";
+      overlay.className = "erp-sidebar-overlay";
+      document.body.appendChild(overlay);
+    }
+    return overlay;
+  }
+
+  function syncToggleState(isExpanded) {
+    document.querySelectorAll("[data-sidebar-toggle]").forEach((button) => {
+      button.setAttribute("aria-controls", "erp-sidebar");
+      button.setAttribute("aria-expanded", isExpanded ? "true" : "false");
+    });
+  }
+
+  function initMobileDrawer() {
+    const sidebar = document.getElementById("erp-sidebar");
+    if (!sidebar) return;
+    if (document.body.dataset.erpSidebarInit === "true") return;
+    document.body.dataset.erpSidebarInit = "true";
+
+    const overlay = ensureOverlay();
+
+    function openSidebar() {
+      if (!isMobileViewport()) return;
+      sidebar.classList.add(SIDEBAR_OPEN_CLASS);
+      overlay.classList.add(OVERLAY_VISIBLE_CLASS);
+      document.body.classList.add(BODY_LOCK_CLASS);
+      syncToggleState(true);
+    }
+
+    function closeSidebar() {
+      sidebar.classList.remove(SIDEBAR_OPEN_CLASS);
+      overlay.classList.remove(OVERLAY_VISIBLE_CLASS);
+      document.body.classList.remove(BODY_LOCK_CLASS);
+      syncToggleState(false);
+    }
+
+    function toggleSidebar() {
+      if (!isMobileViewport()) return;
+      if (sidebar.classList.contains(SIDEBAR_OPEN_CLASS)) {
+        closeSidebar();
+        return;
+      }
+      openSidebar();
+    }
+
+    sidebar.addEventListener("click", (event) => {
+      const link = event.target.closest("a[data-sidebar-page][data-sidebar-href]");
+      if (!link) {
+        return;
+      }
+
+      const isModifiedClick =
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        event.altKey ||
+        event.button !== 0;
+
+      if (isModifiedClick) {
+        return;
+      }
+
+      if (!isMobileViewport()) {
+        return;
+      }
+
+      closeSidebar();
+    });
+
+    document.addEventListener("click", (event) => {
+      const toggleButton = event.target.closest("[data-sidebar-toggle]");
+      if (toggleButton) {
+        toggleSidebar();
+      }
+    });
+
+    overlay.addEventListener("click", () => {
+      closeSidebar();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeSidebar();
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      if (!isMobileViewport()) {
+        closeSidebar();
+      }
+    });
+
+    window.erpSidebar = {
+      open: openSidebar,
+      close: closeSidebar,
+      toggle: toggleSidebar,
+      isOpen: () => sidebar.classList.contains(SIDEBAR_OPEN_CLASS),
+    };
+
+    closeSidebar();
+  }
+
   mountSidebar(SIDEBAR_MARKUP);
+  initMobileDrawer();
 })();

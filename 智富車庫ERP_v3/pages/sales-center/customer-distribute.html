@@ -201,19 +201,21 @@
     <div data-sidebar></div>
     <script src="../../assets/layouts/sidebar.js"></script>
     <!-- Main Content Canvas -->
-    <main class="ml-[250px] flex-1 flex flex-col h-full bg-surface">
+    <main
+      class="erp-app-main ml-0 lg:ml-[250px] w-full lg:w-[calc(100%-250px)] min-w-0 flex-1 flex flex-col h-full bg-surface"
+    >
       <div data-sales-center-topbar></div>
       <script src="../../assets/layouts/sales-center-topbar.js"></script>
       <!-- Scrollable Content Area -->
       <div class="flex-1 overflow-auto">
-        <div class="erp-page-container flex flex-col gap-8">
+        <div class="erp-page-container flex flex-col gap-8" data-page-transition>
           <!-- Page Header -->
           <div class="erp-main-page-header">
             <h3 class="erp-main-page-title">業務中心</h3>
             <p class="erp-main-page-desc">管理業務人員與銷售績效</p>
           </div>
           <!-- KPI Cards Bento Grid -->
-          <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
             <div class="erp-kpi-card">
               <div class="erp-kpi-head">
                 <p class="erp-kpi-title">總客戶數</p>
@@ -438,5 +440,6 @@
         </div>
       </div>
     </main>
+    <script src="../../assets/js/page-transition.js"></script>
   </body>
 </html>

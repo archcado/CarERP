@@ -58,13 +58,13 @@
   const mode = mount.getAttribute("data-sales-center-topbar");
   const headerClass =
     mode === "fixed"
-      ? "h-[70px] fixed top-0 right-0 left-[250px] bg-sidebar-bg border-b border-primary-container z-10 flex justify-between items-center px-margin-desktop w-[calc(100%-250px)] shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)]"
-      : "h-[70px] bg-sidebar-bg border-b border-primary-container flex items-center justify-between px-margin-desktop w-full shrink-0 z-40 shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)]";
+      ? "fixed top-0 left-0 lg:left-[250px] bg-sidebar-bg border-b border-primary-container z-40 w-full lg:w-[calc(100%-250px)] shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)]"
+      : "bg-sidebar-bg border-b border-primary-container w-full shrink-0 z-40 shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)]";
 
   const activeClass =
-    "flex items-center h-full text-on-primary font-bold border-b-2 border-gold-accent pb-1 font-label-md text-label-md";
+    "flex items-center h-full text-on-primary font-bold border-b-2 border-gold-accent pb-1 font-label-md text-label-md whitespace-nowrap flex-shrink-0";
   const inactiveClass =
-    "flex items-center h-full text-on-primary-container hover:text-gold-accent transition-colors font-label-md text-label-md cursor-pointer active:scale-95 border-b-2 border-transparent";
+    "flex items-center h-full text-on-primary-container hover:text-gold-accent transition-colors font-label-md text-label-md cursor-pointer active:scale-95 border-b-2 border-transparent whitespace-nowrap flex-shrink-0";
 
   const linkClass = (page) =>
     activePage === page ? activeClass : inactiveClass;
@@ -78,30 +78,64 @@
 
   mount.outerHTML = `
     <header class="${headerClass}">
-      <div class="flex items-center gap-8 h-full">
-        <nav class="flex h-full gap-8">
-          ${navMarkup}
-        </nav>
-      </div>
-      <div class="ml-auto flex items-center justify-end gap-4">
-        <button class="text-on-primary-container hover:text-gold-accent transition-colors p-2 rounded-full hover:bg-primary-container relative">
-          <span class="material-symbols-outlined" data-icon="notifications">notifications</span>
-          <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-error rounded-full"></span>
-        </button>
-        <button class="text-on-primary-container hover:text-gold-accent transition-colors p-2 rounded-full hover:bg-primary-container">
-          <span class="material-symbols-outlined" data-icon="settings">settings</span>
-        </button>
-        <div class="h-8 w-px bg-primary-container"></div>
-        <div class="flex items-center gap-3">
-          <img
-            alt="使用者頭像"
-            class="w-10 h-10 rounded-full object-cover border border-primary-container"
-            src="../../assets/images/avatar-default.jpg"
-          />
-          <div class="text-left hidden md:block">
-            <p class="font-label-md text-label-md text-on-primary">${userName}</p>
-            <p class="font-label-sm text-label-sm text-on-primary-container">${userRole}</p>
+      <div class="hidden lg:flex h-[70px] justify-between items-center px-margin-desktop">
+        <div class="flex items-center h-full min-w-0 flex-1 overflow-x-auto erp-topbar-nav">
+          <nav class="flex h-full gap-8 min-w-max whitespace-nowrap">
+            ${navMarkup}
+          </nav>
+        </div>
+        <div class="ml-auto flex items-center justify-end gap-4 pl-4">
+          <button class="text-on-primary-container hover:text-gold-accent transition-colors p-2 rounded-full hover:bg-primary-container relative">
+            <span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-error rounded-full"></span>
+          </button>
+          <button class="text-on-primary-container hover:text-gold-accent transition-colors p-2 rounded-full hover:bg-primary-container">
+            <span class="material-symbols-outlined" data-icon="settings">settings</span>
+          </button>
+          <div class="h-8 w-px bg-primary-container"></div>
+          <div class="flex items-center gap-3">
+            <img
+              alt="使用者頭像"
+              class="w-10 h-10 rounded-full object-cover border border-primary-container"
+              src="../../assets/images/avatar-default.jpg"
+            />
+            <div class="text-left hidden md:block">
+              <p class="font-label-md text-label-md text-on-primary">${userName}</p>
+              <p class="font-label-sm text-label-sm text-on-primary-container">${userRole}</p>
+            </div>
           </div>
+        </div>
+      </div>
+
+      <div class="lg:hidden">
+        <div class="h-[70px] flex items-center justify-between px-4 md:px-6">
+          <div class="flex items-center min-w-0 gap-2">
+            <button
+              type="button"
+              class="erp-mobile-menu-button text-on-primary-container hover:text-gold-accent hover:bg-primary-container active:scale-95"
+              data-sidebar-toggle
+              aria-label="開啟主選單"
+              aria-expanded="false"
+              aria-controls="erp-sidebar"
+            >
+              <span class="material-symbols-outlined" data-icon="menu">menu</span>
+            </button>
+            <span class="erp-mobile-topbar-brand font-label-md text-label-md text-on-primary">智富車庫 ERP</span>
+          </div>
+          <div class="ml-auto flex items-center justify-end gap-2">
+            <button class="text-on-primary-container hover:text-gold-accent transition-colors p-2 rounded-full hover:bg-primary-container relative">
+              <span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+              <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-error rounded-full"></span>
+            </button>
+            <button class="text-on-primary-container hover:text-gold-accent transition-colors p-2 rounded-full hover:bg-primary-container">
+              <span class="material-symbols-outlined" data-icon="settings">settings</span>
+            </button>
+          </div>
+        </div>
+        <div class="erp-topbar-nav border-t border-primary-container px-4 md:px-6">
+          <nav class="flex h-[48px] items-center gap-6 min-w-max whitespace-nowrap">
+            ${navMarkup}
+          </nav>
         </div>
       </div>
     </header>

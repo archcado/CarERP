@@ -227,18 +227,20 @@
     <div data-sidebar></div>
     <script src="../../assets/layouts/sidebar.js"></script>
     <!-- Main Content Area -->
-    <div class="flex-1 ml-[250px] flex flex-col h-screen overflow-hidden">
+    <div
+      class="erp-app-main flex-1 ml-0 lg:ml-[250px] w-full lg:w-[calc(100%-250px)] min-w-0 flex flex-col h-screen overflow-hidden"
+    >
       <div data-sales-center-topbar></div>
       <script src="../../assets/layouts/sales-center-topbar.js"></script>
       <!-- Page Content -->
       <main class="flex-1 overflow-y-auto bg-surface">
-        <div class="erp-page-container erp-page-b">
+        <div class="erp-page-container erp-page-b" data-page-transition>
           <div class="erp-main-page-header">
             <h3 class="erp-main-page-title">業務中心</h3>
             <p class="erp-main-page-desc">管理業務人員與銷售績效</p>
           </div>
           <!-- KPI Cards Grid -->
-          <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <div class="erp-kpi-card">
               <div class="erp-kpi-head">
                 <p class="erp-kpi-title">業務人數</p>
@@ -303,7 +305,9 @@
               </p>
             </div>
             <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse erp-ranking-table">
+              <table
+                class="w-full min-w-[900px] text-left border-collapse erp-ranking-table"
+              >
                 <thead>
                   <tr
                     class="bg-surface-container-low border-b border-surface-border erp-table-header"
@@ -640,5 +644,6 @@
         </div>
       </main>
     </div>
+    <script src="../../assets/js/page-transition.js"></script>
   </body>
 </html>

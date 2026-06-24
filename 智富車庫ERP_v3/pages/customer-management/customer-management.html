@@ -233,10 +233,19 @@
   <div data-sidebar></div>
   <script src="../../assets/layouts/sidebar.js"></script>
   <!-- Main Content Canvas -->
-  <div class="flex-1 md:ml-[250px] flex flex-col min-h-screen">
+  <div
+    class="erp-app-main flex-1 ml-0 lg:ml-[250px] w-full lg:w-[calc(100%-250px)] min-w-0 flex flex-col min-h-screen">
     <!-- TopAppBar Component (Anchored) -->
     <header
-      class="h-[70px] bg-sidebar-bg border-b border-primary-container flex items-center justify-between px-margin-desktop sticky top-0 z-30 w-full shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)]">
+      class="h-[70px] bg-sidebar-bg border-b border-primary-container flex items-center justify-between px-4 md:px-6 lg:px-margin-desktop sticky top-0 z-40 w-full shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)]">
+      <div class="flex items-center min-w-0 gap-2 lg:hidden">
+        <button type="button"
+          class="erp-mobile-menu-button p-2 text-on-primary-container hover:text-gold-accent transition-colors rounded-full hover:bg-primary-container active:scale-95"
+          data-sidebar-toggle aria-label="開啟主選單" aria-expanded="false" aria-controls="erp-sidebar">
+          <span class="material-symbols-outlined">menu</span>
+        </button>
+        <span class="font-label-md text-label-md text-on-primary whitespace-nowrap">智富車庫 ERP</span>
+      </div>
       <div class="ml-auto flex items-center justify-end gap-4">
         <button
           class="p-2 text-on-primary-container hover:text-gold-accent transition-colors rounded-full hover:bg-primary-container relative">
@@ -247,8 +256,8 @@
           class="p-2 text-on-primary-container hover:text-gold-accent transition-colors rounded-full hover:bg-primary-container">
           <span class="material-symbols-outlined">settings</span>
         </button>
-        <div class="h-8 w-px bg-primary-container"></div>
-        <button class="flex items-center gap-3 hover:bg-primary-container p-1.5 rounded-full pr-4 transition-colors">
+        <div class="hidden lg:block h-8 w-px bg-primary-container"></div>
+        <button class="hidden lg:flex items-center gap-3 hover:bg-primary-container p-1.5 rounded-full pr-4 transition-colors">
           <img alt="Profile" class="w-10 h-10 rounded-full object-cover border border-primary-container"
             data-alt="A professional headshot of an Asian male executive in a sharp navy suit, clean corporate background, high key lighting, crisp focus, projecting authority and approachability suitable for an enterprise dashboard profile picture."
             src="../../assets/images/avatar-default.jpg" />
@@ -262,7 +271,7 @@
       </div>
     </header>
     <!-- Page Content -->
-    <main class="w-full erp-page-a erp-page-container">
+    <main class="w-full erp-page-a erp-page-container" data-page-transition>
       <!-- Header Section -->
       <div class="erp-main-page-header flex justify-between items-end">
         <div>
@@ -1085,7 +1094,7 @@
       });
     })();
   </script>
-
+  <script src="../../assets/js/page-transition.js"></script>
 </body>
 
 </html>

@@ -358,12 +358,15 @@
     <script src="../../assets/layouts/sidebar.js"></script>
 
     <!-- 主內容 -->
-    <div class="salesperson-page-shell flex flex-col min-h-screen">
+    <div
+      class="salesperson-page-shell erp-app-main flex flex-col min-h-screen ml-0 lg:ml-[250px] w-full lg:w-[calc(100%-250px)] min-w-0"
+    >
       <div data-sales-center-topbar></div>
       <script src="../../assets/layouts/sales-center-topbar.js"></script>
 
       <main
         class="salesperson-page-main flex-1 bg-surface-bright p-4 md:p-8 xl:p-margin-desktop"
+        data-page-transition
       >
         <div
           class="salesperson-page-container w-full max-w-container-max mx-auto"
@@ -1485,5 +1488,6 @@
         renderCustomerTable();
       });
     </script>
+    <script src="../../assets/js/page-transition.js"></script>
   </body>
 </html>

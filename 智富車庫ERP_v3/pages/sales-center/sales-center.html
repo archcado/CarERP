@@ -212,7 +212,7 @@
     <script src="../../assets/layouts/sidebar.js"></script>
     <!-- Main Content Area -->
     <main
-      class="ml-[250px] flex-1 flex flex-col h-screen overflow-hidden bg-surface relative"
+      class="erp-app-main ml-0 lg:ml-[250px] w-full lg:w-[calc(100%-250px)] min-w-0 flex-1 flex flex-col h-screen overflow-hidden bg-surface relative"
     >
       <div data-sales-center-topbar="fixed"></div>
       <script src="../../assets/layouts/sales-center-topbar.js"></script>
@@ -220,6 +220,7 @@
       <div class="flex-1 overflow-y-auto">
         <div
           class="erp-page-container is-header-offset flex flex-col gap-8 erp-page-b"
+          data-page-transition
         >
           <!-- Page Header -->
           <div
@@ -737,5 +738,6 @@
       </div>
     </div>
     <script src="./sales-center.js" defer></script>
+    <script src="../../assets/js/page-transition.js"></script>
   </body>
 </html>

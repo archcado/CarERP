@@ -205,10 +205,27 @@
     <div data-sidebar></div>
     <script src="../../assets/layouts/sidebar.js"></script>
 
-    <div class="flex-1 md:ml-[250px] flex flex-col min-h-screen">
+    <div
+      class="erp-app-main flex-1 ml-0 lg:ml-[250px] w-full lg:w-[calc(100%-250px)] min-w-0 flex flex-col min-h-screen"
+    >
       <header
-        class="fixed top-0 right-0 w-full md:w-[calc(100%-250px)] h-[70px] bg-sidebar-bg border-b border-primary-container flex justify-between items-center px-4 md:px-margin-desktop z-10 shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)]"
+        class="fixed top-0 right-0 w-full lg:w-[calc(100%-250px)] h-[70px] bg-sidebar-bg border-b border-primary-container flex justify-between items-center px-4 md:px-6 lg:px-margin-desktop z-40 shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)]"
       >
+        <div class="flex items-center min-w-0 gap-2 lg:hidden">
+          <button
+            type="button"
+            class="erp-mobile-menu-button p-2 text-on-primary-container hover:text-gold-accent transition-colors rounded-full hover:bg-primary-container active:scale-95"
+            data-sidebar-toggle
+            aria-label="開啟主選單"
+            aria-expanded="false"
+            aria-controls="erp-sidebar"
+          >
+            <span class="material-symbols-outlined">menu</span>
+          </button>
+          <span class="font-label-md text-label-md text-on-primary whitespace-nowrap"
+            >智富車庫 ERP</span
+          >
+        </div>
         <div class="ml-auto flex items-center justify-end gap-4">
           <button
             class="text-on-primary-container hover:text-gold-accent transition-colors p-2"
@@ -220,8 +237,8 @@
           >
             <span class="material-symbols-outlined">settings</span>
           </button>
-          <div class="h-8 w-px bg-primary-container"></div>
-          <div class="flex items-center gap-3 cursor-pointer">
+          <div class="hidden lg:block h-8 w-px bg-primary-container"></div>
+          <div class="hidden lg:flex items-center gap-3 cursor-pointer">
             <img
               alt="王大明"
               class="w-10 h-10 rounded-full object-cover border border-primary-container"
