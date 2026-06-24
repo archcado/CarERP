@@ -10,7 +10,7 @@
   const SIDEBAR_MARKUP = `
 <!-- Sidebar Navigation -->
 <aside
-  class="fixed left-0 top-0 h-full w-[280px] bg-sidebar-bg z-40 flex flex-col shadow-lg transition-all duration-300 ease-in-out md:flex hidden"
+  class="fixed left-0 top-0 h-full w-[250px] bg-sidebar-bg z-40 flex flex-col shadow-lg transition-all duration-300 ease-in-out md:flex hidden"
 >
   <!-- Logo -->
   <div class="px-6 py-8">
