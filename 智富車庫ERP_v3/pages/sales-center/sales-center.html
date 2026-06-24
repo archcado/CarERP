@@ -5,12 +5,7 @@
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <title>智富車庫 ERP - 業務中心</title>
-    <title>智富車庫 ERP - 業務中心</title>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <link
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
-      rel="stylesheet"
-    />
     <link
       href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"
       rel="stylesheet"
@@ -236,11 +231,11 @@
             </div>
             <div class="flex flex-wrap items-center gap-3">
               <button
-                id="openAddBusinessModal"
+                id="openCreateSalespersonButton"
                 class="erp-btn-primary is-lg"
                 type="button"
                 aria-haspopup="dialog"
-                aria-controls="addBusinessModal"
+                aria-controls="salespersonModal"
               >
                 <span
                   class="material-symbols-outlined text-[18px]"
@@ -395,7 +390,14 @@
                         >
                           查看客戶
                         </button>
-                        <button class="erp-btn-sm is-secondary">編輯</button>
+                        <button
+                          type="button"
+                          class="erp-btn-sm is-secondary"
+                          data-edit-salesperson
+                          data-salesperson-id="S001"
+                        >
+                          編輯
+                        </button>
                         <button class="erp-btn-sm is-primary">刪除</button>
                       </div>
                     </td>
@@ -441,7 +443,120 @@
                         >
                           查看客戶
                         </button>
-                        <button class="erp-btn-sm is-secondary">編輯</button>
+                        <button
+                          type="button"
+                          class="erp-btn-sm is-secondary"
+                          data-edit-salesperson
+                          data-salesperson-id="S002"
+                        >
+                          編輯
+                        </button>
+                        <button class="erp-btn-sm is-primary">刪除</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <!-- Row 3 -->
+                  <tr
+                    class="hover:bg-surface-container-low/50 transition-colors"
+                  >
+                    <td
+                      class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
+                    >
+                      S003
+                    </td>
+                    <td class="py-4 px-6">
+                      <span class="font-label-md text-label-md text-sidebar-bg"
+                        >林雅婷</span
+                      >
+                    </td>
+                    <td
+                      class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
+                    >
+                      28位
+                    </td>
+                    <td
+                      class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
+                    >
+                      3台
+                    </td>
+                    <td
+                      class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
+                    >
+                      NT$1,800,000
+                    </td>
+                    <td class="py-4 px-6 text-right">
+                      <div class="erp-table-actions">
+                        <button
+                          type="button"
+                          class="erp-btn-sm is-secondary"
+                          onclick="
+                            window.location.href =
+                              'salesperson-customers.html?salespersonId=S003'
+                          "
+                        >
+                          查看客戶
+                        </button>
+                        <button
+                          type="button"
+                          class="erp-btn-sm is-secondary"
+                          data-edit-salesperson
+                          data-salesperson-id="S003"
+                        >
+                          編輯
+                        </button>
+                        <button class="erp-btn-sm is-primary">刪除</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <!-- Row 4 -->
+                  <tr
+                    class="hover:bg-surface-container-low/50 transition-colors"
+                  >
+                    <td
+                      class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
+                    >
+                      S004
+                    </td>
+                    <td class="py-4 px-6">
+                      <span class="font-label-md text-label-md text-sidebar-bg"
+                        >張志豪</span
+                      >
+                    </td>
+                    <td
+                      class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
+                    >
+                      24位
+                    </td>
+                    <td
+                      class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
+                    >
+                      3台
+                    </td>
+                    <td
+                      class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
+                    >
+                      NT$1,520,000
+                    </td>
+                    <td class="py-4 px-6 text-right">
+                      <div class="erp-table-actions">
+                        <button
+                          type="button"
+                          class="erp-btn-sm is-secondary"
+                          onclick="
+                            window.location.href =
+                              'salesperson-customers.html?salespersonId=S004'
+                          "
+                        >
+                          查看客戶
+                        </button>
+                        <button
+                          type="button"
+                          class="erp-btn-sm is-secondary"
+                          data-edit-salesperson
+                          data-salesperson-id="S004"
+                        >
+                          編輯
+                        </button>
                         <button class="erp-btn-sm is-primary">刪除</button>
                       </div>
                     </td>
@@ -454,13 +569,13 @@
       </div>
     </main>
 
-    <!-- 新增業務人員彈窗 -->
+    <!-- 新增／編輯業務人員彈窗 -->
     <div
-      id="addBusinessModal"
+      id="salespersonModal"
       class="hidden fixed inset-0 z-[100] bg-sidebar-bg/40 backdrop-blur-md items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="addBusinessModalTitle"
+      aria-labelledby="salespersonModalTitle"
       aria-hidden="true"
     >
       <div
@@ -471,7 +586,7 @@
           class="flex items-center justify-between px-8 py-6 border-b border-surface-border bg-surface-container-lowest"
         >
           <h2
-            id="addBusinessModalTitle"
+            id="salespersonModalTitle"
             class="font-headline-md text-headline-md text-primary"
           >
             新增業務人員
@@ -479,8 +594,8 @@
           <button
             type="button"
             class="text-on-surface-variant hover:text-primary transition-colors focus:outline-none rounded-full p-1 hover:bg-surface-container-low"
-            data-close-add-business-modal
-            aria-label="關閉新增業務人員彈窗"
+            data-close-salesperson-modal
+            aria-label="關閉業務人員表單"
           >
             <span class="material-symbols-outlined">close</span>
           </button>
@@ -490,7 +605,7 @@
         <div
           class="px-8 py-6 overflow-y-auto custom-scrollbar flex-1 bg-surface-container-lowest"
         >
-          <form class="space-y-5" id="addBusinessForm">
+          <form class="space-y-5" id="salespersonForm">
             <div class="flex flex-col space-y-1.5">
               <label
                 class="font-label-md text-label-md text-on-surface-variant"
@@ -606,79 +721,21 @@
           <button
             class="erp-btn-secondary is-md"
             type="button"
-            data-close-add-business-modal
+            data-close-salesperson-modal
           >
             取消
           </button>
           <button
+            id="salespersonSubmitButton"
             class="erp-btn-primary is-md"
-            form="addBusinessForm"
+            form="salespersonForm"
             type="submit"
           >
-            儲存
+            新增
           </button>
         </div>
       </div>
     </div>
-
-    <script>
-      (() => {
-        const modal = document.getElementById("addBusinessModal");
-        const openButton = document.getElementById("openAddBusinessModal");
-        const closeButtons = modal.querySelectorAll(
-          "[data-close-add-business-modal]",
-        );
-        const form = document.getElementById("addBusinessForm");
-        const firstInput = document.getElementById("businessId");
-
-        function openModal() {
-          modal.classList.remove("hidden");
-          modal.classList.add("flex");
-          modal.setAttribute("aria-hidden", "false");
-          document.body.style.overflow = "hidden";
-          requestAnimationFrame(() => firstInput.focus());
-        }
-
-        function closeModal() {
-          modal.classList.add("hidden");
-          modal.classList.remove("flex");
-          modal.setAttribute("aria-hidden", "true");
-          document.body.style.overflow = "hidden";
-          openButton.focus();
-        }
-
-        openButton.addEventListener("click", openModal);
-
-        closeButtons.forEach((button) => {
-          button.addEventListener("click", closeModal);
-        });
-
-        modal.addEventListener("click", (event) => {
-          if (event.target === modal) {
-            closeModal();
-          }
-        });
-
-        document.addEventListener("keydown", (event) => {
-          if (event.key === "Escape" && !modal.classList.contains("hidden")) {
-            closeModal();
-          }
-        });
-
-        form.addEventListener("submit", (event) => {
-          event.preventDefault();
-
-          if (!form.reportValidity()) {
-            return;
-          }
-
-          const formData = Object.fromEntries(new FormData(form).entries());
-          console.log("新增業務人員表單資料：", formData);
-          alert("表單資料已取得；目前尚未串接後端資料庫。");
-          form.reset();
-          closeModal();
-        });
-      })();
-    </script>
+    <script src="./sales-center.js" defer></script>
   </body>
 </html>

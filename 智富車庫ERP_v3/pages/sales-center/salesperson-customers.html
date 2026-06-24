@@ -211,41 +211,29 @@
       }
 
       .salesperson-customer-table .col-customer {
-        width: 15%;
+        width: 20%;
       }
 
       .salesperson-customer-table .col-phone {
-        width: 12%;
+        width: 20%;
       }
 
       .salesperson-customer-table .col-vehicle {
-        width: 16%;
+        width: 25%;
       }
 
       .salesperson-customer-table .col-stage {
-        width: 10%;
-      }
-
-      .salesperson-customer-table .col-last-contact {
-        width: 11%;
-      }
-
-      .salesperson-customer-table .col-next-follow-up {
-        width: 12%;
-      }
-
-      .salesperson-customer-table .col-order {
-        width: 12%;
+        width: 20%;
       }
 
       .salesperson-customer-table .col-actions {
-        width: 12%;
+        width: 15%;
       }
 
       .salesperson-customer-table .erp-table-actions {
         display: flex;
         align-items: center;
-        justify-content: center;
+        justify-content: flex-end;
         flex-wrap: nowrap;
       }
 
@@ -255,37 +243,24 @@
       }
 
       @media (max-width: 1279px) {
-        .salesperson-customer-table .col-last-contact,
-        .salesperson-customer-table .cell-last-contact {
-          display: none;
-        }
-
         .salesperson-customer-table .col-customer {
-          width: 17%;
+          width: 20%;
         }
 
         .salesperson-customer-table .col-phone {
-          width: 14%;
+          width: 20%;
         }
 
         .salesperson-customer-table .col-vehicle {
-          width: 18%;
+          width: 25%;
         }
 
         .salesperson-customer-table .col-stage {
-          width: 12%;
-        }
-
-        .salesperson-customer-table .col-next-follow-up {
-          width: 14%;
-        }
-
-        .salesperson-customer-table .col-order {
-          width: 13%;
+          width: 20%;
         }
 
         .salesperson-customer-table .col-actions {
-          width: 12%;
+          width: 15%;
         }
       }
 
@@ -307,11 +282,6 @@
 
       .table-toolbar-input {
         min-height: 40px;
-      }
-
-      .overdue-text {
-        color: #ba1a1a;
-        font-weight: 600;
       }
 
       .customer-detail-grid {
@@ -668,22 +638,7 @@
                       銷售階段
                     </th>
                     <th
-                      class="col-last-contact font-label-md text-label-md text-sidebar-bg py-4 px-5 font-semibold tracking-wider"
-                    >
-                      最後聯絡
-                    </th>
-                    <th
-                      class="col-next-follow-up font-label-md text-label-md text-sidebar-bg py-4 px-5 font-semibold tracking-wider"
-                    >
-                      下次追蹤
-                    </th>
-                    <th
-                      class="col-order font-label-md text-label-md text-sidebar-bg py-4 px-5 font-semibold tracking-wider"
-                    >
-                      訂單狀態
-                    </th>
-                    <th
-                      class="col-actions font-label-md text-label-md text-sidebar-bg py-4 px-5 font-semibold tracking-wider text-center"
+                      class="col-actions font-label-md text-label-md text-sidebar-bg py-4 px-5 font-semibold tracking-wider text-right"
                     >
                       操作
                     </th>
@@ -866,14 +821,11 @@
        * │  └─ order-management.html
        * └─ sales-center/
        *    ├─ sales-center.html
-       *    ├─ salesperson-create-modal.html
        *    └─ salesperson-customers.html（本頁）
        */
       const ROUTES = Object.freeze({
         salesCenter: "./sales-center.html",
-        salespersonEditor: "./salesperson-create-modal.html",
         customerManagement: "../customer-management/customer-management.html",
-        orderManagement: "../order-management/order-management.html",
       });
 
       const salespersonDirectory = {
@@ -1166,7 +1118,7 @@
       }
 
       function goToSalespersonEdit() {
-        window.location.href = buildUrl(ROUTES.salespersonEditor, {
+        window.location.href = buildUrl(ROUTES.salesCenter, {
           mode: "edit",
           id: state.salespersonId,
         });
@@ -1176,12 +1128,6 @@
         window.location.href = buildUrl(ROUTES.customerManagement, {
           customerId,
           salespersonId: state.salespersonId,
-        });
-      }
-
-      function goToOrder(orderId) {
-        window.location.href = buildUrl(ROUTES.orderManagement, {
-          orderId,
         });
       }
 
@@ -1219,7 +1165,7 @@
         if (pageRows.length === 0) {
           tableBody.innerHTML = `
             <tr>
-              <td colspan="8" class="py-14 px-6 text-center text-on-surface-variant">
+              <td colspan="5" class="py-14 px-6 text-center text-on-surface-variant">
                 <span class="material-symbols-outlined text-[36px] mb-2">search_off</span>
                 <p class="font-body-md text-body-md">找不到符合條件的客戶資料</p>
               </td>
@@ -1230,22 +1176,6 @@
 
         tableBody.innerHTML = pageRows
           .map((customer) => {
-            const nextFollowUpClass = customer.isOverdue
-              ? "overdue-text"
-              : "text-on-surface";
-            const orderContent = customer.orderId
-              ? `
-                <div class="font-body-sm text-body-sm text-secondary">${customer.orderStatus}</div>
-                <button
-                  type="button"
-                  class="font-label-sm text-label-sm text-secondary hover:underline mt-1"
-                  onclick="goToOrder('${customer.orderId}')"
-                >
-                  ${customer.orderId}
-                </button>
-              `
-              : `<span class="font-body-sm text-body-sm text-on-surface-variant">${customer.orderStatus}</span>`;
-
             return `
               <tr class="hover:bg-surface-container-lowest transition-colors">
                 <td class="py-4 px-5 font-body-md text-body-md text-sidebar-bg font-medium">
@@ -1256,13 +1186,10 @@
                 </td>
                 <td class="py-4 px-5 font-body-sm text-body-sm text-on-surface">${customer.phone}</td>
                 <td class="py-4 px-5 font-body-sm text-body-sm text-on-surface">${customer.preferredVehicle}</td>
-                <td class="py-4 px-5 text-center">
+                <td class="py-4 px-5 text-center whitespace-nowrap">
                   <span class="${getStageBadgeClass(customer.stage)}">${customer.stage}</span>
                 </td>
-                <td class="cell-last-contact py-4 px-5 font-body-sm text-body-sm text-on-surface-variant">${customer.lastContact}</td>
-                <td class="py-4 px-5 font-body-sm text-body-sm ${nextFollowUpClass}">${customer.nextFollowUp}</td>
-                <td class="py-4 px-5">${orderContent}</td>
-                <td class="py-4 px-5 text-center">
+                <td class="py-4 px-5 text-right">
                   <div class="erp-table-actions">
                     <button
                       type="button"
