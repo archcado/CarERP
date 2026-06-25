@@ -1,6 +1,6 @@
 <!-- 客戶管理 -->
 <!doctype html>
-<html class="h-full" lang="zh-TW">
+<html lang="zh-TW">
 
 <head>
   <meta charset="utf-8" />
@@ -214,18 +214,18 @@
       align-items: center;
     }
 
-    .modal-backup.hidden {
+    .hidden {
       display: none;
     }
 
-    .modal-backup.flex {
+    .flex {
       display: flex;
     }
   </style>
   <link href="../../assets/css/components.css" rel="stylesheet" />
 </head>
 
-<body class="antialiased h-screen overflow-hidden flex bg-surface">
+<body class="antialiased min-h-screen flex bg-surface">
   <!-- SideNavBar -->
   <script>
     window.currentPage = "customer";
@@ -233,19 +233,10 @@
   <div data-sidebar></div>
   <script src="../../assets/layouts/sidebar.js"></script>
   <!-- Main Content Canvas -->
-  <div
-    class="erp-app-main flex-1 min-w-0 h-screen min-h-0 flex flex-col overflow-hidden">
+  <div class="flex-1 md:ml-[280px] flex flex-col min-h-screen">
     <!-- TopAppBar Component (Anchored) -->
     <header
-      class="h-[70px] shrink-0 bg-sidebar-bg border-b border-primary-container flex items-center justify-between px-4 md:px-6 lg:px-margin-desktop sticky top-0 z-40 w-full shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)]">
-      <div class="flex items-center min-w-0 gap-2 lg:hidden">
-        <button type="button"
-          class="erp-mobile-menu-button p-2 text-on-primary-container hover:text-gold-accent transition-colors rounded-full hover:bg-primary-container active:scale-95"
-          data-sidebar-toggle aria-label="開啟主選單" aria-expanded="false" aria-controls="erp-sidebar">
-          <span class="material-symbols-outlined">menu</span>
-        </button>
-        <span class="font-label-md text-label-md text-on-primary whitespace-nowrap">智富車庫 ERP</span>
-      </div>
+      class="h-[70px] bg-sidebar-bg border-b border-primary-container flex items-center justify-between px-margin-desktop sticky top-0 z-30 w-full shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)]">
       <div class="ml-auto flex items-center justify-end gap-4">
         <button
           class="p-2 text-on-primary-container hover:text-gold-accent transition-colors rounded-full hover:bg-primary-container relative">
@@ -256,8 +247,8 @@
           class="p-2 text-on-primary-container hover:text-gold-accent transition-colors rounded-full hover:bg-primary-container">
           <span class="material-symbols-outlined">settings</span>
         </button>
-        <div class="hidden lg:block h-8 w-px bg-primary-container"></div>
-        <button class="hidden lg:flex items-center gap-3 hover:bg-primary-container p-1.5 rounded-full pr-4 transition-colors">
+        <div class="h-8 w-px bg-primary-container"></div>
+        <button class="flex items-center gap-3 hover:bg-primary-container p-1.5 rounded-full pr-4 transition-colors">
           <img alt="Profile" class="w-10 h-10 rounded-full object-cover border border-primary-container"
             data-alt="A professional headshot of an Asian male executive in a sharp navy suit, clean corporate background, high key lighting, crisp focus, projecting authority and approachability suitable for an enterprise dashboard profile picture."
             src="../../assets/images/avatar-default.jpg" />
@@ -271,7 +262,7 @@
       </div>
     </header>
     <!-- Page Content -->
-    <main class="erp-content-scroll w-full erp-page-a erp-page-container" data-page-transition>
+    <main class="w-full erp-page-a erp-page-container">
       <!-- Header Section -->
       <div class="erp-main-page-header flex justify-between items-end">
         <div>
@@ -283,7 +274,9 @@
             <span class="material-symbols-outlined text-[18px]">download</span>
             匯出資料
           </button>
-          <button class="erp-btn-primary is-lg" data-modal-open="addCustomerModal">
+          <button class="erp-btn-primary is-lg" data-modal-open="addCustomerModal" onclick="openAddModal()">
+            <!-- 這裡有gemini幫忙      onclick="openAddModal()"-->
+
             <span class="material-symbols-outlined text-[18px]">add</span>
             新增客戶資料
           </button>
@@ -334,6 +327,14 @@
           </button>
         </div>
       </div>
+
+
+
+
+
+
+
+
       <!-- Data Table Card -->
       <div
         class="bg-surface-elevated rounded-xl ambient-shadow border border-surface-border overflow-hidden erp-table-card customer-table">
@@ -365,14 +366,21 @@
                 <th class="py-4 px-6 font-label-md text-label-md text-primary whitespace-nowrap erp-table-status-m">
                   客戶狀態
                 </th>
-                <th class="py-4 px-6 font-label-md text-label-md text-primary text-center whitespace-nowrap erp-table-actions">
+                <th
+                  class="py-4 px-6 font-label-md text-label-md text-primary text-center whitespace-nowrap erp-table-actions">
                   操作
                 </th>
               </tr>
             </thead>
             <tbody class="font-body-sm text-body-sm text-on-surface erp-table-body">
+
+
+
+
+
               <!-- Row 1 -->
-              <tr class="border-b border-surface-border hover:bg-surface-container-low/30 transition-colors">
+              <tr id="row-C001"
+                class="border-b border-surface-border hover:bg-surface-container-low/30 transition-colors">
                 <td class="py-4 px-6 text-on-surface-variant whitespace-nowrap">C001</td>
                 <td class="py-4 px-6 whitespace-nowrap">2023-10-24</td>
                 <td class="py-4 px-6 font-medium">王小明</td>
@@ -381,10 +389,10 @@
                 <!-- <td class="py-4 px-6">S-Class 350d</td> -->
                 <td class="py-4 px-6 text-on-surface-variant">8891汽車網</td>
                 <td class="py-4 px-6">
-                  <span class="erp-badge is-neutral">洽談中</span>
+                  <span class="erp-badge is-neutral">待分配業務</span>
                 </td>
                 <td class="py-4 px-6 pr-8 text-center">
-                  <div class="erp-table-actions">
+                  <!-- <div class="erp-table-actions">
                     <button class="erp-btn-sm is-secondary"
                       onclick="window.location.href='../sales-center/salesperson-customers.html?customerId=C001'">
                       查看
@@ -399,9 +407,35 @@
                       onclick="">
                       刪除
                     </button>
+                  </div> -->
+
+                  <div class="erp-table-actions flex gap-2">
+                    <!-- 1. 查看按鈕：帶入王小明 16 個欄位資料，第 17 個參數傳 'view' 鎖定表單 -->
+                    <button type="button" class="erp-btn-sm is-secondary"
+                      onclick="openCustomerModal('C001', '2023-10-24', '需求已確認', '王小明', 'xiaoming@email.com', '0912-345-678', 'S-Class 350d', '400-450萬', '2023', '曜石黑', '銀行貸款', '需要', '無', '王大明', '8891汽車網', '', 'view')">
+                      查看
+                    </button>
+
+                    <!-- 2. 編輯按鈕：保留您原本的所有 data- 屬性，第 17 個參數傳 'edit' 開放編輯 -->
+                    <button type="button" class="erp-btn-sm is-secondary" data-edit-customer data-id="C001"
+                      data-date="2023-10-24" data-category="" data-name="王小明" data-phone="0912-345-678"
+                      data-car="S-Class 350d" data-budget="400 450" data-year="" data-color="" data-payment=""
+                      data-loan="" data-trade="" data-sales="王大明" data-status="洽談中" data-source="8891汽車網" data-note=""
+                      onclick="openCustomerModal('C001', '2023-10-24', '需求已確認', '王小明', 'xiaoming@email.com', '0912-345-678', 'S-Class 350d', '400-450萬', '2023', '曜石黑', '銀行貸款', '需要', '無', '王大明', '8891汽車網', '', 'edit')">
+                      編輯
+                    </button>
+
+                    <!-- 3. 刪除按鈕：點擊跳出確認視窗，傳入 row-C001 在前端將這一列隱藏 -->
+                    <button type="button" class="erp-btn-sm is-primary" onclick="confirmDeleteRow('row-C001', '王小明')">
+                      刪除
+                    </button>
                   </div>
                 </td>
               </tr>
+
+
+
+
               <!-- Row 2 -->
               <tr class="border-b border-surface-border hover:bg-surface-container-low/30 transition-colors">
                 <td class="py-4 px-6 text-on-surface-variant whitespace-nowrap">C002</td>
@@ -412,7 +446,7 @@
                 <!-- <td class="py-4 px-6">Macan S</td> -->
                 <td class="py-4 px-6 text-on-surface-variant">FB粉絲專頁</td>
                 <td class="py-4 px-6">
-                  <span class="erp-badge is-warning">已預約賞車</span>
+                  <span class="erp-badge is-warning">需求已確認</span>
                 </td>
                 <td class="py-4 px-6 text-center">
                   <div class="erp-table-actions">
@@ -426,8 +460,7 @@
                       data-sales="王大明" data-status="已預約賞車" data-source="FB粉絲專頁" data-note="">
                       編輯
                     </button>
-                    <button class="erp-btn-sm is-primary"
-                      onclick="">
+                    <button class="erp-btn-sm is-primary" onclick="">
                       刪除
                     </button>
                   </div>
@@ -443,7 +476,7 @@
                 <!-- <td class="py-4 px-6">Cayenne Coupe</td> -->
                 <td class="py-4 px-6 text-on-surface-variant">LINE 官方帳號</td>
                 <td class="py-4 px-6">
-                  <span class="erp-badge is-neutral">洽談中</span>
+                  <span class="erp-badge is-neutral">已到店體驗</span>
                 </td>
                 <td class="py-4 px-6 text-center">
                   <div class="erp-table-actions">
@@ -453,12 +486,11 @@
                     </button>
                     <button class="erp-btn-sm is-secondary" data-edit-customer data-id="C003" data-date="2023-10-21"
                       data-category="" data-name="張建國" data-phone="0933-987-654" data-car="Cayenne Coupe"
-                      data-budget="500 萬以上" data-year="" data-color="" data-payment="" data-loan="" data-trade=""
+                      data-budget="500萬以上" data-year="" data-color="" data-payment="" data-loan="" data-trade=""
                       data-sales="李佳玲" data-status="洽談中" data-source="LINE 官方帳號" data-note="">
                       編輯
                     </button>
-                    <button class="erp-btn-sm is-primary"
-                      onclick=""> 
+                    <button class="erp-btn-sm is-primary" onclick="">
                       刪除
                     </button>
                   </div>
@@ -474,7 +506,7 @@
                 <!-- <td class="py-4 px-6">G-Class 500</td> -->
                 <td class="py-4 px-6 text-on-surface-variant">客戶介紹</td>
                 <td class="py-4 px-6">
-                  <span class="erp-badge is-success">已簽約付款</span>
+                  <span class="erp-badge is-success">報價已送出</span>
                 </td>
                 <td class="py-4 px-6 text-center">
                   <div class="erp-table-actions">
@@ -484,12 +516,11 @@
                     </button>
                     <button class="erp-btn-sm is-secondary" data-edit-customer data-id="C004" data-date="2023-10-18"
                       data-category="" data-name="黃先生" data-phone="0955-444-333" data-car="G-Class 500"
-                      data-budget="800 萬以上" data-year="" data-color="" data-payment="" data-loan="" data-trade=""
+                      data-budget="800萬以上" data-year="" data-color="" data-payment="" data-loan="" data-trade=""
                       data-sales="王大明" data-status="已簽約付款" data-source="客戶介紹" data-note="">
                       編輯
                     </button>
-                    <button class="erp-btn-sm is-primary"
-                      onclick="">
+                    <button class="erp-btn-sm is-primary" onclick="">
                       刪除
                     </button>
                   </div>
@@ -505,11 +536,11 @@
                 <!-- <td class="py-4 px-6">GLE 300d</td> -->
                 <td class="py-4 px-6 text-on-surface-variant">WeWanted 購好幫</td>
                 <td class="py-4 px-6">
-                  <span class="erp-badge is-danger  ">已交車完成</span>
+                  <span class="erp-badge is-danger  ">合約已簽署</span>
                 </td>
                 <td class="py-4 px-6 text-center">
                   <div class="erp-table-actions">
-                    
+
                     <button class="erp-btn-sm is-secondary"
                       onclick="window.location.href='../sales-center/salesperson-customers.html?customerId=C005'">
                       查看
@@ -520,8 +551,7 @@
                       data-sales="王大明" data-status="已交車完成" data-source="WeWanted 購好幫" data-note="">
                       編輯
                     </button>
-                    <button class="erp-btn-sm is-primary"
-                      onclick="">
+                    <button class="erp-btn-sm is-primary" onclick="">
                       刪除
                     </button>
                   </div>
@@ -563,13 +593,29 @@
     </main>
   </div>
 
-  <!-- 新增客戶 Modal -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <!-- 新增客戶 Modal
   <div id="addCustomerModal"
     class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-tertiary/60 backdrop-blur-sm overflow-y-auto modal-backup">
     <div
-      class="bg-surface-elevated w-full max-w-2xl rounded-xl shadow-2xl border border-surface-border flex flex-col max-h-[90vh] my-auto">
+      class="bg-surface-elevated w-full max-w-2xl rounded-xl shadow-2xl border border-surface-border flex flex-col max-h-[90vh] my-auto"> -->
 
-      <!-- Modal Header -->
+  <!-- Modal Header
       <div
         class="flex items-start justify-between px-8 py-6 border-b border-surface-border bg-surface-container-low rounded-t-xl">
         <div>
@@ -580,13 +626,13 @@
           class="p-2 text-on-surface-variant hover:text-primary transition-colors rounded-full hover:bg-surface-variant">
           <span class="material-symbols-outlined text-2xl">close</span>
         </button>
-      </div>
+      </div> -->
 
-      <!-- Modal Body -->
+  <!-- Modal Body
       <div class="flex-1 overflow-y-auto px-8 py-8 bg-surface">
         <form class="space-y-5">
 
-          <!-- 基本資料區塊 -->
+          基本資料區塊
           <div>
             <div class="flex items-center gap-2 pb-2 mb-4 border-b border-surface-border">
               <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
@@ -632,7 +678,7 @@
             </div>
           </div>
 
-          <!-- 購車偏好區塊 -->
+          購車偏好區塊
           <div>
             <div class="flex items-center gap-2 pb-2 mb-4 border-b border-surface-border">
               <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
@@ -650,7 +696,7 @@
                 <label class="font-label-md text-label-md text-on-surface-variant block">
                   <span class="text-secondary mr-0.5">#</span>預算區間
                 </label>
-                <input type="text" placeholder="填入價格範圍(例如：100 萬-150 萬)"
+                <input type="text" placeholder="填入價格範圍(例如：100萬-150萬)"
                   class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
               </div>
               <div class="space-y-1.5">
@@ -666,7 +712,7 @@
             </div>
           </div>
 
-          <!-- 財務需求區塊 -->
+          財務需求區塊
           <div>
             <div class="flex items-center gap-2 pb-2 mb-4 border-b border-surface-border">
               <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
@@ -716,7 +762,7 @@
             </div>
           </div>
 
-          <!-- 業務資訊區塊 -->
+          業務資訊區塊
           <div>
             <div class="flex items-center gap-2 pb-2 mb-4 border-b border-surface-border">
               <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
@@ -769,7 +815,7 @@
             </div>
           </div>
 
-          <!-- 備註欄區塊 -->
+          備註欄區塊
           <div>
             <div class="flex items-center gap-2 pb-2 mb-4 border-b border-surface-border">
               <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
@@ -796,104 +842,147 @@
         </div>
       </div>
     </div>
-  </div>
+  </div> -->
 
-  <!-- 編輯客戶 Modal -->
-  <div id="editCustomerModal"
+
+
+
+
+
+
+
+
+
+  <!-- 開始 -->
+
+  <!-- ========================================================================= -->
+  <!-- 1. 新增客戶 Modal 完整結構 (17項參數完全體 - 已經過並排、歸位優化)           -->
+  <!-- ========================================================================= -->
+  <div id="addCustomerModal"
     class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-tertiary/60 backdrop-blur-sm overflow-y-auto modal-backup">
     <div
       class="bg-surface-elevated w-full max-w-2xl rounded-xl shadow-2xl border border-surface-border flex flex-col max-h-[90vh] my-auto">
+
       <!-- Modal Header -->
       <div
         class="flex items-start justify-between px-8 py-6 border-b border-surface-border bg-surface-container-low rounded-t-xl">
         <div>
-          <h2 class="font-headline-md text-headline-md text-on-surface">編輯客戶資料</h2>
-          <p class="font-body-sm text-body-sm text-on-surface-variant mt-1" id="editCustomerSubtitle">—</p>
+          <h2 id="modalTitle" class="font-headline-md text-headline-md text-on-surface">新增客戶資料</h2>
+          <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">請填寫客戶基本資訊與購車偏好</p>
         </div>
-        <button data-modal-close type="button"
+        <button onclick="closeCustomerModal()" type="button"
           class="p-2 text-on-surface-variant hover:text-primary transition-colors rounded-full hover:bg-surface-variant">
           <span class="material-symbols-outlined text-2xl">close</span>
         </button>
       </div>
+
       <!-- Modal Body -->
       <div class="flex-1 overflow-y-auto px-8 py-8 bg-surface">
-        <form id="editCustomerForm" class="space-y-5">
-          <!-- 基本資料 -->
+        <form class="space-y-5">
+
+          <!-- 區塊 1: 基本資料 (Email與聯絡電話已優化在同一橫列並排) -->
           <div>
             <div class="flex items-center gap-2 pb-2 mb-4 border-b border-surface-border">
               <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
               <h3 class="font-label-md text-label-md text-secondary uppercase tracking-wider">基本資料</h3>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- 1. 客戶編號 -->
               <div class="space-y-1.5">
                 <label class="font-label-md text-label-md text-on-surface-variant block">客戶編號</label>
-                <input id="edit-id" type="text" readonly
-                  class="w-full bg-surface-container-low border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface-variant outline-none" />
-              </div>
-              <div class="space-y-1.5">
-                <label class="font-label-md text-label-md text-on-surface-variant block">建立日期</label>
-                <input id="edit-date" type="date"
+                <input id="modalId" type="text" placeholder="系統自動生成或輸入編號"
                   class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
               </div>
+              <!-- 2. 建立日期 -->
               <div class="space-y-1.5">
-                <label class="font-label-md text-label-md text-on-surface-variant block">客戶類別</label>
+                <label class="font-label-md text-label-md text-on-surface-variant block">建立日期</label>
+                <input id="modalDate" type="date"
+                  class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
+              </div>
+              <!-- 3. 客戶狀態 -->
+              <div class="space-y-1.5">
+                <label class="font-label-md text-label-md text-on-surface-variant block">客戶狀態</label>
                 <div class="relative">
-                  <select id="edit-category"
-                    class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all appearance-none">
-                    <option value="">請選擇</option>
-                    <option>潛在客戶</option>
-                    <option>意向客戶</option>
-                    <option>成交客戶</option>
-                    <option>舊客回購</option>
+                  <select id="modalStatus" class="w-full bg-surface-container-lowest border 
+                border-outline-variant rounded px-4 py-2.5 font-body-md 
+                text-body-md text-on-surface focus:border-secondary focus:ring-1 
+                focus:ring-secondary outline-none transition-all appearance-none">
+                    <option value="">請選擇狀態</option>
+                    <option value="待分配業務">待分配業務</option>
+                    <option value="需求已確認">需求已確認</option>
+                    <option value="已到店體驗報價">已到店體驗報價</option>
+                    <option value="已送出合約">已送出合約</option>
+                    <option value="已簽署">已簽署</option>
+                    <option value="交易已完成">交易已完成</option>
                   </select>
                   <span
                     class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
                 </div>
               </div>
+              <!-- 4. 客戶姓名 -->
               <div class="space-y-1.5">
-                <label class="font-label-md text-label-md text-on-surface-variant block"><span
-                    class="text-error mr-0.5">*</span>客戶姓名</label>
-                <input id="edit-name" type="text"
-                  class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
+                <label class="font-label-md text-label-md text-on-surface-variant block">
+                  <span class="text-error mr-0.5">*</span>客戶姓名
+                </label>
+                <input id="modalName" type="text" placeholder="請輸入姓名"
+                  class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
               </div>
+              <!-- 5. 電子信箱 (Email) - 已成功與電話並排 -->
               <div class="space-y-1.5">
-                <label class="font-label-md text-label-md text-on-surface-variant block"><span
-                    class="text-error mr-0.5">*</span>聯絡電話</label>
-                <input id="edit-phone" type="tel"
-                  class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
+                <label class="font-label-md text-label-md text-on-surface-variant block">電子信箱 (Email)</label>
+                <input id="modalEmail" type="email" placeholder="例如：example@email.com"
+                  class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
+              </div>
+              <!-- 6. 聯絡電話 - 已成功與信箱並排 -->
+              <div class="space-y-1.5">
+                <label class="font-label-md text-label-md text-on-surface-variant block">
+                  <span class="text-error mr-0.5">*</span>聯絡電話
+                </label>
+                <input id="modalPhone" type="tel" placeholder="請輸入聯絡電話"
+                  class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
               </div>
             </div>
           </div>
-          <!-- 購車偏好 -->
+
+          <!-- 區塊 2: 購車偏好 -->
           <div>
             <div class="flex items-center gap-2 pb-2 mb-4 border-b border-surface-border">
               <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
               <h3 class="font-label-md text-label-md text-secondary uppercase tracking-wider">購車偏好</h3>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- 7. 偏好車型 -->
               <div class="space-y-1.5">
-                <label class="font-label-md text-label-md text-on-surface-variant block">偏好車型</label>
-                <input id="edit-car" type="text"
-                  class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
+                <label class="font-label-md text-label-md text-on-surface-variant block">
+                  <span class="text-secondary mr-0.5">#</span>偏好車型
+                </label>
+                <input id="modalCarModel" type="text" placeholder="品牌與車款(例如：Lexus NX200)"
+                  class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
               </div>
+              <!-- 8. 預算區間 -->
               <div class="space-y-1.5">
-                <label class="font-label-md text-label-md text-on-surface-variant block">預算區間</label>
-                <input id="edit-budget" type="text"
-                  class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
+                <label class="font-label-md text-label-md text-on-surface-variant block">
+                  <span class="text-secondary mr-0.5">#</span>預算區間
+                </label>
+                <input id="modalBudget" type="text" placeholder="填入價格範圍(例如：100萬-150萬)"
+                  class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
               </div>
+              <!-- 9. 出廠年份區間 -->
               <div class="space-y-1.5">
                 <label class="font-label-md text-label-md text-on-surface-variant block">出廠年份區間</label>
-                <input id="edit-year" type="text"
-                  class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
+                <input id="modalYear" type="text" placeholder="例如：2020-2024"
+                  class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
               </div>
+              <!-- 10. 顏色偏好 -->
               <div class="space-y-1.5">
                 <label class="font-label-md text-label-md text-on-surface-variant block">顏色偏好</label>
-                <input id="edit-color" type="text"
-                  class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
+                <input id="modalColor" type="text" placeholder="例如：白、黑、灰"
+                  class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
               </div>
             </div>
           </div>
-          <!-- 財務需求 -->
+
+          <!-- 區塊 3: 財務需求 -->
           <div>
             <div class="flex items-center gap-2 pb-2 mb-4 border-b border-surface-border">
               <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
@@ -903,198 +992,599 @@
               <div class="space-y-1.5">
                 <label class="font-label-md text-label-md text-on-surface-variant block">付款方式</label>
                 <div class="relative">
-                  <select id="edit-payment"
-                    class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all appearance-none">
+                  <select id="modalPayment" class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 appearance-none">
                     <option value="">請選擇</option>
-                    <option>全額付清</option>
-                    <option>銀行貸款</option>
-                    <option>分期付款</option>
+                    <option value="全額付清">全額付清</option>
+                    <option value="銀行貸款">銀行貸款</option>
+                    <option value="分期付款">分期付款</option>
                   </select>
-                  <span
-                    class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
                 </div>
               </div>
               <div class="space-y-1.5">
                 <label class="font-label-md text-label-md text-on-surface-variant block">是否有貸款協助需求</label>
                 <div class="relative">
-                  <select id="edit-loan"
-                    class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all appearance-none">
+                  <select id="modalLoan" class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 appearance-none">
                     <option value="">請選擇</option>
-                    <option>是</option>
-                    <option>否</option>
+                    <option value="需要">需要</option>
+                    <option value="不需要">不需要</option>
                   </select>
-                  <span
-                    class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
                 </div>
               </div>
               <div class="space-y-1.5">
                 <label class="font-label-md text-label-md text-on-surface-variant block">是否需要舊換新</label>
                 <div class="relative">
-                  <select id="edit-trade"
-                    class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all appearance-none">
+                  <select id="modalTrade" class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 appearance-none">
                     <option value="">請選擇</option>
-                    <option>是</option>
-                    <option>否</option>
+                    <option value="有">有</option>
+                    <option value="無">無</option>
                   </select>
-                  <span
-                    class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
                 </div>
               </div>
             </div>
           </div>
-          <!-- 業務資訊 -->
-          <div>
-            <div class="flex items-center gap-2 pb-2 mb-4 border-b border-surface-border">
-              <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
-              <h3 class="font-label-md text-label-md text-secondary uppercase tracking-wider">業務資訊</h3>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div class="space-y-1.5">
-                <label class="font-label-md text-label-md text-on-surface-variant block">負責業務</label>
-                <div class="relative">
-                  <select id="edit-sales"
-                    class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all appearance-none">
-                    <option value="">請選擇業務</option>
-                    <option>王大明</option>
-                    <option>李佳玲</option>
-                  </select>
-                  <span
-                    class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
-                </div>
-              </div>
-              <div class="space-y-1.5">
-                <label class="font-label-md text-label-md text-on-surface-variant block">狀態</label>
-                <div class="relative">
-                  <select id="edit-status"
-                    class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all appearance-none">
-                    <option value="">請選擇狀態</option>
-                    <option>洽談中</option>
-                    <option>已預約賞車</option>
-                    <option>已簽約付款</option>
-                    <option>已交車完成</option>
-                  </select>
-                  <span
-                    class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
-                </div>
-              </div>
-              <div class="space-y-1.5">
-                <label class="font-label-md text-label-md text-on-surface-variant block">客源管道</label>
-                <div class="relative">
-                  <select id="edit-source"
-                    class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all appearance-none">
-                    <option value="">請選擇來源</option>
-                    <option>8891汽車網</option>
-                    <option>FB粉絲專頁</option>
-                    <option>LINE 官方帳號</option>
-                    <option>客戶介紹</option>
-                    <option>WeWanted 購好幫</option>
-                  </select>
-                  <span
-                    class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
-                </div>
-              </div>
-            </div>
+<!-- 區塊 4: 業務資訊 -->
+        <div>
+          <div class="flex items-center gap-2 pb-2 mb-4 border-b border-surface-border">
+            <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
+            <h3 class="font-label-md text-label-md text-secondary uppercase tracking-wider">業務資訊</h3>
           </div>
-          <!-- 備註欄 -->
-          <div>
-            <div class="flex items-center gap-2 pb-2 mb-4 border-b border-surface-border">
-              <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
-              <h3 class="font-label-md text-label-md text-secondary uppercase tracking-wider">備註欄</h3>
-            </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- 14. 負責業務 -->
             <div class="space-y-1.5">
-              <textarea id="edit-note" rows="4" placeholder="填寫客戶備註、特殊需求或其他說明..."
-                class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-3 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all resize-y"></textarea>
+              <label class="font-label-md text-label-md text-on-surface-variant block">負責業務</label>
+              <div class="relative">
+                <select id="modalSales" class="w-full bg-surface-container-lowest border 
+                border-outline-variant rounded px-4 py-2.5 font-body-md 
+                text-body-md text-on-surface focus:border-secondary focus:ring-1 
+                focus:ring-secondary outline-none transition-all appearance-none">
+                  <option value="">請選擇業務</option>
+                  <option value="王大明">王大明</option>
+                  <option value="陳業務">陳業務</option>
+                  <option value="林業務">林業務</option>
+                </select>
+                <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
+              </div>
+            </div>
+            <!-- 15. 客源管道 -->
+            <div class="space-y-1.5">
+              <label class="font-label-md text-label-md text-on-surface-variant block">客源管道</label>
+              <div class="relative">
+                <select id="modalSource" class="w-full bg-surface-container-lowest border 
+                border-outline-variant rounded px-4 py-2.5 font-body-md 
+                text-body-md text-on-surface focus:border-secondary focus:ring-1 
+                focus:ring-secondary outline-none transition-all appearance-none">
+                  <option value="">請選擇來源</option>
+                  <option value="8891汽車網">8891汽車網</option>
+                  <option value="WeWanted 購車幫">WeWanted 購車幫</option>
+                  <option value="展間來店">展間來店</option>
+                </select>
+                <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
+              </div>
             </div>
           </div>
-        </form>
-      </div>
-      <!-- Modal Footer -->
-      <div
-        class="px-8 py-5 border-t border-surface-border bg-surface flex items-center justify-between gap-4 rounded-b-xl">
-        <p class="font-body-sm text-body-sm text-on-surface-variant">標示「*」為必填欄位</p>
-        <div class="flex gap-4">
-          <button type="button" data-modal-close class="erp-btn-secondary is-lg">取消</button>
-          <button type="button" class="erp-btn-primary is-lg">
-            <span class="material-symbols-outlined text-[18px]">save</span>
-            儲存變更
-          </button>
+        </div>
+
+        <!-- 區塊 5: 備註欄 -->
+        <div>
+          <div class="flex items-center gap-2 pb-2 mb-4 border-b border-surface-border">
+            <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
+            <h3 class="font-label-md text-label-md text-secondary uppercase tracking-wider">備註欄</h3>
+          </div>
+          <div class="space-y-1.5">
+            <!-- 16. 備註欄 -->
+            <textarea id="modalNote" rows="3" placeholder="填寫客戶備註、特殊需求或其他說明..."
+              class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all resize-none"></textarea>
+          </div>
+        </div>
+
+        <!-- 最底部提示與操作按鈕區 -->
+        <div class="flex items-center justify-between pt-4 border-t border-surface-border mt-6">
+          <p class="text-xs text-on-surface-variant/70">標示「*」為必填欄位，「#」為擇一填寫欄位</p>
+          <div class="flex gap-3">
+            <button onclick="closeCustomerModal()" type="button" 
+              class="px-4 py-2 rounded border border-outline-variant font-label-md text-on-surface hover:bg-surface-variant transition-colors">
+              取消
+            </button>
+            <!-- 儲存按鈕綁定 id="saveBtn" 用於查看時一鍵隱藏 -->
+            <button id="saveBtn" type="button" 
+              class="px-4 py-2 rounded bg-secondary text-on-secondary font-label-md hover:bg-secondary/90 transition-colors shadow">
+              儲存客戶
+            </button>
+          </div>
+        </div>
+
+
+<!-- 自己手動刪除開始 -->
+
+      <!-- 區塊 5: 備註欄
+      <div>
+        <div class="flex items-center gap-2 pb-2 mb-4 border-b border-surface-border">
+          <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
+          <h3 class="font-label-md text-label-md text-secondary uppercase tracking-wider">備註欄</h3>
+        </div>
+        <div class="space-y-1.5">
+          16. 備註欄
+          <textarea id="modalNote" rows="3" placeholder="填寫客戶備註、特殊需求或其他說明..."
+            class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all resize-none"></textarea>
         </div>
       </div>
-    </div>
-  </div>
 
-  <script>
-    (function () {
-      const modalOpens = document.querySelectorAll("[data-modal-open]");
-      const modalCloses = document.querySelectorAll("[data-modal-close]");
+      最底部提示與操作按鈕區
+      <div class="flex items-center justify-between pt-4 border-t border-surface-border mt-6">
+        <p class="text-xs text-on-surface-variant/70">標示「*」為必填欄位，「#」為擇一填寫欄位</p>
+        <div class="flex gap-3">
+          <button onclick="closeCustomerModal()" type="button"
+            class="px-4 py-2 rounded border border-outline-variant font-label-md text-on-surface hover:bg-surface-variant transition-colors">
+            取消
+          </button>
+          <button id="saveBtn" type="button"
+            class="px-4 py-2 rounded bg-secondary text-on-secondary font-label-md hover:bg-secondary/90 transition-colors shadow">
+            儲存客戶
+          </button>
+        </div>
+      </div> -->
 
-      modalOpens.forEach((trigger) => {
-        trigger.addEventListener("click", () => {
-          const targetId = trigger.getAttribute("data-modal-open");
-          const modal = document.getElementById(targetId);
+      <!-- 自己手動刪除結束 -->
+
+      <!--  結束 -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      <!-- 編輯客戶 Modal -->
+      <div id="editCustomerModal"
+        class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-tertiary/60 backdrop-blur-sm overflow-y-auto modal-backup">
+        <div
+          class="bg-surface-elevated w-full max-w-2xl rounded-xl shadow-2xl border border-surface-border flex flex-col max-h-[90vh] my-auto">
+          <!-- Modal Header -->
+          <div
+            class="flex items-start justify-between px-8 py-6 border-b border-surface-border bg-surface-container-low rounded-t-xl">
+            <div>
+              <h2 class="font-headline-md text-headline-md text-on-surface">編輯客戶資料</h2>
+              <p class="font-body-sm text-body-sm text-on-surface-variant mt-1" id="editCustomerSubtitle">—</p>
+            </div>
+            <button data-modal-close type="button"
+              class="p-2 text-on-surface-variant hover:text-primary transition-colors rounded-full hover:bg-surface-variant">
+              <span class="material-symbols-outlined text-2xl">close</span>
+            </button>
+          </div>
+          <!-- Modal Body -->
+          <div class="flex-1 overflow-y-auto px-8 py-8 bg-surface">
+            <form id="editCustomerForm" class="space-y-5">
+              <!-- 基本資料 -->
+              <div>
+                <div class="flex items-center gap-2 pb-2 mb-4 border-b border-surface-border">
+                  <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
+                  <h3 class="font-label-md text-label-md text-secondary uppercase tracking-wider">基本資料</h3>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div class="space-y-1.5">
+                    <label class="font-label-md text-label-md text-on-surface-variant block">客戶編號</label>
+                    <input id="edit-id" type="text" readonly
+                      class="w-full bg-surface-container-low border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface-variant outline-none" />
+                  </div>
+                  <div class="space-y-1.5">
+                    <label class="font-label-md text-label-md text-on-surface-variant block">建立日期</label>
+                    <input id="edit-date" type="date"
+                      class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
+                  </div>
+                  <div class="space-y-1.5">
+                    <label class="font-label-md text-label-md text-on-surface-variant block">客戶類別</label>
+                    <div class="relative">
+                      <select id="edit-category"
+                        class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all appearance-none">
+                        <option value="">請選擇</option>
+                        <option>潛在客戶</option>
+                        <option>意向客戶</option>
+                        <option>成交客戶</option>
+                        <option>舊客回購</option>
+                      </select>
+                      <span
+                        class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
+                    </div>
+                  </div>
+                  <div class="space-y-1.5">
+                    <label class="font-label-md text-label-md text-on-surface-variant block"><span
+                        class="text-error mr-0.5">*</span>客戶姓名</label>
+                    <input id="edit-name" type="text"
+                      class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
+                  </div>
+                  <div class="space-y-1.5">
+                    <label class="font-label-md text-label-md text-on-surface-variant block"><span
+                        class="text-error mr-0.5">*</span>聯絡電話</label>
+                    <input id="edit-phone" type="tel"
+                      class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
+                  </div>
+                </div>
+              </div>
+              <!-- 購車偏好 -->
+              <div>
+                <div class="flex items-center gap-2 pb-2 mb-4 border-b border-surface-border">
+                  <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
+                  <h3 class="font-label-md text-label-md text-secondary uppercase tracking-wider">購車偏好</h3>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div class="space-y-1.5">
+                    <label class="font-label-md text-label-md text-on-surface-variant block">偏好車型</label>
+                    <input id="edit-car" type="text"
+                      class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
+                  </div>
+                  <div class="space-y-1.5">
+                    <label class="font-label-md text-label-md text-on-surface-variant block">預算區間</label>
+                    <input id="edit-budget" type="text"
+                      class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
+                  </div>
+                  <div class="space-y-1.5">
+                    <label class="font-label-md text-label-md text-on-surface-variant block">出廠年份區間</label>
+                    <input id="edit-year" type="text"
+                      class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
+                  </div>
+                  <div class="space-y-1.5">
+                    <label class="font-label-md text-label-md text-on-surface-variant block">顏色偏好</label>
+                    <input id="edit-color" type="text"
+                      class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
+                  </div>
+                </div>
+              </div>
+              <!-- 財務需求 -->
+              <div>
+                <div class="flex items-center gap-2 pb-2 mb-4 border-b border-surface-border">
+                  <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
+                  <h3 class="font-label-md text-label-md text-secondary uppercase tracking-wider">財務需求</h3>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div class="space-y-1.5">
+                    <label class="font-label-md text-label-md text-on-surface-variant block">付款方式</label>
+                    <div class="relative">
+                      <select id="edit-payment"
+                        class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all appearance-none">
+                        <option value="">請選擇</option>
+                        <option>全額付清</option>
+                        <option>銀行貸款</option>
+                        <option>分期付款</option>
+                      </select>
+                      <span
+                        class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
+                    </div>
+                  </div>
+                  <div class="space-y-1.5">
+                    <label class="font-label-md text-label-md text-on-surface-variant block">是否有貸款協助需求</label>
+                    <div class="relative">
+                      <select id="edit-loan"
+                        class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all appearance-none">
+                        <option value="">請選擇</option>
+                        <option>是</option>
+                        <option>否</option>
+                      </select>
+                      <span
+                        class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
+                    </div>
+                  </div>
+                  <div class="space-y-1.5">
+                    <label class="font-label-md text-label-md text-on-surface-variant block">是否需要舊換新</label>
+                    <div class="relative">
+                      <select id="edit-trade"
+                        class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all appearance-none">
+                        <option value="">請選擇</option>
+                        <option>是</option>
+                        <option>否</option>
+                      </select>
+                      <span
+                        class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!-- 業務資訊 -->
+              <div>
+                <div class="flex items-center gap-2 pb-2 mb-4 border-b border-surface-border">
+                  <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
+                  <h3 class="font-label-md text-label-md text-secondary uppercase tracking-wider">業務資訊</h3>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div class="space-y-1.5">
+                    <label class="font-label-md text-label-md text-on-surface-variant block">負責業務</label>
+                    <div class="relative">
+                      <select id="edit-sales"
+                        class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all appearance-none">
+                        <option value="">請選擇業務</option>
+                        <option>王大明</option>
+                        <option>李佳玲</option>
+                      </select>
+                      <span
+                        class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
+                    </div>
+                  </div>
+                  <div class="space-y-1.5">
+                    <label class="font-label-md text-label-md text-on-surface-variant block">狀態</label>
+                    <div class="relative">
+                      <select id="edit-status"
+                        class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all appearance-none">
+                        <option value="">請選擇狀態</option>
+                        <option>洽談中</option>
+                        <option>已預約賞車</option>
+                        <option>已簽約付款</option>
+                        <option>已交車完成</option>
+                      </select>
+                      <span
+                        class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
+                    </div>
+                  </div>
+                  <div class="space-y-1.5">
+                    <label class="font-label-md text-label-md text-on-surface-variant block">客源管道</label>
+                    <div class="relative">
+                      <select id="edit-source"
+                        class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all appearance-none">
+                        <option value="">請選擇來源</option>
+                        <option>8891汽車網</option>
+                        <option>FB粉絲專頁</option>
+                        <option>LINE 官方帳號</option>
+                        <option>客戶介紹</option>
+                        <option>WeWanted 購好幫</option>
+                      </select>
+                      <span
+                        class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!-- 備註欄 -->
+              <div>
+                <div class="flex items-center gap-2 pb-2 mb-4 border-b border-surface-border">
+                  <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
+                  <h3 class="font-label-md text-label-md text-secondary uppercase tracking-wider">備註欄</h3>
+                </div>
+                <div class="space-y-1.5">
+                  <textarea id="edit-note" rows="4" placeholder="填寫客戶備註、特殊需求或其他說明..."
+                    class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-3 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all resize-y"></textarea>
+                </div>
+              </div>
+            </form>
+          </div>
+          <!-- Modal Footer -->
+          <div
+            class="px-8 py-5 border-t border-surface-border bg-surface flex items-center justify-between gap-4 rounded-b-xl">
+            <p class="font-body-sm text-body-sm text-on-surface-variant">標示「*」為必填欄位</p>
+            <div class="flex gap-4">
+              <button type="button" data-modal-close class="erp-btn-secondary is-lg">取消</button>
+              <button type="button" class="erp-btn-primary is-lg">
+                <span class="material-symbols-outlined text-[18px]">save</span>
+                儲存變更
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        (function () {
+          const modalOpens = document.querySelectorAll("[data-modal-open]");
+          const modalCloses = document.querySelectorAll("[data-modal-close]");
+
+          modalOpens.forEach((trigger) => {
+            trigger.addEventListener("click", () => {
+              const targetId = trigger.getAttribute("data-modal-open");
+              const modal = document.getElementById(targetId);
+              if (!modal) return;
+              modal.classList.remove("hidden");
+              modal.classList.add("flex");
+              document.body.style.overflow = "hidden";
+            });
+          });
+
+          modalCloses.forEach((closeBtn) => {
+            closeBtn.addEventListener("click", () => {
+              const modal = closeBtn.closest(".modal-backup");
+              if (!modal) return;
+              modal.classList.remove("flex");
+              modal.classList.add("hidden");
+              document.body.style.overflow = "";
+            });
+          });
+
+          // 編輯按鈕：帶入資料並開啟 editCustomerModal
+          document.querySelectorAll("[data-edit-customer]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const d = btn.dataset;
+              const modal = document.getElementById("editCustomerModal");
+              // 更新副標題
+              document.getElementById("editCustomerSubtitle").textContent =
+                d.id + "　" + d.name;
+              // 帶入欄位
+              const setVal = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.value = val || "";
+              };
+              setVal("edit-id", d.id);
+              setVal("edit-date", d.date);
+              setVal("edit-category", d.category);
+              setVal("edit-name", d.name);
+              setVal("edit-phone", d.phone);
+              setVal("edit-car", d.car);
+              setVal("edit-budget", d.budget);
+              setVal("edit-year", d.year);
+              setVal("edit-color", d.color);
+              setVal("edit-payment", d.payment);
+              setVal("edit-loan", d.loan);
+              setVal("edit-trade", d.trade);
+              setVal("edit-sales", d.sales);
+              setVal("edit-status", d.status);
+              setVal("edit-source", d.source);
+              setVal("edit-note", d.note);
+              modal.classList.remove("hidden");
+              modal.classList.add("flex");
+              document.body.style.overflow = "hidden";
+            });
+          });
+
+          document.addEventListener("keydown", (e) => {
+            if (e.key !== "Escape") return;
+            document.querySelectorAll(".modal-backup.flex").forEach((modal) => {
+              modal.classList.remove("flex");
+              modal.classList.add("hidden");
+            });
+            document.body.style.overflow = "";
+          });
+        })();
+      </script>
+
+
+
+
+      <!-- 開始 -->
+
+      <script>
+        /**
+ * 萬用表單控制：16個欄位元件完全無遺漏核對 (加上最後的 mode 參數組成精準的 17 項傳遞開開關)
+ * mode 傳入 'view' 代表查看（全鎖定變灰外貌），'edit' 代表編輯（全解鎖恢復白色）
+ */
+        function openCustomerModal(id, date, status, name, email, phone, carModel, budget, year, color, payment, loan, trade, sales, source, note, mode) {
+          const modal = document.getElementById('addCustomerModal');
           if (!modal) return;
-          modal.classList.remove("hidden");
-          modal.classList.add("flex");
-          document.body.style.overflow = "hidden";
-        });
-      });
 
-      modalCloses.forEach((closeBtn) => {
-        closeBtn.addEventListener("click", () => {
-          const modal = closeBtn.closest(".modal-backup");
+          // A. 顯示 Modal 視窗 (Tailwind 樣式排版切換)
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+
+          // B. 動態變更 Modal 頂部大標題文字
+          const titleEl = document.getElementById('modalTitle');
+          if (titleEl) {
+            titleEl.innerText = (mode === 'view') ? '查看客戶資料' : '編輯客戶資料';
+          }
+
+          // C. 將資料列數據百分之百精準對應塞入 16 個表單內部元件中
+          if (document.getElementById('modalId')) document.getElementById('modalId').value = id || '';
+          if (document.getElementById('modalDate')) document.getElementById('modalDate').value = date || '';
+          if (document.getElementById('modalStatus')) document.getElementById('modalStatus').value = status || '';
+          if (document.getElementById('modalName')) document.getElementById('modalName').value = name || '';
+          if (document.getElementById('modalEmail')) document.getElementById('modalEmail').value = email || '';
+          if (document.getElementById('modalPhone')) document.getElementById('modalPhone').value = phone || '';
+          if (document.getElementById('modalCarModel')) document.getElementById('modalCarModel').value = carModel || '';
+          if (document.getElementById('modalBudget')) document.getElementById('modalBudget').value = budget || '';
+          if (document.getElementById('modalYear')) document.getElementById('modalYear').value = year || '';
+          if (document.getElementById('modalColor')) document.getElementById('modalColor').value = color || '';
+          if (document.getElementById('modalPayment')) document.getElementById('modalPayment').value = payment || '';
+          if (document.getElementById('modalLoan')) document.getElementById('modalLoan').value = loan || '';
+          if (document.getElementById('modalTrade')) document.getElementById('modalTrade').value = trade || '';
+          if (document.getElementById('modalSales')) document.getElementById('modalSales').value = sales || '';
+          if (document.getElementById('modalSource')) document.getElementById('modalSource').value = source || '';
+          if (document.getElementById('modalNote')) document.getElementById('modalNote').value = note || '';
+
+          // D. 判斷模式開關：如果是查看模式就啟動全鎖定灰色效果
+          const isViewMode = (mode === 'view');
+          toggleAllFieldsLock(isViewMode);
+
+          // E. 查看時一鍵隱藏右下角的「儲存客戶」按鈕，編輯時正常展示呈現
+          const saveBtn = document.getElementById('saveBtn');
+          if (saveBtn) {
+            saveBtn.style.display = isViewMode ? 'none' : 'block';
+          }
+        }
+
+        /**
+         * 輔助控制項：一鍵動態切換所有 16 個表單元件的唯讀與背景色視覺外觀提示
+         */
+        function toggleAllFieldsLock(shouldLock) {
+          const fieldIds = [
+            'modalId', 'modalDate', 'modalStatus', 'modalName', 'modalEmail', 'modalPhone',
+            'modalCarModel', 'modalBudget', 'modalYear', 'modalColor',
+            'modalPayment', 'modalLoan', 'modalTrade', 'modalSales', 'modalSource', 'modalNote'
+          ];
+
+          fieldIds.forEach(id => {
+            const element = document.getElementById(id);
+            if (element) {
+              // 下拉式選單(<select>)使用 disabled 禁用，一般輸入框與大備註欄使用 readOnly 唯讀
+              if (element.tagName === 'SELECT') {
+                element.disabled = shouldLock;
+              } else {
+                element.readOnly = shouldLock;
+              }
+              // 唯讀狀態下切換為淺灰色背景 (#f3f4f6)，可輸入自由修改時回復原廠白色 (#ffffff)
+              element.style.backgroundColor = shouldLock ? '#f3f4f6' : '#ffffff';
+            }
+          });
+        }
+
+        /**
+         * 還原控制：當使用者點選主網頁最上方的「+ 新增客戶」按鈕時必須綁定並觸發此重置函式
+         */
+        function openAddModal() {
+          const modal = document.getElementById('addCustomerModal');
           if (!modal) return;
-          modal.classList.remove("flex");
-          modal.classList.add("hidden");
-          document.body.style.overflow = "";
-        });
-      });
 
-      // 編輯按鈕：帶入資料並開啟 editCustomerModal
-      document.querySelectorAll("[data-edit-customer]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const d = btn.dataset;
-          const modal = document.getElementById("editCustomerModal");
-          // 更新副標題
-          document.getElementById("editCustomerSubtitle").textContent =
-            d.id + "　" + d.name;
-          // 帶入欄位
-          const setVal = (id, val) => {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+
+          const titleEl = document.getElementById('modalTitle');
+          if (titleEl) titleEl.innerText = '新增客戶資料';
+
+          // 一鍵重置並徹底清空所有 16 個表單欄位的值
+          const fieldIds = [
+            'modalId', 'modalDate', 'modalStatus', 'modalName', 'modalEmail', 'modalPhone',
+            'modalCarModel', 'modalBudget', 'modalYear', 'modalColor',
+            'modalPayment', 'modalLoan', 'modalTrade', 'modalSales', 'modalSource', 'modalNote'
+          ];
+          fieldIds.forEach(id => {
             const el = document.getElementById(id);
-            if (el) el.value = val || "";
-          };
-          setVal("edit-id", d.id);
-          setVal("edit-date", d.date);
-          setVal("edit-category", d.category);
-          setVal("edit-name", d.name);
-          setVal("edit-phone", d.phone);
-          setVal("edit-car", d.car);
-          setVal("edit-budget", d.budget);
-          setVal("edit-year", d.year);
-          setVal("edit-color", d.color);
-          setVal("edit-payment", d.payment);
-          setVal("edit-loan", d.loan);
-          setVal("edit-trade", d.trade);
-          setVal("edit-sales", d.sales);
-          setVal("edit-status", d.status);
-          setVal("edit-source", d.source);
-          setVal("edit-note", d.note);
-          modal.classList.remove("hidden");
-          modal.classList.add("flex");
-          document.body.style.overflow = "hidden";
-        });
-      });
+            if (el) el.value = '';
+          });
 
-      document.addEventListener("keydown", (e) => {
-        if (e.key !== "Escape") return;
-        document.querySelectorAll(".modal-backup.flex").forEach((modal) => {
-          modal.classList.remove("flex");
-          modal.classList.add("hidden");
-        });
-        document.body.style.overflow = "";
-      });
-    })();
-  </script>
-  <script src="../../assets/js/page-transition.js"></script>
+          // 恢復解除所有鎖定，回復為可自由輸入與可點選狀態
+          toggleAllFieldsLock(false);
+
+          // 重新恢復顯示右下角的「儲存客戶」操作按鈕
+          const saveBtn = document.getElementById('saveBtn');
+          if (saveBtn) saveBtn.style.display = 'block';
+        }
+
+        /**
+         * 通用關閉表單視窗功能 (切換為隱藏狀態 hidden)
+         */
+        function closeCustomerModal() {
+          const modal = document.getElementById('addCustomerModal');
+          if (modal) {
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+          }
+        }
+
+        /**
+         * 需求 3：前端刪除功能 (已修正範本字串缺少反引號錯誤，確認後讓該列隱藏，完全不傷及後台與資料庫關聯)
+         */
+        function confirmDeleteRow(rowId, customerName) {
+          const isConfirmed = confirm(`是否確定要刪除客戶「${customerName}」的資料？\n(確認後此筆資料將從本頁面移除)`);
+          if (isConfirmed) {
+            const targetRow = document.getElementById(rowId);
+            if (targetRow) {
+              targetRow.style.display = 'none';
+            }
+          }
+        }
+      </script>
+
+      <!-- 結束 -->
+
+
 </body>
 
 </html>
