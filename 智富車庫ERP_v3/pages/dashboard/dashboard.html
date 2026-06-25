@@ -309,7 +309,7 @@
                 <div
                   class="mt-4 font-headline-lg text-headline-lg text-gold-accent"
                 >
-                  18 <span class="font-label-sm text-outline-variant">位</span>
+                  18 <span class="font-label-sm text-outline-variant">人</span>
                 </div>
               </div>
 
@@ -537,21 +537,24 @@
               {
                 title: "本月收車總額",
                 description: "本月完成收購程序之車輛收購金額總和",
-                value: "NT$ 8,950,000",
+                value: 8950000,
+                format: "wan",
                 icon: "car_tag",
                 tone: "error",
               },
               {
                 title: "本月成交金額",
                 description: "本月已完成成交訂單之車輛銷售金額總和",
-                value: "NT$ 12,480,000",
+                value: 12480000,
+                format: "wan",
                 icon: "payments",
                 tone: "gold",
               },
               {
                 title: "本月銷售毛利",
                 description: "本月成交金額扣除對應成交車輛的收車成本",
-                value: "NT$ 3,530,000",
+                value: 3530000,
+                format: "wan",
                 icon: "monitoring",
                 tone: "success",
               },
@@ -568,21 +571,24 @@
               {
                 title: "本月收款金額",
                 description: "本月已完成入帳之訂金、尾款與其他收款總和",
-                value: "NT$ 11,980,000",
+                value: 11980000,
+                format: "wan",
                 icon: "price_check",
                 tone: "success",
               },
               {
                 title: "本月支出金額",
                 description: "本月已完成支付之收車、整備與營運支出總和",
-                value: "NT$ 9,200,000",
+                value: 9200000,
+                format: "wan",
                 icon: "payments",
                 tone: "error",
               },
               {
                 title: "待收款金額",
                 description: "已成立交易但尚未完成收款之應收款項總和",
-                value: "NT$ 500,000",
+                value: 500000,
+                format: "wan",
                 icon: "pending_actions",
                 tone: "gold",
               },
@@ -599,7 +605,8 @@
               {
                 title: "本月成交訂單",
                 description: "本月由本人負責並已確認成交的有效訂單",
-                value: "8",
+                value: 8,
+                format: "quantity",
                 unit: "筆",
                 icon: "task_alt",
                 tone: "success",
@@ -607,7 +614,8 @@
               {
                 title: "處理中訂單",
                 description: "目前仍在報價、簽約或付款流程中的訂單",
-                value: "12",
+                value: 12,
+                format: "quantity",
                 unit: "筆",
                 icon: "pending_actions",
                 tone: "gold",
@@ -615,7 +623,8 @@
               {
                 title: "待交車訂單",
                 description: "已完成簽約並等待辦理交車程序的訂單",
-                value: "5",
+                value: 5,
+                format: "quantity",
                 unit: "筆",
                 icon: "car_rental",
                 tone: "default",
@@ -643,6 +652,42 @@
           },
         };
 
+        function formatCurrency(amount) {
+          const value = Number(amount);
+
+          if (!Number.isFinite(value)) {
+            return "—";
+          }
+
+          return `NT$ ${value.toLocaleString("zh-TW", {
+            maximumFractionDigits: 0,
+          })}`;
+        }
+
+        function formatCurrencyInWan(amount) {
+          const value = Number(amount);
+
+          if (!Number.isFinite(value)) {
+            return "—";
+          }
+
+          const wanValue = value / 10000;
+          return `NT$ ${wanValue.toLocaleString("zh-TW", {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 1,
+          })} 萬`;
+        }
+
+        function formatQuantity(value, unit) {
+          const number = Number(value);
+
+          if (!Number.isFinite(number)) {
+            return "—";
+          }
+
+          return `${number.toLocaleString("zh-TW")} ${unit}`;
+        }
+
         function getCurrentUser() {
           const rawUser =
             sessionStorage.getItem(USER_STORAGE_KEY) ||
@@ -663,9 +708,14 @@
 
         function createMetricCard(card) {
           const tone = toneClasses[card.tone] || toneClasses.default;
-          const unit = card.unit
-            ? `<span class="font-label-sm text-outline-variant">${card.unit}</span>`
-            : "";
+          const displayValue =
+            card.format === "wan"
+              ? formatCurrencyInWan(card.value)
+              : card.format === "currency"
+                ? formatCurrency(card.value)
+                : card.format === "quantity"
+                  ? formatQuantity(card.value, card.unit || "")
+                  : card.value;
 
           return `
             <div
@@ -689,7 +739,7 @@
               <div
                 class="mt-4 font-headline-md text-headline-md font-semibold ${tone.value}"
               >
-                ${card.value} ${unit}
+                ${displayValue}
               </div>
             </div>
           `;
