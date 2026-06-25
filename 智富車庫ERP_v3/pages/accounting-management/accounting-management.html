@@ -1,5 +1,5 @@
 ﻿<!doctype html>
-<html lang="zh-TW">
+<html class="h-full" lang="zh-TW">
   <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
@@ -318,14 +318,14 @@
     </style>
     <link href="../../assets/css/components.css" rel="stylesheet" />
   </head>
-  <body class="antialiased min-h-screen flex bg-surface">
+  <body class="antialiased h-screen overflow-hidden flex bg-surface">
     <script>
       window.currentPage = "accounting";
     </script>
     <div data-sidebar></div>
     <script src="../../assets/layouts/sidebar.js"></script>
 
-    <div class="erp-app-main flex-1 ml-0 lg:ml-[250px] w-full lg:w-[calc(100%-250px)] min-w-0 flex flex-col h-screen min-h-0">
+    <div class="erp-app-main flex-1 min-w-0 flex flex-col h-screen min-h-0 overflow-hidden">
       <div
         data-sales-center-topbar="fixed"
         data-topbar-module="accounting"
@@ -335,9 +335,9 @@
       
       <script src="../../assets/layouts/sales-center-topbar.js"></script>
 
-      <div class="accounting-scroll-shell">
+      <div class="erp-content-scroll">
         <main
-          class="erp-page-c erp-page-container is-header-offset"
+          class="erp-page-c erp-page-container"
           data-page-transition
         >
           <div

@@ -1,6 +1,6 @@
 <!-- 這一頁業務中心沒有，是由客戶管理跳轉出的頁面，可考慮刪除 -->
 <!doctype html>
-<html class="light" lang="zh-TW">
+<html class="light h-full" lang="zh-TW">
   <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
@@ -349,7 +349,7 @@
     </style>
   </head>
 
-  <body class="bg-surface-bright min-h-screen text-on-surface flex">
+  <body class="bg-surface-bright h-screen overflow-hidden text-on-surface flex">
     <!-- 共用側邊欄 -->
     <script>
       window.currentPage = "sales";
@@ -359,13 +359,13 @@
 
     <!-- 主內容 -->
     <div
-      class="salesperson-page-shell erp-app-main flex flex-col min-h-screen ml-0 lg:ml-[250px] w-full lg:w-[calc(100%-250px)] min-w-0"
+      class="salesperson-page-shell erp-app-main flex flex-col h-screen min-h-0 min-w-0 overflow-hidden"
     >
       <div data-sales-center-topbar></div>
       <script src="../../assets/layouts/sales-center-topbar.js"></script>
 
       <main
-        class="salesperson-page-main flex-1 bg-surface-bright p-4 md:p-8 xl:p-margin-desktop"
+        class="salesperson-page-main erp-content-scroll bg-surface-bright p-4 md:p-8 xl:p-margin-desktop"
         data-page-transition
       >
         <div

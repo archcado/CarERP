@@ -58,7 +58,7 @@
   const mode = mount.getAttribute("data-sales-center-topbar");
   const headerClass =
     mode === "fixed"
-      ? "fixed top-0 left-0 lg:left-[250px] bg-sidebar-bg border-b border-primary-container z-40 w-full lg:w-[calc(100%-250px)] shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)]"
+      ? "bg-sidebar-bg border-b border-primary-container w-full shrink-0 z-40 shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)]"
       : "bg-sidebar-bg border-b border-primary-container w-full shrink-0 z-40 shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)]";
 
   const activeClass =

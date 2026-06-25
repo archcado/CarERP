@@ -1,7 +1,7 @@
 <!-- 文件管理 -->
 <!doctype html>
 
-<html class="light" lang="zh-TW">
+<html class="light h-full" lang="zh-TW">
 
 <head>
   <meta charset="utf-8" />
@@ -210,7 +210,7 @@
   <div data-sidebar></div>
   <script src="../../assets/layouts/sidebar.js"></script>
   <!-- Main Content Area -->
-  <main class="erp-app-main ml-0 lg:ml-[250px] w-full lg:w-[calc(100%-250px)] min-w-0 flex-1 flex flex-col overflow-hidden bg-background">
+  <main class="erp-app-main min-w-0 flex-1 h-screen min-h-0 flex flex-col overflow-hidden bg-background">
     <!-- Page Header -->
     <header
       class="h-[70px] shrink-0 bg-sidebar-bg border-b border-primary-container flex items-center justify-between px-4 md:px-6 lg:px-margin-desktop sticky top-0 z-40 w-full shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)]">
@@ -247,7 +247,7 @@
       </div>
     </header>
     <!-- Page Content Canvas -->
-    <div class="flex-1 overflow-y-auto scroll-pt-[86px]">
+    <div class="erp-content-scroll scroll-pt-[86px]">
     <div class="w-full erp-page-a erp-page-container" data-page-transition>
       <!-- Page Header & CTA -->
       <div class="erp-main-page-header flex justify-between items-end">

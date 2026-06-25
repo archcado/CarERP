@@ -1,6 +1,6 @@
 <!-- 業務中心 -->
 <!doctype html>
-<html lang="zh-TW">
+<html class="h-full" lang="zh-TW">
   <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
@@ -212,14 +212,14 @@
     <script src="../../assets/layouts/sidebar.js"></script>
     <!-- Main Content Area -->
     <main
-      class="erp-app-main ml-0 lg:ml-[250px] w-full lg:w-[calc(100%-250px)] min-w-0 flex-1 flex flex-col h-screen overflow-hidden bg-surface relative"
+      class="erp-app-main min-w-0 flex-1 h-screen min-h-0 flex flex-col overflow-hidden bg-surface relative"
     >
       <div data-sales-center-topbar="fixed"></div>
       <script src="../../assets/layouts/sales-center-topbar.js"></script>
       <!-- Scrollable Content Canvas -->
-      <div class="flex-1 overflow-y-auto">
+      <div class="erp-content-scroll">
         <div
-          class="erp-page-container is-header-offset flex flex-col gap-8 erp-page-b"
+          class="erp-page-container flex flex-col gap-8 erp-page-b"
           data-page-transition
         >
           <!-- Page Header -->

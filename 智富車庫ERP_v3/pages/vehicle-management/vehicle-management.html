@@ -1,6 +1,6 @@
 <!-- 車?管? -->
 <!doctype html>
-<html class="light" lang="en" style="">
+<html class="light h-full" lang="en" style="">
   <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
@@ -206,7 +206,7 @@
     <link href="../../assets/css/components.css" rel="stylesheet" />
   </head>
   <body
-    class="bg-background text-on-surface antialiased overflow-x-hidden min-h-screen flex"
+    class="bg-background text-on-surface antialiased overflow-hidden h-screen flex"
   >
     <!-- Sidebar Component (Anchored) -->
     <script>
@@ -216,11 +216,11 @@
     <script src="../../assets/layouts/sidebar.js"></script>
     <!-- Main Content Canvas -->
     <div
-      class="erp-app-main flex-1 ml-0 lg:ml-[250px] w-full lg:w-[calc(100%-250px)] min-w-0 min-h-screen flex flex-col relative"
+      class="erp-app-main flex-1 min-w-0 h-screen min-h-0 flex flex-col overflow-hidden relative"
     >
       <!-- TopAppBar Component (Anchored) -->
       <header
-        class="h-[70px] bg-sidebar-bg border-b border-primary-container flex items-center justify-between px-4 md:px-6 lg:px-margin-desktop sticky top-0 z-40 w-full shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)]"
+        class="h-[70px] shrink-0 bg-sidebar-bg border-b border-primary-container flex items-center justify-between px-4 md:px-6 lg:px-margin-desktop sticky top-0 z-40 w-full shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)]"
       >
         <div class="flex items-center min-w-0 gap-2 lg:hidden">
           <button
@@ -271,7 +271,7 @@
         </div>
       </header>
       <!-- Page Content -->
-      <main class="flex-1 w-full erp-page-a erp-page-container" data-page-transition>
+      <main class="erp-content-scroll w-full erp-page-a erp-page-container" data-page-transition>
         <div class="erp-main-page-header">
           <h3 class="erp-main-page-title">車輛管理</h3>
           <p class="erp-main-page-desc">管理與維護車輛庫存資料</p>

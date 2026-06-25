@@ -1,7 +1,7 @@
 ﻿<!-- 車籍資料 -->
 <!doctype html>
 
-<html lang="zh-TW">
+<html class="h-full" lang="zh-TW">
 
 <head>
   <meta charset="utf-8" />
@@ -218,7 +218,7 @@
   <link href="../../assets/css/components.css" rel="stylesheet" />
 </head>
 
-<body class="flex bg-surface text-on-surface antialiased min-h-screen">
+<body class="flex bg-surface text-on-surface antialiased h-screen overflow-hidden">
   <!-- Sidebar Navigation -->
   <!-- Sidebar Navigation -->
   <script>
@@ -228,10 +228,10 @@
   <script src="../../assets/layouts/sidebar.js"></script>
   <!-- Main Content Area -->
   <main
-    class="erp-app-main flex-1 ml-0 lg:ml-[250px] w-full lg:w-[calc(100%-250px)] min-w-0 min-h-screen flex flex-col relative">
+    class="erp-app-main flex-1 min-w-0 h-screen min-h-0 flex flex-col overflow-hidden relative">
     <!-- Top App Bar -->
     <header
-      class="fixed top-0 right-0 w-full lg:w-[calc(100%-250px)] h-[70px] bg-sidebar-bg border-b border-primary-container flex items-center justify-between px-4 md:px-6 lg:px-margin-desktop z-40 shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)]">
+      class="h-[70px] shrink-0 bg-sidebar-bg border-b border-primary-container flex items-center justify-between px-4 md:px-6 lg:px-margin-desktop z-40 shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)]">
       <div class="flex items-center min-w-0 gap-2 lg:hidden">
         <button
           type="button"
@@ -281,7 +281,7 @@
       </div>
     </header>
     <!-- Page Canvas -->
-    <div class="flex-1 overflow-x-hidden overflow-y-auto erp-page-a erp-page-container is-header-offset" data-page-transition>
+    <div class="erp-content-scroll erp-page-a erp-page-container" data-page-transition>
       <div class="erp-main-page-header flex flex-wrap items-center justify-between">
         <div>
           <h3 class="erp-main-page-title">車籍資料</h3>

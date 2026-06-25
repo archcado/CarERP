@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html class="h-full" lang="zh-Hant">
   <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
@@ -200,7 +200,7 @@
     </style>
   </head>
   <body
-    class="bg-background text-on-background font-body-md antialiased min-h-screen flex overflow-hidden"
+    class="bg-background text-on-background font-body-md antialiased h-screen flex overflow-hidden"
   >
     <!-- SideNavBar -->
     <script>
@@ -209,10 +209,10 @@
     <div data-sidebar></div>
     <script src="../../assets/layouts/sidebar.js"></script>
     <!-- Main Content Area -->
-    <main class="flex-1 flex flex-col min-w-0 md:pl-[250px] relative">
+    <main class="erp-app-main flex-1 h-screen min-h-0 flex flex-col min-w-0 overflow-hidden relative">
       <!-- TopNavBar -->
       <header
-        class="flex justify-between items-center h-[70px] px-margin-desktop sticky top-0 z-20 bg-sidebar-bg border-b border-primary-container shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)] w-full"
+        class="flex justify-between items-center h-[70px] px-4 md:px-6 lg:px-margin-desktop sticky top-0 z-20 bg-sidebar-bg border-b border-primary-container shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)] w-full"
       >
         <div class="flex items-center gap-4">
           <h2 class="text-[28px] font-bold text-on-primary">訂單管理</h2>
@@ -266,7 +266,7 @@
       </header>
       <!-- Page Content Canvas (Blurred out for modal context) -->
       <div
-        class="flex-1 p-margin-desktop overflow-y-auto filter blur-sm pointer-events-none select-none opacity-50 transition-all duration-300"
+        class="erp-content-scroll p-margin-desktop filter blur-sm pointer-events-none select-none opacity-50 transition-all duration-300"
       >
         <div class="max-w-container-max mx-auto">
           <div class="flex justify-between items-end mb-8">

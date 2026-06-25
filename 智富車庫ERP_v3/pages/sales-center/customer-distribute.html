@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-TW">
+<html class="h-full" lang="zh-TW">
   <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
@@ -202,12 +202,12 @@
     <script src="../../assets/layouts/sidebar.js"></script>
     <!-- Main Content Canvas -->
     <main
-      class="erp-app-main ml-0 lg:ml-[250px] w-full lg:w-[calc(100%-250px)] min-w-0 flex-1 flex flex-col h-full bg-surface"
+      class="erp-app-main min-w-0 flex-1 h-screen min-h-0 flex flex-col overflow-hidden bg-surface"
     >
       <div data-sales-center-topbar></div>
       <script src="../../assets/layouts/sales-center-topbar.js"></script>
       <!-- Scrollable Content Area -->
-      <div class="flex-1 overflow-auto">
+      <div class="erp-content-scroll">
         <div class="erp-page-container flex flex-col gap-8" data-page-transition>
           <!-- Page Header -->
           <div class="erp-main-page-header">
