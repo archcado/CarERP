@@ -1,5 +1,5 @@
 ﻿<!doctype html>
-<html lang="zh-TW">
+<html class="h-full" lang="zh-TW">
 
 <head>
   <meta charset="utf-8" />
@@ -301,19 +301,19 @@
   <link href="../../assets/css/components.css" rel="stylesheet" />
 </head>
 
-<body class="antialiased min-h-screen flex bg-surface">
+<body class="antialiased h-screen overflow-hidden flex bg-surface">
   <script>
     window.currentPage = "accounting";
   </script>
   <div data-sidebar></div>
   <script src="../../assets/layouts/sidebar.js"></script>
 
-  <div class="flex-1 md:ml-[280px] flex flex-col h-screen min-h-0">
+  <div class="erp-app-main flex-1 min-w-0 flex flex-col h-screen min-h-0 overflow-hidden">
     <div data-sales-center-topbar="fixed" data-topbar-module="accounting" data-topbar-role="財務主管"></div>
     <script src="../../assets/layouts/sales-center-topbar.js"></script>
 
-    <div class="accounting-scroll-shell">
-      <main class="erp-page-c erp-page-container is-header-offset">
+    <div class="erp-content-scroll">
+      <main class="erp-page-c erp-page-container" data-page-transition>
         <div class="erp-main-page-header flex flex-col xl:flex-row xl:items-end justify-between gap-6">
           <div>
             <h1 class="erp-main-page-title">採購帳務</h1>
@@ -382,6 +382,9 @@
               <p class="font-body-sm text-body-sm text-on-surface-variant">
                 檢視車輛採購價格、成本與採購日期
               </p>
+              <p class="font-body-sm text-body-sm text-on-surface-variant">
+                金額單位：NT$
+              </p>
             </div>
             <button class="erp-btn-secondary is-md" type="button">
               <span class="material-symbols-outlined text-[18px]">download</span>
@@ -417,7 +420,7 @@
                   <td class="py-3 px-4">2016</td>
                   <td class="py-3 px-4 text-on-surface-variant">3.0L</td>
                   <td class="py-3 px-4">白色</td> -->
-                  <td class="py-3 px-4">1.000,000</td>
+                  <td class="py-3 px-4">1,000,000</td>
                   <td class="py-3 px-4">300,000</td>
                   <td class="py-3 px-4 whitespace-nowrap">2024/06/01</td>
                   <td class="py-3 px-4 text-right">
@@ -622,6 +625,7 @@
       });
     })();
   </script>
+  <script src="../../assets/js/page-transition.js"></script>
 </body>
 
 </html>

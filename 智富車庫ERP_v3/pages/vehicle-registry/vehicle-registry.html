@@ -1,7 +1,7 @@
 <!-- 車籍資料 -->
 <!doctype html>
 
-<html lang="zh-TW">
+<html class="h-full" lang="zh-TW">
 
 <head>
   <meta charset="utf-8" />
@@ -220,8 +220,8 @@
   <link href="../../assets/css/components.css" rel="stylesheet" />
 </head>
 
-<body class="flex bg-surface text-on-surface antialiased min-h-screen">
-
+<body class="flex bg-surface text-on-surface antialiased h-screen overflow-hidden">
+  <!-- Sidebar Navigation -->
   <!-- Sidebar Navigation -->
   <script>
     window.currentPage = "registry";
@@ -230,11 +230,23 @@
   <script src="../../assets/layouts/sidebar.js"></script>
   
   <!-- Main Content Area -->
-  <main class="flex-1 md:ml-[280px] min-h-screen flex flex-col relative">
-    
+  <main
+    class="erp-app-main flex-1 min-w-0 h-screen min-h-0 flex flex-col overflow-hidden relative">
     <!-- Top App Bar -->
     <header
-      class="fixed top-0 right-0 w-full md:w-[calc(100%-280px)] h-[70px] bg-sidebar-bg border-b border-primary-container flex items-center justify-between px-margin-desktop z-30 shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)]">
+      class="h-[70px] shrink-0 bg-sidebar-bg border-b border-primary-container flex items-center justify-between px-4 md:px-6 lg:px-margin-desktop z-40 shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)]">
+      <div class="flex items-center min-w-0 gap-2 lg:hidden">
+        <button
+          type="button"
+          class="erp-mobile-menu-button p-2 text-on-primary-container hover:text-gold-accent transition-colors rounded-full hover:bg-primary-container active:scale-95"
+          data-sidebar-toggle
+          aria-label="開啟主選單"
+          aria-expanded="false"
+          aria-controls="erp-sidebar">
+          <span class="material-symbols-outlined">menu</span>
+        </button>
+        <span class="font-label-md text-label-md text-on-primary whitespace-nowrap">智富車庫 ERP</span>
+      </div>
       <div class="ml-auto flex items-center justify-end gap-4">
         
         <!-- no page title -->
@@ -244,10 +256,9 @@
         <button class="text-on-primary-container hover:text-gold-accent transition-colors">
           <span class="material-symbols-outlined">settings</span>
         </button>
-        <div class="h-8 w-px bg-primary-container"></div>
-        
+        <div class="hidden lg:block h-8 w-px bg-primary-container"></div>
         <!-- User Profile Dropdown -->
-        <div class="relative">
+        <div class="relative hidden lg:block">
           <button class="flex items-center gap-3 text-on-primary-container hover:text-gold-accent transition-colors"
             id="userMenuBtn">
             <img alt="使用者頭像" class="w-10 h-10 rounded-full object-cover border border-primary-container"
@@ -275,7 +286,7 @@
     </header>
 
     <!-- Page Canvas -->
-    <div class="flex-1 overflow-x-hidden overflow-y-auto erp-page-a erp-page-container is-header-offset">
+    <div class="erp-content-scroll erp-page-a erp-page-container" data-page-transition>
       <div class="erp-main-page-header flex flex-wrap items-center justify-between">
         <div>
           <h3 class="erp-main-page-title">車籍資料</h3>
@@ -335,8 +346,57 @@
                 <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant text-center">操作</th>
               </tr>
             </thead>
-            <tbody class="font-body-sm text-body-sm text-on-surface erp-table-body" id="vehicleTableBody">
-
+            <tbody class="font-body-sm text-body-sm text-on-surface erp-table-body">
+              <tr class="border-b border-surface-border hover:bg-surface-container-lowest transition-colors">
+                <td class="px-4 py-3 erp-col-number">VH-001</td>
+                <td class="px-4 py-3 erp-col-year text-center">2024</td>
+                <td class="px-4 py-3 font-medium erp-col-plate">ABC-1234</td>
+                <td class="px-4 py-3 erp-col-brand">Toyota</td>
+                <td class="px-4 py-3 erp-col-model">Corolla Cross</td>
+                <!-- <td class="px-4 py-3 erp-col-type">汽油</td>
+                  <td class="px-4 py-3 erp-col-color">白色</td> -->
+                <td class="px-4 py-3 erp-col-mileage">8,000</td>
+                <!-- <td class="px-4 py-3 erp-col-status text-center">可認證</td> -->
+                <td class="px-4 py-3 font-medium erp-col-amount-lg">
+                  NT$ 798,000
+                </td>
+                <td class="px-4 py-3 erp-col-status">
+                  <span class="erp-badge is-success"> 販售中 </span>
+                </td>
+                <td class="px-4 py-3 text-right erp-col-action">
+                  <div class="erp-table-actions">
+                    <button class="erp-btn-sm is-secondary">查看</button>
+                    <button class="erp-btn-sm is-secondary" onclick="openModal()">
+                      編輯
+                    </button>
+                    <button class="erp-btn-sm is-primary">刪除</button>
+                  </div>
+                </td>
+              </tr>
+              <tr class="border-b border-surface-border hover:bg-surface-container-lowest transition-colors">
+                <td class="px-4 py-3 erp-col-number">VH-002</td>
+                <td class="px-4 py-3 erp-col-year text-center">2022</td>
+                <td class="px-4 py-3 font-medium erp-col-plate">XYZ-9876</td>
+                <td class="px-4 py-3 erp-col-brand">Mercedes-Benz</td>
+                <td class="px-4 py-3 erp-col-model">GLC 300</td>
+                <!-- <td class="px-4 py-3 erp-col-type">油電</td>
+                  <td class="px-4 py-3 erp-col-color">黑色</td> -->
+                <td class="px-4 py-3 erp-col-mileage">24,500</td>
+                <!-- <td class="px-4 py-3 erp-col-status text-center">CPO認證</td> -->
+                <td class="px-4 py-3 font-medium erp-col-amount-lg">
+                  NT$ 2,150,000
+                </td>
+                <td class="px-4 py-3 erp-col-status">
+                  <span class="erp-badge is-neutral"> 已售出 </span>
+                </td>
+                <td class="px-4 py-3 text-right erp-col-action">
+                  <div class="erp-table-actions">
+                    <button class="erp-btn-sm is-secondary">查看</button>
+                    <button class="erp-btn-sm is-secondary">編輯</button>
+                    <button class="erp-btn-sm is-primary">刪除</button>
+                  </div>
+                </td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -1403,7 +1463,7 @@
 }
   
   </script>
-
+  <script src="../../assets/js/page-transition.js"></script>
 </body>
 
 </html>

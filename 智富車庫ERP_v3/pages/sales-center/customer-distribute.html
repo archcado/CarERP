@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-TW">
+<html class="h-full" lang="zh-TW">
   <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
@@ -201,19 +201,21 @@
     <div data-sidebar></div>
     <script src="../../assets/layouts/sidebar.js"></script>
     <!-- Main Content Canvas -->
-    <main class="ml-[280px] flex-1 flex flex-col h-full bg-surface">
+    <main
+      class="erp-app-main min-w-0 flex-1 h-screen min-h-0 flex flex-col overflow-hidden bg-surface"
+    >
       <div data-sales-center-topbar></div>
       <script src="../../assets/layouts/sales-center-topbar.js"></script>
       <!-- Scrollable Content Area -->
-      <div class="flex-1 overflow-auto">
-        <div class="erp-page-container flex flex-col gap-8">
+      <div class="erp-content-scroll">
+        <div class="erp-page-container flex flex-col gap-8" data-page-transition>
           <!-- Page Header -->
           <div class="erp-main-page-header">
             <h3 class="erp-main-page-title">業務中心</h3>
             <p class="erp-main-page-desc">管理業務人員與銷售績效</p>
           </div>
           <!-- KPI Cards Bento Grid -->
-          <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
             <div class="erp-kpi-card">
               <div class="erp-kpi-head">
                 <p class="erp-kpi-title">總客戶數</p>
@@ -223,7 +225,7 @@
               </div>
               <div class="erp-kpi-value-row">
                 <span class="erp-kpi-value">120</span
-                ><span class="erp-kpi-unit">位</span>
+                ><span class="erp-kpi-unit">人</span>
               </div>
             </div>
             <div class="erp-kpi-card">
@@ -235,7 +237,7 @@
               </div>
               <div class="erp-kpi-value-row">
                 <span class="erp-kpi-value">10</span
-                ><span class="erp-kpi-unit">位</span>
+                ><span class="erp-kpi-unit">人</span>
               </div>
             </div>
             <div class="erp-kpi-card">
@@ -247,7 +249,7 @@
               </div>
               <div class="erp-kpi-value-row">
                 <span class="erp-kpi-value">75</span
-                ><span class="erp-kpi-unit">位</span>
+                ><span class="erp-kpi-unit">人</span>
               </div>
             </div>
             <div class="erp-kpi-card">
@@ -259,7 +261,7 @@
               </div>
               <div class="erp-kpi-value-row">
                 <span class="erp-kpi-value">20</span
-                ><span class="erp-kpi-unit">位</span>
+                ><span class="erp-kpi-unit">人</span>
               </div>
             </div>
             <div class="erp-kpi-card">
@@ -271,7 +273,7 @@
               </div>
               <div class="erp-kpi-value-row">
                 <span class="erp-kpi-value">15</span
-                ><span class="erp-kpi-unit">位</span>
+                ><span class="erp-kpi-unit">人</span>
               </div>
             </div>
           </div>
@@ -341,7 +343,7 @@
                     class="border-b border-surface-border hover:bg-surface-container-low/50 transition-colors"
                   >
                     <td class="py-4 px-8">陳小姐</td>
-                    <td class="py-4 px-8">NT$800,000</td>
+                    <td class="py-4 px-8">NT$ 800,000</td>
                     <td class="py-4 px-8 text-on-surface-variant">-</td>
                     <td class="py-4 px-8">Facebook 廣告</td>
                     <td class="py-4 px-8">
@@ -379,7 +381,7 @@
                     class="border-b border-surface-border hover:bg-surface-container-low/50 transition-colors"
                   >
                     <td class="py-4 px-8">林小姐</td>
-                    <td class="py-4 px-8">NT$1,200,000</td>
+                    <td class="py-4 px-8">NT$ 1,200,000</td>
                     <td class="py-4 px-8 text-on-surface-variant">-</td>
                     <td class="py-4 px-8">官網表單</td>
                     <td class="py-4 px-8">
@@ -417,7 +419,7 @@
                     class="hover:bg-surface-container-low/50 transition-colors"
                   >
                     <td class="py-4 px-8">黃小姐</td>
-                    <td class="py-4 px-8">NT$700,000</td>
+                    <td class="py-4 px-8">NT$ 700,000</td>
                     <td class="py-4 px-8 text-on-surface-variant">-</td>
                     <td class="py-4 px-8">LINE 官方帳號</td>
                     <td class="py-4 px-8">
@@ -438,5 +440,6 @@
         </div>
       </div>
     </main>
+    <script src="../../assets/js/page-transition.js"></script>
   </body>
 </html>

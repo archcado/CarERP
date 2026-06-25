@@ -1,6 +1,6 @@
 <!-- 這一頁業務中心沒有，是由客戶管理跳轉出的頁面，可考慮刪除 -->
 <!doctype html>
-<html class="light" lang="zh-TW">
+<html class="light h-full" lang="zh-TW">
   <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
@@ -185,9 +185,9 @@
       }
 
       .salesperson-page-shell {
-        width: calc(100% - 280px);
+        width: calc(100% - 250px);
         min-width: 0;
-        margin-left: 280px;
+        margin-left: 250px;
       }
 
       .salesperson-page-main,
@@ -211,41 +211,29 @@
       }
 
       .salesperson-customer-table .col-customer {
-        width: 15%;
+        width: 20%;
       }
 
       .salesperson-customer-table .col-phone {
-        width: 12%;
+        width: 20%;
       }
 
       .salesperson-customer-table .col-vehicle {
-        width: 16%;
+        width: 25%;
       }
 
       .salesperson-customer-table .col-stage {
-        width: 10%;
-      }
-
-      .salesperson-customer-table .col-last-contact {
-        width: 11%;
-      }
-
-      .salesperson-customer-table .col-next-follow-up {
-        width: 12%;
-      }
-
-      .salesperson-customer-table .col-order {
-        width: 12%;
+        width: 20%;
       }
 
       .salesperson-customer-table .col-actions {
-        width: 12%;
+        width: 15%;
       }
 
       .salesperson-customer-table .erp-table-actions {
         display: flex;
         align-items: center;
-        justify-content: center;
+        justify-content: flex-end;
         flex-wrap: nowrap;
       }
 
@@ -255,37 +243,24 @@
       }
 
       @media (max-width: 1279px) {
-        .salesperson-customer-table .col-last-contact,
-        .salesperson-customer-table .cell-last-contact {
-          display: none;
-        }
-
         .salesperson-customer-table .col-customer {
-          width: 17%;
+          width: 20%;
         }
 
         .salesperson-customer-table .col-phone {
-          width: 14%;
+          width: 20%;
         }
 
         .salesperson-customer-table .col-vehicle {
-          width: 18%;
+          width: 25%;
         }
 
         .salesperson-customer-table .col-stage {
-          width: 12%;
-        }
-
-        .salesperson-customer-table .col-next-follow-up {
-          width: 14%;
-        }
-
-        .salesperson-customer-table .col-order {
-          width: 13%;
+          width: 20%;
         }
 
         .salesperson-customer-table .col-actions {
-          width: 12%;
+          width: 15%;
         }
       }
 
@@ -307,11 +282,6 @@
 
       .table-toolbar-input {
         min-height: 40px;
-      }
-
-      .overdue-text {
-        color: #ba1a1a;
-        font-weight: 600;
       }
 
       .customer-detail-grid {
@@ -379,7 +349,7 @@
     </style>
   </head>
 
-  <body class="bg-surface-bright min-h-screen text-on-surface flex">
+  <body class="bg-surface-bright h-screen overflow-hidden text-on-surface flex">
     <!-- 共用側邊欄 -->
     <script>
       window.currentPage = "sales";
@@ -388,12 +358,15 @@
     <script src="../../assets/layouts/sidebar.js"></script>
 
     <!-- 主內容 -->
-    <div class="salesperson-page-shell flex flex-col min-h-screen">
+    <div
+      class="salesperson-page-shell erp-app-main flex flex-col h-screen min-h-0 min-w-0 overflow-hidden"
+    >
       <div data-sales-center-topbar></div>
       <script src="../../assets/layouts/sales-center-topbar.js"></script>
 
       <main
-        class="salesperson-page-main flex-1 bg-surface-bright p-4 md:p-8 xl:p-margin-desktop"
+        class="salesperson-page-main erp-content-scroll bg-surface-bright p-4 md:p-8 xl:p-margin-desktop"
+        data-page-transition
       >
         <div
           class="salesperson-page-container w-full max-w-container-max mx-auto"
@@ -522,7 +495,7 @@
               </div>
               <div class="erp-kpi-value-row">
                 <span id="totalCustomers" class="erp-kpi-value">35</span>
-                <span class="erp-kpi-unit">位</span>
+                <span class="erp-kpi-unit">人</span>
               </div>
             </div>
 
@@ -535,7 +508,7 @@
               </div>
               <div class="erp-kpi-value-row">
                 <span id="newCustomers" class="erp-kpi-value">8</span>
-                <span class="erp-kpi-unit">位</span>
+                <span class="erp-kpi-unit">人</span>
               </div>
             </div>
 
@@ -548,7 +521,7 @@
               </div>
               <div class="erp-kpi-value-row">
                 <span id="activeCustomers" class="erp-kpi-value">20</span>
-                <span class="erp-kpi-unit">位</span>
+                <span class="erp-kpi-unit">人</span>
               </div>
             </div>
 
@@ -563,7 +536,7 @@
               </div>
               <div class="erp-kpi-value-row">
                 <span id="overdueCustomers" class="erp-kpi-value">3</span>
-                <span class="erp-kpi-unit">位</span>
+                <span class="erp-kpi-unit">人</span>
               </div>
             </div>
           </section>
@@ -668,22 +641,7 @@
                       銷售階段
                     </th>
                     <th
-                      class="col-last-contact font-label-md text-label-md text-sidebar-bg py-4 px-5 font-semibold tracking-wider"
-                    >
-                      最後聯絡
-                    </th>
-                    <th
-                      class="col-next-follow-up font-label-md text-label-md text-sidebar-bg py-4 px-5 font-semibold tracking-wider"
-                    >
-                      下次追蹤
-                    </th>
-                    <th
-                      class="col-order font-label-md text-label-md text-sidebar-bg py-4 px-5 font-semibold tracking-wider"
-                    >
-                      訂單狀態
-                    </th>
-                    <th
-                      class="col-actions font-label-md text-label-md text-sidebar-bg py-4 px-5 font-semibold tracking-wider text-center"
+                      class="col-actions font-label-md text-label-md text-sidebar-bg py-4 px-5 font-semibold tracking-wider text-right"
                     >
                       操作
                     </th>
@@ -866,14 +824,11 @@
        * │  └─ order-management.html
        * └─ sales-center/
        *    ├─ sales-center.html
-       *    ├─ salesperson-create-modal.html
        *    └─ salesperson-customers.html（本頁）
        */
       const ROUTES = Object.freeze({
         salesCenter: "./sales-center.html",
-        salespersonEditor: "./salesperson-create-modal.html",
         customerManagement: "../customer-management/customer-management.html",
-        orderManagement: "../order-management/order-management.html",
       });
 
       const salespersonDirectory = {
@@ -909,7 +864,7 @@
             phone: "0912-111-222",
             email: "chen.customer@example.com",
             preferredVehicle: "Toyota Corolla Cross",
-            budget: "NT$80–100 萬",
+            budget: "NT$ 80–100 萬",
             source: "Facebook 廣告",
             stage: "需求已確認",
             lastContact: "2026/06/20",
@@ -925,7 +880,7 @@
             phone: "0988-333-666",
             email: "wang.customer@example.com",
             preferredVehicle: "BMW 320i",
-            budget: "NT$180–220 萬",
+            budget: "NT$ 180–220 萬",
             source: "LINE 官方帳號",
             stage: "交易已完成",
             lastContact: "2026/06/18",
@@ -941,7 +896,7 @@
             phone: "0977-888-999",
             email: "huang.customer@example.com",
             preferredVehicle: "Lexus NX200",
-            budget: "NT$160–190 萬",
+            budget: "NT$ 160–190 萬",
             source: "官網表單",
             stage: "報價已送出",
             lastContact: "2026/06/19",
@@ -957,7 +912,7 @@
             phone: "0966-222-555",
             email: "lin.customer@example.com",
             preferredVehicle: "Mazda CX-5",
-            budget: "NT$90–120 萬",
+            budget: "NT$ 90–120 萬",
             source: "Google 搜尋",
             stage: "已到店體驗",
             lastContact: "2026/06/17",
@@ -973,7 +928,7 @@
             phone: "0955-333-777",
             email: "chang.customer@example.com",
             preferredVehicle: "Toyota RAV4",
-            budget: "NT$100–130 萬",
+            budget: "NT$ 100–130 萬",
             source: "既有客戶介紹",
             stage: "合約已簽署",
             lastContact: "2026/06/20",
@@ -989,7 +944,7 @@
             phone: "0933-444-888",
             email: "lee.customer@example.com",
             preferredVehicle: "Honda CR-V",
-            budget: "NT$100–125 萬",
+            budget: "NT$ 100–125 萬",
             source: "門市來客",
             stage: "待分配客戶",
             lastContact: "2026/06/21",
@@ -1005,7 +960,7 @@
             phone: "0921-777-333",
             email: "chou.customer@example.com",
             preferredVehicle: "Mercedes-Benz C200",
-            budget: "NT$200–250 萬",
+            budget: "NT$ 200–250 萬",
             source: "Instagram",
             stage: "需求已確認",
             lastContact: "2026/06/16",
@@ -1023,7 +978,7 @@
             phone: "0911-200-300",
             email: "wu.customer@example.com",
             preferredVehicle: "Toyota Altis",
-            budget: "NT$55–75 萬",
+            budget: "NT$ 55–75 萬",
             source: "官網表單",
             stage: "需求已確認",
             lastContact: "2026/06/19",
@@ -1039,7 +994,7 @@
             phone: "0922-300-400",
             email: "kuo.customer@example.com",
             preferredVehicle: "Volvo XC40",
-            budget: "NT$150–190 萬",
+            budget: "NT$ 150–190 萬",
             source: "Facebook 廣告",
             stage: "已到店體驗",
             lastContact: "2026/06/20",
@@ -1055,7 +1010,7 @@
             phone: "0933-400-500",
             email: "tsai.customer@example.com",
             preferredVehicle: "Tesla Model 3",
-            budget: "NT$130–160 萬",
+            budget: "NT$ 130–160 萬",
             source: "門市來客",
             stage: "報價已送出",
             lastContact: "2026/06/18",
@@ -1071,7 +1026,7 @@
             phone: "0955-600-700",
             email: "yang.customer@example.com",
             preferredVehicle: "Nissan Kicks",
-            budget: "NT$65–85 萬",
+            budget: "NT$ 65–85 萬",
             source: "LINE 官方帳號",
             stage: "交易已完成",
             lastContact: "2026/06/15",
@@ -1087,7 +1042,7 @@
             phone: "0966-700-800",
             email: "hsu.customer@example.com",
             preferredVehicle: "Ford Focus",
-            budget: "NT$60–80 萬",
+            budget: "NT$ 60–80 萬",
             source: "Google 搜尋",
             stage: "待分配客戶",
             lastContact: "2026/06/21",
@@ -1166,7 +1121,7 @@
       }
 
       function goToSalespersonEdit() {
-        window.location.href = buildUrl(ROUTES.salespersonEditor, {
+        window.location.href = buildUrl(ROUTES.salesCenter, {
           mode: "edit",
           id: state.salespersonId,
         });
@@ -1176,12 +1131,6 @@
         window.location.href = buildUrl(ROUTES.customerManagement, {
           customerId,
           salespersonId: state.salespersonId,
-        });
-      }
-
-      function goToOrder(orderId) {
-        window.location.href = buildUrl(ROUTES.orderManagement, {
-          orderId,
         });
       }
 
@@ -1219,7 +1168,7 @@
         if (pageRows.length === 0) {
           tableBody.innerHTML = `
             <tr>
-              <td colspan="8" class="py-14 px-6 text-center text-on-surface-variant">
+              <td colspan="5" class="py-14 px-6 text-center text-on-surface-variant">
                 <span class="material-symbols-outlined text-[36px] mb-2">search_off</span>
                 <p class="font-body-md text-body-md">找不到符合條件的客戶資料</p>
               </td>
@@ -1230,22 +1179,6 @@
 
         tableBody.innerHTML = pageRows
           .map((customer) => {
-            const nextFollowUpClass = customer.isOverdue
-              ? "overdue-text"
-              : "text-on-surface";
-            const orderContent = customer.orderId
-              ? `
-                <div class="font-body-sm text-body-sm text-secondary">${customer.orderStatus}</div>
-                <button
-                  type="button"
-                  class="font-label-sm text-label-sm text-secondary hover:underline mt-1"
-                  onclick="goToOrder('${customer.orderId}')"
-                >
-                  ${customer.orderId}
-                </button>
-              `
-              : `<span class="font-body-sm text-body-sm text-on-surface-variant">${customer.orderStatus}</span>`;
-
             return `
               <tr class="hover:bg-surface-container-lowest transition-colors">
                 <td class="py-4 px-5 font-body-md text-body-md text-sidebar-bg font-medium">
@@ -1256,13 +1189,10 @@
                 </td>
                 <td class="py-4 px-5 font-body-sm text-body-sm text-on-surface">${customer.phone}</td>
                 <td class="py-4 px-5 font-body-sm text-body-sm text-on-surface">${customer.preferredVehicle}</td>
-                <td class="py-4 px-5 text-center">
+                <td class="py-4 px-5 text-center whitespace-nowrap">
                   <span class="${getStageBadgeClass(customer.stage)}">${customer.stage}</span>
                 </td>
-                <td class="cell-last-contact py-4 px-5 font-body-sm text-body-sm text-on-surface-variant">${customer.lastContact}</td>
-                <td class="py-4 px-5 font-body-sm text-body-sm ${nextFollowUpClass}">${customer.nextFollowUp}</td>
-                <td class="py-4 px-5">${orderContent}</td>
-                <td class="py-4 px-5 text-center">
+                <td class="py-4 px-5 text-right">
                   <div class="erp-table-actions">
                     <button
                       type="button"
@@ -1558,5 +1488,6 @@
         renderCustomerTable();
       });
     </script>
+    <script src="../../assets/js/page-transition.js"></script>
   </body>
 </html>

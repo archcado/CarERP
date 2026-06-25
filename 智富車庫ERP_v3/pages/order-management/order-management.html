@@ -1,6 +1,6 @@
 <!-- 訂單管理 -->
 <!doctype html>
-<html lang="zh-TW">
+<html class="h-full" lang="zh-TW">
 
 <head>
   <meta charset="utf-8" />
@@ -210,13 +210,12 @@
       text-align: center;
     }
 
-    /* 核心控制：隱藏時 */
-    .hidden {
+    /* 僅控制訂單 Modal，避免覆蓋 Tailwind 的 hidden/lg:flex 響應式規則 */
+    .modal-backup.hidden {
       display: none !important;
     }
 
-    /* 核心控制：顯示時（利用 flex 讓裡面的白色框框居中） */
-    .flex {
+    .modal-backup.flex {
       display: flex !important;
     }
 
@@ -230,7 +229,7 @@
   <link href="../../assets/css/components.css" rel="stylesheet" />
 </head>
 
-<body class="bg-background text-on-surface font-body-md min-h-screen flex">
+<body class="bg-background text-on-surface font-body-md h-screen overflow-hidden flex">
   <!-- SideNavBar (Shared Component) -->
   <script>
     window.currentPage = "order";
@@ -238,12 +237,21 @@
   <div data-sidebar></div>
   <script src="../../assets/layouts/sidebar.js"></script>
   <!-- Main Content Wrapper -->
-  <main class="ml-[280px] flex-1 flex flex-col min-h-screen">
+  <main
+    class="erp-app-main min-w-0 h-screen min-h-0 flex flex-col overflow-hidden">
     <!-- TopNavBar (Shared Component) -->
     <header
-        class="h-[70px] bg-sidebar-bg border-b border-primary-container flex items-center justify-between px-margin-desktop sticky top-0 z-30 w-full shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)]"
+        class="h-[70px] shrink-0 bg-sidebar-bg border-b border-primary-container flex items-center justify-between px-4 md:px-6 lg:px-margin-desktop sticky top-0 z-40 w-full shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)]"
       >
-        <div class="ml-auto flex items-center justify-end gap-4">
+        <div class="flex items-center min-w-0 gap-2 lg:hidden">
+          <button type="button"
+            class="erp-mobile-menu-button lg:hidden p-2 text-on-primary-container hover:text-gold-accent transition-colors rounded-full hover:bg-primary-container active:scale-95"
+            data-sidebar-toggle aria-label="開啟主選單" aria-expanded="false" aria-controls="erp-sidebar">
+            <span class="material-symbols-outlined">menu</span>
+          </button>
+          <span class="lg:hidden font-label-md text-label-md text-on-primary whitespace-nowrap">智富車庫 ERP</span>
+        </div>
+        <div class="ml-auto flex shrink-0 items-center justify-end gap-4">
           <button
             class="p-2 text-on-primary-container hover:text-gold-accent transition-colors rounded-full hover:bg-primary-container relative"
           >
@@ -257,17 +265,17 @@
           >
             <span class="material-symbols-outlined">settings</span>
           </button>
-          <div class="h-8 w-px bg-primary-container"></div>
+          <div class="hidden lg:block h-8 w-px bg-primary-container"></div>
           <button
-            class="flex items-center gap-3 hover:bg-primary-container p-1.5 rounded-full pr-4 transition-colors"
+            class="hidden lg:flex shrink-0 items-center gap-3 hover:bg-primary-container p-1.5 rounded-full transition-colors"
           >
             <img
               alt="Profile"
-              class="w-10 h-10 rounded-full object-cover border border-primary-container"
+              class="w-10 h-10 shrink-0 rounded-full object-cover border border-primary-container"
               data-alt="A professional headshot of an Asian male executive in a sharp navy suit, clean corporate background, high key lighting, crisp focus, projecting authority and approachability suitable for an enterprise dashboard profile picture."
               src="../../assets/images/avatar-default.jpg"
             />
-            <div class="text-left">
+            <div class="text-left hidden md:block">
               <p class="text-label-md font-label-md text-on-primary">王大明</p>
               <p class="text-[10px] font-label-sm text-on-primary-container">
                 系統管理員
@@ -277,7 +285,7 @@
         </div>
       </header>
     <!-- Page Content Canvas -->
-    <div class="w-full erp-page-a erp-page-container">
+    <div class="erp-content-scroll w-full erp-page-a erp-page-container" data-page-transition>
       <!-- Page Header & CTA -->
       <div class="erp-main-page-header flex justify-between items-end">
         <div>
@@ -531,7 +539,7 @@
                   Porsche Taycan 4S
                 </td>
                 <td class="font-body-md text-body-md py-4 px-6 text-primary text-right tabular-nums">
-                  600,000 元
+                  NT$ 600,000
                 </td>
                 <td class="py-4 px-6 text-center erp-col-status">
                   <span class="erp-badge is-warning"> 待處理 </span>
@@ -569,7 +577,7 @@
                   Benz S-Class
                 </td>
                 <td class="font-body-md text-body-md py-4 px-6 text-primary text-right tabular-nums">
-                  850,000 元
+                  NT$ 850,000
                 </td>
                 <td class="py-4 px-6 text-center erp-col-status">
                   <span class="erp-badge is-success"> 已成交 </span>
@@ -607,7 +615,7 @@
                   BMW X5 xDrive40i
                 </td>
                 <td class="font-body-md text-body-md py-4 px-6 text-primary text-right tabular-nums">
-                  650,000 元
+                  NT$ 650,000
                 </td>
                 <td class="py-4 px-6 text-center erp-col-status">
                   <span class="erp-badge is-success"> 已成交 </span>
@@ -645,7 +653,7 @@
                   Audi Q7 55 TFSI
                 </td>
                 <td class="font-body-md text-body-md py-4 px-6 text-primary text-right tabular-nums">
-                  800,000 元
+                  NT$ 800,000
                 </td>
                 <td class="py-4 px-6 text-center erp-col-status">
                   <span class="erp-badge is-danger"> 已取消 </span>
@@ -976,6 +984,7 @@
     };
 </script> -->
 <script src="./order-management.js"></script>
+<script src="../../assets/js/page-transition.js"></script>
 </body>
 
 </html>

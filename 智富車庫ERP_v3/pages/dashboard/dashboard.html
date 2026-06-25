@@ -1,6 +1,6 @@
 <!-- Dashboard -->
 <!doctype html>
-<html lang="zh-TW">
+<html class="h-full" lang="zh-TW">
   <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
@@ -170,6 +170,7 @@
         font-family: "Plus Jakarta Sans", sans-serif;
       }
     </style>
+    <link href="../../assets/css/components.css" rel="stylesheet" />
   </head>
   <body class="bg-surface text-on-surface h-screen flex overflow-hidden">
     <!-- SideNavBar -->
@@ -179,11 +180,28 @@
     <div data-sidebar></div>
     <script src="../../assets/layouts/sidebar.js"></script>
     <!-- Main Content -->
-    <main class="flex-1 ml-[280px] overflow-y-auto bg-background">
+    <main
+      class="erp-app-main flex-1 min-w-0 h-screen min-h-0 flex flex-col overflow-hidden bg-background"
+    >
       <!-- TopAppBar Component (Anchored) -->
       <header
-        class="h-[70px] bg-sidebar-bg border-b border-primary-container flex items-center justify-between px-margin-desktop sticky top-0 z-30 w-full shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)]"
+        class="h-[70px] shrink-0 bg-sidebar-bg border-b border-primary-container flex items-center justify-between px-4 md:px-6 lg:px-margin-desktop sticky top-0 z-40 w-full shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)]"
       >
+        <div class="flex items-center min-w-0 gap-2 lg:hidden">
+          <button
+            type="button"
+            class="erp-mobile-menu-button p-2 text-on-primary-container hover:text-gold-accent transition-colors rounded-full hover:bg-primary-container active:scale-95"
+            data-sidebar-toggle
+            aria-label="開啟主選單"
+            aria-expanded="false"
+            aria-controls="erp-sidebar"
+          >
+            <span class="material-symbols-outlined">menu</span>
+          </button>
+          <span class="font-label-md text-label-md text-on-primary whitespace-nowrap"
+            >智富車庫 ERP</span
+          >
+        </div>
         <div class="ml-auto flex items-center justify-end gap-4">
           <button
             class="p-2 text-on-primary-container hover:text-gold-accent transition-colors rounded-full hover:bg-primary-container relative"
@@ -198,9 +216,9 @@
           >
             <span class="material-symbols-outlined">settings</span>
           </button>
-          <div class="h-8 w-px bg-primary-container"></div>
+          <div class="hidden lg:block h-8 w-px bg-primary-container"></div>
           <button
-            class="flex items-center gap-3 p-1.5 rounded-full pr-4 cursor-default"
+            class="hidden lg:flex items-center gap-3 p-1.5 rounded-full pr-4 cursor-default"
             type="button"
             aria-label="目前登入者"
           >
@@ -228,7 +246,7 @@
         </div>
       </header>
       <!-- Dashboard Canvas -->
-      <div class="px-margin-desktop py-gutter">
+      <div class="erp-content-scroll px-margin-desktop py-gutter" data-page-transition>
         <div class="erp-main-page-header"></div>
 
         <div
@@ -246,7 +264,9 @@
                     style="font-variation-settings: &quot;FILL&quot; 1"
                     >work</span
                   >
-                  <h3 class="font-headline-md text-headline-md">本月業務概覽</h3>
+                  <h3 class="font-headline-md text-headline-md">
+                    本月業務概覽
+                  </h3>
                 </div>
                 <span
                   class="bg-success-muted/10 text-success-muted font-label-sm text-label-sm px-2 py-1 rounded whitespace-nowrap"
@@ -254,7 +274,9 @@
                   >2026/06</span
                 >
               </div>
-              <p class="mt-3 min-h-[48px] font-body-sm text-body-sm text-on-surface-variant leading-6">
+              <p
+                class="mt-3 min-h-[48px] font-body-sm text-body-sm text-on-surface-variant leading-6"
+              >
                 統計目前待分配客戶、本月完成交易案件，以及仍在銷售流程中的追蹤案件。
               </p>
             </div>
@@ -270,19 +292,24 @@
               >
                 <div class="flex items-start justify-between gap-4">
                   <div>
-                    <div class="font-label-md text-label-md text-on-surface mb-1">
+                    <div
+                      class="font-label-md text-label-md text-on-surface mb-1"
+                    >
                       待分配客戶
                     </div>
                     <p class="font-label-sm text-label-sm text-outline">
                       截至目前尚未指派負責業務的有效客戶
                     </p>
                   </div>
-                  <span class="material-symbols-outlined text-gold-accent opacity-70"
+                  <span
+                    class="material-symbols-outlined text-gold-accent opacity-70"
                     >person_add</span
                   >
                 </div>
-                <div class="mt-4 font-headline-lg text-headline-lg text-gold-accent">
-                  18 <span class="font-label-sm text-outline-variant">位</span>
+                <div
+                  class="mt-4 font-headline-lg text-headline-lg text-gold-accent"
+                >
+                  18 <span class="font-label-sm text-outline-variant">人</span>
                 </div>
               </div>
 
@@ -296,18 +323,23 @@
               >
                 <div class="flex items-start justify-between gap-4">
                   <div>
-                    <div class="font-label-md text-label-md text-on-surface mb-1">
+                    <div
+                      class="font-label-md text-label-md text-on-surface mb-1"
+                    >
                       交易已完成
                     </div>
                     <p class="font-label-sm text-label-sm text-outline">
                       本月已完成付款與交車流程的成交案件
                     </p>
                   </div>
-                  <span class="material-symbols-outlined text-success-muted opacity-70"
+                  <span
+                    class="material-symbols-outlined text-success-muted opacity-70"
                     >task_alt</span
                   >
                 </div>
-                <div class="mt-4 font-headline-lg text-headline-lg text-success-muted">
+                <div
+                  class="mt-4 font-headline-lg text-headline-lg text-success-muted"
+                >
                   24 <span class="font-label-sm text-outline-variant">筆</span>
                 </div>
               </div>
@@ -315,19 +347,23 @@
               <div class="border border-surface-border rounded-lg p-4">
                 <div class="flex items-start justify-between gap-4">
                   <div>
-                    <div class="font-label-md text-label-md text-on-surface mb-1">
+                    <div
+                      class="font-label-md text-label-md text-on-surface mb-1"
+                    >
                       目前追蹤案件
                     </div>
                     <p class="font-label-sm text-label-sm text-outline">
                       目前仍在銷售流程中，尚待後續處理與結果確認的案件
-
                     </p>
                   </div>
-                  <span class="material-symbols-outlined text-gold-accent opacity-70"
+                  <span
+                    class="material-symbols-outlined text-gold-accent opacity-70"
                     >conversion_path</span
                   >
                 </div>
-                <div class="mt-4 font-headline-lg text-headline-lg text-gold-accent">
+                <div
+                  class="mt-4 font-headline-lg text-headline-lg text-gold-accent"
+                >
                   35 <span class="font-label-sm text-outline-variant">筆</span>
                 </div>
               </div>
@@ -372,10 +408,7 @@
               </p>
             </div>
 
-            <div
-              id="role-panel-cards"
-              class="flex flex-1 flex-col gap-4"
-            ></div>
+            <div id="role-panel-cards" class="flex flex-1 flex-col gap-4"></div>
           </section>
           <!-- Column 3: 即時車況 -->
           <div
@@ -410,7 +443,9 @@
               >
                 <div class="flex items-start justify-between gap-4">
                   <div>
-                    <div class="font-label-md text-label-md text-on-surface mb-1">
+                    <div
+                      class="font-label-md text-label-md text-on-surface mb-1"
+                    >
                       車況正常
                     </div>
                     <p class="font-label-sm text-label-sm text-outline">
@@ -434,7 +469,9 @@
               >
                 <div class="flex items-start justify-between gap-4">
                   <div>
-                    <div class="font-label-md text-label-md text-on-surface mb-1">
+                    <div
+                      class="font-label-md text-label-md text-on-surface mb-1"
+                    >
                       待檢查
                     </div>
                     <p class="font-label-sm text-label-sm text-outline">
@@ -458,7 +495,9 @@
               >
                 <div class="flex items-start justify-between gap-4">
                   <div>
-                    <div class="font-label-md text-label-md text-on-surface mb-1">
+                    <div
+                      class="font-label-md text-label-md text-on-surface mb-1"
+                    >
                       需整備
                     </div>
                     <p class="font-label-sm text-label-sm text-outline">
@@ -498,21 +537,24 @@
               {
                 title: "本月收車總額",
                 description: "本月完成收購程序之車輛收購金額總和",
-                value: "NT$ 8,950,000",
+                value: 8950000,
+                format: "wan",
                 icon: "car_tag",
                 tone: "error",
               },
               {
                 title: "本月成交金額",
                 description: "本月已完成成交訂單之車輛銷售金額總和",
-                value: "NT$ 12,480,000",
+                value: 12480000,
+                format: "wan",
                 icon: "payments",
                 tone: "gold",
               },
               {
                 title: "本月銷售毛利",
                 description: "本月成交金額扣除對應成交車輛的收車成本",
-                value: "NT$ 3,530,000",
+                value: 3530000,
+                format: "wan",
                 icon: "monitoring",
                 tone: "success",
               },
@@ -529,21 +571,24 @@
               {
                 title: "本月收款金額",
                 description: "本月已完成入帳之訂金、尾款與其他收款總和",
-                value: "NT$ 11,980,000",
+                value: 11980000,
+                format: "wan",
                 icon: "price_check",
                 tone: "success",
               },
               {
                 title: "本月支出金額",
                 description: "本月已完成支付之收車、整備與營運支出總和",
-                value: "NT$ 9,200,000",
+                value: 9200000,
+                format: "wan",
                 icon: "payments",
                 tone: "error",
               },
               {
                 title: "待收款金額",
                 description: "已成立交易但尚未完成收款之應收款項總和",
-                value: "NT$ 500,000",
+                value: 500000,
+                format: "wan",
                 icon: "pending_actions",
                 tone: "gold",
               },
@@ -560,7 +605,8 @@
               {
                 title: "本月成交訂單",
                 description: "本月由本人負責並已確認成交的有效訂單",
-                value: "8",
+                value: 8,
+                format: "quantity",
                 unit: "筆",
                 icon: "task_alt",
                 tone: "success",
@@ -568,7 +614,8 @@
               {
                 title: "處理中訂單",
                 description: "目前仍在報價、簽約或付款流程中的訂單",
-                value: "12",
+                value: 12,
+                format: "quantity",
                 unit: "筆",
                 icon: "pending_actions",
                 tone: "gold",
@@ -576,7 +623,8 @@
               {
                 title: "待交車訂單",
                 description: "已完成簽約並等待辦理交車程序的訂單",
-                value: "5",
+                value: 5,
+                format: "quantity",
                 unit: "筆",
                 icon: "car_rental",
                 tone: "default",
@@ -604,6 +652,42 @@
           },
         };
 
+        function formatCurrency(amount) {
+          const value = Number(amount);
+
+          if (!Number.isFinite(value)) {
+            return "—";
+          }
+
+          return `NT$ ${value.toLocaleString("zh-TW", {
+            maximumFractionDigits: 0,
+          })}`;
+        }
+
+        function formatCurrencyInWan(amount) {
+          const value = Number(amount);
+
+          if (!Number.isFinite(value)) {
+            return "—";
+          }
+
+          const wanValue = value / 10000;
+          return `NT$ ${wanValue.toLocaleString("zh-TW", {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 1,
+          })} 萬`;
+        }
+
+        function formatQuantity(value, unit) {
+          const number = Number(value);
+
+          if (!Number.isFinite(number)) {
+            return "—";
+          }
+
+          return `${number.toLocaleString("zh-TW")} ${unit}`;
+        }
+
         function getCurrentUser() {
           const rawUser =
             sessionStorage.getItem(USER_STORAGE_KEY) ||
@@ -624,9 +708,14 @@
 
         function createMetricCard(card) {
           const tone = toneClasses[card.tone] || toneClasses.default;
-          const unit = card.unit
-            ? `<span class="font-label-sm text-outline-variant">${card.unit}</span>`
-            : "";
+          const displayValue =
+            card.format === "wan"
+              ? formatCurrencyInWan(card.value)
+              : card.format === "currency"
+                ? formatCurrency(card.value)
+                : card.format === "quantity"
+                  ? formatQuantity(card.value, card.unit || "")
+                  : card.value;
 
           return `
             <div
@@ -650,15 +739,14 @@
               <div
                 class="mt-4 font-headline-md text-headline-md font-semibold ${tone.value}"
               >
-                ${card.value} ${unit}
+                ${displayValue}
               </div>
             </div>
           `;
         }
 
         function renderDashboard(user) {
-          const config =
-            dashboardByRole[user.role] || dashboardByRole.ADMIN;
+          const config = dashboardByRole[user.role] || dashboardByRole.ADMIN;
 
           document.getElementById("current-user-name").textContent =
             user.displayName || user.account || "使用者";
@@ -666,8 +754,7 @@
           document.getElementById("current-user-role").textContent =
             user.roleName || "未指定角色";
 
-          document.getElementById("role-panel-icon").textContent =
-            config.icon;
+          document.getElementById("role-panel-icon").textContent = config.icon;
 
           document.getElementById("role-panel-title").textContent =
             config.title;
@@ -678,8 +765,9 @@
           document.getElementById("role-panel-description").textContent =
             config.description;
 
-          document.getElementById("role-panel-cards").innerHTML =
-            config.cards.map(createMetricCard).join("");
+          document.getElementById("role-panel-cards").innerHTML = config.cards
+            .map(createMetricCard)
+            .join("");
         }
 
         const currentUser = getCurrentUser();
@@ -692,6 +780,6 @@
         renderDashboard(currentUser);
       })();
     </script>
-
+    <script src="../../assets/js/page-transition.js"></script>
   </body>
 </html>

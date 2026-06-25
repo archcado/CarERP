@@ -1,5 +1,5 @@
 <!doctype html>
-<html class="light" lang="en">
+<html class="light h-full" lang="en">
   <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
@@ -227,18 +227,20 @@
     <div data-sidebar></div>
     <script src="../../assets/layouts/sidebar.js"></script>
     <!-- Main Content Area -->
-    <div class="flex-1 ml-[280px] flex flex-col h-screen overflow-hidden">
+    <div
+      class="erp-app-main flex-1 min-w-0 h-screen min-h-0 flex flex-col overflow-hidden"
+    >
       <div data-sales-center-topbar></div>
       <script src="../../assets/layouts/sales-center-topbar.js"></script>
       <!-- Page Content -->
-      <main class="flex-1 overflow-y-auto bg-surface">
-        <div class="erp-page-container erp-page-b">
+      <main class="erp-content-scroll bg-surface">
+        <div class="erp-page-container erp-page-b" data-page-transition>
           <div class="erp-main-page-header">
             <h3 class="erp-main-page-title">業務中心</h3>
             <p class="erp-main-page-desc">管理業務人員與銷售績效</p>
           </div>
           <!-- KPI Cards Grid -->
-          <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <div class="erp-kpi-card">
               <div class="erp-kpi-head">
                 <p class="erp-kpi-title">業務人數</p>
@@ -248,7 +250,7 @@
               </div>
               <div class="erp-kpi-value-row">
                 <span class="erp-kpi-value">4</span
-                ><span class="erp-kpi-unit">位</span>
+                ><span class="erp-kpi-unit">人</span>
               </div>
             </div>
             <div class="erp-kpi-card">
@@ -303,7 +305,9 @@
               </p>
             </div>
             <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse erp-ranking-table">
+              <table
+                class="w-full min-w-[900px] text-left border-collapse erp-ranking-table"
+              >
                 <thead>
                   <tr
                     class="bg-surface-container-low border-b border-surface-border erp-table-header"
@@ -348,7 +352,7 @@
                   >
                     <td class="py-4 px-6">S001</td>
                     <td class="py-4 px-6 font-medium">王大明</td>
-                    <td class="py-4 px-6 text-center">35 位</td>
+                    <td class="py-4 px-6 text-center">35 人</td>
                     <td class="py-4 px-6 text-center">5 輛</td>
                     <td class="py-4 px-6 text-center">14.3%</td>
                     <td class="py-4 px-6 text-right">
@@ -369,7 +373,7 @@
                   >
                     <td class="py-4 px-6">S002</td>
                     <td class="py-4 px-6">陳怡君</td>
-                    <td class="py-4 px-6 text-center">30 位</td>
+                    <td class="py-4 px-6 text-center">30 人</td>
                     <td class="py-4 px-6 text-center">4 輛</td>
                     <td class="py-4 px-6 text-center">13.3%</td>
                     <td class="py-4 px-6 text-right">
@@ -381,7 +385,7 @@
                   >
                     <td class="py-4 px-6">S003</td>
                     <td class="py-4 px-6">李大華</td>
-                    <td class="py-4 px-6 text-center">28 位</td>
+                    <td class="py-4 px-6 text-center">28 人</td>
                     <td class="py-4 px-6 text-center">3 輛</td>
                     <td class="py-4 px-6 text-center">10.7%</td>
                     <td class="py-4 px-6 text-right">
@@ -391,7 +395,7 @@
                   <tr class="hover:bg-surface-container-low transition-colors">
                     <td class="py-4 px-6">S004</td>
                     <td class="py-4 px-6">張志強</td>
-                    <td class="py-4 px-6 text-center">27 位</td>
+                    <td class="py-4 px-6 text-center">27 人</td>
                     <td class="py-4 px-6 text-center">3 輛</td>
                     <td class="py-4 px-6 text-center">11.1%</td>
                     <td class="py-4 px-6 text-right">
@@ -640,5 +644,6 @@
         </div>
       </main>
     </div>
+    <script src="../../assets/js/page-transition.js"></script>
   </body>
 </html>
