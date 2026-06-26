@@ -1,15 +1,11 @@
 <!-- 業務中心 -->
 <!doctype html>
-<html lang="en">
+<html class="h-full" lang="zh-TW">
   <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>Elite Motors ERP - Business Center</title>
+    <title>智富車庫 ERP - 業務中心</title>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <link
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
-      rel="stylesheet"
-    />
     <link
       href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"
       rel="stylesheet"
@@ -183,6 +179,25 @@
       .material-symbols-outlined.filled {
         font-variation-settings: "FILL" 1;
       }
+
+      .ambient-shadow {
+        box-shadow:
+          0 16px 32px -4px rgba(20, 8, 4, 0.08),
+          0 8px 16px -8px rgba(20, 8, 4, 0.04);
+      }
+
+      .custom-scrollbar::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .custom-scrollbar::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .custom-scrollbar::-webkit-scrollbar-thumb {
+        background-color: #ebe1d9;
+        border-radius: 20px;
+      }
     </style>
     <link href="../../assets/css/components.css" rel="stylesheet" />
   </head>
@@ -197,24 +212,37 @@
     <script src="../../assets/layouts/sidebar.js"></script>
     <!-- Main Content Area -->
     <main
-      class="ml-[280px] flex-1 flex flex-col h-screen overflow-hidden bg-surface relative"
+      class="erp-app-main min-w-0 flex-1 h-screen min-h-0 flex flex-col overflow-hidden bg-surface relative"
     >
       <div data-sales-center-topbar="fixed"></div>
       <script src="../../assets/layouts/sales-center-topbar.js"></script>
       <!-- Scrollable Content Canvas -->
-      <div class="flex-1 overflow-y-auto">
+      <div class="erp-content-scroll">
         <div
-          class="erp-page-container is-header-offset flex flex-col gap-8 erp-page-b"
+          class="erp-page-container flex flex-col gap-8 erp-page-b"
+          data-page-transition
         >
           <!-- Page Header -->
-          <div class="erp-main-page-header flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div
+            class="erp-main-page-header flex flex-col md:flex-row md:items-end justify-between gap-6"
+          >
             <div>
               <h3 class="erp-main-page-title">業務中心</h3>
               <p class="erp-main-page-desc">管理業務人員與銷售績效</p>
             </div>
             <div class="flex flex-wrap items-center gap-3">
-              <button class="erp-btn-primary is-lg">
-                <span class="material-symbols-outlined text-[18px]" data-icon="add">add</span>
+              <button
+                id="openCreateSalespersonButton"
+                class="erp-btn-primary is-lg"
+                type="button"
+                aria-haspopup="dialog"
+                aria-controls="salespersonModal"
+              >
+                <span
+                  class="material-symbols-outlined text-[18px]"
+                  data-icon="add"
+                  >add</span
+                >
                 新增業務
               </button>
             </div>
@@ -230,19 +258,19 @@
               </div>
               <div class="erp-kpi-value-row">
                 <span class="erp-kpi-value">4</span>
-                <span class="erp-kpi-unit">位</span>
+                <span class="erp-kpi-unit">人</span>
               </div>
             </div>
             <div class="erp-kpi-card">
               <div class="erp-kpi-head">
-                <p class="erp-kpi-title">本月成交台數</p>
+                <p class="erp-kpi-title">本月成交車輛</p>
                 <div class="erp-kpi-icon">
                   <span class="material-symbols-outlined">directions_car</span>
                 </div>
               </div>
               <div class="erp-kpi-value-row">
                 <span class="erp-kpi-value">15</span>
-                <span class="erp-kpi-unit">台</span>
+                <span class="erp-kpi-unit">輛</span>
               </div>
             </div>
             <div class="erp-kpi-card">
@@ -253,7 +281,7 @@
                 </div>
               </div>
               <div class="erp-kpi-value-row">
-                <span class="erp-kpi-value">780</span>
+                <span class="erp-kpi-value">NT$ 780</span>
                 <span class="erp-kpi-unit">萬</span>
               </div>
             </div>
@@ -265,7 +293,7 @@
                 </div>
               </div>
               <div class="erp-kpi-value-row">
-                <span class="erp-kpi-value">180</span>
+                <span class="erp-kpi-value">NT$ 180</span>
                 <span class="erp-kpi-unit">萬</span>
               </div>
             </div>
@@ -315,7 +343,7 @@
                       本月成交金額
                     </th>
                     <th
-                      class="py-4 px-6 font-label-md text-label-md text-on-primary-fixed-variant whitespace-nowrap text-right"
+                      class="py-4 px-6 font-label-md text-label-md text-on-primary-fixed-variant whitespace-nowrap text-center"
                     >
                       操作
                     </th>
@@ -327,44 +355,51 @@
                     class="hover:bg-surface-container-low/50 transition-colors"
                   >
                     <td
-                      class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
+                      class="font-body-md text-body-md py-4 px-6 text-primary font-medium"
                     >
                       S001
                     </td>
                     <td class="py-4 px-6">
-                      <div class="flex items-center gap-3">
-                        <div
-                          class="w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant font-label-md"
-                        >
-                          王
-                        </div>
-                        <span
-                          class="font-label-md text-label-md text-sidebar-bg"
-                          >王大明</span
-                        >
-                      </div>
+                      <span class="font-label-md text-label-md text-sidebar-bg"
+                        >王大明</span
+                      >
                     </td>
                     <td
                       class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
                     >
-                      35位
+                      35 人
                     </td>
                     <td
                       class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
                     >
-                      5台
+                      5 輛
                     </td>
                     <td
                       class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
                     >
-                      260萬
+                      NT$ 2,600,000
                     </td>
                     <td class="py-4 px-6 text-right">
                       <div class="erp-table-actions">
-                        <button class="erp-btn-sm is-secondary">
+                        <button
+                          type="button"
+                          class="erp-btn-sm is-secondary"
+                          onclick="
+                            window.location.href =
+                              'salesperson-customers.html?salespersonId=S001'
+                          "
+                        >
                           查看客戶
                         </button>
-                        <button class="erp-btn-sm is-primary">編輯</button>
+                        <button
+                          type="button"
+                          class="erp-btn-sm is-secondary"
+                          data-edit-salesperson
+                          data-salesperson-id="S001"
+                        >
+                          編輯
+                        </button>
+                        <button class="erp-btn-sm is-primary">刪除</button>
                       </div>
                     </td>
                   </tr>
@@ -378,39 +413,152 @@
                       S002
                     </td>
                     <td class="py-4 px-6">
-                      <div class="flex items-center gap-3">
-                        <div
-                          class="w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant font-label-md"
-                        >
-                          陳
-                        </div>
-                        <span
-                          class="font-label-md text-label-md text-sidebar-bg"
-                          >陳怡君</span
-                        >
-                      </div>
+                      <span class="font-label-md text-label-md text-sidebar-bg"
+                        >陳怡君</span
+                      >
                     </td>
                     <td
                       class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
                     >
-                      30位
+                      30 人
                     </td>
                     <td
                       class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
                     >
-                      4台
+                      4 輛
                     </td>
                     <td
                       class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
                     >
-                      210萬
+                      NT$ 2,100,000
                     </td>
                     <td class="py-4 px-6 text-right">
                       <div class="erp-table-actions">
-                        <button class="erp-btn-sm is-secondary">
+                        <button
+                          type="button"
+                          class="erp-btn-sm is-secondary"
+                          onclick="
+                            window.location.href =
+                              'salesperson-customers.html?salespersonId=S002'
+                          "
+                        >
                           查看客戶
                         </button>
-                        <button class="erp-btn-sm is-primary">編輯</button>
+                        <button
+                          type="button"
+                          class="erp-btn-sm is-secondary"
+                          data-edit-salesperson
+                          data-salesperson-id="S002"
+                        >
+                          編輯
+                        </button>
+                        <button class="erp-btn-sm is-primary">刪除</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <!-- Row 3 -->
+                  <tr
+                    class="hover:bg-surface-container-low/50 transition-colors"
+                  >
+                    <td
+                      class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
+                    >
+                      S003
+                    </td>
+                    <td class="py-4 px-6">
+                      <span class="font-label-md text-label-md text-sidebar-bg"
+                        >林雅婷</span
+                      >
+                    </td>
+                    <td
+                      class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
+                    >
+                      28 人
+                    </td>
+                    <td
+                      class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
+                    >
+                      3 輛
+                    </td>
+                    <td
+                      class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
+                    >
+                      NT$ 1,800,000
+                    </td>
+                    <td class="py-4 px-6 text-right">
+                      <div class="erp-table-actions">
+                        <button
+                          type="button"
+                          class="erp-btn-sm is-secondary"
+                          onclick="
+                            window.location.href =
+                              'salesperson-customers.html?salespersonId=S003'
+                          "
+                        >
+                          查看客戶
+                        </button>
+                        <button
+                          type="button"
+                          class="erp-btn-sm is-secondary"
+                          data-edit-salesperson
+                          data-salesperson-id="S003"
+                        >
+                          編輯
+                        </button>
+                        <button class="erp-btn-sm is-primary">刪除</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <!-- Row 4 -->
+                  <tr
+                    class="hover:bg-surface-container-low/50 transition-colors"
+                  >
+                    <td
+                      class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
+                    >
+                      S004
+                    </td>
+                    <td class="py-4 px-6">
+                      <span class="font-label-md text-label-md text-sidebar-bg"
+                        >張志豪</span
+                      >
+                    </td>
+                    <td
+                      class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
+                    >
+                      24 人
+                    </td>
+                    <td
+                      class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
+                    >
+                      3 輛
+                    </td>
+                    <td
+                      class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
+                    >
+                      NT$ 1,520,000
+                    </td>
+                    <td class="py-4 px-6 text-right">
+                      <div class="erp-table-actions">
+                        <button
+                          type="button"
+                          class="erp-btn-sm is-secondary"
+                          onclick="
+                            window.location.href =
+                              'salesperson-customers.html?salespersonId=S004'
+                          "
+                        >
+                          查看客戶
+                        </button>
+                        <button
+                          type="button"
+                          class="erp-btn-sm is-secondary"
+                          data-edit-salesperson
+                          data-salesperson-id="S004"
+                        >
+                          編輯
+                        </button>
+                        <button class="erp-btn-sm is-primary">刪除</button>
                       </div>
                     </td>
                   </tr>
@@ -421,5 +569,175 @@
         </div>
       </div>
     </main>
+
+    <!-- 新增／編輯業務人員彈窗 -->
+    <div
+      id="salespersonModal"
+      class="hidden fixed inset-0 z-[100] bg-sidebar-bg/40 backdrop-blur-md items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="salespersonModalTitle"
+      aria-hidden="true"
+    >
+      <div
+        class="bg-surface-elevated w-full max-w-[600px] max-h-[calc(100vh-32px)] rounded-xl ambient-shadow border border-surface-border flex flex-col overflow-hidden"
+      >
+        <!-- Modal Header -->
+        <div
+          class="flex items-center justify-between px-8 py-6 border-b border-surface-border bg-surface-container-lowest"
+        >
+          <h2
+            id="salespersonModalTitle"
+            class="font-headline-md text-headline-md text-primary"
+          >
+            新增業務人員
+          </h2>
+          <button
+            type="button"
+            class="text-on-surface-variant hover:text-primary transition-colors focus:outline-none rounded-full p-1 hover:bg-surface-container-low"
+            data-close-salesperson-modal
+            aria-label="關閉業務人員表單"
+          >
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+
+        <!-- Modal Body -->
+        <div
+          class="px-8 py-6 overflow-y-auto custom-scrollbar flex-1 bg-surface-container-lowest"
+        >
+          <form class="space-y-5" id="salespersonForm">
+            <div class="flex flex-col space-y-1.5">
+              <label
+                class="font-label-md text-label-md text-on-surface-variant"
+                for="businessId"
+                >業務編號</label
+              >
+              <input
+                class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 font-body-md text-body-md text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-colors shadow-sm placeholder:text-on-surface-variant/40"
+                id="businessId"
+                name="businessId"
+                placeholder="請輸入業務編號"
+                type="text"
+                required
+              />
+            </div>
+
+            <div class="flex flex-col space-y-1.5">
+              <label
+                class="font-label-md text-label-md text-on-surface-variant"
+                for="businessName"
+                >姓名</label
+              >
+              <input
+                class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 font-body-md text-body-md text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-colors shadow-sm placeholder:text-on-surface-variant/40"
+                id="businessName"
+                name="name"
+                placeholder="請輸入姓名"
+                type="text"
+                required
+              />
+            </div>
+
+            <div class="flex flex-col space-y-1.5">
+              <label
+                class="font-label-md text-label-md text-on-surface-variant"
+                for="birthday"
+                >生日</label
+              >
+              <input
+                class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 font-body-md text-body-md text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-colors shadow-sm"
+                id="birthday"
+                name="birthday"
+                type="date"
+              />
+            </div>
+
+            <div class="flex flex-col space-y-1.5">
+              <label
+                class="font-label-md text-label-md text-on-surface-variant"
+                for="idNumber"
+                >身分證字號</label
+              >
+              <input
+                class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 font-body-md text-body-md text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-colors shadow-sm placeholder:text-on-surface-variant/40"
+                id="idNumber"
+                name="idNumber"
+                placeholder="請輸入身分證字號"
+                type="text"
+              />
+            </div>
+
+            <div class="flex flex-col space-y-1.5">
+              <label
+                class="font-label-md text-label-md text-on-surface-variant"
+                for="mobilePhone"
+                >手機號碼</label
+              >
+              <input
+                class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 font-body-md text-body-md text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-colors shadow-sm placeholder:text-on-surface-variant/40"
+                id="mobilePhone"
+                name="mobilePhone"
+                placeholder="請輸入手機號碼"
+                type="tel"
+              />
+            </div>
+
+            <div class="flex flex-col space-y-1.5">
+              <label
+                class="font-label-md text-label-md text-on-surface-variant"
+                for="email"
+                >電子郵件</label
+              >
+              <input
+                class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 font-body-md text-body-md text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-colors shadow-sm placeholder:text-on-surface-variant/40"
+                id="email"
+                name="email"
+                placeholder="請輸入電子郵件"
+                type="email"
+              />
+            </div>
+
+            <div class="flex flex-col space-y-1.5 pb-2">
+              <label
+                class="font-label-md text-label-md text-on-surface-variant"
+                for="remarks"
+                >備註</label
+              >
+              <textarea
+                class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-3 font-body-md text-body-md text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-colors shadow-sm resize-none custom-scrollbar placeholder:text-on-surface-variant/40"
+                id="remarks"
+                name="remarks"
+                placeholder="請輸入備註內容"
+                rows="3"
+              ></textarea>
+            </div>
+          </form>
+        </div>
+
+        <!-- Modal Footer -->
+        <div
+          class="flex items-center justify-end px-8 py-5 border-t border-surface-border bg-surface-container-low gap-4"
+        >
+          <button
+            class="erp-btn-secondary is-md"
+            type="button"
+            data-close-salesperson-modal
+          >
+            取消
+          </button>
+          <button
+            id="salespersonSubmitButton"
+            class="erp-btn-primary is-md"
+            form="salespersonForm"
+            type="submit"
+          >
+            新增
+          </button>
+        </div>
+      </div>
+    </div>
+    <script src="./sales-center.js" defer></script>
+    <script src="../../assets/js/page-transition.js"></script>
   </body>
 </html>

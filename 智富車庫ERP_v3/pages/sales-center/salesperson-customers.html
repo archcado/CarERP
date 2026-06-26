@@ -1,28 +1,23 @@
+<!-- 這一頁業務中心沒有，是由客戶管理跳轉出的頁面，可考慮刪除 -->
 <!doctype html>
-<html class="light" lang="en">
+<html class="light h-full" lang="zh-TW">
   <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>業務中心 - 業務客戶名單 | 智富車庫 ERP</title>
-    <!-- Google Fonts: Plus Jakarta Sans -->
+    <title>業務客戶名單 | 智富車庫 ERP</title>
+
     <link href="https://fonts.googleapis.com" rel="preconnect" />
-    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link crossorigin href="https://fonts.gstatic.com" rel="preconnect" />
     <link
       href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"
       rel="stylesheet"
     />
-    <!-- Material Symbols -->
     <link
       href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
       rel="stylesheet"
     />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
-      rel="stylesheet"
-    />
-    <!-- Tailwind CSS -->
+
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <!-- Tailwind Theme Config -->
     <script id="tailwind-config">
       tailwind.config = {
         darkMode: "class",
@@ -173,11 +168,106 @@
         },
       };
     </script>
+
+    <!-- 此檔案位於 pages/sales-center/，所以 assets 使用 ../../ -->
     <link href="../../assets/css/components.css" rel="stylesheet" />
+
     <style>
+      html,
+      body {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+      }
+
       body {
         font-family: "Plus Jakarta Sans", sans-serif;
       }
+
+      .salesperson-page-shell {
+        width: calc(100% - 250px);
+        min-width: 0;
+        margin-left: 250px;
+      }
+
+      .salesperson-page-main,
+      .salesperson-page-container,
+      .salesperson-table-card {
+        min-width: 0;
+        max-width: 100%;
+      }
+
+      .salesperson-customer-table {
+        width: 100%;
+        table-layout: fixed;
+      }
+
+      .salesperson-customer-table th,
+      .salesperson-customer-table td {
+        padding-left: 12px;
+        padding-right: 12px;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+
+      .salesperson-customer-table .col-customer {
+        width: 20%;
+      }
+
+      .salesperson-customer-table .col-phone {
+        width: 20%;
+      }
+
+      .salesperson-customer-table .col-vehicle {
+        width: 25%;
+      }
+
+      .salesperson-customer-table .col-stage {
+        width: 20%;
+      }
+
+      .salesperson-customer-table .col-actions {
+        width: 15%;
+      }
+
+      .salesperson-customer-table .erp-table-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: nowrap;
+      }
+
+      .salesperson-customer-table .erp-table-actions .erp-btn-sm {
+        min-width: 88px;
+        white-space: nowrap;
+      }
+
+      @media (max-width: 1279px) {
+        .salesperson-customer-table .col-customer {
+          width: 20%;
+        }
+
+        .salesperson-customer-table .col-phone {
+          width: 20%;
+        }
+
+        .salesperson-customer-table .col-vehicle {
+          width: 25%;
+        }
+
+        .salesperson-customer-table .col-stage {
+          width: 20%;
+        }
+
+        .salesperson-customer-table .col-actions {
+          width: 15%;
+        }
+      }
+
+      body.modal-open {
+        overflow: hidden;
+      }
+
       .material-symbols-outlined {
         font-variation-settings:
           "FILL" 0,
@@ -185,345 +275,1219 @@
           "GRAD" 0,
           "opsz" 24;
       }
+
+      .salesperson-profile-card {
+        box-shadow: 0 12px 32px rgba(20, 8, 4, 0.06);
+      }
+
+      .table-toolbar-input {
+        min-height: 40px;
+      }
+
+      .customer-detail-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px 24px;
+      }
+
+      .customer-detail-item dt {
+        margin-bottom: 6px;
+        color: #817570;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+      }
+
+      .customer-detail-item dd {
+        color: #1d1b1a;
+        font-size: 15px;
+        line-height: 1.6;
+      }
+
+      .erp-modal-shell {
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          opacity 180ms ease,
+          visibility 180ms ease;
+      }
+
+      .erp-modal-shell.is-open {
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .erp-modal-panel {
+        transform: translateY(12px) scale(0.985);
+        transition: transform 180ms ease;
+      }
+
+      .erp-modal-shell.is-open .erp-modal-panel {
+        transform: translateY(0) scale(1);
+      }
+
+      @media (max-width: 767px) {
+        .salesperson-page-shell {
+          width: 100%;
+          margin-left: 0;
+        }
+
+        .mobile-stack-actions {
+          width: 100%;
+        }
+
+        .mobile-stack-actions > button {
+          flex: 1;
+        }
+
+        .customer-detail-grid {
+          grid-template-columns: 1fr;
+        }
+      }
     </style>
   </head>
-  <body class="bg-surface-bright min-h-screen text-on-surface flex">
-    <!-- SideNavBar Component -->
+
+  <body class="bg-surface-bright h-screen overflow-hidden text-on-surface flex">
+    <!-- 共用側邊欄 -->
     <script>
       window.currentPage = "sales";
     </script>
     <div data-sidebar></div>
     <script src="../../assets/layouts/sidebar.js"></script>
-    <!-- Main Wrapper to accommodate sidebar -->
-    <div class="flex-1 ml-[280px] flex flex-col min-h-screen">
+
+    <!-- 主內容 -->
+    <div
+      class="salesperson-page-shell erp-app-main flex flex-col h-screen min-h-0 min-w-0 overflow-hidden"
+    >
       <div data-sales-center-topbar></div>
       <script src="../../assets/layouts/sales-center-topbar.js"></script>
-      <!-- Main Content Canvas -->
-      <main class="flex-1 p-margin-desktop bg-surface-bright">
-        <!-- Page Header -->
-        <div class="mb-8 flex justify-between items-end">
-          <div>
-            <h2
-              class="font-headline-xl text-headline-xl text-sidebar-bg tracking-tight"
-            >
-              業務客戶名單
-            </h2>
-            <p class="font-body-md text-body-md text-on-surface-variant mt-2">
-              查看此業務負責管理的客戶與訂單狀態。
-            </p>
-          </div>
-          <button class="erp-btn-primary is-lg">
-            <span class="material-symbols-outlined text-[18px]" data-icon="add"
-              >add</span
-            >
-            新增客戶
-          </button>
-        </div>
-        <!-- KPI Cards Section (Bento Grid Style) -->
-        <section class="grid grid-cols-1 md:grid-cols-4 gap-gutter mb-8">
-          <div class="erp-kpi-card">
-            <div class="erp-kpi-head">
-              <p class="erp-kpi-title">客戶總數</p>
-              <div class="erp-kpi-icon">
-                <span class="material-symbols-outlined">group</span>
-              </div>
-            </div>
-            <div class="erp-kpi-value-row">
-              <span class="erp-kpi-value">35</span
-              ><span class="erp-kpi-unit">位</span>
-            </div>
-          </div>
-          <div class="erp-kpi-card">
-            <div class="erp-kpi-head">
-              <p class="erp-kpi-title">已成交客戶</p>
-              <div class="erp-kpi-icon">
-                <span class="material-symbols-outlined">handshake</span>
-              </div>
-            </div>
-            <div class="erp-kpi-value-row">
-              <span class="erp-kpi-value">5</span
-              ><span class="erp-kpi-unit">位</span>
-            </div>
-          </div>
-          <div class="erp-kpi-card">
-            <div class="erp-kpi-head">
-              <p class="erp-kpi-title">追蹤中客戶</p>
-              <div class="erp-kpi-icon">
-                <span class="material-symbols-outlined">pending_actions</span>
-              </div>
-            </div>
-            <div class="erp-kpi-value-row">
-              <span class="erp-kpi-value">20</span
-              ><span class="erp-kpi-unit">位</span>
-            </div>
-          </div>
-          <div class="erp-kpi-card">
-            <div class="erp-kpi-head">
-              <p class="erp-kpi-title">待追蹤客戶</p>
-              <div class="erp-kpi-icon">
-                <span class="material-symbols-outlined">hourglass_empty</span>
-              </div>
-            </div>
-            <div class="erp-kpi-value-row">
-              <span class="erp-kpi-value">3</span
-              ><span class="erp-kpi-unit">位</span>
-            </div>
-          </div>
-        </section>
-        <!-- Data Table Section -->
-        <section
-          class="bg-surface-elevated rounded-lg shadow-sm border border-surface-border overflow-hidden erp-table-card"
+
+      <main
+        class="salesperson-page-main erp-content-scroll bg-surface-bright p-4 md:p-8 xl:p-margin-desktop"
+        data-page-transition
+      >
+        <div
+          class="salesperson-page-container w-full max-w-container-max mx-auto"
         >
-          <div
-            class="p-6 border-b border-surface-border flex justify-between items-center bg-surface-bright"
+          <!-- 麵包屑 -->
+          <nav
+            class="flex flex-wrap items-center gap-2 mb-5 font-body-sm text-body-sm text-on-surface-variant"
+            aria-label="麵包屑導覽"
           >
-            <h3 class="font-headline-md text-headline-md text-sidebar-bg">
-              客戶名單
-            </h3>
-            <div class="flex gap-2">
-              <button class="erp-btn-table is-sm">
-                <span class="material-symbols-outlined" data-icon="filter_list"
-                  >filter_list</span
+            <button
+              type="button"
+              class="hover:text-sidebar-bg transition-colors"
+              onclick="goToSalesCenter()"
+            >
+              業務中心
+            </button>
+            <span class="material-symbols-outlined text-[16px]"
+              >chevron_right</span
+            >
+            <span>業務人員管理</span>
+            <span class="material-symbols-outlined text-[16px]"
+              >chevron_right</span
+            >
+            <span id="breadcrumbSalespersonName" class="text-sidebar-bg"
+              >王大明</span
+            >
+            <span class="material-symbols-outlined text-[16px]"
+              >chevron_right</span
+            >
+            <span class="text-sidebar-bg font-semibold">客戶名單</span>
+          </nav>
+
+          <!-- 負責業務資訊 -->
+          <section
+            class="salesperson-profile-card bg-surface-elevated border border-surface-border rounded-xl p-5 md:p-6 mb-8 flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-6"
+            aria-labelledby="pageTitle"
+          >
+            <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+              <div
+                id="salespersonAvatar"
+                class="w-16 h-16 shrink-0 rounded-full bg-surface-variant flex items-center justify-center text-sidebar-bg text-2xl font-semibold"
+                aria-hidden="true"
+              >
+                王
+              </div>
+
+              <div>
+                <div class="flex flex-wrap items-center gap-3">
+                  <h1
+                    id="pageTitle"
+                    class="font-headline-lg text-headline-lg text-sidebar-bg tracking-tight"
+                  >
+                    王大明｜客戶名單
+                  </h1>
+                  <span id="salespersonStatus" class="erp-badge is-success"
+                    >在職</span
+                  >
+                </div>
+
+                <p
+                  class="font-body-sm text-body-sm text-on-surface-variant mt-2"
                 >
+                  查看此業務負責管理的客戶、追蹤進度與訂單狀態。
+                </p>
+
+                <div
+                  class="flex flex-wrap gap-x-5 gap-y-2 mt-4 font-body-sm text-body-sm text-on-surface-variant"
+                >
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[18px]"
+                      >badge</span
+                    >
+                    業務編號：<strong id="salespersonId" class="text-sidebar-bg"
+                      >S001</strong
+                    >
+                  </span>
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[18px]"
+                      >call</span
+                    >
+                    <span id="salespersonPhone">0912-345-678</span>
+                  </span>
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[18px]"
+                      >mail</span
+                    >
+                    <span id="salespersonEmail">wang@example.com</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mobile-stack-actions flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                class="erp-btn-secondary is-lg"
+                onclick="goToSalesCenter()"
+              >
+                <span class="material-symbols-outlined text-[18px]"
+                  >arrow_back</span
+                >
+                返回業務清單
               </button>
-              <button class="erp-btn-table is-sm">
-                <span class="material-symbols-outlined" data-icon="download"
-                  >download</span
-                >
+
+              <button
+                type="button"
+                class="erp-btn-secondary is-lg"
+                onclick="goToSalespersonEdit()"
+              >
+                <span class="material-symbols-outlined text-[18px]">edit</span>
+                編輯業務
               </button>
             </div>
-          </div>
-          <div class="overflow-x-auto erp-table-responsive">
-            <table
-              class="w-full text-left border-collapse erp-status-table erp-table"
-            >
-              <thead>
-                <tr
-                  class="bg-surface-container-low border-b border-surface-border erp-table-header"
-                >
-                  <th
-                    class="font-label-md text-label-md text-sidebar-bg py-4 px-6 font-semibold tracking-wider"
-                  >
-                    客戶姓名
-                  </th>
-                  <th
-                    class="font-label-md text-label-md text-sidebar-bg py-4 px-6 font-semibold tracking-wider"
-                  >
-                    客戶狀態
-                  </th>
-                  <th
-                    class="font-label-md text-label-md text-sidebar-bg py-4 px-6 font-semibold tracking-wider"
-                  >
-                    訂單編號
-                  </th>
-                  <th
-                    class="font-label-md text-label-md text-sidebar-bg py-4 px-6 font-semibold tracking-wider"
-                  >
-                    訂單狀態
-                  </th>
-                  <th
-                    class="font-label-md text-label-md text-sidebar-bg py-4 px-6 font-semibold tracking-wider text-right"
-                  >
-                    操作
-                  </th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-surface-border erp-table-body">
-                <!-- Row 1 -->
-                <tr
-                  class="hover:bg-surface-container-lowest transition-colors group"
-                >
-                  <td
-                    class="py-4 px-6 font-body-md text-body-md text-sidebar-bg font-medium"
-                  >
-                    陳小姐
-                  </td>
-                  <td class="py-4 px-6">
-                    <span class="erp-badge is-warning"> 洽談中 </span>
-                  </td>
-                  <td
-                    class="py-4 px-6 font-body-md text-body-md text-on-surface-variant"
-                  >
-                    -
-                  </td>
-                  <td
-                    class="py-4 px-6 font-body-md text-body-md text-on-surface-variant"
-                  >
-                    -
-                  </td>
-                  <td class="py-4 px-6 text-right">
-                    <div class="erp-table-actions">
-                      <button
-                        class="erp-btn-sm is-secondary"
-                        onclick="
-                          window.location.href =
-                            '../order-management/order-management.html?customerId=C001'
-                        "
-                      >
-                        查看客戶
-                      </button>
-                      <button
-                        class="erp-btn-sm is-primary"
-                        onclick="
-                          window.location.href =
-                            '../customer-management/customer-create-modal.html?mode=edit&id=C001'
-                        "
-                      >
-                        編輯
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-                <!-- Row 2 -->
-                <tr
-                  class="hover:bg-surface-container-lowest transition-colors group"
-                >
-                  <td
-                    class="py-4 px-6 font-body-md text-body-md text-sidebar-bg font-medium"
-                  >
-                    王先生
-                  </td>
-                  <td class="py-4 px-6">
-                    <span class="erp-badge is-success"> 已成交 </span>
-                  </td>
-                  <td
-                    class="py-4 px-6 font-body-md text-body-md text-sidebar-bg"
-                  >
-                    ORD001
-                  </td>
-                  <td class="py-4 px-6">
-                    <span
-                      class="inline-flex items-center gap-1.5 font-body-sm text-body-sm text-success-muted"
-                    >
-                      <span
-                        class="w-1.5 h-1.5 rounded-full bg-success-muted"
-                      ></span>
-                      已交車
-                    </span>
-                  </td>
-                  <td class="py-4 px-6 text-right">
-                    <div class="erp-table-actions">
-                      <button
-                        class="erp-btn-sm is-secondary"
-                        onclick="
-                          window.location.href =
-                            '../order-management/order-management.html?customerId=C002'
-                        "
-                      >
-                        查看客戶
-                      </button>
-                      <button
-                        class="erp-btn-sm is-primary"
-                        onclick="
-                          window.location.href =
-                            '../customer-management/customer-create-modal.html?mode=edit&id=C002'
-                        "
-                      >
-                        編輯
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-                <!-- Row 3 -->
-                <tr
-                  class="hover:bg-surface-container-lowest transition-colors group"
-                >
-                  <td
-                    class="py-4 px-6 font-body-md text-body-md text-sidebar-bg font-medium"
-                  >
-                    黃小姐
-                  </td>
-                  <td class="py-4 px-6">
-                    <span class="erp-badge is-success"> 已成交 </span>
-                  </td>
-                  <td
-                    class="py-4 px-6 font-body-md text-body-md text-sidebar-bg"
-                  >
-                    ORD008
-                  </td>
-                  <td class="py-4 px-6">
-                    <span
-                      class="inline-flex items-center gap-1.5 font-body-sm text-body-sm text-secondary"
-                    >
-                      <span
-                        class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"
-                      ></span>
-                      資料審核中
-                    </span>
-                  </td>
-                  <td class="py-4 px-6 text-right">
-                    <div class="erp-table-actions">
-                      <button
-                        class="erp-btn-sm is-secondary"
-                        onclick="
-                          window.location.href =
-                            '../order-management/order-management.html?customerId=C003'
-                        "
-                      >
-                        查看客戶
-                      </button>
-                      <button
-                        class="erp-btn-sm is-primary"
-                        onclick="
-                          window.location.href =
-                            '../customer-management/customer-create-modal.html?mode=edit&id=C003'
-                        "
-                      >
-                        編輯
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <!-- Pagination Footer -->
-          <div
-            class="p-4 border-t border-surface-border bg-surface-bright flex items-center justify-between erp-pagination"
+          </section>
+
+          <!-- KPI -->
+          <section
+            class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter mb-8"
           >
-            <span
-              class="font-body-sm text-body-sm text-on-surface-variant erp-pagination-info"
-              >顯示第 1 至 3 筆，共 35 筆資料</span
-            >
-            <div class="flex gap-1 erp-pagination-pages">
-              <button
-                class="p-1.5 rounded border border-surface-border text-outline opacity-50 cursor-not-allowed erp-page"
-                disabled=""
-              >
-                <span
-                  class="material-symbols-outlined text-[18px]"
-                  data-icon="chevron_left"
-                  >chevron_left</span
-                >
-              </button>
-              <button
-                class="px-3 py-1.5 rounded bg-sidebar-bg text-surface-bright font-label-sm erp-page is-active"
-              >
-                1
-              </button>
-              <button
-                class="px-3 py-1.5 rounded border border-surface-border text-sidebar-bg hover:bg-surface-container transition-colors font-label-sm erp-page"
-              >
-                2
-              </button>
-              <button
-                class="px-3 py-1.5 rounded border border-surface-border text-sidebar-bg hover:bg-surface-container transition-colors font-label-sm erp-page"
-              >
-                3
-              </button>
-              <button
-                class="p-1.5 rounded border border-surface-border text-sidebar-bg hover:bg-surface-container transition-colors erp-page"
-              >
-                <span
-                  class="material-symbols-outlined text-[18px]"
-                  data-icon="chevron_right"
-                  >chevron_right</span
-                >
-              </button>
+            <div class="erp-kpi-card">
+              <div class="erp-kpi-head">
+                <p class="erp-kpi-title">負責客戶總數</p>
+                <div class="erp-kpi-icon">
+                  <span class="material-symbols-outlined">group</span>
+                </div>
+              </div>
+              <div class="erp-kpi-value-row">
+                <span id="totalCustomers" class="erp-kpi-value">35</span>
+                <span class="erp-kpi-unit">人</span>
+              </div>
             </div>
-          </div>
-        </section>
+
+            <div class="erp-kpi-card">
+              <div class="erp-kpi-head">
+                <p class="erp-kpi-title">本月新增客戶</p>
+                <div class="erp-kpi-icon">
+                  <span class="material-symbols-outlined">person_add</span>
+                </div>
+              </div>
+              <div class="erp-kpi-value-row">
+                <span id="newCustomers" class="erp-kpi-value">8</span>
+                <span class="erp-kpi-unit">人</span>
+              </div>
+            </div>
+
+            <div class="erp-kpi-card">
+              <div class="erp-kpi-head">
+                <p class="erp-kpi-title">洽談中客戶</p>
+                <div class="erp-kpi-icon">
+                  <span class="material-symbols-outlined">pending_actions</span>
+                </div>
+              </div>
+              <div class="erp-kpi-value-row">
+                <span id="activeCustomers" class="erp-kpi-value">20</span>
+                <span class="erp-kpi-unit">人</span>
+              </div>
+            </div>
+
+            <div class="erp-kpi-card">
+              <div class="erp-kpi-head">
+                <p class="erp-kpi-title">逾期未追蹤</p>
+                <div class="erp-kpi-icon">
+                  <span class="material-symbols-outlined"
+                    >notification_important</span
+                  >
+                </div>
+              </div>
+              <div class="erp-kpi-value-row">
+                <span id="overdueCustomers" class="erp-kpi-value">3</span>
+                <span class="erp-kpi-unit">人</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 客戶資料表 -->
+          <section
+            class="salesperson-table-card bg-surface-elevated rounded-xl shadow-sm border border-surface-border overflow-hidden erp-table-card"
+          >
+            <div
+              class="p-5 md:p-6 border-b border-surface-border bg-surface-bright flex flex-col xl:flex-row xl:items-center justify-between gap-4"
+            >
+              <div>
+                <div class="flex flex-wrap items-center gap-3">
+                  <h2 class="font-headline-md text-headline-md text-sidebar-bg">
+                    客戶名單
+                  </h2>
+                  <span
+                    class="inline-flex items-center rounded-full bg-surface-container-low px-3 py-1 font-label-sm text-label-sm text-on-surface-variant"
+                  >
+                    負責業務：<strong
+                      id="tableSalespersonName"
+                      class="ml-1 text-sidebar-bg"
+                      >王大明</strong
+                    >
+                  </span>
+                </div>
+                <p
+                  class="font-body-sm text-body-sm text-on-surface-variant mt-1"
+                >
+                  可依姓名、電話、車型或銷售階段搜尋與篩選。
+                </p>
+              </div>
+
+              <div class="flex flex-col sm:flex-row gap-3 w-full xl:w-auto">
+                <label class="relative flex-1 xl:w-[260px]">
+                  <span
+                    class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]"
+                    >search</span
+                  >
+                  <input
+                    id="customerSearch"
+                    class="table-toolbar-input w-full rounded-lg border-surface-border bg-surface pl-10 pr-4 py-2 text-sm focus:border-gold-accent focus:ring-gold-accent"
+                    type="search"
+                    placeholder="搜尋客戶、電話或車型"
+                  />
+                </label>
+
+                <select
+                  id="stageFilter"
+                  class="table-toolbar-input rounded-lg border-surface-border bg-surface px-3 py-2 text-sm focus:border-gold-accent focus:ring-gold-accent"
+                  aria-label="篩選銷售階段"
+                >
+                  <option value="">全部階段</option>
+                  <option value="待分配客戶">待分配客戶</option>
+                  <option value="需求已確認">需求已確認</option>
+                  <option value="已到店體驗">已到店體驗</option>
+                  <option value="報價已送出">報價已送出</option>
+                  <option value="合約已簽署">合約已簽署</option>
+                  <option value="交易已完成">交易已完成</option>
+                </select>
+
+                <button
+                  id="exportButton"
+                  type="button"
+                  class="erp-btn-secondary is-md"
+                  title="匯出符合目前篩選條件的客戶資料"
+                >
+                  <span class="material-symbols-outlined text-[18px]"
+                    >download</span
+                  >
+                  匯出
+                </button>
+              </div>
+            </div>
+
+            <div class="w-full erp-table-responsive">
+              <table
+                class="salesperson-customer-table text-left border-collapse erp-status-table erp-table"
+              >
+                <thead>
+                  <tr
+                    class="bg-surface-container-low border-b border-surface-border erp-table-header"
+                  >
+                    <th
+                      class="col-customer font-label-md text-label-md text-sidebar-bg py-4 px-5 font-semibold tracking-wider"
+                    >
+                      客戶姓名
+                    </th>
+                    <th
+                      class="col-phone font-label-md text-label-md text-sidebar-bg py-4 px-5 font-semibold tracking-wider"
+                    >
+                      聯絡電話
+                    </th>
+                    <th
+                      class="col-vehicle font-label-md text-label-md text-sidebar-bg py-4 px-5 font-semibold tracking-wider"
+                    >
+                      偏好車型
+                    </th>
+                    <th
+                      class="col-stage font-label-md text-label-md text-sidebar-bg py-4 px-5 font-semibold tracking-wider text-center"
+                    >
+                      銷售階段
+                    </th>
+                    <th
+                      class="col-actions font-label-md text-label-md text-sidebar-bg py-4 px-5 font-semibold tracking-wider text-right"
+                    >
+                      操作
+                    </th>
+                  </tr>
+                </thead>
+
+                <tbody
+                  id="customerTableBody"
+                  class="divide-y divide-surface-border erp-table-body"
+                ></tbody>
+              </table>
+            </div>
+
+            <!-- 分頁 -->
+            <div
+              class="p-4 border-t border-surface-border bg-surface-bright flex flex-col sm:flex-row sm:items-center justify-between gap-3 erp-pagination"
+            >
+              <span
+                id="resultCount"
+                class="font-body-sm text-body-sm text-on-surface-variant erp-pagination-info"
+              >
+                載入中
+              </span>
+
+              <div
+                id="pagination"
+                class="flex gap-1 erp-pagination-pages"
+              ></div>
+            </div>
+          </section>
+        </div>
       </main>
     </div>
+
+    <!-- 客戶詳情 Modal -->
+    <div
+      id="customerDetailModal"
+      class="erp-modal-shell fixed inset-0 z-[100] flex items-center justify-center p-4"
+      aria-hidden="true"
+    >
+      <div
+        class="absolute inset-0 bg-sidebar-bg/50 backdrop-blur-sm"
+        data-modal-close
+      ></div>
+
+      <section
+        class="erp-modal-panel relative z-10 w-full max-w-[760px] max-h-[90vh] overflow-hidden rounded-xl border border-surface-border bg-surface-elevated shadow-[0_28px_80px_rgba(20,8,4,0.28)] flex flex-col"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="customerModalTitle"
+      >
+        <header
+          class="flex items-start justify-between gap-4 px-6 md:px-8 py-5 border-b border-surface-border bg-surface-container-lowest"
+        >
+          <div>
+            <p class="font-label-sm text-label-sm text-on-surface-variant mb-1">
+              客戶快速檢視
+            </p>
+            <h2
+              id="customerModalTitle"
+              class="font-headline-md text-headline-md text-sidebar-bg"
+            >
+              客戶資料
+            </h2>
+          </div>
+
+          <button
+            id="modalCloseButton"
+            type="button"
+            class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:text-sidebar-bg hover:bg-surface-container-low transition-colors"
+            aria-label="關閉客戶詳情"
+            data-modal-close
+          >
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </header>
+
+        <div class="overflow-y-auto px-6 md:px-8 py-6">
+          <div class="flex items-center gap-4 mb-6">
+            <div
+              id="modalCustomerAvatar"
+              class="w-12 h-12 rounded-full bg-surface-variant flex items-center justify-center text-sidebar-bg text-lg font-semibold"
+            >
+              客
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3
+                  id="modalCustomerName"
+                  class="text-xl font-semibold text-sidebar-bg"
+                >
+                  客戶姓名
+                </h3>
+                <span id="modalCustomerStage" class="erp-badge is-neutral"
+                  >需求已確認</span
+                >
+              </div>
+              <p
+                id="modalCustomerId"
+                class="text-sm text-on-surface-variant mt-1"
+              >
+                C001
+              </p>
+            </div>
+          </div>
+
+          <dl class="customer-detail-grid">
+            <div class="customer-detail-item">
+              <dt>聯絡電話</dt>
+              <dd id="modalCustomerPhone">-</dd>
+            </div>
+            <div class="customer-detail-item">
+              <dt>電子郵件</dt>
+              <dd id="modalCustomerEmail">-</dd>
+            </div>
+            <div class="customer-detail-item">
+              <dt>偏好車型</dt>
+              <dd id="modalPreferredVehicle">-</dd>
+            </div>
+            <div class="customer-detail-item">
+              <dt>購車預算</dt>
+              <dd id="modalCustomerBudget">-</dd>
+            </div>
+            <div class="customer-detail-item">
+              <dt>客戶來源</dt>
+              <dd id="modalCustomerSource">-</dd>
+            </div>
+            <div class="customer-detail-item">
+              <dt>負責業務</dt>
+              <dd id="modalSalespersonName">-</dd>
+            </div>
+            <div class="customer-detail-item">
+              <dt>最後聯絡</dt>
+              <dd id="modalLastContact">-</dd>
+            </div>
+            <div class="customer-detail-item">
+              <dt>下次追蹤</dt>
+              <dd id="modalNextFollowUp">-</dd>
+            </div>
+            <div class="customer-detail-item md:col-span-2">
+              <dt>訂單資訊</dt>
+              <dd id="modalOrderStatus">-</dd>
+            </div>
+            <div class="customer-detail-item md:col-span-2">
+              <dt>業務備註</dt>
+              <dd id="modalCustomerNote">-</dd>
+            </div>
+          </dl>
+        </div>
+
+        <footer
+          class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 px-6 md:px-8 py-5 border-t border-surface-border bg-surface-container-low"
+        >
+          <button
+            type="button"
+            class="erp-btn-secondary is-md"
+            data-modal-close
+          >
+            關閉
+          </button>
+          <button
+            id="modalOpenCustomerManagementButton"
+            type="button"
+            class="erp-btn-primary is-md"
+          >
+            前往客戶管理
+          </button>
+        </footer>
+      </section>
+    </div>
+
+    <script>
+      /*
+       * 實際資料夾結構：
+       * pages/
+       * ├─ customer-management/
+       * │  ├─ customer-create-modal.html
+       * │  └─ customer-management.html
+       * ├─ order-management/
+       * │  └─ order-management.html
+       * └─ sales-center/
+       *    ├─ sales-center.html
+       *    └─ salesperson-customers.html（本頁）
+       */
+      const ROUTES = Object.freeze({
+        salesCenter: "./sales-center.html",
+        customerManagement: "../customer-management/customer-management.html",
+      });
+
+      const salespersonDirectory = {
+        S001: {
+          name: "王大明",
+          avatar: "王",
+          phone: "0912-345-678",
+          email: "wang@example.com",
+          status: "在職",
+          totalCustomers: 35,
+          newCustomers: 8,
+          activeCustomers: 20,
+          overdueCustomers: 3,
+        },
+        S002: {
+          name: "陳怡君",
+          avatar: "陳",
+          phone: "0922-456-789",
+          email: "chen@example.com",
+          status: "在職",
+          totalCustomers: 30,
+          newCustomers: 5,
+          activeCustomers: 17,
+          overdueCustomers: 2,
+        },
+      };
+
+      const customersBySalesperson = {
+        S001: [
+          {
+            id: "C001",
+            name: "陳小姐",
+            phone: "0912-111-222",
+            email: "chen.customer@example.com",
+            preferredVehicle: "Toyota Corolla Cross",
+            budget: "NT$ 80–100 萬",
+            source: "Facebook 廣告",
+            stage: "需求已確認",
+            lastContact: "2026/06/20",
+            nextFollowUp: "2026/06/21（今日）",
+            isOverdue: true,
+            orderId: "",
+            orderStatus: "尚未建立訂單",
+            note: "重視安全配備與後座空間，預計兩週內安排賞車。",
+          },
+          {
+            id: "C002",
+            name: "王先生",
+            phone: "0988-333-666",
+            email: "wang.customer@example.com",
+            preferredVehicle: "BMW 320i",
+            budget: "NT$ 180–220 萬",
+            source: "LINE 官方帳號",
+            stage: "交易已完成",
+            lastContact: "2026/06/18",
+            nextFollowUp: "完成追蹤",
+            isOverdue: false,
+            orderId: "ORD001",
+            orderStatus: "已交車",
+            note: "已完成交車，後續安排滿月關懷與保養提醒。",
+          },
+          {
+            id: "C003",
+            name: "黃小姐",
+            phone: "0977-888-999",
+            email: "huang.customer@example.com",
+            preferredVehicle: "Lexus NX200",
+            budget: "NT$ 160–190 萬",
+            source: "官網表單",
+            stage: "報價已送出",
+            lastContact: "2026/06/19",
+            nextFollowUp: "2026/06/23",
+            isOverdue: false,
+            orderId: "ORD008",
+            orderStatus: "資料審核中",
+            note: "已提供貸款試算，等待客戶確認頭期款比例。",
+          },
+          {
+            id: "C004",
+            name: "林先生",
+            phone: "0966-222-555",
+            email: "lin.customer@example.com",
+            preferredVehicle: "Mazda CX-5",
+            budget: "NT$ 90–120 萬",
+            source: "Google 搜尋",
+            stage: "已到店體驗",
+            lastContact: "2026/06/17",
+            nextFollowUp: "2026/06/24",
+            isOverdue: false,
+            orderId: "",
+            orderStatus: "尚未建立訂單",
+            note: "已預約週六試乘，主要比較 CX-5 與 RAV4。",
+          },
+          {
+            id: "C005",
+            name: "張小姐",
+            phone: "0955-333-777",
+            email: "chang.customer@example.com",
+            preferredVehicle: "Toyota RAV4",
+            budget: "NT$ 100–130 萬",
+            source: "既有客戶介紹",
+            stage: "合約已簽署",
+            lastContact: "2026/06/20",
+            nextFollowUp: "2026/06/22",
+            isOverdue: false,
+            orderId: "ORD012",
+            orderStatus: "待付訂金",
+            note: "合約條件已確認，等待客戶完成訂金匯款。",
+          },
+          {
+            id: "C006",
+            name: "李先生",
+            phone: "0933-444-888",
+            email: "lee.customer@example.com",
+            preferredVehicle: "Honda CR-V",
+            budget: "NT$ 100–125 萬",
+            source: "門市來客",
+            stage: "待分配客戶",
+            lastContact: "2026/06/21",
+            nextFollowUp: "2026/06/25",
+            isOverdue: false,
+            orderId: "",
+            orderStatus: "尚未建立訂單",
+            note: "首次來店，尚未確認配備與年份需求。",
+          },
+          {
+            id: "C007",
+            name: "周小姐",
+            phone: "0921-777-333",
+            email: "chou.customer@example.com",
+            preferredVehicle: "Mercedes-Benz C200",
+            budget: "NT$ 200–250 萬",
+            source: "Instagram",
+            stage: "需求已確認",
+            lastContact: "2026/06/16",
+            nextFollowUp: "2026/06/20（逾期）",
+            isOverdue: true,
+            orderId: "",
+            orderStatus: "尚未建立訂單",
+            note: "偏好白色車身與低里程車，需重新聯絡確認賞車時間。",
+          },
+        ],
+        S002: [
+          {
+            id: "C101",
+            name: "吳先生",
+            phone: "0911-200-300",
+            email: "wu.customer@example.com",
+            preferredVehicle: "Toyota Altis",
+            budget: "NT$ 55–75 萬",
+            source: "官網表單",
+            stage: "需求已確認",
+            lastContact: "2026/06/19",
+            nextFollowUp: "2026/06/22",
+            isOverdue: false,
+            orderId: "",
+            orderStatus: "尚未建立訂單",
+            note: "希望尋找通勤用、省油且保養成本低的車款。",
+          },
+          {
+            id: "C102",
+            name: "郭小姐",
+            phone: "0922-300-400",
+            email: "kuo.customer@example.com",
+            preferredVehicle: "Volvo XC40",
+            budget: "NT$ 150–190 萬",
+            source: "Facebook 廣告",
+            stage: "已到店體驗",
+            lastContact: "2026/06/20",
+            nextFollowUp: "2026/06/24",
+            isOverdue: false,
+            orderId: "",
+            orderStatus: "尚未建立訂單",
+            note: "已完成賞車，下一步安排道路試乘。",
+          },
+          {
+            id: "C103",
+            name: "蔡先生",
+            phone: "0933-400-500",
+            email: "tsai.customer@example.com",
+            preferredVehicle: "Tesla Model 3",
+            budget: "NT$ 130–160 萬",
+            source: "門市來客",
+            stage: "報價已送出",
+            lastContact: "2026/06/18",
+            nextFollowUp: "2026/06/21（今日）",
+            isOverdue: true,
+            orderId: "ORD021",
+            orderStatus: "報價已送出確認中",
+            note: "關注電池健康度與原廠保固剩餘期間。",
+          },
+          {
+            id: "C104",
+            name: "楊小姐",
+            phone: "0955-600-700",
+            email: "yang.customer@example.com",
+            preferredVehicle: "Nissan Kicks",
+            budget: "NT$ 65–85 萬",
+            source: "LINE 官方帳號",
+            stage: "交易已完成",
+            lastContact: "2026/06/15",
+            nextFollowUp: "完成追蹤",
+            isOverdue: false,
+            orderId: "ORD019",
+            orderStatus: "等待交車",
+            note: "已完成付款，預計下週辦理交車。",
+          },
+          {
+            id: "C105",
+            name: "許先生",
+            phone: "0966-700-800",
+            email: "hsu.customer@example.com",
+            preferredVehicle: "Ford Focus",
+            budget: "NT$ 60–80 萬",
+            source: "Google 搜尋",
+            stage: "待分配客戶",
+            lastContact: "2026/06/21",
+            nextFollowUp: "2026/06/26",
+            isOverdue: false,
+            orderId: "",
+            orderStatus: "尚未建立訂單",
+            note: "需要確認是否接受五門掀背車型。",
+          },
+        ],
+      };
+
+      const state = {
+        salespersonId: "S001",
+        salesperson: salespersonDirectory.S001,
+        customers: [],
+        filteredCustomers: [],
+        searchKeyword: "",
+        stage: "",
+        currentPage: 1,
+        rowsPerPage: 5,
+        activeCustomerId: null,
+      };
+
+      function setText(id, value) {
+        const element = document.getElementById(id);
+        if (element) element.textContent = value;
+      }
+
+      function buildUrl(path, parameters = {}) {
+        const query = new URLSearchParams();
+
+        Object.entries(parameters).forEach(([key, value]) => {
+          if (value !== undefined && value !== null && value !== "") {
+            query.set(key, value);
+          }
+        });
+
+        const queryString = query.toString();
+        return queryString ? `${path}?${queryString}` : path;
+      }
+
+      function resolveSalesperson() {
+        const parameters = new URLSearchParams(window.location.search);
+        const requestedId = parameters.get("salespersonId") || "S001";
+
+        state.salespersonId = salespersonDirectory[requestedId]
+          ? requestedId
+          : "S001";
+        state.salesperson = salespersonDirectory[state.salespersonId];
+        state.customers = customersBySalesperson[state.salespersonId] || [];
+        state.filteredCustomers = [...state.customers];
+      }
+
+      function initializeSalespersonContext() {
+        const salesperson = state.salesperson;
+
+        setText("breadcrumbSalespersonName", salesperson.name);
+        setText("salespersonAvatar", salesperson.avatar);
+        setText("pageTitle", `${salesperson.name}｜客戶名單`);
+        setText("salespersonStatus", salesperson.status);
+        setText("salespersonId", state.salespersonId);
+        setText("salespersonPhone", salesperson.phone);
+        setText("salespersonEmail", salesperson.email);
+        setText("tableSalespersonName", salesperson.name);
+        setText("totalCustomers", salesperson.totalCustomers);
+        setText("newCustomers", salesperson.newCustomers);
+        setText("activeCustomers", salesperson.activeCustomers);
+        setText("overdueCustomers", salesperson.overdueCustomers);
+
+        document.title = `${salesperson.name} - 業務客戶名單 | 智富車庫 ERP`;
+      }
+
+      function goToSalesCenter() {
+        window.location.href = ROUTES.salesCenter;
+      }
+
+      function goToSalespersonEdit() {
+        window.location.href = buildUrl(ROUTES.salesCenter, {
+          mode: "edit",
+          id: state.salespersonId,
+        });
+      }
+
+      function goToCustomerManagement(customerId) {
+        window.location.href = buildUrl(ROUTES.customerManagement, {
+          customerId,
+          salespersonId: state.salespersonId,
+        });
+      }
+
+      function getStageBadgeClass(stage) {
+        const normalizedStage = String(stage ?? "").trim();
+
+        const stageClassMap = {
+          待分配客戶: "is-neutral",
+          需求已確認: "is-neutral",
+          已到店體驗: "is-warning",
+          報價已送出: "is-warning",
+          合約已簽署: "is-success",
+          交易已完成: "is-success",
+        };
+
+        const stageClass = stageClassMap[normalizedStage] ?? "is-neutral";
+
+        return `erp-badge ${stageClass}`;
+      }
+
+      function getCustomerById(customerId) {
+        return (
+          state.customers.find((customer) => customer.id === customerId) || null
+        );
+      }
+
+      function renderCustomerRows() {
+        const tableBody = document.getElementById("customerTableBody");
+        const startIndex = (state.currentPage - 1) * state.rowsPerPage;
+        const pageRows = state.filteredCustomers.slice(
+          startIndex,
+          startIndex + state.rowsPerPage,
+        );
+
+        if (pageRows.length === 0) {
+          tableBody.innerHTML = `
+            <tr>
+              <td colspan="5" class="py-14 px-6 text-center text-on-surface-variant">
+                <span class="material-symbols-outlined text-[36px] mb-2">search_off</span>
+                <p class="font-body-md text-body-md">找不到符合條件的客戶資料</p>
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tableBody.innerHTML = pageRows
+          .map((customer) => {
+            return `
+              <tr class="hover:bg-surface-container-lowest transition-colors">
+                <td class="py-4 px-5 font-body-md text-body-md text-sidebar-bg font-medium">
+                  <div>
+                    <div>${customer.name}</div>
+                    <div class="font-label-sm text-label-sm text-on-surface-variant">${customer.id}</div>
+                  </div>
+                </td>
+                <td class="py-4 px-5 font-body-sm text-body-sm text-on-surface">${customer.phone}</td>
+                <td class="py-4 px-5 font-body-sm text-body-sm text-on-surface">${customer.preferredVehicle}</td>
+                <td class="py-4 px-5 text-center whitespace-nowrap">
+                  <span class="${getStageBadgeClass(customer.stage)}">${customer.stage}</span>
+                </td>
+                <td class="py-4 px-5 text-right">
+                  <div class="erp-table-actions">
+                    <button
+                      type="button"
+                      class="erp-btn-sm is-secondary"
+                      onclick="openCustomerDetail('${customer.id}')"
+                    >
+                      查看客戶
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      function renderPagination() {
+        const pagination = document.getElementById("pagination");
+        const totalRows = state.filteredCustomers.length;
+        const totalPages = Math.max(
+          1,
+          Math.ceil(totalRows / state.rowsPerPage),
+        );
+
+        if (state.currentPage > totalPages) {
+          state.currentPage = totalPages;
+        }
+
+        const previousDisabled = state.currentPage === 1;
+        const nextDisabled =
+          state.currentPage === totalPages || totalRows === 0;
+
+        const pageButtons = Array.from({ length: totalPages }, (_, index) => {
+          const pageNumber = index + 1;
+          const activeClass =
+            pageNumber === state.currentPage
+              ? "bg-sidebar-bg text-surface-bright"
+              : "border border-surface-border text-sidebar-bg hover:bg-surface-container";
+
+          return `
+            <button
+              type="button"
+              class="px-3 py-1.5 rounded transition-colors font-label-sm erp-page ${activeClass}"
+              onclick="changePage(${pageNumber})"
+              aria-label="前往第 ${pageNumber} 頁"
+              ${pageNumber === state.currentPage ? 'aria-current="page"' : ""}
+            >
+              ${pageNumber}
+            </button>
+          `;
+        }).join("");
+
+        pagination.innerHTML = `
+          <button
+            type="button"
+            class="p-1.5 rounded border border-surface-border erp-page ${
+              previousDisabled
+                ? "text-outline opacity-50 cursor-not-allowed"
+                : "text-sidebar-bg hover:bg-surface-container"
+            }"
+            onclick="changePage(${state.currentPage - 1})"
+            ${previousDisabled ? "disabled" : ""}
+            aria-label="上一頁"
+          >
+            <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+          </button>
+
+          ${pageButtons}
+
+          <button
+            type="button"
+            class="p-1.5 rounded border border-surface-border erp-page ${
+              nextDisabled
+                ? "text-outline opacity-50 cursor-not-allowed"
+                : "text-sidebar-bg hover:bg-surface-container"
+            }"
+            onclick="changePage(${state.currentPage + 1})"
+            ${nextDisabled ? "disabled" : ""}
+            aria-label="下一頁"
+          >
+            <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+          </button>
+        `;
+      }
+
+      function renderResultCount() {
+        const resultCount = document.getElementById("resultCount");
+        const total = state.filteredCustomers.length;
+
+        if (total === 0) {
+          resultCount.textContent = "目前沒有符合條件的資料";
+          return;
+        }
+
+        const start = (state.currentPage - 1) * state.rowsPerPage + 1;
+        const end = Math.min(start + state.rowsPerPage - 1, total);
+        resultCount.textContent = `顯示第 ${start} 至 ${end} 筆，共 ${total} 筆目前載入資料`;
+      }
+
+      function renderCustomerTable() {
+        renderCustomerRows();
+        renderPagination();
+        renderResultCount();
+      }
+
+      function applyFilters() {
+        const keyword = state.searchKeyword.toLowerCase();
+
+        state.filteredCustomers = state.customers.filter((customer) => {
+          const searchableText = [
+            customer.id,
+            customer.name,
+            customer.phone,
+            customer.email,
+            customer.preferredVehicle,
+            customer.source,
+            customer.stage,
+            customer.orderId,
+          ]
+            .join(" ")
+            .toLowerCase();
+
+          const matchesKeyword = !keyword || searchableText.includes(keyword);
+          const matchesStage = !state.stage || customer.stage === state.stage;
+          return matchesKeyword && matchesStage;
+        });
+
+        state.currentPage = 1;
+        renderCustomerTable();
+      }
+
+      function changePage(pageNumber) {
+        const totalPages = Math.max(
+          1,
+          Math.ceil(state.filteredCustomers.length / state.rowsPerPage),
+        );
+
+        if (pageNumber < 1 || pageNumber > totalPages) return;
+
+        state.currentPage = pageNumber;
+        renderCustomerTable();
+      }
+
+      function openCustomerDetail(customerId) {
+        const customer = getCustomerById(customerId);
+        if (!customer) return;
+
+        state.activeCustomerId = customerId;
+
+        setText("modalCustomerAvatar", customer.name.charAt(0));
+        setText("modalCustomerName", customer.name);
+        setText("modalCustomerId", customer.id);
+        setText("modalCustomerPhone", customer.phone);
+        setText("modalCustomerEmail", customer.email);
+        setText("modalPreferredVehicle", customer.preferredVehicle);
+        setText("modalCustomerBudget", customer.budget);
+        setText("modalCustomerSource", customer.source);
+        setText("modalSalespersonName", state.salesperson.name);
+        setText("modalLastContact", customer.lastContact);
+        setText("modalNextFollowUp", customer.nextFollowUp);
+        setText(
+          "modalOrderStatus",
+          customer.orderId
+            ? `${customer.orderId}｜${customer.orderStatus}`
+            : customer.orderStatus,
+        );
+        setText("modalCustomerNote", customer.note);
+
+        const stageElement = document.getElementById("modalCustomerStage");
+        stageElement.textContent = customer.stage;
+        stageElement.className = getStageBadgeClass(customer.stage);
+
+        const modal = document.getElementById("customerDetailModal");
+        modal.classList.add("is-open");
+        modal.setAttribute("aria-hidden", "false");
+        document.body.classList.add("modal-open");
+
+        window.setTimeout(() => {
+          document.getElementById("modalCloseButton").focus();
+        }, 0);
+      }
+
+      function closeCustomerDetail() {
+        const modal = document.getElementById("customerDetailModal");
+        modal.classList.remove("is-open");
+        modal.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("modal-open");
+        state.activeCustomerId = null;
+      }
+
+      function exportFilteredCustomers() {
+        if (state.filteredCustomers.length === 0) {
+          window.alert("目前沒有可匯出的客戶資料。");
+          return;
+        }
+
+        const headers = [
+          "客戶編號",
+          "客戶姓名",
+          "聯絡電話",
+          "電子郵件",
+          "偏好車型",
+          "購車預算",
+          "客戶來源",
+          "銷售階段",
+          "最後聯絡",
+          "下次追蹤",
+          "訂單編號",
+          "訂單狀態",
+          "負責業務",
+        ];
+
+        const rows = state.filteredCustomers.map((customer) => [
+          customer.id,
+          customer.name,
+          customer.phone,
+          customer.email,
+          customer.preferredVehicle,
+          customer.budget,
+          customer.source,
+          customer.stage,
+          customer.lastContact,
+          customer.nextFollowUp,
+          customer.orderId || "-",
+          customer.orderStatus,
+          state.salesperson.name,
+        ]);
+
+        const escapeCsvValue = (value) =>
+          `"${String(value ?? "").replace(/"/g, '""')}"`;
+        const csvContent = [headers, ...rows]
+          .map((row) => row.map(escapeCsvValue).join(","))
+          .join("\n");
+        const blob = new Blob(["\uFEFF" + csvContent], {
+          type: "text/csv;charset=utf-8;",
+        });
+        const downloadUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = downloadUrl;
+        link.download = `${state.salespersonId}-${state.salesperson.name}-客戶名單.csv`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(downloadUrl);
+      }
+
+      function bindEvents() {
+        document
+          .getElementById("customerSearch")
+          .addEventListener("input", (event) => {
+            state.searchKeyword = event.target.value.trim();
+            applyFilters();
+          });
+
+        document
+          .getElementById("stageFilter")
+          .addEventListener("change", (event) => {
+            state.stage = event.target.value;
+            applyFilters();
+          });
+
+        document
+          .getElementById("exportButton")
+          .addEventListener("click", exportFilteredCustomers);
+
+        document.querySelectorAll("[data-modal-close]").forEach((element) => {
+          element.addEventListener("click", closeCustomerDetail);
+        });
+
+        document
+          .getElementById("modalOpenCustomerManagementButton")
+          .addEventListener("click", () => {
+            if (state.activeCustomerId) {
+              goToCustomerManagement(state.activeCustomerId);
+            }
+          });
+
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") {
+            const modal = document.getElementById("customerDetailModal");
+            if (modal.classList.contains("is-open")) {
+              closeCustomerDetail();
+            }
+          }
+        });
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        resolveSalesperson();
+        initializeSalespersonContext();
+        bindEvents();
+        renderCustomerTable();
+      });
+    </script>
+    <script src="../../assets/js/page-transition.js"></script>
   </body>
 </html>

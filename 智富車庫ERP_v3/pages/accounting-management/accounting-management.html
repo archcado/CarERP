@@ -1,9 +1,9 @@
 ﻿<!doctype html>
-<html lang="zh-TW">
+<html class="h-full" lang="zh-TW">
   <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>智富車庫 ERP - 會計頁面</title>
+    <title>智富車庫 ERP - 銷售帳務管理</title>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link
       href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"
@@ -318,14 +318,14 @@
     </style>
     <link href="../../assets/css/components.css" rel="stylesheet" />
   </head>
-  <body class="antialiased min-h-screen flex bg-surface">
+  <body class="antialiased h-screen overflow-hidden flex bg-surface">
     <script>
       window.currentPage = "accounting";
     </script>
     <div data-sidebar></div>
     <script src="../../assets/layouts/sidebar.js"></script>
 
-    <div class="flex-1 md:ml-[280px] flex flex-col h-screen min-h-0">
+    <div class="erp-app-main flex-1 min-w-0 flex flex-col h-screen min-h-0 overflow-hidden">
       <div
         data-sales-center-topbar="fixed"
         data-topbar-module="accounting"
@@ -335,15 +335,16 @@
       
       <script src="../../assets/layouts/sales-center-topbar.js"></script>
 
-      <div class="accounting-scroll-shell">
+      <div class="erp-content-scroll">
         <main
-          class="erp-page-c erp-page-container is-header-offset"
+          class="erp-page-c erp-page-container"
+          data-page-transition
         >
           <div
             class="erp-main-page-header flex flex-col xl:flex-row xl:items-end justify-between gap-6"
           >
             <div>
-              <h1 class="erp-main-page-title">會計中心</h1>
+              <h1 class="erp-main-page-title">銷售帳務管理</h1>
               <p class="erp-main-page-desc">管理會計帳目、請款審核與稅務作業</p>
             </div>
             <div class="flex flex-wrap items-center gap-3">
@@ -358,7 +359,7 @@
                 type="button"
               >
                 <span class="material-symbols-outlined text-[18px]">add</span>
-                新增會計記錄
+                新增銷售帳務
               </button>
             </div>
           </div>
@@ -371,7 +372,7 @@
               <div class="erp-header-search-wrapper w-full sm:w-64">
                 <input
                   class="erp-header-search"
-                  placeholder="搜尋車牌、編號或底盤..."
+                  placeholder="搜尋車牌、編號或日期..."
                   type="text"
                 />
                 <span
@@ -431,7 +432,7 @@
             </article>
             <article class="erp-kpi-card">
               <div class="erp-kpi-head">
-                <span class="erp-kpi-title">已成交數</span>
+                <span class="erp-kpi-title">本月成交數</span>
                 <span class="erp-kpi-icon"
                   ><span class="material-symbols-outlined"
                     >check_circle</span
@@ -445,16 +446,15 @@
             </article>
             <article class="erp-kpi-card">
               <div class="erp-kpi-head">
-                <span class="erp-kpi-title">收車總額</span>
+                <span class="erp-kpi-title">本月收車總額</span>
                 <span class="erp-kpi-icon"
                   ><span class="material-symbols-outlined">payments</span></span
                 >
               </div>
               <div class="erp-kpi-value-row is-currency">
                 <span class="erp-kpi-value erp-kpi-value-currency"
-                  >1,280,000</span
+                  >NT$ 128 萬</span
                 >
-                <span class="erp-kpi-unit">TWD</span>
               </div>
             </article>
             <!-- 整備總額感覺先不用 -->
@@ -469,7 +469,7 @@
                 <span class="erp-kpi-value erp-kpi-value-currency"
                   >420,000</span
                 >
-                <span class="erp-kpi-unit">TWD</span>
+                <span class="erp-kpi-unit">萬</span>
               </div>
             </article> -->
             <!-- 間接成本感覺先不用 -->
@@ -482,12 +482,12 @@
               </div>
               <div class="erp-kpi-value-row is-currency">
                 <span class="erp-kpi-value erp-kpi-value-currency">72,000</span>
-                <span class="erp-kpi-unit">TWD</span>
+                <span class="erp-kpi-unit">萬</span>
               </div>
             </article> -->
             <article class="erp-kpi-card">
               <div class="erp-kpi-head">
-                <span class="erp-kpi-title">成交金額</span>
+                <span class="erp-kpi-title">本月成交金額</span>
                 <span class="erp-kpi-icon"
                   ><span class="material-symbols-outlined"
                     >trending_up</span
@@ -496,9 +496,8 @@
               </div>
               <div class="erp-kpi-value-row is-currency">
                 <span class="erp-kpi-value erp-kpi-value-currency"
-                  >960,000</span
+                  >NT$ 96 萬</span
                 >
-                <span class="erp-kpi-unit">TWD</span>
               </div>
             </article>
             <article
@@ -506,7 +505,7 @@
             >
               <div class="erp-kpi-head">
                 <span class="erp-kpi-title !text-on-primary-container"
-                  >總盈餘</span
+                  >本月銷售毛利</span
                 >
                 <span
                   class="erp-kpi-icon !bg-surface-bright/10 !text-surface-bright"
@@ -518,9 +517,8 @@
               <div class="erp-kpi-value-row is-currency">
                 <span
                   class="erp-kpi-value erp-kpi-value-currency !text-surface-bright"
-                  >320,000</span
+                  >NT$ 32 萬</span
                 >
-                <span class="erp-kpi-unit !text-on-primary-container">TWD</span>
               </div>
             </article>
           </section>
@@ -533,10 +531,13 @@
             >
               <div>
                 <h2 class="font-headline-md text-headline-md text-primary">
-                  財務明細記錄
+                  銷售損益明細
                 </h2>
                 <p class="font-body-sm text-body-sm text-on-surface-variant">
                   彙整收車、整備、抽成與成交狀況
+                </p>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">
+                  金額單位：NT$
                 </p>
               </div>
               <button class="erp-btn-secondary is-md" type="button">
@@ -557,11 +558,12 @@
                   >
                     <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">編號</th>
                     <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">車牌號碼</th>
-                    <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">廠牌</th>
+                    <!-- <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">廠牌</th> -->
                     <!-- <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">型式</th> -->
                     <th class="py-3 px-4 font-label-md text-label-md text-primary text-right whitespace-nowrap">收車價</th>
                     <th class="py-3 px-4 font-label-md text-label-md text-primary text-right whitespace-nowrap">整備價</th>
-                    <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">認證</th>
+                    <th class="py-3 px-4 font-label-md text-label-md text-primary text-right whitespace-nowrap">業務抽成</th>
+                    <!-- <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">認證</th> -->
                     <th class="py-3 px-4 font-label-md text-label-md text-primary text-right whitespace-nowrap">售價</th>
                     <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">成交日期</th>
                     <th class="py-3 px-4 font-label-md text-label-md text-primary text-center whitespace-nowrap">操作</th>
@@ -581,7 +583,7 @@
                     >
                       ABC-1234
                     </td>
-                    <td class="py-3 px-4">Toyota</td>
+                    <!-- <td class="py-3 px-4">Toyota</td> -->
                     <!-- <td class="py-3 px-4">RAV4 2.0</td> -->
                     <td class="py-3 px-4 text-right font-semibold whitespace-nowrap"
                     >
@@ -591,9 +593,13 @@
                     >
                       25,000
                     </td>
-                    <td class="py-3 px-4 whitespace-nowrap">
-                      <span class="erp-badge is-success">SAVE 認證</span>
+                    <td class="py-3 px-4 text-right font-semibold whitespace-nowrap"
+                    >
+                      15,000
                     </td>
+                    <!-- <td class="py-3 px-4 whitespace-nowrap">
+                      <span class="erp-badge is-success">SAVE 認證</span>
+                    </td> -->
                     <td class="py-3 px-4 text-right font-semibold text-gold-accent whitespace-nowrap"
                     >
                       780,000
@@ -630,7 +636,7 @@
                           編輯
                         </button>
                         <button
-                          class="erp-btn-sm is-danger"
+                          class="erp-btn-sm is-primary"
                           data-modal-open="deleteModal"
                           type="button"
                         >
@@ -650,7 +656,7 @@
                     >
                       DEF-5678
                     </td>
-                    <td class="py-3 px-4">Honda</td>
+                    <!-- <td class="py-3 px-4">Honda</td> -->
                     <!-- <td class="py-3 px-4">CR-V 1.5</td> -->
                     <td class="py-3 px-4 text-right font-semibold whitespace-nowrap"
                     >
@@ -660,9 +666,13 @@
                     >
                       18,000
                     </td>
-                    <td class="py-3 px-4 whitespace-nowrap">
-                      <span class="erp-badge is-neutral">待認證</span>
+                    <td class="py-3 px-4 text-right font-semibold whitespace-nowrap"
+                    >
+                      10,000
                     </td>
+                    <!-- <td class="py-3 px-4 whitespace-nowrap">
+                      <span class="erp-badge is-neutral">待認證</span>
+                    </td> -->
                     <td class="py-3 px-4 text-right text-on-surface-variant whitespace-nowrap"
                     >
                       -
@@ -702,7 +712,7 @@
                           編輯
                         </button>
                         <button
-                          class="erp-btn-sm is-danger"
+                          class="erp-btn-sm is-primary"
                           data-modal-open="deleteModal"
                           type="button"
                         >
@@ -717,7 +727,7 @@
                     class="bg-surface-container-low border-t-2 border-primary-container font-body-sm text-body-sm text-on-surface"
                   >
                   <!-- colspan是調整總計金額的間距 -->
-                    <td class="py-3 px-4 text-right font-semibold" colspan="3">
+                    <td class="py-3 px-4 text-right font-semibold" colspan="2">
                       總計金額：
                     </td>
                     <td class="py-3 px-4 text-right font-semibold whitespace-nowrap"
@@ -728,7 +738,10 @@
                     >
                       43,000
                     </td>
-                    <td class="py-3 px-4"></td>
+                    <td class="py-3 px-4 text-right font-semibold whitespace-nowrap"
+                    >
+                      25,000
+                    </td>
                     <td class="py-3 px-4 text-right font-semibold text-gold-accent whitespace-nowrap"
                     >
                       780,000
@@ -805,7 +818,7 @@
               >
               <span
                 class="font-headline-md text-headline-md text-surface-bright"
-                >+ 450,000 TWD</span
+                >+ NT$ 45 萬</span
               >
             </div>
           </section> -->
@@ -829,7 +842,7 @@
             <!-- 這是icon，先不用 -->
             <!-- <span class="material-symbols-outlined text-gold-accent">edit_note</span> -->
             <div>
-              <h3 class="font-headline-md text-headline-md text-primary">編輯會計記錄</h3>
+              <h3 class="font-headline-md text-headline-md text-primary">編輯銷售帳務</h3>
               <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5" id="recordModalSubtitle">—</p>
             </div>
           </div>
@@ -965,7 +978,7 @@
             <!-- 這是icon，先不用 -->
             <!-- <span class="material-symbols-outlined text-gold-accent">receipt_long</span> -->
             <div>
-              <h3 class="font-headline-md text-headline-md text-primary">財務記錄詳情</h3>
+              <h3 class="font-headline-md text-headline-md text-primary">銷售帳務詳情</h3>
               <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">ACC-2310-001</p>
             </div>
           </div>
@@ -1021,15 +1034,15 @@
             <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
               <div class="space-y-1">
                 <p class="font-label-md text-label-md text-on-surface-variant">收車價</p>
-                <p class="font-body-md text-body-md text-on-surface font-semibold">650,000</p>
+                <p class="font-body-md text-body-md text-on-surface font-semibold">NT$ 650,000</p>
               </div>
               <div class="space-y-1">
                 <p class="font-label-md text-label-md text-on-surface-variant">整備價</p>
-                <p class="font-body-md text-body-md text-on-surface font-semibold">25,000</p>
+                <p class="font-body-md text-body-md text-on-surface font-semibold">NT$ 25,000</p>
               </div>
               <div class="space-y-1">
                 <p class="font-label-md text-label-md text-on-surface-variant">售價</p>
-                <p class="font-body-md text-body-md text-gold-accent font-semibold">780,000</p>
+                <p class="font-body-md text-body-md text-gold-accent font-semibold">NT$ 780,000</p>
               </div>
               <div class="space-y-1">
                 <p class="font-label-md text-label-md text-on-surface-variant">成交日期</p>
@@ -1046,15 +1059,15 @@
             <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
               <div class="space-y-1">
                 <p class="font-label-md text-label-md text-on-surface-variant">業務抽成</p>
-                <p class="font-body-md text-body-md text-on-surface font-semibold">15,000</p>
+                <p class="font-body-md text-body-md text-on-surface font-semibold">NT$ 15,000</p>
               </div>
               <div class="space-y-1">
                 <p class="font-label-md text-label-md text-on-surface-variant">訂金</p>
-                <p class="font-body-md text-body-md text-on-surface font-semibold">30,000</p>
+                <p class="font-body-md text-body-md text-on-surface font-semibold">NT$ 30,000</p>
               </div>
               <div class="space-y-1">
                 <p class="font-label-md text-label-md text-on-surface-variant">尾款</p>
-                <p class="font-body-md text-body-md text-on-surface font-semibold">750,000</p>
+                <p class="font-body-md text-body-md text-on-surface font-semibold">NT$ 750,000</p>
               </div>
               <div class="space-y-1">
                 <p class="font-label-md text-label-md text-on-surface-variant">貸款（期數）</p>
@@ -1129,7 +1142,7 @@
             <!-- 這是icon，先不用 -->
             <!-- <span class="material-symbols-outlined text-gold-accent">add_circle</span> -->
             <div>
-              <h3 class="font-headline-md text-headline-md text-primary">新增會計記錄</h3>
+              <h3 class="font-headline-md text-headline-md text-primary">新增銷售帳務</h3>
               <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">建立一筆新的財務明細</p>
             </div>
           </div>
@@ -1325,5 +1338,6 @@
         });
       })();
     </script>
+    <script src="../../assets/js/page-transition.js"></script>
   </body>
 </html>
