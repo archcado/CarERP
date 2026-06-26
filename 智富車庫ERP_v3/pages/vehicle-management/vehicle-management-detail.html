@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <title>智富車庫 ERP - 車輛詳細資料</title>
+
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link
       href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"
@@ -13,6 +14,7 @@
       href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
       rel="stylesheet"
     />
+
     <script id="tailwind-config">
       tailwind.config = {
         darkMode: "class",
@@ -34,7 +36,7 @@
               error: "#ba1a1a",
               "on-tertiary-fixed": "#121d22",
               "on-error": "#ffffff",
-              "surface-elevated": "#FFFFFF",
+              "surface-elevated": "#ffffff",
               "on-tertiary": "#ffffff",
               surface: "#fff8f5",
               "inverse-on-surface": "#f6efec",
@@ -51,12 +53,12 @@
               "outline-variant": "#d2c3be",
               "on-background": "#1d1b1a",
               background: "#fff8f5",
-              "surface-border": "#EBE1D9",
+              "surface-border": "#ebe1d9",
               "inverse-surface": "#33302e",
               "surface-container": "#f3ecea",
               "error-container": "#ffdad6",
               primary: "#000000",
-              "gold-accent": "#775A19",
+              "gold-accent": "#775a19",
               "inverse-primary": "#dbc1b7",
               secondary: "#775a19",
               "on-secondary-fixed": "#261900",
@@ -65,7 +67,7 @@
               "surface-tint": "#6e5a52",
               "surface-bright": "#fff8f5",
               "primary-fixed-dim": "#dbc1b7",
-              "success-muted": "#8DA399",
+              "success-muted": "#8da399",
               "on-tertiary-container": "#7a858c",
               "on-surface": "#1d1b1a",
               "on-secondary-fixed-variant": "#5c4200",
@@ -158,51 +160,159 @@
             },
           },
         },
-      },
-    };
-  </script>
-  <style>
-    body {
-      font-family: "Plus Jakarta Sans", sans-serif;
-      background-color: theme("colors.background");
-      color: theme("colors.on-background");
-    }
+      };
+    </script>
 
-    .ambient-shadow {
-      box-shadow: 0 16px 32px -12px rgba(20, 8, 4, 0.08);
-    }
+    <link href="../../assets/css/components.css" rel="stylesheet" />
 
-    .erp-modal-overlay {
-      background: rgba(20, 8, 4, 0.55);
-      backdrop-filter: blur(3px);
-    }
+    <style>
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        background-color: #fff8f5;
+        color: #1d1b1a;
+      }
 
-    .erp-modal-panel {
-      box-shadow: 0 30px 70px -30px rgba(20, 8, 4, 0.45);
-    }
+      .ambient-shadow {
+        box-shadow: 0 16px 32px -12px rgba(20, 8, 4, 0.08);
+      }
 
-    .erp-modal-input {
-      width: 100%;
-      height: 44px;
-      border: 1px solid #e4d8d1;
-      border-radius: 12px;
-      padding: 0 12px;
-      font-size: 14px;
-      color: #2b140a;
-      background: #ffffff;
-      outline: none;
-    }
+      .erp-modal-overlay {
+        background: rgba(20, 8, 4, 0.55);
+        backdrop-filter: blur(3px);
+      }
 
-      .erp-modal-input:focus {
+      .erp-modal-panel {
+        max-height: calc(100vh - 32px);
+        overflow-y: auto;
+        box-shadow: 0 30px 70px -30px rgba(20, 8, 4, 0.45);
+      }
+
+      .erp-modal-panel input.erp-modal-input,
+      .erp-modal-panel select.erp-modal-input,
+      .erp-modal-panel textarea.erp-modal-input {
+        width: 100%;
+        height: 44px;
+        border: 1px solid #e4d8d1;
+        border-radius: 12px !important;
+        padding: 0 12px;
+        font-size: 14px;
+        color: #2b140a;
+        background: #ffffff;
+        outline: none;
+        overflow: hidden;
+      }
+
+      .erp-modal-panel input.erp-modal-input:focus,
+      .erp-modal-panel select.erp-modal-input:focus,
+      .erp-modal-panel textarea.erp-modal-input:focus {
         border-color: #c8b6ab;
+        box-shadow: 0 0 0 3px rgba(119, 90, 25, 0.12);
+      }
+
+      .erp-currency-input {
+        position: relative;
+        margin-top: 0.5rem;
+      }
+
+      .erp-currency-input-prefix {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        z-index: 1;
+        transform: translateY(-50%);
+        color: #6f625c;
+        font-size: 14px;
+        font-weight: 600;
+        pointer-events: none;
+      }
+
+      .erp-currency-input .erp-modal-input {
+        margin-top: 0;
+        padding-left: 48px !important;
+      }
+
+      /* Vehicle Detail Page - KPI Styles */
+      .vehicle-detail-page .vehicle-detail-kpi-card {
+        min-width: 0;
+        overflow: visible;
+      }
+
+      .vehicle-detail-page .vehicle-detail-kpi-value-row {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        min-width: 0;
+        margin-top: 8px;
+      }
+
+      .vehicle-detail-page .vehicle-detail-kpi-currency {
+        flex: 0 0 auto;
+        font-size: 16px;
+        line-height: 1;
+        font-weight: 500;
+        color: #817570;
+        white-space: nowrap;
+      }
+
+      .vehicle-detail-page .vehicle-detail-kpi-value {
+        min-width: 0;
+        font-size: clamp(1.9rem, 2.1vw, 2.4rem);
+        line-height: 1;
+        font-weight: 700;
+        letter-spacing: -0.035em;
+        color: #2b140a;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+
+      @media (min-width: 1280px) and (max-width: 1535px) {
+        .vehicle-detail-page .vehicle-detail-kpi-card {
+          padding-left: 20px;
+          padding-right: 20px;
+        }
+
+        .vehicle-detail-page .vehicle-detail-kpi-value {
+          font-size: clamp(1.8rem, 2vw, 2.2rem);
+        }
+
+        .vehicle-detail-page .vehicle-detail-kpi-currency {
+          font-size: 15px;
+        }
+      }
+
+      /* Vehicle Detail Page - Modal Styles */
+      .vehicle-detail-page .erp-modal-panel input.erp-modal-input,
+      .vehicle-detail-page .erp-modal-panel select.erp-modal-input,
+      .vehicle-detail-page .erp-modal-panel textarea.erp-modal-input {
+        width: 100%;
+        height: 44px;
+        border: 1px solid #e4d8d1;
+        border-radius: 12px !important;
+        padding: 0 12px;
+        box-sizing: border-box;
+        font-size: 14px;
+        line-height: 1.5;
+        color: #2b140a;
+        background-color: #ffffff;
+        outline: none;
+      }
+
+      .vehicle-detail-page .erp-modal-panel input.erp-modal-input:focus,
+      .vehicle-detail-page .erp-modal-panel select.erp-modal-input:focus,
+      .vehicle-detail-page .erp-modal-panel textarea.erp-modal-input:focus {
+        border-color: #775a19;
+        box-shadow: 0 0 0 3px rgba(119, 90, 25, 0.12);
       }
     </style>
-    <link href="../../assets/css/components.css" rel="stylesheet" />
   </head>
-  <body class="antialiased h-screen overflow-hidden flex bg-surface">
+
+  <body
+    class="vehicle-detail-page antialiased h-screen overflow-hidden flex bg-surface"
+  >
     <script>
       window.currentPage = "vehicle";
     </script>
+
     <div data-sidebar></div>
     <script src="../../assets/layouts/sidebar.js"></script>
 
@@ -223,18 +333,23 @@
           >
             <span class="material-symbols-outlined">menu</span>
           </button>
-          <span class="font-label-md text-label-md text-on-primary whitespace-nowrap"
-            >智富車庫 ERP</span
-          >
+          <span class="font-label-md text-label-md text-on-primary whitespace-nowrap">
+            智富車庫 ERP
+          </span>
         </div>
+
         <div class="ml-auto flex items-center justify-end gap-4">
           <button
             class="text-on-primary-container hover:text-gold-accent transition-colors p-2"
+            type="button"
+            aria-label="通知"
           >
             <span class="material-symbols-outlined">notifications</span>
           </button>
           <button
             class="text-on-primary-container hover:text-gold-accent transition-colors p-2"
+            type="button"
+            aria-label="系統設定"
           >
             <span class="material-symbols-outlined">settings</span>
           </button>
@@ -255,276 +370,262 @@
         </div>
       </header>
 
-      <main
-        class="erp-content-scroll erp-page-a erp-page-container"
-      >
+      <main class="erp-content-scroll flex-1 min-h-0">
         <div
-          class="erp-main-page-header flex flex-col md:flex-row md:items-end justify-between gap-5"
+          class="erp-page-container erp-page-a flex flex-col gap-8"
+          data-page-transition
         >
-          <div>
-            <h1 class="erp-main-page-title">車輛詳細資料</h1>
-            <p class="erp-main-page-desc">檢視與維護單一車輛完整資訊</p>
-          </div>
-          <div class="flex items-center gap-3">
-            <a href="./vehicle-management.html" class="erp-btn-secondary is-lg">
-              <span class="material-symbols-outlined text-[18px]"
-                >arrow_back</span
-              >
-              返回車輛列表
-            </a>
-            <button
-              class="erp-btn-primary is-lg"
-              data-modal-open="editVehicleModal"
-              type="button"
-            >
-              <span class="material-symbols-outlined text-[18px]">edit</span>
-              編輯車輛資料  
-            </button>
-          </div>
-        </div>
-
-        <section
-          class="bg-surface-elevated rounded-xl p-6 ambient-shadow border border-surface-border"
-        >
-          <div class="flex flex-col gap-4">
-            <div class="erp-search-wrapper erp-header-search-wrapper">
-              <input
-                type="text"
-                class="erp-search erp-header-search"
-                placeholder="搜尋車牌號碼、VIN、車型"
-              />
-              <span
-                class="material-symbols-outlined erp-search-icon erp-header-search-icon"
-                >search</span
-              >
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <div class="relative">
-                <select class="erp-filter-control">
-                  <option>全部狀態</option>
-                  <option selected>在庫中</option>
-                  <option>整備中</option>
-                  <option>已售出</option>
-                </select>
-                <span
-                  class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-[#9b8b83] pointer-events-none"
-                  >expand_more</span
-                >
-              </div>
-              <div class="relative">
-                <select class="erp-filter-control">
-                  <option>全部年份</option>
-                  <option selected>2021</option>
-                </select>
-                <span
-                  class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-[#9b8b83] pointer-events-none"
-                  >expand_more</span
-                >
-              </div>
-              <div class="flex justify-end">
-                <button
-                  class="erp-btn-primary is-md w-full md:w-auto"
-                  type="button"
-                >
-                  <span class="material-symbols-outlined text-[18px]"
-                    >search</span
-                  >
-                  查詢資料
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="erp-kpi-grid-responsive">
-          <article class="erp-kpi-card">
-            <div class="erp-kpi-head">
-              <p class="erp-kpi-title">建議售價</p>
-              <span class="erp-kpi-icon">
-                <span class="material-symbols-outlined">sell</span>
-              </span>
-            </div>
-            <div class="erp-kpi-value-row">
-              <p class="erp-kpi-value erp-kpi-value-fluid">1,280</p>
-              <span class="erp-kpi-unit">千元</span>
-            </div>
-          </article>
-          <article class="erp-kpi-card">
-            <div class="erp-kpi-head">
-              <p class="erp-kpi-title">收車價格</p>
-              <span class="erp-kpi-icon">
-                <span class="material-symbols-outlined">payments</span>
-              </span>
-            </div>
-            <div class="erp-kpi-value-row">
-              <p class="erp-kpi-value erp-kpi-value-fluid">1,050</p>
-              <span class="erp-kpi-unit">千元</span>
-            </div>
-          </article>
-          <article class="erp-kpi-card">
-            <div class="erp-kpi-head">
-              <p class="erp-kpi-title">預估毛利</p>
-              <span class="erp-kpi-icon">
-                <span class="material-symbols-outlined">monitoring</span>
-              </span>
-            </div>
-            <div class="erp-kpi-value-row">
-              <p class="erp-kpi-value erp-kpi-value-fluid">205</p>
-              <span class="erp-kpi-unit">千元</span>
-            </div>
-          </article>
-        </section>
-
-        <section
-          class="w-full aspect-[21/9] rounded-xl overflow-hidden ambient-shadow border border-surface-border relative group"
-        >
-          <img
-            alt="Professional studio photography of a black 2021 BMW 320i"
-            class="w-full h-full object-cover"
-            src="https://lh3.googleusercontent.com/aida-public/AB6AXuDYcq87rDAOJLZ4PEc-FE4RXBVcMBXuL4noJ_6Hc009H5bVzUmdjKiGepRA58UCw7XP9VIAuTP1wxZKt10Br3MSvG82Pe4D3Mcl0TCGJl9GmNQrOmwqiRU4cu0WAscypnnWEOpEIujTBG3gj0ectU0RSzf3IkEha8YQYv-6thy3vgin-aNpqQuL800dnRb2viN6RQ8McnnICHOkWYeRTWAnfPxAY2FGg6OW9bvJqz2xw-xWTNc8xNwprFwJyh4MSk8F1uUCZEw9CFc"
-          />
           <div
-            class="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent pointer-events-none"
-          ></div>
-        </section>
-
-        <section class="erp-table-card">
-          <div class="erp-table-wrap">
-            <h3 class="font-headline-md text-headline-md text-on-surface mb-4">
-              車輛基本資料
-            </h3>
-            <div class="erp-table-responsive">
-              <table class="erp-table">
-                <thead>
-                  <tr class="erp-table-header">
-                    <th>欄位</th>
-                    <th>內容</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>車牌號碼</td>
-                    <td>ABC-1234</td>
-                  </tr>
-                  <tr>
-                    <td>出廠年份</td>
-                    <td>2021</td>
-                  </tr>
-                  <tr>
-                    <td>廠牌</td>
-                    <td>BMW</td>
-                  </tr>
-                  <tr>
-                    <td>車型</td>
-                    <td>320i M Sport</td>
-                  </tr>
-                  <tr>
-                    <td>排氣量</td>
-                    <td>1,998 cc</td>
-                  </tr>
-                  <tr>
-                    <td>車身顏色</td>
-                    <td>Black Sapphire</td>
-                  </tr>
-                  <tr>
-                    <td>車身號碼 (VIN)</td>
-                    <td>WBA5F1234567890</td>
-                  </tr>
-                  <tr>
-                    <td>庫存狀態</td>
-                    <td><span class="erp-badge is-success">在庫中</span></td>
-                  </tr>
-                </tbody>
-              </table>
+            class="erp-main-page-header flex flex-col md:flex-row md:items-end justify-between gap-5"
+          >
+            <div>
+              <h1 class="erp-main-page-title">車輛詳細資料</h1>
+              <p class="erp-main-page-desc">檢視與維護單一車輛完整資訊</p>
             </div>
-          </div>
-        </section>
 
-        <section class="erp-table-card">
-          <div class="erp-table-wrap">
-            <div class="flex items-center justify-between gap-3 mb-4">
-              <h3 class="font-headline-md text-headline-md text-on-surface">
-                整備紀錄
-              </h3>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <a
+                href="./vehicle-management.html"
+                class="erp-btn-secondary is-lg"
+              >
+                <span class="material-symbols-outlined text-[18px]">
+                  arrow_back
+                </span>
+                返回車輛列表
+              </a>
               <button
-                class="erp-btn-primary is-md"
+                class="erp-btn-primary is-lg"
                 data-modal-open="editVehicleModal"
                 type="button"
               >
-                <span class="material-symbols-outlined text-[18px]">add</span>
-                新增整備項目
+                <span class="material-symbols-outlined text-[18px]">edit</span>
+                編輯車輛資料
               </button>
             </div>
-            <div class="erp-table-responsive">
-              <table class="erp-table">
-                <thead>
-                  <tr class="erp-table-header">
-                    <th class="erp-col-date">日期</th>
-                    <th>項目</th>
-                    <th class="erp-col-amount erp-col-right">費用</th>
-                    <th class="erp-col-status">狀態</th>
-                    <th class="erp-col-action erp-col-right">操作</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>2023-10-22</td>
-                    <td>全車大美容、內裝清潔保養</td>
-                    <td class="erp-col-right">NT$ 12,000</td>
-                    <td><span class="erp-badge is-success">已完成</span></td>
-                    <td>
-                      <div class="erp-table-actions">
-                        <button class="erp-btn-table is-sm" type="button">
-                          查看
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>2023-10-21</td>
-                    <td>更換原廠機油、機油芯</td>
-                    <td class="erp-col-right">NT$ 8,000</td>
-                    <td><span class="erp-badge is-success">已完成</span></td>
-                    <td>
-                      <div class="erp-table-actions">
-                        <button class="erp-btn-table is-sm" type="button">
-                          查看
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>2023-10-20</td>
-                    <td>前後來令片更換</td>
-                    <td class="erp-col-right">NT$ 5,000</td>
-                    <td><span class="erp-badge is-warning">待驗收</span></td>
-                    <td>
-                      <div class="erp-table-actions">
-                        <button class="erp-btn-table is-sm" type="button">
-                          查看
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
           </div>
-          <div class="erp-pagination">
-            <p class="erp-pagination-info">顯示 1-3 筆，共 3 筆資料</p>
-            <div class="erp-pagination-pages">
-              <button class="erp-page" type="button">‹</button>
-              <button class="erp-page is-active" type="button">1</button>
-              <button class="erp-page" type="button">›</button>
+
+          <section
+            class="vehicle-detail-kpi-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6"
+          >
+            <article class="erp-kpi-card vehicle-detail-kpi-card">
+              <div class="erp-kpi-head">
+                <p class="erp-kpi-title">建議售價</p>
+                <span class="erp-kpi-icon">
+                  <span class="material-symbols-outlined">sell</span>
+                </span>
+              </div>
+              <div class="vehicle-detail-kpi-value-row">
+                <span class="vehicle-detail-kpi-currency">NT$</span>
+                <span class="vehicle-detail-kpi-value">1,280,000</span>
+              </div>
+            </article>
+
+            <article class="erp-kpi-card vehicle-detail-kpi-card">
+              <div class="erp-kpi-head">
+                <p class="erp-kpi-title">收車價格</p>
+                <span class="erp-kpi-icon">
+                  <span class="material-symbols-outlined">payments</span>
+                </span>
+              </div>
+              <div class="vehicle-detail-kpi-value-row">
+                <span class="vehicle-detail-kpi-currency">NT$</span>
+                <span class="vehicle-detail-kpi-value">1,050,000</span>
+              </div>
+            </article>
+
+            <article class="erp-kpi-card vehicle-detail-kpi-card">
+              <div class="erp-kpi-head">
+                <p class="erp-kpi-title">累計整備成本</p>
+                <span class="erp-kpi-icon">
+                  <span class="material-symbols-outlined">build</span>
+                </span>
+              </div>
+              <div class="vehicle-detail-kpi-value-row">
+                <span class="vehicle-detail-kpi-currency">NT$</span>
+                <span class="vehicle-detail-kpi-value">25,000</span>
+              </div>
+            </article>
+
+            <article class="erp-kpi-card vehicle-detail-kpi-card">
+              <div class="erp-kpi-head">
+                <p class="erp-kpi-title">預估毛利</p>
+                <span class="erp-kpi-icon">
+                  <span class="material-symbols-outlined">monitoring</span>
+                </span>
+              </div>
+              <div class="vehicle-detail-kpi-value-row">
+                <span class="vehicle-detail-kpi-currency">NT$</span>
+                <span class="vehicle-detail-kpi-value">205,000</span>
+              </div>
+            </article>
+          </section>
+
+          <section
+            class="w-full aspect-[21/9] rounded-xl overflow-hidden ambient-shadow border border-surface-border relative group"
+          >
+            <img
+              alt="黑色 2021 BMW 320i 車輛照片"
+              class="w-full h-full object-cover"
+              src="https://lh3.googleusercontent.com/aida-public/AB6AXuDYcq87rDAOJLZ4PEc-FE4RXBVcMBXuL4noJ_6Hc009H5bVzUmdjKiGepRA58UCw7XP9VIAuTP1wxZKt10Br3MSvG82Pe4D3Mcl0TCGJl9GmNQrOmwqiRU4cu0WAscypnnWEOpEIujTBG3gj0ectU0RSzf3IkEha8YQYv-6thy3vgin-aNpqQuL800dnRb2viN6RQ8McnnICHOkWYeRTWAnfPxAY2FGg6OW9bvJqz2xw-xWTNc8xNwprFwJyh4MSk8F1uUCZEw9CFc"
+            />
+            <div
+              class="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent pointer-events-none"
+            ></div>
+          </section>
+
+          <section class="erp-table-card">
+            <div class="erp-table-wrap">
+              <h3 class="font-headline-md text-headline-md text-on-surface mb-4">
+                車輛基本資料
+              </h3>
+
+              <div class="erp-table-responsive">
+                <table class="erp-table">
+                  <thead>
+                    <tr class="erp-table-header">
+                      <th>欄位</th>
+                      <th>內容</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>車牌號碼</td>
+                      <td>ABC-1234</td>
+                    </tr>
+                    <tr>
+                      <td>出廠年份</td>
+                      <td>2021</td>
+                    </tr>
+                    <tr>
+                      <td>廠牌</td>
+                      <td>BMW</td>
+                    </tr>
+                    <tr>
+                      <td>車型</td>
+                      <td>320i M Sport</td>
+                    </tr>
+                    <tr>
+                      <td>排氣量</td>
+                      <td>1,998 cc</td>
+                    </tr>
+                    <tr>
+                      <td>車身顏色</td>
+                      <td>Black Sapphire</td>
+                    </tr>
+                    <tr>
+                      <td>車身號碼（VIN）</td>
+                      <td>WBA8E1G50JNU12345</td>
+                    </tr>
+                    <tr>
+                      <td>庫存狀態</td>
+                      <td>
+                        <span class="erp-badge is-success">在庫中</span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+
+          <section class="erp-table-card">
+            <div class="erp-table-wrap">
+              <div class="flex items-center justify-between gap-3 mb-4">
+                <h3 class="font-headline-md text-headline-md text-on-surface">
+                  整備紀錄
+                </h3>
+                <button
+                  class="erp-btn-primary is-md"
+                  data-modal-open="addReconditioningModal"
+                  type="button"
+                >
+                  <span class="material-symbols-outlined text-[18px]">add</span>
+                  新增整備項目
+                </button>
+              </div>
+
+              <div class="erp-table-responsive">
+                <table class="erp-table">
+                  <thead>
+                    <tr class="erp-table-header">
+                      <th class="erp-col-date">日期</th>
+                      <th>項目</th>
+                      <th class="erp-col-amount erp-col-right">費用</th>
+                      <th class="erp-col-status">狀態</th>
+                      <th class="erp-col-action erp-col-right">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>2023-10-22</td>
+                      <td>全車大美容、內裝清潔保養</td>
+                      <td class="erp-col-right">NT$ 12,000</td>
+                      <td>
+                        <span class="erp-badge is-success">已完成</span>
+                      </td>
+                      <td>
+                        <div class="erp-table-actions">
+                          <button class="erp-btn-table is-sm" type="button">
+                            查看
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>2023-10-21</td>
+                      <td>更換原廠機油、機油芯</td>
+                      <td class="erp-col-right">NT$ 8,000</td>
+                      <td>
+                        <span class="erp-badge is-success">已完成</span>
+                      </td>
+                      <td>
+                        <div class="erp-table-actions">
+                          <button class="erp-btn-table is-sm" type="button">
+                            查看
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>2023-10-20</td>
+                      <td>前後來令片更換</td>
+                      <td class="erp-col-right">NT$ 5,000</td>
+                      <td>
+                        <span class="erp-badge is-warning">待驗收</span>
+                      </td>
+                      <td>
+                        <div class="erp-table-actions">
+                          <button class="erp-btn-table is-sm" type="button">
+                            查看
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="erp-pagination">
+              <p class="erp-pagination-info">顯示 1-3 筆，共 3 筆資料</p>
+              <div class="erp-pagination-pages">
+                <button class="erp-page" type="button">‹</button>
+                <button class="erp-page is-active" type="button">1</button>
+                <button class="erp-page" type="button">›</button>
+              </div>
+            </div>
+          </section>
+        </div>
       </main>
     </div>
 
     <div
       id="editVehicleModal"
       class="fixed inset-0 z-50 hidden items-center justify-center p-4 erp-modal-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="editVehicleModalTitle"
+      aria-hidden="true"
     >
       <div
         class="erp-modal-panel bg-surface-elevated w-full max-w-[720px] rounded-xl border border-surface-border overflow-hidden"
@@ -532,265 +633,235 @@
         <div
           class="px-6 py-5 border-b border-surface-border flex items-center justify-between"
         >
-          <h3 class="font-headline-md text-headline-md text-on-surface">
+          <h3
+            id="editVehicleModalTitle"
+            class="font-headline-md text-headline-md text-on-surface"
+          >
             編輯車輛資料
           </h3>
           <button
             class="text-on-surface-variant hover:text-on-surface"
             data-modal-close
             type="button"
+            aria-label="關閉編輯車輛資料視窗"
           >
             <span class="material-symbols-outlined">close</span>
           </button>
         </div>
-        <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-          <label class="text-sm text-on-surface-variant">
-            車牌號碼
-            <input class="erp-modal-input mt-2" type="text" value="ABC-1234" />
-          </label>
-          <label class="text-sm text-on-surface-variant">
-            車身號碼 (VIN)
-            <input
-              class="erp-modal-input mt-2"
-              type="text"
-              value="WBA5F1234567890"
-            />
-          </label>
-          <label class="text-sm text-on-surface-variant">
-            廠牌
-            <input class="erp-modal-input mt-2" type="text" value="BMW" />
-          </label>
-          <label class="text-sm text-on-surface-variant">
-            車型
-            <input
-              class="erp-modal-input mt-2"
-              type="text"
-              value="320i M Sport"
-            />
-          </label>
-        </div>
+
+        <form>
+          <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <label class="text-sm text-on-surface-variant">
+              車牌號碼
+              <input
+                class="erp-modal-input mt-2"
+                name="plateNumber"
+                type="text"
+                value="ABC-1234"
+              />
+            </label>
+
+            <label class="text-sm text-on-surface-variant">
+              車身號碼（VIN）
+              <input
+                class="erp-modal-input mt-2"
+                maxlength="17"
+                name="vin"
+                type="text"
+                value="WBA8E1G50JNU12345"
+              />
+            </label>
+
+            <label class="text-sm text-on-surface-variant">
+              廠牌
+              <input
+                class="erp-modal-input mt-2"
+                name="brand"
+                type="text"
+                value="BMW"
+              />
+            </label>
+
+            <label class="text-sm text-on-surface-variant">
+              車型
+              <input
+                class="erp-modal-input mt-2"
+                name="model"
+                type="text"
+                value="320i M Sport"
+              />
+            </label>
+          </div>
+
+          <div
+            class="px-6 py-4 border-t border-surface-border flex justify-end gap-3 bg-surface-container-low"
+          >
+            <button
+              class="erp-btn-secondary is-md"
+              data-modal-close
+              type="button"
+            >
+              取消
+            </button>
+            <button class="erp-btn-primary is-md" type="submit">
+              儲存變更
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div
+      id="addReconditioningModal"
+      class="fixed inset-0 z-50 hidden items-center justify-center p-4 erp-modal-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="addReconditioningModalTitle"
+      aria-hidden="true"
+    >
+      <div
+        class="erp-modal-panel bg-surface-elevated w-full max-w-[720px] rounded-xl border border-surface-border overflow-hidden"
+      >
         <div
-          class="px-6 py-4 border-t border-surface-border flex justify-end gap-3 bg-surface-container-low"
+          class="px-6 py-5 border-b border-surface-border flex items-center justify-between"
         >
+          <h3
+            id="addReconditioningModalTitle"
+            class="font-headline-md text-headline-md text-on-surface"
+          >
+            新增整備項目
+          </h3>
           <button
-            class="erp-btn-secondary is-md"
+            class="text-on-surface-variant hover:text-on-surface"
             data-modal-close
             type="button"
+            aria-label="關閉新增整備項目視窗"
           >
-            取消
+            <span class="material-symbols-outlined">close</span>
           </button>
-          <button class="erp-btn-primary is-md" type="button">儲存變更</button>
         </div>
-      </div>
-    </header>
-    <main class="flex-1 overflow-x-hidden erp-page-a erp-page-container is-header-offset">
-      <div class="erp-main-page-header flex flex-col md:flex-row md:items-end justify-between gap-5">
-        <div>
-          <h1 class="erp-main-page-title">車輛詳細資料</h1>
-          <p class="erp-main-page-desc">檢視與維護單一車輛完整資訊</p>
-        </div>
-        <div class="flex items-center gap-3"> <a href="./vehicle-management.html" class="erp-btn-secondary is-lg"> <span
-              class="material-symbols-outlined text-[18px]">arrow_back</span> 返回車輛列表 </a> <button
-            class="erp-btn-primary is-lg" data-modal-open="editVehicleModal" type="button"> <span
-              class="material-symbols-outlined text-[18px]">edit</span> 編輯車輛資料 </button> </div>
-      </div>
-      <section class="bg-surface-elevated rounded-xl p-6 ambient-shadow border border-surface-border">
-        <div class="flex flex-col gap-4">
-          <div class="erp-search-wrapper erp-header-search-wrapper"> <input type="text"
-              class="erp-search erp-header-search" placeholder="搜尋車牌號碼、VIN、車型" /> <span
-              class="material-symbols-outlined erp-search-icon erp-header-search-icon">search</span> </div>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div class="relative"> <select class="erp-filter-control">
-                <option>全部狀態</option>
-                <option selected>在庫中</option>
-                <option>整備中</option>
-                <option>已售出</option>
-              </select> <span
-                class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-[#9b8b83] pointer-events-none">expand_more</span>
-            </div>
-            <div class="relative"> <select class="erp-filter-control">
-                <option>全部年份</option>
-                <option selected>2021</option>
-              </select> <span
-                class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-[#9b8b83] pointer-events-none">expand_more</span>
-            </div>
-            <div class="flex justify-end"> <button class="erp-btn-primary is-md w-full md:w-auto" type="button"> <span
-                  class="material-symbols-outlined text-[18px]">search</span> 查詢資料 </button> </div>
-          </div>
-        </div>
-      </section>
-      <section class="erp-kpi-grid-responsive">
-        <article class="erp-kpi-card">
-          <div class="erp-kpi-head">
-            <p class="erp-kpi-title">建議售價</p> <span class="erp-kpi-icon"> <span
-                class="material-symbols-outlined">sell</span> </span>
-          </div>
-          <div class="erp-kpi-value-row">
-            <p class="erp-kpi-value erp-kpi-value-fluid">1,280</p> <span class="erp-kpi-unit">千元</span>
-          </div>
-        </article>
-        <article class="erp-kpi-card">
-          <div class="erp-kpi-head">
-            <p class="erp-kpi-title">收車價格</p> <span class="erp-kpi-icon"> <span
-                class="material-symbols-outlined">payments</span> </span>
-          </div>
-          <div class="erp-kpi-value-row">
-            <p class="erp-kpi-value erp-kpi-value-fluid">1,050</p> <span class="erp-kpi-unit">千元</span>
-          </div>
-        </article>
-        <article class="erp-kpi-card">
-          <div class="erp-kpi-head">
-            <p class="erp-kpi-title">預估毛利</p> <span class="erp-kpi-icon"> <span
-                class="material-symbols-outlined">monitoring</span> </span>
-          </div>
-          <div class="erp-kpi-value-row">
-            <p class="erp-kpi-value erp-kpi-value-fluid">205</p> <span class="erp-kpi-unit">千元</span>
-          </div>
-        </article>
-      </section>
-      <section
-        class="w-full aspect-[21/9] rounded-xl overflow-hidden ambient-shadow border border-surface-border relative group">
-        <img alt="Professional studio photography of a black 2021 BMW 320i" class="w-full h-full object-cover"
-          src="https://lh3.googleusercontent.com/aida-public/AB6AXuDYcq87rDAOJLZ4PEc-FE4RXBVcMBXuL4noJ_6Hc009H5bVzUmdjKiGepRA58UCw7XP9VIAuTP1wxZKt10Br3MSvG82Pe4D3Mcl0TCGJl9GmNQrOmwqiRU4cu0WAscypnnWEOpEIujTBG3gj0ectU0RSzf3IkEha8YQYv-6thy3vgin-aNpqQuL800dnRb2viN6RQ8McnnICHOkWYeRTWAnfPxAY2FGg6OW9bvJqz2xw-xWTNc8xNwprFwJyh4MSk8F1uUCZEw9CFc" />
-        <div class="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent pointer-events-none"></div>
-      </section>
-      <section class="erp-table-card">
-        <div class="erp-table-wrap">
-          <h3 class="font-headline-md text-headline-md text-on-surface mb-4"> 車輛基本資料 </h3>
-          <div class="erp-table-responsive">
-            <table class="erp-table">
-              <thead>
-                <tr class="erp-table-header">
-                  <th>欄位</th>
-                  <th>內容</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>車牌號碼</td>
-                  <td>ABC-1234</td>
-                </tr>
-                <tr>
-                  <td>出廠年份</td>
-                  <td>2021</td>
-                </tr>
-                <tr>
-                  <td>廠牌</td>
-                  <td>BMW</td>
-                </tr>
-                <tr>
-                  <td>車型</td>
-                  <td>320i M Sport</td>
-                </tr>
-                <tr>
-                  <td>排氣量</td>
-                  <td>1,998 cc</td>
-                </tr>
-                <tr>
-                  <td>車身顏色</td>
-                  <td>Black Sapphire</td>
-                </tr>
-                <tr>
-                  <td>車身號碼 (VIN)</td>
-                  <td>WBA5F1234567890</td>
-                </tr>
-                <tr>
-                  <td>庫存狀態</td>
-                  <td><span class="erp-badge is-success">在庫中</span></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-      <section class="erp-table-card">
-        <div class="erp-table-wrap">
-          <div class="flex items-center justify-between gap-3 mb-4">
-            <h3 class="font-headline-md text-headline-md text-on-surface"> 整備紀錄 </h3> <button
-              class="erp-btn-secondary is-md" data-modal-open="editVehicleModal" type="button"> <span
-                class="material-symbols-outlined text-[18px]">add</span> 新增整備項目 </button>
-          </div>
-          <div class="erp-table-responsive">
-            <table class="erp-table">
-              <thead>
-                <tr class="erp-table-header">
-                  <th class="erp-col-date">日期</th>
-                  <th>項目</th>
-                  <th class="erp-col-amount erp-col-right">費用</th>
-                  <th class="erp-col-status">狀態</th>
-                  <th class="erp-col-action erp-col-right">操作</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>2023-10-22</td>
-                  <td>全車大美容、內裝清潔保養</td>
-                  <td class="erp-col-right">$12,000</td>
-                  <td><span class="erp-badge is-success">已完成</span></td>
-                  <td>
-                    <div class="erp-table-actions"> <button class="erp-btn-table is-sm" type="button"> 查看 </button>
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <td>2023-10-21</td>
-                  <td>更換原廠機油、機油芯</td>
-                  <td class="erp-col-right">$8,000</td>
-                  <td><span class="erp-badge is-success">已完成</span></td>
-                  <td>
-                    <div class="erp-table-actions"> <button class="erp-btn-table is-sm" type="button"> 查看 </button>
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <td>2023-10-20</td>
-                  <td>前後來令片更換</td>
-                  <td class="erp-col-right">$5,000</td>
-                  <td><span class="erp-badge is-warning">待驗收</span></td>
-                  <td>
-                    <div class="erp-table-actions"> <button class="erp-btn-table is-sm" type="button"> 查看 </button>
-                    </div>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-        <div class="erp-pagination">
-          <p class="erp-pagination-info">顯示 1-3 筆，共 3 筆資料</p>
-          <div class="erp-pagination-pages"> <button class="erp-page" type="button">‹</button> <button
-              class="erp-page is-active" type="button">1</button> <button class="erp-page" type="button">›</button>
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
-  <div id="editVehicleModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 erp-modal-overlay">
-    <div
-      class="erp-modal-panel bg-surface-elevated w-full max-w-[720px] rounded-xl border border-surface-border overflow-hidden">
-      <div class="px-6 py-5 border-b border-surface-border flex items-center justify-between">
-        <h3 class="font-headline-md text-headline-md text-on-surface"> 新增整備項目 </h3> <button
-          class="text-on-surface-variant hover:text-on-surface" data-modal-close type="button"> <span
-            class="material-symbols-outlined">close</span> </button>
-      </div> <!-- Body -->
-      <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4"> <!-- 日期 --> <label
-          class="text-sm text-on-surface-variant"> 整備日期 <input class="erp-modal-input mt-2" type="text"
-            value="2026-06-23" /> </label> <!-- 狀態 --> <label class="text-sm text-on-surface-variant"> 整備狀態 <select
-            class="erp-modal-input mt-2">
-            <option value="待處理">待驗收</option>
-            <option value="進行中" selected>進行中</option>
-            <option value="已完成">已完成</option>
-            <option value="已取消">已取消</option>
-          </select> </label> <!-- 項目 --> <label class="text-sm text-on-surface-variant"> 整備項目 <input
-            class="erp-modal-input mt-2" type="text" value="更換前煞車來令片" /> </label> <!-- 費用 --> <label
-          class="text-sm text-on-surface-variant"> 整備費用 <input class="erp-modal-input mt-2" type="number"
-            value="3500" /> </label> </div> <!-- Footer -->
-      <div class="px-6 py-4 border-t border-surface-border flex justify-end gap-3 bg-surface-container-low"> <button
-          class="erp-btn-secondary is-md" data-modal-close type="button"> 取消 </button> <button
-          class="erp-btn-primary is-md" type="button">儲存變更</button> </div>
-    </div>
-  </div>
-  <script> (function () { const modalOpens = document.querySelectorAll("[data-modal-open]"); const modalCloses = document.querySelectorAll("[data-modal-close]"); modalOpens.forEach((trigger) => { trigger.addEventListener("click", () => { const targetId = trigger.getAttribute("data-modal-open"); const modal = document.getElementById(targetId); if (!modal) return; modal.classList.remove("hidden"); modal.classList.add("flex"); }); }); modalCloses.forEach((trigger) => { trigger.addEventListener("click", () => { const modal = trigger.closest(".erp-modal-overlay"); if (!modal) return; modal.classList.add("hidden"); modal.classList.remove("flex"); }); }); document.querySelectorAll(".erp-modal-overlay").forEach((overlay) => { overlay.addEventListener("click", (event) => { if (event.target !== overlay) return; overlay.classList.add("hidden"); overlay.classList.remove("flex"); }); }); })(); </script>
-</body>
 
+        <form>
+          <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <label class="text-sm text-on-surface-variant">
+              整備日期
+              <input
+                class="erp-modal-input mt-2"
+                name="reconditioningDate"
+                type="date"
+                value="2026-06-23"
+              />
+            </label>
+
+            <label class="text-sm text-on-surface-variant">
+              整備狀態
+              <select
+                class="erp-modal-input mt-2"
+                name="reconditioningStatus"
+              >
+                <option value="PENDING_INSPECTION">待驗收</option>
+                <option value="IN_PROGRESS" selected>進行中</option>
+                <option value="COMPLETED">已完成</option>
+                <option value="CANCELLED">已取消</option>
+              </select>
+            </label>
+
+            <label class="text-sm text-on-surface-variant">
+              整備項目
+              <input
+                class="erp-modal-input mt-2"
+                name="reconditioningItem"
+                type="text"
+                value="更換前煞車來令片"
+              />
+            </label>
+
+            <label class="text-sm text-on-surface-variant">
+              整備費用
+              <div class="erp-currency-input">
+                <span class="erp-currency-input-prefix">NT$</span>
+                <input
+                  class="erp-modal-input"
+                  min="0"
+                  name="reconditioningCost"
+                  step="1"
+                  type="number"
+                  value="3500"
+                />
+              </div>
+            </label>
+          </div>
+
+          <div
+            class="px-6 py-4 border-t border-surface-border flex justify-end gap-3 bg-surface-container-low"
+          >
+            <button
+              class="erp-btn-secondary is-md"
+              data-modal-close
+              type="button"
+            >
+              取消
+            </button>
+            <button class="erp-btn-primary is-md" type="submit">
+              儲存整備項目
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        const openModal = (modal) => {
+          if (!modal) return;
+          modal.classList.remove("hidden");
+          modal.classList.add("flex");
+          modal.setAttribute("aria-hidden", "false");
+        };
+
+        const closeModal = (modal) => {
+          if (!modal) return;
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
+          modal.setAttribute("aria-hidden", "true");
+        };
+
+        document.querySelectorAll("[data-modal-open]").forEach((trigger) => {
+          trigger.addEventListener("click", () => {
+            const targetId = trigger.getAttribute("data-modal-open");
+            openModal(document.getElementById(targetId));
+          });
+        });
+
+        document.querySelectorAll("[data-modal-close]").forEach((trigger) => {
+          trigger.addEventListener("click", () => {
+            closeModal(trigger.closest(".erp-modal-overlay"));
+          });
+        });
+
+        document.querySelectorAll(".erp-modal-overlay").forEach((overlay) => {
+          overlay.addEventListener("click", (event) => {
+            if (event.target === overlay) {
+              closeModal(overlay);
+            }
+          });
+        });
+
+        document.addEventListener("keydown", (event) => {
+          if (event.key !== "Escape") return;
+          document
+            .querySelectorAll(".erp-modal-overlay.flex")
+            .forEach((modal) => closeModal(modal));
+        });
+
+        document.querySelectorAll(".erp-modal-panel form").forEach((form) => {
+          form.addEventListener("submit", (event) => {
+            event.preventDefault();
+            closeModal(form.closest(".erp-modal-overlay"));
+          });
+        });
+      })();
+    </script>
+    <script src="../../assets/js/page-transition.js"></script>
+  </body>
 </html>
