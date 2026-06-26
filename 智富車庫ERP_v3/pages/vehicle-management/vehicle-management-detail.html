@@ -230,10 +230,85 @@
         margin-top: 0;
         padding-left: 48px !important;
       }
+
+      /* Vehicle Detail Page - KPI Styles */
+      .vehicle-detail-page .vehicle-detail-kpi-card {
+        min-width: 0;
+        overflow: visible;
+      }
+
+      .vehicle-detail-page .vehicle-detail-kpi-value-row {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        min-width: 0;
+        margin-top: 8px;
+      }
+
+      .vehicle-detail-page .vehicle-detail-kpi-currency {
+        flex: 0 0 auto;
+        font-size: 16px;
+        line-height: 1;
+        font-weight: 500;
+        color: #817570;
+        white-space: nowrap;
+      }
+
+      .vehicle-detail-page .vehicle-detail-kpi-value {
+        min-width: 0;
+        font-size: clamp(1.9rem, 2.1vw, 2.4rem);
+        line-height: 1;
+        font-weight: 700;
+        letter-spacing: -0.035em;
+        color: #2b140a;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+
+      @media (min-width: 1280px) and (max-width: 1535px) {
+        .vehicle-detail-page .vehicle-detail-kpi-card {
+          padding-left: 20px;
+          padding-right: 20px;
+        }
+
+        .vehicle-detail-page .vehicle-detail-kpi-value {
+          font-size: clamp(1.8rem, 2vw, 2.2rem);
+        }
+
+        .vehicle-detail-page .vehicle-detail-kpi-currency {
+          font-size: 15px;
+        }
+      }
+
+      /* Vehicle Detail Page - Modal Styles */
+      .vehicle-detail-page .erp-modal-panel input.erp-modal-input,
+      .vehicle-detail-page .erp-modal-panel select.erp-modal-input,
+      .vehicle-detail-page .erp-modal-panel textarea.erp-modal-input {
+        width: 100%;
+        height: 44px;
+        border: 1px solid #e4d8d1;
+        border-radius: 12px !important;
+        padding: 0 12px;
+        box-sizing: border-box;
+        font-size: 14px;
+        line-height: 1.5;
+        color: #2b140a;
+        background-color: #ffffff;
+        outline: none;
+      }
+
+      .vehicle-detail-page .erp-modal-panel input.erp-modal-input:focus,
+      .vehicle-detail-page .erp-modal-panel select.erp-modal-input:focus,
+      .vehicle-detail-page .erp-modal-panel textarea.erp-modal-input:focus {
+        border-color: #775a19;
+        box-shadow: 0 0 0 3px rgba(119, 90, 25, 0.12);
+      }
     </style>
   </head>
 
-  <body class="antialiased h-screen overflow-hidden flex bg-surface">
+  <body
+    class="vehicle-detail-page antialiased h-screen overflow-hidden flex bg-surface"
+  >
     <script>
       window.currentPage = "vehicle";
     </script>
@@ -329,56 +404,58 @@
             </div>
           </div>
 
-          <section class="erp-kpi-grid-responsive">
-            <article class="erp-kpi-card">
+          <section
+            class="vehicle-detail-kpi-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6"
+          >
+            <article class="erp-kpi-card vehicle-detail-kpi-card">
               <div class="erp-kpi-head">
                 <p class="erp-kpi-title">建議售價</p>
                 <span class="erp-kpi-icon">
                   <span class="material-symbols-outlined">sell</span>
                 </span>
               </div>
-              <div class="erp-kpi-value-row">
-                <span class="erp-kpi-unit">NT$</span>
-                <p class="erp-kpi-value erp-kpi-value-fluid">1,280,000</p>
+              <div class="vehicle-detail-kpi-value-row">
+                <span class="vehicle-detail-kpi-currency">NT$</span>
+                <span class="vehicle-detail-kpi-value">1,280,000</span>
               </div>
             </article>
 
-            <article class="erp-kpi-card">
+            <article class="erp-kpi-card vehicle-detail-kpi-card">
               <div class="erp-kpi-head">
                 <p class="erp-kpi-title">收車價格</p>
                 <span class="erp-kpi-icon">
                   <span class="material-symbols-outlined">payments</span>
                 </span>
               </div>
-              <div class="erp-kpi-value-row">
-                <span class="erp-kpi-unit">NT$</span>
-                <p class="erp-kpi-value erp-kpi-value-fluid">1,050,000</p>
+              <div class="vehicle-detail-kpi-value-row">
+                <span class="vehicle-detail-kpi-currency">NT$</span>
+                <span class="vehicle-detail-kpi-value">1,050,000</span>
               </div>
             </article>
 
-            <article class="erp-kpi-card">
+            <article class="erp-kpi-card vehicle-detail-kpi-card">
               <div class="erp-kpi-head">
                 <p class="erp-kpi-title">累計整備成本</p>
                 <span class="erp-kpi-icon">
                   <span class="material-symbols-outlined">build</span>
                 </span>
               </div>
-              <div class="erp-kpi-value-row">
-                <span class="erp-kpi-unit">NT$</span>
-                <p class="erp-kpi-value erp-kpi-value-fluid">25,000</p>
+              <div class="vehicle-detail-kpi-value-row">
+                <span class="vehicle-detail-kpi-currency">NT$</span>
+                <span class="vehicle-detail-kpi-value">25,000</span>
               </div>
             </article>
 
-            <article class="erp-kpi-card">
+            <article class="erp-kpi-card vehicle-detail-kpi-card">
               <div class="erp-kpi-head">
                 <p class="erp-kpi-title">預估毛利</p>
                 <span class="erp-kpi-icon">
                   <span class="material-symbols-outlined">monitoring</span>
                 </span>
               </div>
-              <div class="erp-kpi-value-row">
-                <span class="erp-kpi-unit">NT$</span>
-                <p class="erp-kpi-value erp-kpi-value-fluid">205,000</p>
+              <div class="vehicle-detail-kpi-value-row">
+                <span class="vehicle-detail-kpi-currency">NT$</span>
+                <span class="vehicle-detail-kpi-value">205,000</span>
               </div>
             </article>
           </section>
