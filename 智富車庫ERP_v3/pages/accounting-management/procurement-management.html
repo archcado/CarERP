@@ -398,13 +398,11 @@
                 <tr class="border-b border-surface-border bg-surface-container-low/50 erp-table-header">
                   <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">編號</th>
                   <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">車牌號碼</th>
-                  <!-- <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">廠牌</th> -->
-                  <!-- <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">車型</th>
+                  <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">廠牌</th>
+                  <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">車型</th>
                   <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">年份</th>
-                  <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">排氣量（CC）</th>
-                  <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">車身顏色</th> -->
+                  <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">顏色</th>
                   <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">採購價格</th>
-                  <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">成本</th>
                   <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">採購日期</th>
                   <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap text-center w-px">操作</th>
                 </tr>
@@ -415,13 +413,11 @@
                   <td class="py-3 px-4 font-semibold whitespace-nowrap">
                     ABC-1234
                   </td>
-                  <!-- <td class="py-3 px-4">賓士</td> -->
-                  <!-- <td class="py-3 px-4">S400</td>
+                  <td class="py-3 px-4">賓士</td>
+                  <td class="py-3 px-4">S400</td>
                   <td class="py-3 px-4">2016</td>
-                  <td class="py-3 px-4 text-on-surface-variant">3.0L</td>
-                  <td class="py-3 px-4">白色</td> -->
+                  <td class="py-3 px-4">白色</td>
                   <td class="py-3 px-4">1,000,000</td>
-                  <td class="py-3 px-4">300,000</td>
                   <td class="py-3 px-4 whitespace-nowrap">2024/06/01</td>
                   <td class="py-3 px-4 text-right">
                     <div class="erp-table-actions justify-end">
@@ -540,12 +536,28 @@
           </div>
         </div>
 
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+          <div class="space-y-2">
+                        <label class="block font-label-md text-label-md text-on-surface-variant">是否舊換新
+              <span class="text-on-surface-variant/50">（下拉選單）</span></label>
+            <select class="erp-modal-input">
+              <option>是</option>
+              <option>否</option>
+            </select>
+          </div>
+          <div class="space-y-2">
+            <label class="block font-label-md text-label-md text-on-surface-variant">舊換新價格
+              <span class="text-on-surface-variant/50">金額</span></label>
+            <input class="erp-modal-input" placeholder="例如：50,000" type="text" />
+          </div>
+        </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
           <div class="space-y-2">
             <label class="block font-label-md text-label-md text-on-surface-variant">採購日期
               <span class="text-on-surface-variant/50">（西元日期）</span></label>
             <input class="erp-modal-input" type="date" />
           </div>
+          
           <div class="space-y-2">
             <label class="block font-label-md text-label-md text-on-surface-variant">認證狀態
               <span class="text-on-surface-variant/50">（下拉選單）</span></label>
