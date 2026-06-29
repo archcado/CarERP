@@ -1,0 +1,1364 @@
+<!-- 車籍資料 -->
+<!doctype html>
+
+<html class="h-full" lang="zh-TW">
+
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>智富車庫 ERP - 帳號管理</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"
+    rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+    rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+    rel="stylesheet" />
+  
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "on-tertiary-container": "#7a858c",
+            "secondary-container": "#fdd587",
+            "error-container": "#ffdad6",
+            "secondary-fixed": "#ffdea3",
+            "surface-border": "#EBE1D9",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-fixed": "#121d22",
+            tertiary: "#000000",
+            "primary-fixed-dim": "#dbc1b7",
+            "inverse-primary": "#dbc1b7",
+            "on-secondary-fixed": "#261900",
+            "on-tertiary-fixed-variant": "#3e484e",
+            "surface-bright": "#fff8f5",
+            background: "#fff8f5",
+            "surface-container-high": "#ede7e4",
+            "on-secondary-fixed-variant": "#5c4200",
+            "error-muted": "#BA1A1A",
+            "sidebar-bg": "#140804",
+            "gold-accent": "#775A19",
+            outline: "#817570",
+            "outline-variant": "#d2c3be",
+            "tertiary-container": "#121d22",
+            "success-muted": "#8DA399",
+            "surface-container": "#f3ecea",
+            "on-primary-fixed": "#271812",
+            "on-primary-fixed-variant": "#55433b",
+            "on-primary-container": "#967f76",
+            surface: "#fff8f5",
+            error: "#ba1a1a",
+            secondary: "#775a19",
+            "surface-dim": "#dfd9d6",
+            "primary-fixed": "#f9ddd2",
+            "on-background": "#1d1b1a",
+            "on-surface-variant": "#4f4541",
+            "on-surface": "#1d1b1a",
+            "on-secondary-container": "#785a19",
+            "surface-container-low": "#f9f2ef",
+            "inverse-surface": "#33302e",
+            "surface-tint": "#6e5a52",
+            "on-primary": "#ffffff",
+            "primary-container": "#271812",
+            "inverse-on-surface": "#f6efec",
+            "surface-elevated": "#FFFFFF",
+            "on-secondary": "#ffffff",
+            "surface-container-highest": "#e8e1de",
+            "on-error": "#ffffff",
+            "secondary-fixed-dim": "#e8c176",
+            "on-error-container": "#93000a",
+            "tertiary-fixed-dim": "#bdc8cf",
+            "surface-variant": "#e8e1de",
+            "on-tertiary": "#ffffff",
+            primary: "#000000",
+            "tertiary-fixed": "#d9e4ec",
+          },
+          borderRadius: {
+            DEFAULT: "0.25rem",
+            lg: "0.5rem",
+            xl: "0.75rem",
+            full: "9999px",
+          },
+          spacing: {
+            "container-max": "1440px",
+            "margin-mobile": "16px",
+            "margin-desktop": "48px",
+            gutter: "24px",
+            unit: "4px",
+          },
+          fontFamily: {
+            "headline-lg-mobile": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"],
+            "headline-xl": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+          },
+          fontSize: {
+            "headline-lg-mobile": [
+              "28px",
+              {
+                lineHeight: "34px",
+                letterSpacing: "-0.01em",
+                fontWeight: "600",
+              },
+            ],
+            "body-lg": [
+              "18px",
+              { lineHeight: "28px", letterSpacing: "0em", fontWeight: "400" },
+            ],
+            "label-sm": [
+              "11px",
+              {
+                lineHeight: "14px",
+                letterSpacing: "0.02em",
+                fontWeight: "500",
+              },
+            ],
+            "headline-xl": [
+              "40px",
+              {
+                lineHeight: "48px",
+                letterSpacing: "-0.02em",
+                fontWeight: "700",
+              },
+            ],
+            "body-md": [
+              "16px",
+              { lineHeight: "24px", letterSpacing: "0em", fontWeight: "400" },
+            ],
+            "headline-md": [
+              "24px",
+              {
+                lineHeight: "32px",
+                letterSpacing: "-0.01em",
+                fontWeight: "600",
+              },
+            ],
+            "headline-lg": [
+              "32px",
+              {
+                lineHeight: "40px",
+                letterSpacing: "-0.01em",
+                fontWeight: "600",
+              },
+            ],
+            "body-sm": [
+              "14px",
+              { lineHeight: "20px", letterSpacing: "0em", fontWeight: "400" },
+            ],
+            "label-md": [
+              "13px",
+              {
+                lineHeight: "16px",
+                letterSpacing: "0.05em",
+                fontWeight: "600",
+              },
+            ],
+          },
+        },
+      },
+    };
+  </script>
+  
+  <style>
+    body {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      background-color: #fff8f5;
+      color: #1d1b1a;
+    }
+
+    .ambient-shadow {
+      box-shadow: 0 16px 32px -4px rgba(20, 8, 4, 0.08);
+    }
+
+    /* Modal transitions */
+    .modal-overlay {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-content {
+      transform: translateY(20px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .modal-overlay.active .modal-content {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Dropdown transitions */
+    .user-dropdown {
+      opacity: 0;
+      transform: scale(0.95);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      transform-origin: top right;
+    }
+
+    .user-dropdown.active {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+    }
+  </style>
+  <link href="../../assets/css/components.css" rel="stylesheet" />
+</head>
+
+<body class="flex bg-surface text-on-surface antialiased h-screen overflow-hidden">
+  <!-- Sidebar Navigation -->
+  <!-- Sidebar Navigation -->
+  <script>
+    window.currentPage = "acmanagement";
+  </script>
+  <div data-sidebar></div>
+  <script src="../../assets/layouts/sidebar.js"></script>
+  
+  <!-- Main Content Area -->
+  <main
+    class="erp-app-main flex-1 min-w-0 h-screen min-h-0 flex flex-col overflow-hidden relative">
+    <!-- Top App Bar -->
+    <header
+      class="h-[70px] shrink-0 bg-sidebar-bg border-b border-primary-container flex items-center justify-between px-4 md:px-6 lg:px-margin-desktop z-40 shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)]">
+      <div class="flex items-center min-w-0 gap-2 lg:hidden">
+        <button
+          type="button"
+          class="erp-mobile-menu-button p-2 text-on-primary-container hover:text-gold-accent transition-colors rounded-full hover:bg-primary-container active:scale-95"
+          data-sidebar-toggle
+          aria-label="開啟主選單"
+          aria-expanded="false"
+          aria-controls="erp-sidebar">
+          <span class="material-symbols-outlined">menu</span>
+        </button>
+        <span class="font-label-md text-label-md text-on-primary whitespace-nowrap">智富車庫 ERP</span>
+      </div>
+      <div class="ml-auto flex items-center justify-end gap-4">
+        
+        <!-- no page title -->
+        <button class="text-on-primary-container hover:text-gold-accent transition-colors">
+          <span class="material-symbols-outlined">notifications</span>
+        </button>
+        <button class="text-on-primary-container hover:text-gold-accent transition-colors">
+          <span class="material-symbols-outlined">settings</span>
+        </button>
+        <div class="hidden lg:block h-8 w-px bg-primary-container"></div>
+        <!-- User Profile Dropdown -->
+        <div class="relative hidden lg:block">
+          <button class="flex items-center gap-3 text-on-primary-container hover:text-gold-accent transition-colors"
+            id="userMenuBtn">
+            <img alt="使用者頭像" class="w-10 h-10 rounded-full object-cover border border-primary-container"
+              src="../../assets/images/avatar-default.jpg" />
+            <div class="text-left hidden sm:block">
+              <p class="font-label-md text-label-md text-on-primary">
+                王大明
+              </p>
+              <p class="text-on-primary-container text-[10px] font-normal">
+                業務主管
+              </p>
+            </div>
+          </button>
+          <div
+            class="user-dropdown absolute right-0 mt-2 w-48 bg-surface-elevated rounded-lg ambient-shadow border border-surface-border z-50 py-2"
+            id="userDropdown">
+            <a class="block px-4 py-2 font-body-sm text-body-sm text-on-surface hover:bg-surface-container transition-colors"
+              href="#">變更密碼</a>
+            <div class="h-px bg-surface-border my-1"></div>
+            <a class="block px-4 py-2 font-body-sm text-body-sm text-error hover:bg-error-container transition-colors"
+              href="#">登出</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Canvas -->
+    <div class="erp-content-scroll erp-page-a erp-page-container" data-page-transition>
+      <div class="erp-main-page-header flex flex-wrap items-center justify-between">
+        <div>
+          <h3 class="erp-main-page-title">帳號管理</h3>
+          <p class="erp-main-page-desc">管理帳號內容，是否起用</p>
+        </div>
+        <button class="erp-btn-primary is-lg w-full md:w-auto" onclick="openaddModal()">
+          <span class="material-symbols-outlined text-[18px]">add</span>
+          新增帳號
+        </button>
+      </div>
+
+      <!-- Controls Row -->
+      <div
+        class="bg-surface-elevated rounded-lg shadow-ambient border border-surface-border p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div class="flex flex-col sm:flex-row gap-4 w-full md:w-auto">
+          <div class="w-full sm:w-[320px] erp-search-wrapper erp-header-search-wrapper">
+            <span class="material-symbols-outlined erp-search-icon erp-header-search-icon">search</span>
+            <input class="erp-search erp-header-search" placeholder="搜尋車牌、編號或底盤..." type="text" />
+          </div>
+          <div class="relative min-w-[160px]">
+            <select id="filterStatus"
+              onchange="filterVehicles()"
+              class="erp-filter-control font-body-sm text-body-sm text-on-surface cursor-pointer">
+              <option value="all">全部狀態</option>
+              <option value="sold">使用中</option>
+              <option value="prep">停用中</option>
+            </select>
+            <span
+                  class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none"
+                  >expand_more
+            </span>
+          </div>
+        </div>
+      </div>
+      <!-- Data Table Card -->
+      <div
+        class="bg-surface-elevated rounded-xl ambient-shadow border border-surface-border overflow-hidden erp-table-card">
+        <div class="overflow-x-auto erp-table-responsive erp-table-container">
+          <table class="w-full text-left border-collapse erp-table">
+            <thead>
+              <tr class="border-b border-surface-border bg-surface-container-low erp-table-header">
+                <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant erp-col-number">帳號</th>
+                <th
+                  class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant erp-col-year text-center">
+                  姓名</th>
+                <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant erp-col-plate">email</th>
+                <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant erp-col-brand">角色</th>
+                  </th>
+                  <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant erp-col-status">啟用狀態</th>
+                  <th class="px- py-4 font-label-md text-label-md text-on-primary-fixed-variant erp-col-status">最後登入</th>
+                <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant text-center">操作</th>
+              </tr>
+            </thead>
+            <tbody class="font-body-sm text-body-sm text-on-surface erp-table-body">
+              <tr class="border-b border-surface-border hover:bg-surface-container-lowest transition-colors">
+                <td class="px-4 py-3 erp-col-number">ac01</td>
+                <td class="px-4 py-3 erp-col-year text-center">香蕉交</td>
+                <td class="px-4 py-3 font-medium erp-col-plate">123465@gmail</td>
+                <td class="px-4 py-3 erp-col-model">帳務</td>
+                <td class="px-4 py-3 erp-col-mileage">啟用中</td>
+                <td class="px-4 py-3 erp-col-brand">2026-06-28-15:32</td>
+                <td class="px-4 py-3 text-right erp-col-action">
+                  <div class="erp-table-actions">
+                    <button class="erp-btn-sm is-secondary">查看</button>
+                    <button class="erp-btn-sm is-secondary" onclick="openModal()">
+                      編輯
+                    </button>
+                    <button class="erp-btn-sm is-primary">刪除</button>
+                  </div>
+                </td>
+              </tr>
+              <tr class="border-b border-surface-border hover:bg-surface-container-lowest transition-colors">
+                <td class="px-4 py-3 erp-col-number">sa01</td>
+                <td class="px-4 py-3 erp-col-year text-center">蕉交交</td>
+                <td class="px-4 py-3 font-medium erp-col-plate">654321@gmail</td>
+                <td class="px-4 py-3 erp-col-model">業務</td>
+                <td class="px-4 py-3 erp-col-mileage">啟用中</td>
+                <td class="px-4 py-3 erp-col-brand">2026-06-28-14:05</td>
+                <td class="px-4 py-3 text-right erp-col-action">
+                  <div class="erp-table-actions">
+                    <button class="erp-btn-sm is-secondary">查看</button>
+                    <button class="erp-btn-sm is-secondary" onclick="openModal()">
+                      編輯
+                    </button>
+                    <button class="erp-btn-sm is-primary">刪除</button>
+                  </div>
+                </td>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+
+  <!-- add Modal Form -->
+  <div class="modal-overlay fixed inset-0 bg-sidebar-bg/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+    id="addmodal">
+    <div
+      class="modal-content bg-surface-elevated w-full max-w-4xl rounded-xl ambient-shadow border border-surface-border flex flex-col max-h-[90vh]">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-6 py-4 border-b border-surface-border">
+        <h3 class="font-headline-md text-headline-md text-on-surface">
+          新增帳號
+        </h3>
+        <button class="text-on-surface-variant hover:text-on-surface transition-colors p-1" onclick="closeaddModal()">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <!-- Modal Body (Scrollable) -->
+      <div class="p-6 overflow-y-auto custom-scrollbar flex-1">
+        <form class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+
+          <div class="space-y-1.5">
+            <label class="font-label-sm text-label-sm text-on-surface-variant">帳號</label>
+            <input id="addYear" class="w-full px-3 py-2 border border-surface-border rounded 
+              font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-gold-accent 
+              focus:ring-1 focus:ring-gold-accent transition-all" type="text" placeholder="" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="font-label-sm text-label-sm text-on-surface-variant">身分證</label>
+            <input id="addPlateNumber"
+              class="w-full px-3 py-2 border border-surface-border rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all"
+              type="text" placeholder="例：ABC-1234" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="font-label-sm text-label-sm text-on-surface-variant">生日</label>
+            <input id="addBrand"
+              class="w-full px-3 py-2 border border-surface-border rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all"
+              type="text" placeholder="" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="font-label-sm text-label-sm text-on-surface-variant">電子信箱</label>
+            <input id="addModel"
+              class="w-full px-3 py-2 border border-surface-border rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all"
+              type="text" placeholder="例：Corolla Cross" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="font-label-sm text-label-sm text-on-surface-variant">到職時間</label>
+            <input id="addColor"
+              class="w-full px-3 py-2 border border-surface-border rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all"
+              type="text" placeholder="" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="font-label-sm text-label-sm text-on-surface-variant">離職時間</label>
+            <input id="addMileage"
+              class="w-full px-3 py-2 border border-surface-border rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all"
+              type="text" placeholder="" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="font-label-sm text-label-sm text-on-surface-variant">在職狀態</label>
+            <input id="addVin"
+              class="w-full px-3 py-2 border border-surface-border rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all"
+              type="text" placeholder="例：JTDBR32E000000001" />
+          </div>
+
+          <div class="space-y-1.5 relative">
+            <label class="font-label-sm text-label-sm text-on-surface-variant">是否啟用</label>
+            <div class="relative">
+              <select id="addFuelType"
+                class="w-full appearance-none px-3 py-2 border border-surface-border rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all cursor-pointer">
+                <option selected="" >是</option>
+                <option value="ev">否</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="space-y-1.5 md:col-span-2">
+            <label class="font-label-sm text-label-sm text-on-surface-variant">員工備註</label>
+            <textarea id="addRemark" class="w-full px-3 py-2 border border-surface-border rounded font-body-sm text-body-sm text-on-surface focus:outline-none 
+              focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all resize-none" rows="3"
+              placeholder="例：ACC環景、CarPlay"></textarea>
+          </div>
+        </form>
+      </div>
+
+      <!-- Modal Footer -->
+      <div
+        class="px-6 py-4 border-t border-surface-border bg-surface-container-low flex justify-end gap-3 rounded-b-xl">
+        <button class="erp-btn-secondary is-md" onclick="closeaddModal()">
+          取消
+        </button>
+        <button class="erp-btn-primary is-md" onclick="saveVehicle()">
+          儲存
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- edit Modal Form -->
+  <div class="modal-overlay fixed inset-0 bg-sidebar-bg/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+    id="formModal">
+    <div
+      class="modal-content bg-surface-elevated w-full max-w-4xl rounded-xl ambient-shadow border border-surface-border flex flex-col max-h-[90vh]">
+
+
+
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-6 py-4 border-b border-surface-border">
+        <h3 class="font-headline-md text-headline-md text-on-surface">
+          編輯員工資料
+        </h3>
+        <button class="text-on-surface-variant hover:text-on-surface transition-colors p-1" onclick="closeModal()">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <!-- Modal Body (Scrollable) -->
+      <div class="p-6 overflow-y-auto custom-scrollbar flex-1">
+        <form class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+
+          <div class="space-y-1.5">
+            <label class="font-label-sm text-label-sm text-on-surface-variant">帳號</label>
+            <input id="editYear" class="w-full px-3 py-2 border border-surface-border rounded 
+              font-body-sm text-body-sm text-on-surface focus:outline-none 
+              focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all" type="text" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="font-label-sm text-label-sm text-on-surface-variant">身分證</label>
+            <input id="editPlateNumber" class="w-full px-3 py-2 border border-surface-border rounded 
+                font-body-sm text-body-sm text-on-surface focus:outline-none 
+                focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all" type="text" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="font-label-sm text-label-sm text-on-surface-variant">生日</label>
+            <input id="editBrand" class="w-full px-3 py-2 border border-surface-border rounded 
+              font-body-sm text-body-sm text-on-surface focus:outline-none 
+              focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all" type="text" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="font-label-sm text-label-sm text-on-surface-variant">電子信箱</label>
+            <input id="editModel" class="w-full px-3 py-2 border border-surface-border rounded 
+              font-body-sm text-body-sm text-on-surface focus:outline-none 
+              focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all" type="text" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="font-label-sm text-label-sm text-on-surface-variant">到職時間</label>
+            <input id="editColor" class="w-full px-3 py-2 border border-surface-border rounded 
+              font-body-sm text-body-sm text-on-surface focus:outline-none 
+              focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all" type="text" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="font-label-sm text-label-sm text-on-surface-variant">離職時間</label>
+            <input id="editMileage" class="w-full px-3 py-2 border border-surface-border rounded 
+              font-body-sm text-body-sm text-on-surface focus:outline-none 
+              focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all" type="text" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="font-label-sm text-label-sm text-on-surface-variant">在職狀態</label>
+            <input id="editVin" class="w-full px-3 py-2 border border-surface-border rounded 
+              font-body-sm text-body-sm text-on-surface focus:outline-none 
+              focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all" type="text" />
+          </div>
+
+          <div class="space-y-1.5 relative">
+            <label class="font-label-sm text-label-sm text-on-surface-variant">是否啟用</label>
+            <div class="relative">
+              <select id="editFuelType"
+                class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all appearance-none">
+                <option selected="" >是</option>
+                <option value="ev">否</option>
+
+              </select>
+             
+            </div>
+          </div>
+
+          
+
+          <div class="space-y-1.5 md:col-span-2">
+            <label class="font-label-sm text-label-sm text-on-surface-variant">員工備註</label>
+            <textarea id="editRemark" class="w-full px-3 py-2 border border-surface-border rounded" rows="3">
+              </textarea>
+          </div>
+        </form>
+      </div>
+      <!-- Modal Footer -->
+      <div
+        class="px-6 py-4 border-t border-surface-border bg-surface-container-low flex justify-end gap-3 rounded-b-xl">
+        <button class="erp-btn-secondary is-md" onclick="closeModal()">
+          取消
+        </button>
+        <button class="erp-btn-primary is-md" onclick="updateVehicle()">
+          儲存
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- view Modal Form -->
+  <div
+    class="fixed inset-0 z-50 hidden bg-sidebar-bg/60 backdrop-blur-sm items-center justify-center p-4 erp-modal-overlay"
+    id="viewModal">
+    <div
+      class="erp-modal-panel bg-surface-elevated w-full max-w-[720px] rounded-xl border border-surface-border overflow-hidden flex flex-col max-h-[90vh]">
+
+      <!-- Header -->
+      <div class="px-8 py-6 border-b border-surface-border flex items-center justify-between bg-surface-container-low">
+
+        <div>
+          <h3 class="font-headline-md text-headline-md text-primary">
+            車籍資料詳情
+          </h3>
+          <p id="viewNumber" class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+          </p>
+        </div>
+
+        <button class="text-on-surface-variant hover:text-primary" onclick="closeViewModal()">
+          <span class="material-symbols-outlined">
+            close
+          </span>
+        </button>
+
+      </div>
+
+      <!-- Body -->
+      <div class="p-8 overflow-y-auto flex-1 space-y-6">
+
+        <!-- 車輛基本資訊 -->
+        <div>
+          <div class="flex items-center gap-2 mb-4 pb-2 border-b border-surface-border">
+            <span class="w-1 h-5 bg-secondary rounded-full"></span>
+            <h4 class="font-label-md text-label-md text-secondary">
+              車輛基本資訊
+            </h4>
+          </div>
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+            <div>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                編號
+              </p>
+              <p id="viewNumber2" class="font-body-md text-body-md text-on-surface font-semibold">
+              </p>
+            </div>
+
+            <div>
+              <p class="font-label-md text-label-md text-on-surface-variant" >
+                車牌號碼
+              </p>
+              <p id="viewPlate" class="font-body-md text-body-md text-on-surface font-semibold">
+              </p>
+            </div>
+
+            <div>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                年份
+              </p>
+              <p id="viewYear" class="font-body-md text-body-md text-on-surface">
+              </p>
+            </div>
+
+            <div>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                廠牌
+              </p>
+              <p id="viewBrand" class="font-body-md text-body-md text-on-surface">
+              </p>
+            </div>
+
+            <div>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                車型
+              </p>
+              <p id="viewModel" class="font-body-md text-body-md text-on-surface">
+              </p>
+            </div>
+
+            <div>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                車身顏色
+              </p>
+              <p id="viewColor" class="font-body-md text-body-md text-on-surface">
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 車況資訊 -->
+        <div>
+          <div class="flex items-center gap-2 mb-4 pb-2 border-b border-surface-border">
+            <span class="w-1 h-5 bg-secondary rounded-full"></span>
+            <h4 class="font-label-md text-label-md text-secondary">
+              車況資訊
+            </h4>
+          </div>
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+
+            <div>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                里程數
+              </p>
+              <p id="viewMileage" class="font-body-md text-body-md text-on-surface">
+              </p>
+            </div>
+
+            <div>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                燃料類型
+              </p>
+              <p id="viewFuel" class="font-body-md text-body-md text-on-surface">
+              </p>
+            </div>
+
+            <div>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                排氣量
+              </p>
+              <p id="viewCC" class="font-body-md text-body-md text-on-surface">
+              </p>
+            </div>
+
+            <div>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                車身號碼
+              </p>
+              <p id="viewVin" class="font-body-md text-body-md text-on-surface">
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 販售資訊 -->
+        <div>
+          <div class="flex items-center gap-2 mb-4 pb-2 border-b border-surface-border">
+            <span class="w-1 h-5 bg-secondary rounded-full"></span>
+            <h4 class="font-label-md text-label-md text-secondary">
+              販售資訊
+            </h4>
+          </div>
+
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+            <div>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                售價
+              </p>
+              <p id="viewPrice" class="font-body-md text-body-md text-gold-accent font-semibold">
+              </p>
+
+            </div>
+            <div>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                認證狀態
+              </p>
+              <span id="viewCertification" class="erp-badge is-success">
+              </span>
+            </div>
+
+            <div>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                車輛狀態
+              </p>
+              <span id="viewStatus" class="erp-badge is-success">
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 備註 -->
+        <div>
+          <div class="flex items-center gap-2 mb-4 pb-2 border-b border-surface-border">
+            <span class="w-1 h-5 bg-secondary rounded-full"></span>
+            <h4 class="font-label-md text-label-md text-secondary">
+              備註
+            </h4>
+          </div>
+          <p id="viewRemark" class="font-body-md text-body-md text-on-surface">
+          </p>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-8 py-5 bg-surface-container-low border-t border-surface-border flex justify-end">
+
+        <button class="erp-btn-secondary is-lg" onclick="closeViewModal()">
+          關閉
+        </button>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 暫存資料庫 -> 寫死的資料
+    let vehicles = [
+      {
+        id: 1,
+        number: "VH-001",
+        year: "2024",
+        plateNumber: "ABC-1234",
+        brand: "Toyota",
+        model: "Corolla Cross",
+        color: "白色",
+        mileage: 8000,
+
+        vin: "JTDBR32E000000001",
+        fuelType: "汽油",
+        displacement: 1798,
+
+        price: 798000,
+
+        certification: "可認證",
+
+        status: "selling",
+
+        remark: "ACC環景、CarPlay"
+      },
+
+      {
+        id: 2,
+        number: "VH-002",
+        year: "2022",
+        plateNumber: "XYZ-9876",
+        brand: "Mercedes-Benz",
+        model: "GLC 300",
+        color: "黑色",
+        mileage: 24500,
+
+        vin: "WDC253000000002",
+        fuelType: "油電",
+        displacement: 1991,
+
+        price: 2150000,
+
+        certification: "不可認證",
+
+        status: "prep",
+
+        remark: "原廠保養紀錄"
+      }
+    ];
+
+
+    // 暫存資料庫 -> 顯示在列表中
+    function renderVehicleTable(data = vehicles) {
+
+      const tbody =
+        document.getElementById("vehicleTableBody");
+
+      tbody.innerHTML = "";
+
+      data.forEach(vehicle => {
+
+        let statusText = "";
+        let statusClass = "";
+
+        switch (vehicle.status) {
+
+          case "selling":
+            statusText = "車況正常";
+            statusClass = "is-success";
+            break;
+
+          case "prep":
+            statusText = "整備中";
+            statusClass = "is-neutral";
+            break;
+
+          case "sold":
+            statusText = "待檢查";
+            statusClass = "is-warning";
+            break;
+        }
+
+        tbody.innerHTML += `
+        <tr class="border-b border-surface-border hover:bg-surface-container-lowest transition-colors">
+
+            <td class="px-4 py-3 erp-col-number">
+                ${vehicle.number}
+            </td>
+
+            <td class="px-4 py-3 erp-col-year text-center">
+                ${vehicle.year}
+            </td>
+
+            <td class="px-4 py-3 font-medium erp-col-plate">
+                ${vehicle.plateNumber}
+            </td>
+
+            <td class="px-4 py-3 erp-col-brand">
+                ${vehicle.brand}
+            </td>
+
+            <td class="px-4 py-3 erp-col-model">
+                ${vehicle.model}
+            </td>
+
+            <td class="px-4 py-3 erp-col-mileage">
+                ${Number(vehicle.mileage).toLocaleString()}
+            </td>
+
+            <td class="px-4 py-3 font-medium erp-col-amount-lg">
+                $${Number(vehicle.price).toLocaleString()}
+            </td>
+
+            <td class="px-4 py-3 erp-col-status">
+                <span class="erp-badge ${statusClass} inline-flex justify-center">
+                    ${statusText}
+                </span>
+            </td>
+
+            <td class="px-4 py-3 text-right erp-col-action">
+                <div class="erp-table-actions justify-center">
+
+                    <button
+                        class="erp-btn-sm is-secondary"
+                        onclick="viewVehicle(${vehicle.id})">
+                        查看
+                    </button>
+
+                    <button
+                        class="erp-btn-sm is-secondary"
+                        onclick="editVehicle(${vehicle.id})">
+                        編輯
+                    </button>
+
+                    <button
+                        class="erp-btn-sm is-primary"
+                        onclick="deleteVehicle(${vehicle.id})">
+                        刪除
+                    </button>
+
+                </div>
+            </td>
+
+        </tr>
+        `;
+      });
+    }
+
+    // 儲存表單
+    function saveVehicle() {
+
+      const newId =
+        Math.max(...vehicles.map(v => v.id)) + 1;
+
+      const vehicle = {
+
+        id: newId,
+
+        number:
+          "VH-" +
+          String(newId).padStart(3, "0"),
+
+        year:
+          document.getElementById("addYear").value,
+
+        plateNumber:
+          document.getElementById("addPlateNumber").value,
+
+        brand:
+          document.getElementById("addBrand").value,
+
+        model:
+          document.getElementById("addModel").value,
+
+        color:
+          document.getElementById("addColor").value,
+
+        mileage:
+          document.getElementById("addMileage").value,
+
+        vin:
+          document.getElementById("addVin").value,
+
+        fuelType:
+          document.getElementById("addFuelType").value,
+
+        displacement:
+          document.getElementById("addDisplacement").value,
+
+        price:
+          document.getElementById("addPrice").value,
+
+        certification:
+          document.getElementById("addCertification").value,
+
+        status:
+          document.getElementById("addStatus").value,
+
+        remark:
+          document.getElementById("addRemark").value
+      };
+
+      vehicles.push(vehicle);
+
+      renderVehicleTable();
+
+      closeaddModal();
+
+    }
+
+    // 查看表單
+    function viewVehicle(id) {
+
+      const vehicle =
+        vehicles.find(v => v.id === id);
+
+
+      if (!vehicle) {
+        return;
+      }
+
+      document.getElementById("viewNumber").innerText =
+        vehicle.number;
+
+      document.getElementById("viewNumber2").innerText =
+        vehicle.number;
+
+      document.getElementById("viewPlate").innerText =
+        vehicle.plateNumber;
+
+      document.getElementById("viewYear").innerText =
+        vehicle.year;
+
+      document.getElementById("viewBrand").innerText =
+        vehicle.brand;
+
+      document.getElementById("viewModel").innerText =
+        vehicle.model;
+
+      document.getElementById("viewColor").innerText =
+        vehicle.color;
+
+      document.getElementById("viewMileage").innerText =
+        Number(vehicle.mileage).toLocaleString() + " KM";
+
+      document.getElementById("viewFuel").innerText =
+        vehicle.fuelType;
+
+      document.getElementById("viewCC").innerText =
+        vehicle.displacement + " cc";
+
+      document.getElementById("viewVin").innerText =
+        vehicle.vin;
+
+      document.getElementById("viewPrice").innerText =
+        "$" + Number(vehicle.price).toLocaleString();
+
+      const certificationBadge =
+      document.getElementById("viewCertification");
+
+    if (vehicle.certification === "可認證" || vehicle.certification === "yes") {
+
+      certificationBadge.innerText = "可認證";
+      certificationBadge.className = "erp-badge is-success";
+
+    } else {
+
+      certificationBadge.innerText = "不可認證";
+      certificationBadge.className = "erp-badge is-warning";
+
+    }
+
+
+    const statusBadge =
+      document.getElementById("viewStatus");
+
+    if (vehicle.status === "selling") {
+
+      statusBadge.innerText = "車況正常";
+      statusBadge.className = "erp-badge is-success";
+
+    }
+    else if (vehicle.status === "prep") {
+
+      statusBadge.innerText = "整備中";
+      statusBadge.className = "erp-badge is-neutral";
+
+    }
+    else {
+
+      statusBadge.innerText = "待檢查";
+      statusBadge.className = "erp-badge is-warning";
+
+    }
+
+      document.getElementById("viewRemark").innerText =
+        vehicle.remark;
+
+
+      openViewModal();
+
+    }
+
+    // Dropdown Logic
+    const userBtn = document.getElementById("userMenuBtn");
+    const userDropdown = document.getElementById("userDropdown");
+
+    userBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      userDropdown.classList.toggle("active");
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!userDropdown.contains(e.target) && e.target !== userBtn) {
+        userDropdown.classList.remove("active");
+      }
+    });
+
+    // Modal Logic
+    const addmodal = document.getElementById("addmodal");
+
+    function openaddModal() {
+      addmodal.classList.add("active");
+      document.body.style.overflow = "hidden"; // Prevent background scrolling
+    }
+    function closeaddModal() {
+      addmodal.classList.remove("active");
+      document.body.style.overflow = "";
+    }
+
+    // Close modal on outside click
+    addmodal.addEventListener("click", (e) => {
+      if (e.target === addmodal) {
+        closeaddModal();
+      }
+    });
+
+    // Modal Logic -> 可查看可編輯
+    const modal = document.getElementById("formModal");
+
+    function openModal() {
+      modal.classList.add("active");
+      document.body.style.overflow = "hidden"; // Prevent background scrolling
+    }
+
+    function closeModal() {
+      modal.classList.remove("active");
+      document.body.style.overflow = "";
+    }
+
+    // Close modal on outside click
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) {
+        closeModal();
+      }
+    });
+
+    // Escape key to close modal
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal.classList.contains("active")) {
+        closeModal();
+      }
+    });
+
+    // view Modal Form -> 只能查看不能編輯
+    const viewModal = document.getElementById("viewModal");
+
+
+    function openViewModal() {
+      viewModal.classList.remove("hidden");
+      viewModal.classList.add("flex");
+
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeViewModal() {
+      viewModal.classList.add("hidden");
+      viewModal.classList.remove("flex");
+
+      document.body.style.overflow = "";
+    }
+
+
+    viewModal.addEventListener("click", (e) => {
+      if (e.target === viewModal) {
+        closeViewModal();
+      }
+    });
+
+    renderVehicleTable();
+
+    let editId = null;
+
+
+    // 編輯功能
+    function editVehicle(id) {
+
+      const vehicle =
+        vehicles.find(v => v.id === id);
+
+
+      if (!vehicle) {
+        return;
+      }
+
+      editId = id;
+
+      document.getElementById("editYear").value =
+        vehicle.year;
+
+
+      document.getElementById("editPlateNumber").value =
+        vehicle.plateNumber;
+
+
+      document.getElementById("editBrand").value =
+        vehicle.brand;
+
+
+      document.getElementById("editModel").value =
+        vehicle.model;
+
+
+      document.getElementById("editColor").value =
+        vehicle.color;
+
+
+      document.getElementById("editMileage").value =
+        vehicle.mileage;
+
+
+      document.getElementById("editVin").value =
+        vehicle.vin;
+
+
+      document.getElementById("editFuelType").value =
+        vehicle.fuelType;
+
+
+      document.getElementById("editDisplacement").value =
+        vehicle.displacement;
+
+
+      document.getElementById("editPrice").value =
+        vehicle.price;
+
+
+      document.getElementById("editCertification").value =
+        vehicle.certification;
+
+
+      document.getElementById("editStatus").value =
+        vehicle.status;
+
+
+      document.getElementById("editRemark").value =
+        vehicle.remark;
+
+
+
+      openModal();
+
+    }
+
+
+    // 編輯過後的儲存功能
+    function updateVehicle() {
+
+      const vehicle =
+        vehicles.find(
+          v => v.id === editId
+        );
+
+      if (!vehicle) {
+        return;
+      }
+
+      vehicle.year =
+        document.getElementById("editYear").value;
+
+      vehicle.plateNumber =
+        document.getElementById("editPlateNumber").value;
+
+      vehicle.brand =
+        document.getElementById("editBrand").value;
+
+      vehicle.model =
+        document.getElementById("editModel").value;
+
+      vehicle.color =
+        document.getElementById("editColor").value;
+
+      vehicle.mileage =
+        document.getElementById("editMileage").value;
+
+      vehicle.vin =
+        document.getElementById("editVin").value;
+
+      vehicle.fuelType =
+        document.getElementById("editFuelType").value;
+
+      vehicle.displacement =
+        document.getElementById("editDisplacement").value;
+
+      vehicle.price =
+        document.getElementById("editPrice").value;
+
+      vehicle.certification =
+        document.getElementById("editCertification").value;
+
+      vehicle.status =
+        document.getElementById("editStatus").value;
+
+      vehicle.remark =
+        document.getElementById("editRemark").value;
+
+      renderVehicleTable();
+
+      closeModal();
+
+    }
+
+
+    // 刪除車輛
+    function deleteVehicle(id) {
+
+      const vehicle =
+        vehicles.find(v => v.id === id);
+
+      if (!vehicle) {
+        return;
+      }
+
+      const confirmDelete =
+        confirm(
+          `確定要刪除 ${vehicle.number} ${vehicle.brand} ${vehicle.model} 嗎？`
+        );
+
+      if (!confirmDelete) {
+        return;
+      }
+
+      vehicles =
+        vehicles.filter(
+          v => v.id !== id
+        );
+
+      renderVehicleTable();
+
+      alert("刪除成功");
+
+    }
+  
+    // 篩選下拉式選單
+    function filterVehicles() {
+
+  const status =
+    document.getElementById("filterStatus").value;
+
+  if (status === "all") {
+
+    renderVehicleTable();
+    return;
+
+  }
+
+  const filteredVehicles =
+    vehicles.filter(
+      vehicle => vehicle.status === status
+    );
+
+  renderVehicleTable(filteredVehicles);
+
+}
+  
+  </script>
+  <script src="../../assets/js/page-transition.js"></script>
+</body>
+
+</html>
