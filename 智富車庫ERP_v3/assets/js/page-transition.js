@@ -1,5 +1,5 @@
 (() => {
-  const LEAVE_DURATION = 170;
+  const LEAVE_DURATION = 0;
   const EASING_CLASS = "is-ready";
   const LEAVING_CLASS = "is-leaving";
   const BASE_CLASS = "erp-page-transition-target";
@@ -97,6 +97,10 @@
 
     const target = getTransitionTarget();
     if (!target || target.classList.contains(LEAVING_CLASS)) {
+      return;
+    }
+
+    if (LEAVE_DURATION <= 0) {
       return;
     }
 
