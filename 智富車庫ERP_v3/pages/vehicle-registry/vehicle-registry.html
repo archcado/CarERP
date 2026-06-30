@@ -224,6 +224,7 @@
   <script>
     window.currentPage = "registry";
   </script>
+  <script src="../../assets/js/current-user.js"></script>
   <div data-sidebar></div>
   <script src="../../assets/layouts/sidebar.js"></script>
 
@@ -261,13 +262,14 @@
           <button class="flex items-center gap-3 text-on-primary-container hover:text-gold-accent transition-colors"
             id="userMenuBtn">
             <img alt="使用者頭像" class="w-10 h-10 rounded-full object-cover border border-primary-container"
+              data-current-user-avatar
               src="../../assets/images/avatar-default.jpg" />
             <div class="text-left hidden sm:block">
               <p class="font-label-md text-label-md text-on-primary">
-                王大明
+                <span data-current-user-name></span>
               </p>
               <p class="text-on-primary-container text-[10px] font-normal">
-                業務主管
+                <span data-current-user-role></span>
               </p>
             </div>
           </button>

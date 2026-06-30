@@ -1255,6 +1255,7 @@ body.erp-sidebar-lock-scroll {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
+  gap: 16px;
 }
 
 .erp-topbar-user {
