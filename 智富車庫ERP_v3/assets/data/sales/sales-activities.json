@@ -1,0 +1,169 @@
+{
+  "salesActivities": [
+    {
+      "activityId": "ACT001",
+      "customerId": "C001",
+      "opportunityId": "OPP001",
+      "employeeId": "S001",
+      "activityType": "phoneCall",
+      "activityAt": "2026-06-28T14:30:00+08:00",
+      "nextFollowUpAt": "2026-07-02T10:00:00+08:00",
+      "summary": "確認購車預算與試乘時間",
+      "note": ""
+    },
+    {
+      "activityId": "ACT002",
+      "customerId": "C001",
+      "opportunityId": "OPP001",
+      "employeeId": "S001",
+      "activityType": "testDrive",
+      "activityAt": "2026-06-26T16:00:00+08:00",
+      "nextFollowUpAt": "2026-06-30T09:30:00+08:00",
+      "summary": "完成試乘，客戶詢問保固內容",
+      "note": ""
+    },
+    {
+      "activityId": "ACT003",
+      "customerId": "C002",
+      "opportunityId": "OPP002",
+      "employeeId": "S001",
+      "activityType": "quotation",
+      "activityAt": "2026-06-27T11:00:00+08:00",
+      "nextFollowUpAt": "2026-07-03T15:00:00+08:00",
+      "summary": "已送出報價單與貸款試算",
+      "note": ""
+    },
+    {
+      "activityId": "ACT004",
+      "customerId": "C003",
+      "opportunityId": "OPP003",
+      "employeeId": "S002",
+      "activityType": "contractDiscussion",
+      "activityAt": "2026-06-29T13:40:00+08:00",
+      "nextFollowUpAt": "2026-07-01T10:30:00+08:00",
+      "summary": "討論合約條款與交車時間",
+      "note": ""
+    },
+    {
+      "activityId": "ACT005",
+      "customerId": "C004",
+      "opportunityId": "OPP004",
+      "employeeId": "S001",
+      "activityType": "message",
+      "activityAt": "2026-06-25T09:30:00+08:00",
+      "nextFollowUpAt": "2026-06-27T17:00:00+08:00",
+      "summary": "確認需求細節，等待回覆",
+      "note": "逾期追蹤測試資料。"
+    },
+    {
+      "activityId": "ACT006",
+      "customerId": "C005",
+      "opportunityId": "OPP005",
+      "employeeId": "S003",
+      "activityType": "vehicleViewing",
+      "activityAt": "2026-06-24T15:20:00+08:00",
+      "nextFollowUpAt": "2026-07-04T11:00:00+08:00",
+      "summary": "已完成展間看車",
+      "note": ""
+    },
+    {
+      "activityId": "ACT007",
+      "customerId": "C006",
+      "opportunityId": "OPP006",
+      "employeeId": "S002",
+      "activityType": "followUp",
+      "activityAt": "2026-06-23T16:10:00+08:00",
+      "nextFollowUpAt": "2026-07-05T10:00:00+08:00",
+      "summary": "第一次追蹤需求確認",
+      "note": ""
+    },
+    {
+      "activityId": "ACT008",
+      "customerId": "C007",
+      "opportunityId": "OPP007",
+      "employeeId": "S001",
+      "activityType": "phoneCall",
+      "activityAt": "2026-06-10T10:10:00+08:00",
+      "nextFollowUpAt": "2026-06-15T10:00:00+08:00",
+      "summary": "客戶暫緩決策，需再次跟進",
+      "note": "長時間逾期追蹤測試資料。"
+    },
+    {
+      "activityId": "ACT009",
+      "customerId": "C008",
+      "opportunityId": "OPP008",
+      "employeeId": "S003",
+      "activityType": "testDrive",
+      "activityAt": "2026-06-21T15:00:00+08:00",
+      "nextFollowUpAt": "2026-06-29T14:00:00+08:00",
+      "summary": "試乘完成，待確認配備等級",
+      "note": ""
+    },
+    {
+      "activityId": "ACT010",
+      "customerId": "C009",
+      "opportunityId": "OPP009",
+      "employeeId": "S002",
+      "activityType": "contractDiscussion",
+      "activityAt": "2026-06-18T10:20:00+08:00",
+      "nextFollowUpAt": null,
+      "summary": "合約完成並確認交車",
+      "note": ""
+    },
+    {
+      "activityId": "ACT011",
+      "customerId": "C010",
+      "opportunityId": "OPP010",
+      "employeeId": "S003",
+      "activityType": "quotation",
+      "activityAt": "2026-06-14T16:50:00+08:00",
+      "nextFollowUpAt": null,
+      "summary": "報價後客戶選擇競品",
+      "note": ""
+    },
+    {
+      "activityId": "ACT012",
+      "customerId": "C011",
+      "opportunityId": "OPP011",
+      "employeeId": "S003",
+      "activityType": "contractDiscussion",
+      "activityAt": "2026-06-25T10:45:00+08:00",
+      "nextFollowUpAt": null,
+      "summary": "成交後安排交車流程",
+      "note": ""
+    },
+    {
+      "activityId": "ACT013",
+      "customerId": "C012",
+      "opportunityId": "OPP012",
+      "employeeId": "S001",
+      "activityType": "message",
+      "activityAt": "2026-06-30T09:20:00+08:00",
+      "nextFollowUpAt": "2026-07-06T11:00:00+08:00",
+      "summary": "補充合約附件與選配清單",
+      "note": ""
+    },
+    {
+      "activityId": "ACT014",
+      "customerId": "C013",
+      "opportunityId": "OPP013",
+      "employeeId": "S003",
+      "activityType": "followUp",
+      "activityAt": "2026-05-20T15:30:00+08:00",
+      "nextFollowUpAt": null,
+      "summary": "成交後滿意度回訪",
+      "note": ""
+    },
+    {
+      "activityId": "ACT015",
+      "customerId": "C016",
+      "opportunityId": "OPP015",
+      "employeeId": "S004",
+      "activityType": "message",
+      "activityAt": "2026-01-05T13:00:00+08:00",
+      "nextFollowUpAt": null,
+      "summary": "客戶通知暫停購車計畫",
+      "note": ""
+    }
+  ]
+}
