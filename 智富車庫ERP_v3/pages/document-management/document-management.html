@@ -214,8 +214,8 @@
   <main class="erp-app-main min-w-0 flex-1 h-screen min-h-0 flex flex-col overflow-hidden bg-background">
     <div data-document-topbar="fixed"></div>
     <script src="./docunent-topbar.js"></script>
-    
-    
+
+
     <!-- Page Content Canvas -->
     <div class="erp-content-scroll scroll-pt-[86px]">
       <div class="w-full erp-page-a erp-page-container" data-page-transition>
@@ -556,31 +556,40 @@
               </tbody>
             </table>
           </div>
-        </div>
-        <!-- Pagination -->
-        <div class="mt-6 flex justify-between items-center text-sm erp-pagination">
-          <div class="font-body-sm text-outline-variant erp-pagination-info">
-            顯示第 1 至 4 筆，共 128 筆資料
-            <span class="ml-4">每頁顯示 4 筆</span>
-          </div>
-          <div class="flex items-center gap-1 font-body-sm text-on-surface-variant erp-pagination-pages">
-            <button
-              class="w-8 h-8 flex items-center justify-center rounded bg-secondary text-on-secondary font-medium erp-page is-active">
-              1
-            </button>
-            <button
-              class="w-8 h-8 flex items-center justify-center rounded hover:bg-surface-container transition-colors erp-page">
-              2
-            </button>
-            <button
-              class="w-8 h-8 flex items-center justify-center rounded hover:bg-surface-container transition-colors erp-page">
-              3
-            </button>
-            <span class="px-1 text-outline-variant">...</span>
-            <button
-              class="w-8 h-8 flex items-center justify-center rounded hover:bg-surface-container transition-colors erp-page">
-              10
-            </button>
+          <!-- Pagination -->
+          <div class="px-6 py-4 border-t border-surface-border flex items-center justify-between erp-pagination">
+            <div class="font-body-sm text-body-sm text-on-surface-variant erp-pagination-info">
+              顯示第 1 至 4 筆，共128筆資料
+            </div>
+            <div class="flex items-center gap-1 erp-pagination-pages">
+              <button
+                class="w-8 h-8 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container transition-colors disabled:opacity-50 erp-page"
+                disabled="">
+                <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+              </button>
+              <button
+                class="w-8 h-8 flex items-center justify-center rounded bg-primary-container text-surface-bright font-label-sm text-label-sm erp-page is-active">
+                1
+              </button>
+              <button
+                class="w-8 h-8 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container transition-colors font-label-sm text-label-sm erp-page">
+                2
+              </button>
+              <button
+                class="w-8 h-8 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container transition-colors font-label-sm text-label-sm erp-page">
+                3
+              </button>
+              <span
+                class="w-8 h-8 flex items-center justify-center text-on-surface-variant font-label-sm text-label-sm">...</span>
+              <button
+                class="w-8 h-8 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container transition-colors font-label-sm text-label-sm erp-page">
+                10
+              </button>
+              <button
+                class="w-8 h-8 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container transition-colors erp-page">
+                <span class="material-symbols-outlined text-[20px]">chevron_right</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
