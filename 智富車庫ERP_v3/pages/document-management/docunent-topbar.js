@@ -32,8 +32,8 @@
   const mode = mount.getAttribute("data-document-topbar");
   const headerClass =
     mode === "fixed"
-      ? "bg-sidebar-bg border-b border-primary-container w-full h-[70px] shrink-0 z-40 shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)] flex items-center px-4 md:px-6 lg:px-margin-desktop sticky top-0"
-      : "bg-sidebar-bg border-b border-primary-container w-full h-[70px] shrink-0 z-40 shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)] flex items-center px-4 md:px-6 lg:px-margin-desktop";
+      ? "erp-topbar bg-sidebar-bg border-b border-primary-container w-full h-[70px] shrink-0 z-40 shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)] flex items-center px-4 md:px-6 lg:px-margin-desktop sticky top-0"
+      : "erp-topbar bg-sidebar-bg border-b border-primary-container w-full h-[70px] shrink-0 z-40 shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)] flex items-center px-4 md:px-6 lg:px-margin-desktop";
 
   const activeClass =
     "flex items-center h-full text-on-primary font-bold border-b-2 border-gold-accent pb-1 font-label-md text-label-md whitespace-nowrap flex-shrink-0";
@@ -99,13 +99,13 @@
           <div class="erp-topbar-user hidden lg:flex">
             <img
               alt="使用者頭像"
-              class="erp-topbar-user-avatar"
+              class="erp-topbar-avatar"
               data-current-user-avatar
               src="../../assets/images/avatar-default.jpg"
             />
             <div class="erp-topbar-user-text">
-              <p class="erp-topbar-user-name" data-current-user-name></p>
-              <p class="erp-topbar-user-role" data-current-user-role></p>
+              <span class="erp-topbar-user-name" data-current-user-name></span>
+              <span class="erp-topbar-user-role" data-current-user-role></span>
             </div>
           </div>
         </div>
@@ -113,4 +113,24 @@
       </div>
     </header>
   `;
+
+  // 改用 template + replaceWith 方式建立新 Header 並立即綁定 Current User
+  const template = document.createElement("template");
+  template.innerHTML = mount.outerHTML.trim();
+
+  const newHeader = template.content.firstElementChild;
+
+  if (!newHeader) {
+    return;
+  }
+
+  mount.replaceWith(newHeader);
+
+  // 直接綁定 Current User 資料，不使用 setTimeout
+  if (
+    window.CurrentUser &&
+    typeof window.CurrentUser.bindCurrentUser === "function"
+  ) {
+    window.CurrentUser.bindCurrentUser(newHeader);
+  }
 })();

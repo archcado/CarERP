@@ -204,45 +204,43 @@
             >智富車庫 ERP</span
           >
         </div>
-        <div class="ml-auto flex items-center justify-end gap-4">
+        <div class="erp-topbar-end">
+          <!-- Notifications -->
           <button
-            class="p-2 text-on-primary-container hover:text-gold-accent transition-colors rounded-full hover:bg-primary-container relative"
-          >
+            type="button"
+            class="erp-topbar-icon-btn erp-topbar-notification"
+            aria-label="通知">
             <span class="material-symbols-outlined">notifications</span>
-            <span
-              class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full"
-            ></span>
+            <span class="erp-topbar-notification-badge" aria-hidden="true"></span>
           </button>
+
+          <!-- Settings (Desktop only) -->
           <button
-            class="p-2 text-on-primary-container hover:text-gold-accent transition-colors rounded-full hover:bg-primary-container"
-          >
+            type="button"
+            class="erp-topbar-icon-btn erp-topbar-settings hidden lg:flex"
+            aria-label="系統設定">
             <span class="material-symbols-outlined">settings</span>
           </button>
-          <div class="hidden lg:block h-8 w-px bg-primary-container"></div>
-          <button
-            class="hidden lg:flex items-center gap-3 p-1.5 rounded-full pr-4 cursor-default"
-            type="button"
-            aria-label="目前登入者"
-          >
+
+          <!-- Divider (Desktop only) -->
+          <div class="erp-topbar-divider hidden lg:block"></div>
+
+          <!-- User Section (Desktop only) -->
+          <div class="erp-topbar-user hidden lg:flex">
             <img
-              alt="Profile"
-              class="w-10 h-10 rounded-full object-cover border border-primary-container"
+              class="erp-topbar-avatar"
               data-current-user-avatar
               src="../../assets/images/avatar-default.jpg"
-            />
-            <div class="text-left hidden md:block">
-              <p
-                data-current-user-name
-                class="text-label-md font-label-md text-on-primary"
-              >
-              </p>
-              <p
-                data-current-user-role
-                class="text-[10px] font-label-sm text-on-primary-container"
-              >
-              </p>
+              alt="目前登入者頭像" />
+            <div class="erp-topbar-user-text">
+              <span
+                class="erp-topbar-user-name"
+                data-current-user-name></span>
+              <span
+                class="erp-topbar-user-role"
+                data-current-user-role></span>
             </div>
-          </button>
+          </div>
         </div>
       </header>
       <!-- Dashboard Canvas -->
