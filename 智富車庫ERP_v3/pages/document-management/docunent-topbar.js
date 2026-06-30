@@ -2,13 +2,15 @@
   const mount = document.querySelector("[data-document-topbar]");
   if (!mount) return;
 
-  const module = mount.getAttribute("data-topbar-module") || "sales";
+  const module = mount.getAttribute("data-topbar-module") || "document";
   const fileName =
     window.location.pathname.split("/").pop() || "document-management.html";
+
+  // 移除硬編碼的 role 與 username，改用共用 CurrentUser 資料
   const MODULE_CONFIG = {
-    sales: {
+    document: {
       defaultPage: "sales",
-      role: "業務主管",
+      mobileLabel: "文件管理",
       pages: {
         "document-management.html": "sales",
         "document-management-get.html": "get",
@@ -22,32 +24,10 @@
         },
       ],
     },
-    accounting: {
-      defaultPage: "accounting",
-      role: "財務主管",
-      pages: {
-        "accounting-management.html": "accounting",
-        "procurement-management.html": "procurement",
-      },
-      items: [
-        {
-          page: "accounting",
-          href: "accounting-management.html",
-          label: "銷售帳務",
-        },
-        {
-          page: "procurement",
-          href: "procurement-management.html",
-          label: "採購帳務",
-        },
-      ],
-    },
   };
 
-  const config = MODULE_CONFIG[module] || MODULE_CONFIG.sales;
+  const config = MODULE_CONFIG[module] || MODULE_CONFIG.document;
   const activePage = config.pages[fileName] || config.defaultPage;
-  const userRole = mount.getAttribute("data-topbar-role") || config.role;
-  const userName = mount.getAttribute("data-topbar-user") || "王大明";
 
   const mode = mount.getAttribute("data-document-topbar");
   const headerClass =
@@ -72,38 +52,19 @@
 
   mount.outerHTML = `
     <header class="${headerClass}">
-      <div class="hidden lg:flex h-[70px] justify-between items-center px-margin-desktop">
-        <div class="flex items-center h-full min-w-0 flex-1 overflow-x-auto erp-topbar-nav">
-          <nav class="flex h-full gap-8 min-w-max whitespace-nowrap">
-            ${navMarkup}
-          </nav>
-        </div>
-        <div class="ml-auto flex items-center justify-end gap-4 pl-4">
-          <button class="text-on-primary-container hover:text-gold-accent transition-colors p-2 rounded-full hover:bg-primary-container relative">
-            <span class="material-symbols-outlined" data-icon="notifications">notifications</span>
-            <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-error rounded-full"></span>
-          </button>
-          <button class="text-on-primary-container hover:text-gold-accent transition-colors p-2 rounded-full hover:bg-primary-container">
-            <span class="material-symbols-outlined" data-icon="settings">settings</span>
-          </button>
-          <div class="h-8 w-px bg-primary-container"></div>
-          <div class="flex items-center gap-3">
-            <img
-              alt="使用者頭像"
-              class="w-10 h-10 rounded-full object-cover border border-primary-container"
-              src="../../assets/images/avatar-default.jpg"
-            />
-            <div class="text-left hidden md:block">
-              <p class="font-label-md text-label-md text-on-primary">${userName}</p>
-              <p class="font-label-sm text-label-sm text-on-primary-container">${userRole}</p>
-            </div>
-          </div>
-        </div>
-      </div>
+      <div class="erp-topbar-inner">
 
-      <div class="lg:hidden">
-        <div class="h-[70px] flex items-center justify-between px-4 md:px-6">
-          <div class="flex items-center min-w-0 gap-2">
+        <!-- Start: Module Navigation + Mobile Title -->
+        <div class="erp-topbar-start">
+          <!-- Desktop: Module tabs -->
+          <div class="hidden lg:flex h-full min-w-0 flex-1 overflow-x-auto">
+            <nav class="erp-topbar-nav gap-8">
+              ${navMarkup}
+            </nav>
+          </div>
+
+          <!-- Mobile: Sidebar toggle + Module name -->
+          <div class="lg:hidden flex items-center min-w-0 gap-2">
             <button
               type="button"
               class="erp-mobile-menu-button text-on-primary-container hover:text-gold-accent hover:bg-primary-container active:scale-95"
@@ -114,23 +75,41 @@
             >
               <span class="material-symbols-outlined" data-icon="menu">menu</span>
             </button>
-            <span class="erp-mobile-topbar-brand font-label-md text-label-md text-on-primary">智富車庫 ERP</span>
-          </div>
-          <div class="ml-auto flex items-center justify-end gap-2">
-            <button class="text-on-primary-container hover:text-gold-accent transition-colors p-2 rounded-full hover:bg-primary-container relative">
-              <span class="material-symbols-outlined" data-icon="notifications">notifications</span>
-              <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-error rounded-full"></span>
-            </button>
-            <button class="text-on-primary-container hover:text-gold-accent transition-colors p-2 rounded-full hover:bg-primary-container">
-              <span class="material-symbols-outlined" data-icon="settings">settings</span>
-            </button>
+            <span class="font-label-md text-label-md text-on-primary whitespace-nowrap">${config.mobileLabel}</span>
           </div>
         </div>
-        <div class="erp-topbar-nav border-t border-primary-container px-4 md:px-6">
-          <nav class="flex h-[48px] items-center gap-6 min-w-max whitespace-nowrap">
-            ${navMarkup}
-          </nav>
+
+        <!-- End: Notifications + Settings + User -->
+        <div class="erp-topbar-end">
+          <!-- Notifications -->
+          <button class="erp-topbar-icon-btn" aria-label="通知">
+            <span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+            <span class="erp-topbar-notification-badge"></span>
+          </button>
+
+          <!-- Settings (Desktop only) -->
+          <button class="erp-topbar-icon-btn hidden lg:flex" aria-label="設定">
+            <span class="material-symbols-outlined" data-icon="settings">settings</span>
+          </button>
+
+          <!-- Divider (Desktop only) -->
+          <div class="erp-topbar-divider hidden lg:block"></div>
+
+          <!-- User Section (Desktop only) -->
+          <div class="erp-topbar-user hidden lg:flex">
+            <img
+              alt="使用者頭像"
+              class="erp-topbar-user-avatar"
+              data-current-user-avatar
+              src="../../assets/images/avatar-default.jpg"
+            />
+            <div class="erp-topbar-user-text">
+              <p class="erp-topbar-user-name" data-current-user-name></p>
+              <p class="erp-topbar-user-role" data-current-user-role></p>
+            </div>
+          </div>
         </div>
+
       </div>
     </header>
   `;

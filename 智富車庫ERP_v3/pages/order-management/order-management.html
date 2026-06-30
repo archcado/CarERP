@@ -1,4 +1,4 @@
-<!-- 訂單管理 -->
+﻿<!-- 訂單管理 -->
 <!doctype html>
 <html class="h-full" lang="zh-TW">
 
@@ -236,7 +236,8 @@
     window.currentPage = "order";
   </script>
   <div data-sidebar></div>
-  <script src="../../assets/layouts/sidebar.js"></script>
+  <script src="../../assets/js/current-user.js"></script>
+<script src="../../assets/layouts/sidebar.js"></script>
   <!-- Main Content Wrapper -->
   <main
     class="erp-app-main min-w-0 h-screen min-h-0 flex flex-col overflow-hidden">
@@ -274,12 +275,12 @@
               alt="Profile"
               class="w-10 h-10 shrink-0 rounded-full object-cover border border-primary-container"
               data-alt="A professional headshot of an Asian male executive in a sharp navy suit, clean corporate background, high key lighting, crisp focus, projecting authority and approachability suitable for an enterprise dashboard profile picture."
-              src="../../assets/images/avatar-default.jpg"
+              src="../../assets/images/avatar-default.jpg" data-current-user-avatar="../../assets/images/avatar-default.jpg"
             />
             <div class="text-left hidden md:block">
-              <p class="text-label-md font-label-md text-on-primary">王大明</p>
+              <p class="text-label-md font-label-md text-on-primary"><span data-current-user-name></span></p>
               <p class="text-[10px] font-label-sm text-on-primary-container">
-                系統管理員
+                <span data-current-user-role></span>
               </p>
             </div>
           </button>

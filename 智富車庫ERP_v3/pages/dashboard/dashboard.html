@@ -178,6 +178,7 @@
     <script>
       window.currentPage = "dashboard";
     </script>
+    <script src="../../assets/js/current-user.js"></script>
     <div data-sidebar></div>
     <script src="../../assets/layouts/sidebar.js"></script>
     <!-- Main Content -->
@@ -226,21 +227,19 @@
             <img
               alt="Profile"
               class="w-10 h-10 rounded-full object-cover border border-primary-container"
-              data-alt="A professional headshot of an Asian male executive in a sharp navy suit, clean corporate background, high key lighting, crisp focus, projecting authority and approachability suitable for an enterprise dashboard profile picture."
+              data-current-user-avatar
               src="../../assets/images/avatar-default.jpg"
             />
             <div class="text-left hidden md:block">
               <p
-                id="current-user-name"
+                data-current-user-name
                 class="text-label-md font-label-md text-on-primary"
               >
-                王大明
               </p>
               <p
-                id="current-user-role"
+                data-current-user-role
                 class="text-[10px] font-label-sm text-on-primary-container"
               >
-                系統管理員
               </p>
             </div>
           </button>
