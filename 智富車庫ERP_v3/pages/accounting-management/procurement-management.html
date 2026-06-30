@@ -424,15 +424,52 @@
                   <td class="py-3 px-4 whitespace-nowrap">2024/06/01</td>
                   <td class="py-3 px-4 text-right">
                     <div class="erp-table-actions justify-end">
-                      <button class="erp-btn-sm is-secondary" data-modal-open="procurementModal" type="button">
+                      <!-- <button class="erp-btn-sm is-secondary" data-modal-open="procurementModal" type="button">
                         編輯
-                      </button>
-                      <button class="erp-btn-sm is-primary" onclick="
+                      </button> -->
+                      <!-- <button class="erp-btn-sm is-primary" onclick="
                             window.location.href =
                               '../vehicle-management/vehicle-management-detail.html?id=V001'
                           " type="button">
                         查看
+                      </button> -->
+                      
+                                            
+                      <div class="erp-table-actions justify-center">
+                        <button
+                          class="erp-btn-sm is-secondary"
+                          data-modal-open="viewModal"
+                          data-record-id="PD-001"
+                          data-record-plate="ABC-1234"
+                          data-record-brand="賓士"
+                          data-record-model="S400"
+                          data-record-year="2016"
+                          data-record-color="白色"
+                          data-record-displacement=""
+                          data-record-purchase-price="1000000"
+                          data-record-cost=""
+                          data-record-purchase-date="2024-06-01"
+                          data-record-cert-status=""
+                          data-record-trade-in=""
+                          data-record-trade-in-price=""
+                          data-record-notes=""
+                          type="button"
+                        >
+                          查看
+                        </button>
+ 
+                        <button class="erp-btn-sm is-secondary" data-modal-open="procurementModal" type="button">
+                        編輯
                       </button>
+                        <button
+                          class="erp-btn-sm is-primary"
+                          data-modal-open="deleteModal"
+                          data-record-id="PD-001"
+                          data-record-plate="ABC-1234"
+                          type="button"
+                        >
+                          刪除
+                        </button>
                     </div>
                   </td>
                 </tr>
@@ -588,16 +625,230 @@
     </div>
   </div>
 
+  <!-- 查看採購帳務 Modal -->
+  <div
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 erp-modal-overlay"
+    data-modal="viewModal"
+  >
+    <div
+      class="erp-modal-panel bg-surface-elevated w-full max-w-[720px] rounded-xl border border-surface-border overflow-hidden flex flex-col max-h-[90vh]"
+    >
+      <!-- Header -->
+      <div
+        class="px-8 py-6 border-b border-surface-border flex items-center justify-between bg-surface-container-low"
+      >
+        <div class="flex items-center gap-3">
+          <div>
+            <h3 class="font-headline-md text-headline-md text-primary">採購帳務詳情</h3>
+            <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5" id="viewModalSubtitle">—</p>
+          </div>
+        </div>
+        <button
+          class="text-on-surface-variant hover:text-primary transition-colors"
+          data-modal-close="viewModal"
+          type="button"
+        >
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <!-- Body -->
+      <div class="p-8 overflow-y-auto flex-1 space-y-6">
+        <!-- 車輛基本資訊 -->
+        <div>
+          <div class="flex items-center gap-2 mb-4 pb-2 border-b border-surface-border">
+            <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
+            <h4 class="font-label-md text-label-md text-secondary uppercase tracking-wider">車輛基本資訊</h4>
+          </div>
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+            <div class="space-y-1">
+              <p class="font-label-md text-label-md text-on-surface-variant">編號</p>
+              <p class="font-body-md text-body-md text-on-surface font-medium" id="view-id">—</p>
+            </div>
+            <div class="space-y-1">
+              <p class="font-label-md text-label-md text-on-surface-variant">車牌號碼</p>
+              <p class="font-body-md text-body-md text-on-surface font-semibold" id="view-plate">—</p>
+            </div>
+            <div class="space-y-1">
+              <p class="font-label-md text-label-md text-on-surface-variant">廠牌</p>
+              <p class="font-body-md text-body-md text-on-surface" id="view-brand">—</p>
+            </div>
+            <div class="space-y-1">
+              <p class="font-label-md text-label-md text-on-surface-variant">車型</p>
+              <p class="font-body-md text-body-md text-on-surface" id="view-model">—</p>
+            </div>
+            <div class="space-y-1">
+              <p class="font-label-md text-label-md text-on-surface-variant">年份</p>
+              <p class="font-body-md text-body-md text-on-surface" id="view-year">—</p>
+            </div>
+            <div class="space-y-1">
+              <p class="font-label-md text-label-md text-on-surface-variant">車身顏色</p>
+              <p class="font-body-md text-body-md text-on-surface" id="view-color">—</p>
+            </div>
+            <div class="space-y-1">
+              <p class="font-label-md text-label-md text-on-surface-variant">排氣量（CC）</p>
+              <p class="font-body-md text-body-md text-on-surface" id="view-displacement">—</p>
+            </div>
+            <div class="space-y-1">
+              <p class="font-label-md text-label-md text-on-surface-variant">認證狀態</p>
+              <p class="font-body-md text-body-md text-on-surface" id="view-cert-status">—</p>
+            </div>
+          </div>
+        </div>
+        <!-- 採購資訊 -->
+        <div>
+          <div class="flex items-center gap-2 mb-4 pb-2 border-b border-surface-border">
+            <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
+            <h4 class="font-label-md text-label-md text-secondary uppercase tracking-wider">採購資訊</h4>
+          </div>
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+            <div class="space-y-1">
+              <p class="font-label-md text-label-md text-on-surface-variant">採購價格</p>
+              <p class="font-body-md text-body-md text-on-surface font-semibold" id="view-purchase-price">—</p>
+            </div>
+            <div class="space-y-1">
+              <p class="font-label-md text-label-md text-on-surface-variant">成本</p>
+              <p class="font-body-md text-body-md text-on-surface font-semibold" id="view-cost">—</p>
+            </div>
+            <div class="space-y-1">
+              <p class="font-label-md text-label-md text-on-surface-variant">採購日期</p>
+              <p class="font-body-md text-body-md text-on-surface" id="view-purchase-date">—</p>
+            </div>
+            <div class="space-y-1">
+              <p class="font-label-md text-label-md text-on-surface-variant">是否舊換新</p>
+              <p class="font-body-md text-body-md text-on-surface" id="view-trade-in">—</p>
+            </div>
+            <div class="space-y-1">
+              <p class="font-label-md text-label-md text-on-surface-variant">舊換新價格</p>
+              <p class="font-body-md text-body-md text-on-surface font-semibold" id="view-trade-in-price">—</p>
+            </div>
+          </div>
+        </div>
+        <!-- 備註 -->
+        <div>
+          <div class="flex items-center gap-2 mb-4 pb-2 border-b border-surface-border">
+            <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
+            <h4 class="font-label-md text-label-md text-secondary uppercase tracking-wider">備註</h4>
+          </div>
+          <div class="space-y-1">
+            <p class="font-body-md text-body-md text-on-surface" id="view-notes">—</p>
+          </div>
+        </div>
+      </div>
+      <!-- Footer -->
+      <div class="px-8 py-5 bg-surface-container-low border-t border-surface-border flex justify-end gap-3">
+        <button
+          class="erp-btn-secondary is-lg"
+          data-modal-close="viewModal"
+          type="button"
+        >
+          關閉
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 刪除確認 Modal -->
+  <div
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 erp-modal-overlay"
+    data-modal="deleteModal"
+  >
+    <div
+      class="erp-modal-panel bg-surface-elevated w-full max-w-[420px] rounded-xl border border-surface-border overflow-hidden"
+    >
+      <div class="p-8 text-center">
+        <div
+          class="w-16 h-16 rounded-xl bg-error-container flex items-center justify-center mx-auto mb-4"
+        >
+          <span class="material-symbols-outlined text-error">warning</span>
+        </div>
+        <h3 class="font-headline-md text-headline-md text-primary mb-2">
+          確認刪除記錄？
+        </h3>
+        <p class="font-body-sm text-body-sm text-on-surface-variant mb-6" id="deleteModalMessage">
+          記錄
+          <strong class="text-on-surface" id="deleteModalRecordId">PD-001</strong>
+          將被永久刪除且無法復原。
+        </p>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button
+            class="erp-btn-secondary is-lg flex-1"
+            data-modal-close="deleteModal"
+            type="button"
+          >
+            取消
+          </button>
+          <button class="erp-btn-danger is-lg flex-1" type="button">
+            確認刪除
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       const modalOpens = document.querySelectorAll("[data-modal-open]");
       const modalCloses = document.querySelectorAll("[data-modal-close]");
       const modals = document.querySelectorAll("[data-modal]");
 
-      function openModal(name) {
-        const modal = document.querySelector(`[data-modal="${name}"]`);
-        if (!modal) return;
-        modal.classList.remove("hidden");
+function openModal(name, trigger) {
+          const modal = document.querySelector(`[data-modal="${name}"]`);
+          if (!modal) return;
+
+          // 若是查看 modal，帶入採購資料
+          if (name === "viewModal" && trigger && trigger.dataset.recordId) {
+            const d = trigger.dataset;
+            const subtitle = modal.querySelector("#viewModalSubtitle");
+            if (subtitle) subtitle.textContent = d.recordId || "—";
+
+            const setById = (id, val) => {
+              const el = modal.querySelector("#" + id);
+              if (el) el.textContent = val || "—";
+            };
+
+            // 金額格式化
+            const fmtMoney = (v) => {
+              if (!v) return "—";
+              const num = Number(v);
+              if (isNaN(num)) return v;
+              return "NT$ " + num.toLocaleString("zh-TW");
+            };
+
+            // 日期格式化： yyyy-mm-dd → yyyy/mm/dd
+            const fmtDate = (v) => {
+              if (!v) return "—";
+              return v.replace(/-/g, "/");
+            };
+
+            setById("view-id", d.recordId);
+            setById("view-plate", d.recordPlate);
+            setById("view-brand", d.recordBrand);
+            setById("view-model", d.recordModel);
+            setById("view-year", d.recordYear);
+            setById("view-color", d.recordColor);
+            setById("view-displacement", d.recordDisplacement || "—");
+            setById("view-purchase-price", fmtMoney(d.recordPurchasePrice));
+            setById("view-cost", fmtMoney(d.recordCost));
+            setById("view-purchase-date", fmtDate(d.recordPurchaseDate));
+            setById("view-cert-status", d.recordCertStatus || "—");
+            setById("view-trade-in", d.recordTradeIn || "—");
+            setById("view-trade-in-price", fmtMoney(d.recordTradeInPrice));
+            setById("view-notes", d.recordNotes || "—");
+          }
+
+          // 若是刪除 modal，帶入記錄編號
+          if (name === "deleteModal" && trigger && trigger.dataset.recordId) {
+            const d = trigger.dataset;
+            const msgEl = modal.querySelector("#deleteModalMessage");
+            if (msgEl) {
+              msgEl.innerHTML =
+                '記錄 <strong class="text-on-surface" id="deleteModalRecordId">' +
+                (d.recordId || "—") +
+                "</strong> 將被永久刪除且無法復原。";
+            }
+          }
+
+          modal.classList.remove("hidden");
         modal.classList.add("flex");
         document.body.classList.add("overflow-hidden");
       }
@@ -614,7 +865,7 @@
 
       modalOpens.forEach((button) => {
         button.addEventListener("click", () =>
-          openModal(button.dataset.modalOpen),
+          openModal(button.dataset.modalOpen, button),
         );
       });
 

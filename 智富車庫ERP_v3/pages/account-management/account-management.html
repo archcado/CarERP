@@ -286,7 +286,8 @@
     </header>
 
     <!-- Page Canvas -->
-    <div class="erp-content-scroll erp-page-a erp-page-container" data-page-transition>
+    <div class="erp-content-scroll">
+    <main class="erp-page-c erp-page-container" data-page-transition>
       <div class="erp-main-page-header flex flex-wrap items-center justify-between">
         <div>
           <h3 class="erp-main-page-title">帳號管理</h3>
@@ -300,7 +301,7 @@
 
       <!-- Controls Row -->
       <div
-        class="bg-surface-elevated rounded-lg shadow-ambient border border-surface-border p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        class="erp-page-filter bg-surface-elevated rounded-xl border border-surface-border ambient-shadow">
         <div class="flex flex-col sm:flex-row gap-4 w-full md:w-auto">
           <div class="w-full sm:w-[320px] erp-search-wrapper erp-header-search-wrapper">
             <span class="material-symbols-outlined erp-search-icon erp-header-search-icon">search</span>
@@ -333,10 +334,9 @@
                   class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant erp-col-year text-center">
                   姓名</th>
                 <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant erp-col-plate">email</th>
-                <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant erp-col-brand">角色</th>
-                  </th>
-                  <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant erp-col-status">啟用狀態</th>
-                  <th class="px- py-4 font-label-md text-label-md text-on-primary-fixed-variant erp-col-status">最後登入</th>
+                <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant">角色</th>
+                <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant">啟用狀態</th>
+                <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant">最後登入</th>
                 <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant text-center">操作</th>
               </tr>
             </thead>
@@ -345,12 +345,22 @@
                 <td class="px-4 py-3 erp-col-number">ac01</td>
                 <td class="px-4 py-3 erp-col-year text-center">香蕉交</td>
                 <td class="px-4 py-3 font-medium erp-col-plate">123465@gmail</td>
-                <td class="px-4 py-3 erp-col-model">帳務</td>
-                <td class="px-4 py-3 erp-col-mileage">啟用中</td>
-                <td class="px-4 py-3 erp-col-brand">2026-06-28-15:32</td>
-                <td class="px-4 py-3 text-right erp-col-action">
-                  <div class="erp-table-actions">
-                    <button class="erp-btn-sm is-secondary">查看</button>
+                <td class="px-4 py-3">帳務</td>
+                <td class="px-4 py-3">啟用中</td>
+                <td class="px-4 py-3">2026-06-28-15:32</td>
+                <td class="px-4 py-3 text-center">
+                  <div class="erp-table-actions justify-center">
+                    <button
+                      class="erp-btn-sm is-secondary"
+                      onclick="openAccountViewModal({
+                        id: 'ac01',
+                        name: '香蕉交',
+                        email: '123465@gmail',
+                        role: '帳務',
+                        status: '啟用中',
+                        lastLogin: '2026-06-28 15:32'
+                      })"
+                    >查看</button>
                     <button class="erp-btn-sm is-secondary" onclick="openModal()">
                       編輯
                     </button>
@@ -359,21 +369,29 @@
                 </td>
               </tr>
               <tr class="border-b border-surface-border hover:bg-surface-container-lowest transition-colors">
-                <td class="px-4 py-3 erp-col-number">sa01</td>
-                <td class="px-4 py-3 erp-col-year text-center">蕉交交</td>
-                <td class="px-4 py-3 font-medium erp-col-plate">654321@gmail</td>
-                <td class="px-4 py-3 erp-col-model">業務</td>
-                <td class="px-4 py-3 erp-col-mileage">啟用中</td>
-                <td class="px-4 py-3 erp-col-brand">2026-06-28-14:05</td>
-                <td class="px-4 py-3 text-right erp-col-action">
-                  <div class="erp-table-actions">
-                    <button class="erp-btn-sm is-secondary">查看</button>
+                <td class="px-4 py-3">sa01</td>
+                <td class="px-4 py-3 text-center">蕉交交</td>
+                <td class="px-4 py-3 font-medium">654321@gmail</td>
+                <td class="px-4 py-3">業務</td>
+                <td class="px-4 py-3">啟用中</td>
+                <td class="px-4 py-3">2026-06-28-14:05</td>
+                <td class="px-4 py-3 text-center">
+                  <div class="erp-table-actions justify-center">
+                    <button
+                      class="erp-btn-sm is-secondary"
+                      onclick="openAccountViewModal({
+                        id: 'sa01',
+                        name: '蕉交交',
+                        email: '654321@gmail',
+                        role: '業務',
+                        status: '啟用中',
+                        lastLogin: '2026-06-28 14:05'
+                      })"
+                    >查看</button>
                     <button class="erp-btn-sm is-secondary" onclick="openModal()">
                       編輯
                     </button>
                     <button class="erp-btn-sm is-primary">刪除</button>
-                  </div>
-                </td>
                   </div>
                 </td>
               </tr>
@@ -381,9 +399,78 @@
           </table>
         </div>
       </div>
+    </main>
     </div>
-  </main>
+  </div>
 
+
+  <!-- 帳號詳情 View Modal -->
+  <div
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 erp-modal-overlay"
+    id="accountViewModal">
+    <div
+      class="erp-modal-panel bg-surface-elevated w-full max-w-[640px] rounded-xl border border-surface-border overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- Header -->
+      <div class="px-8 py-6 border-b border-surface-border flex items-center justify-between bg-surface-container-low">
+        <div>
+          <h3 class="font-headline-md text-headline-md text-primary">帳號詳情</h3>
+          <p id="accountViewSubtitle" class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">—</p>
+        </div>
+        <button class="text-on-surface-variant hover:text-primary transition-colors" onclick="closeAccountViewModal()">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <!-- Body -->
+      <div class="p-8 overflow-y-auto flex-1 space-y-6">
+        <!-- 帳號基本資訊 -->
+        <div>
+          <div class="flex items-center gap-2 mb-4 pb-2 border-b border-surface-border">
+            <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
+            <h4 class="font-label-md text-label-md text-secondary uppercase tracking-wider">帳號基本資訊</h4>
+          </div>
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+            <div class="space-y-1">
+              <p class="font-label-md text-label-md text-on-surface-variant">帳號</p>
+              <p id="accountViewId" class="font-body-md text-body-md text-on-surface font-semibold">—</p>
+            </div>
+            <div class="space-y-1">
+              <p class="font-label-md text-label-md text-on-surface-variant">姓名</p>
+              <p id="accountViewName" class="font-body-md text-body-md text-on-surface font-medium">—</p>
+            </div>
+            <div class="space-y-1">
+              <p class="font-label-md text-label-md text-on-surface-variant">電子信筱</p>
+              <p id="accountViewEmail" class="font-body-md text-body-md text-on-surface">—</p>
+            </div>
+            <div class="space-y-1">
+              <p class="font-label-md text-label-md text-on-surface-variant">角色</p>
+              <p id="accountViewRole" class="font-body-md text-body-md text-on-surface">—</p>
+            </div>
+          </div>
+        </div>
+        <!-- 帳號狀態 -->
+        <div>
+          <div class="flex items-center gap-2 mb-4 pb-2 border-b border-surface-border">
+            <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
+            <h4 class="font-label-md text-label-md text-secondary uppercase tracking-wider">帳號狀態</h4>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <p class="font-label-md text-label-md text-on-surface-variant">啟用狀態</p>
+              <p id="accountViewStatus" class="font-body-md text-body-md text-on-surface">—</p>
+            </div>
+            <div class="space-y-1">
+              <p class="font-label-md text-label-md text-on-surface-variant">最後登入</p>
+              <p id="accountViewLastLogin" class="font-body-md text-body-md text-on-surface">—</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Footer -->
+      <div class="px-8 py-5 bg-surface-container-low border-t border-surface-border flex justify-end">
+        <button class="erp-btn-secondary is-lg" onclick="closeAccountViewModal()">關閉</button>
+      </div>
+    </div>
+  </div>
 
   <!-- add Modal Form -->
   <div class="modal-overlay fixed inset-0 bg-sidebar-bg/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
@@ -410,64 +497,83 @@
               focus:ring-1 focus:ring-gold-accent transition-all" type="text" placeholder="" />
           </div>
 
+          
           <div class="space-y-1.5">
             <label class="font-label-sm text-label-sm text-on-surface-variant">身分證</label>
             <input id="addPlateNumber"
-              class="w-full px-3 py-2 border border-surface-border rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all"
-              type="text" placeholder="例：ABC-1234" />
+            class="w-full px-3 py-2 border border-surface-border rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all"
+            type="text" placeholder="" />
           </div>
-
+          
           <div class="space-y-1.5">
             <label class="font-label-sm text-label-sm text-on-surface-variant">生日</label>
             <input id="addBrand"
-              class="w-full px-3 py-2 border border-surface-border rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all"
-              type="text" placeholder="" />
+            class="w-full px-3 py-2 border border-surface-border rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all"
+            type="text" placeholder="" />
           </div>
-
+          
           <div class="space-y-1.5">
             <label class="font-label-sm text-label-sm text-on-surface-variant">電子信箱</label>
             <input id="addModel"
-              class="w-full px-3 py-2 border border-surface-border rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all"
-              type="text" placeholder="例：Corolla Cross" />
+            class="w-full px-3 py-2 border border-surface-border rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all"
+            type="text" placeholder="" />
           </div>
-
+          
+          <div class="space-y-1.5">
+            <label class="font-label-sm text-label-sm text-on-surface-variant">電話號碼</label>
+            <input id="addModel"
+            class="w-full px-3 py-2 border border-surface-border rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all"
+            type="text" placeholder="" />
+          </div>
+          <div class="space-y-1.5">
+            <label class="font-label-sm text-label-sm text-on-surface-variant">在職狀態</label>
+            <input id="addVin"
+            class="w-full px-3 py-2 border border-surface-border rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all"
+            type="text" placeholder="" />
+          </div>
+          
           <div class="space-y-1.5">
             <label class="font-label-sm text-label-sm text-on-surface-variant">到職時間</label>
             <input id="addColor"
-              class="w-full px-3 py-2 border border-surface-border rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all"
-              type="text" placeholder="" />
+            class="w-full px-3 py-2 border border-surface-border rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all"
+            type="text" placeholder="" />
           </div>
-
+          
           <div class="space-y-1.5">
             <label class="font-label-sm text-label-sm text-on-surface-variant">離職時間</label>
             <input id="addMileage"
               class="w-full px-3 py-2 border border-surface-border rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all"
               type="text" placeholder="" />
           </div>
-
-          <div class="space-y-1.5">
-            <label class="font-label-sm text-label-sm text-on-surface-variant">在職狀態</label>
-            <input id="addVin"
-              class="w-full px-3 py-2 border border-surface-border rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all"
-              type="text" placeholder="例：JTDBR32E000000001" />
-          </div>
-
+          
+          
           <div class="space-y-1.5 relative">
             <label class="font-label-sm text-label-sm text-on-surface-variant">是否啟用</label>
             <div class="relative">
               <select id="addFuelType"
-                class="w-full appearance-none px-3 py-2 border border-surface-border rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all cursor-pointer">
-                <option selected="" >是</option>
-                <option value="ev">否</option>
-              </select>
-            </div>
+              class="w-full appearance-none px-3 py-2 border border-surface-border rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all cursor-pointer">
+              <option selected="" >是</option>
+              <option value="ev">否</option>
+            </select>
           </div>
+          </div>
+
+          <div class="space-y-1.5 relative">
+            <label class="font-label-sm text-label-sm text-on-surface-variant">權限</label>
+            <div class="relative">
+              <select id="addFuelType"
+              class="w-full appearance-none px-3 py-2 border border-surface-border rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all cursor-pointer">
+              <option selected="" >業務</option>
+              <option value="ev">帳務</option>
+            </select>
+          </div>
+        </div>
 
           <div class="space-y-1.5 md:col-span-2">
             <label class="font-label-sm text-label-sm text-on-surface-variant">員工備註</label>
             <textarea id="addRemark" class="w-full px-3 py-2 border border-surface-border rounded font-body-sm text-body-sm text-on-surface focus:outline-none 
               focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all resize-none" rows="3"
-              placeholder="例：ACC環景、CarPlay"></textarea>
+              placeholder=""></textarea>
           </div>
         </form>
       </div>
@@ -1144,6 +1250,32 @@
       if (e.key === "Escape" && modal.classList.contains("active")) {
         closeModal();
       }
+    });
+
+    // 帳號查看 Modal
+    const accountViewModal = document.getElementById("accountViewModal");
+
+    function openAccountViewModal(data) {
+      document.getElementById("accountViewSubtitle").textContent = data.id || "—";
+      document.getElementById("accountViewId").textContent = data.id || "—";
+      document.getElementById("accountViewName").textContent = data.name || "—";
+      document.getElementById("accountViewEmail").textContent = data.email || "—";
+      document.getElementById("accountViewRole").textContent = data.role || "—";
+      document.getElementById("accountViewStatus").textContent = data.status || "—";
+      document.getElementById("accountViewLastLogin").textContent = data.lastLogin || "—";
+      accountViewModal.classList.remove("hidden");
+      accountViewModal.classList.add("flex");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeAccountViewModal() {
+      accountViewModal.classList.add("hidden");
+      accountViewModal.classList.remove("flex");
+      document.body.style.overflow = "";
+    }
+
+    accountViewModal.addEventListener("click", (e) => {
+      if (e.target === accountViewModal) closeAccountViewModal();
     });
 
     // view Modal Form -> 只能查看不能編輯
