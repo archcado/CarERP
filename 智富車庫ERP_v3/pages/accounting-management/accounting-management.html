@@ -617,7 +617,7 @@
                         <button
                           class="erp-btn-sm is-secondary"
                           data-modal-open="recordModal"
-                          data-record-id="ACC-2310-001"
+                          data-record-id="ACC-2310-002"
                           data-record-plate="ABC-1234"
                           data-record-brand="Toyota"
                           data-record-model="RAV4 2.0"
@@ -948,16 +948,29 @@
         </div>
         <!-- Footer -->
         <div
-          class="px-8 py-5 bg-surface-container-low border-t border-surface-border flex justify-end gap-3 flex-shrink-0"
+          class="px-8 py-5 bg-surface-container-low border-t border-surface-border flex justify-between items-center gap-3 flex-shrink-0"
         >
-          <button
-            class="erp-btn-secondary is-lg"
-            data-modal-close="recordModal"
-            type="button"
-          >
-            取消
-          </button>
-          <button class="erp-btn-primary is-lg" type="button">儲存記錄</button>
+          <div class="flex flex-col gap-1">
+            <button
+              class="erp-btn-secondary is-lg"
+              onclick="window.location.href='../order-management/order-management.html'"
+              type="button"
+            >
+              <span class="material-symbols-outlined text-[18px]">receipt_long</span>
+              檢視訂單
+            </button>
+            <span class="text-[11px] text-on-surface-variant/60 ml-1" id="recordModalOrderId">訂單編號：—</span>
+          </div>
+          <div class="flex gap-3">
+            <button
+              class="erp-btn-secondary is-lg"
+              data-modal-close="recordModal"
+              type="button"
+            >
+              取消
+            </button>
+            <button class="erp-btn-primary is-lg" type="button">儲存記錄</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1077,7 +1090,18 @@
           </div>
         </div>
         <!-- Footer -->
-        <div class="px-8 py-5 bg-surface-container-low border-t border-surface-border flex justify-end gap-3">
+        <div class="px-8 py-5 bg-surface-container-low border-t border-surface-border flex justify-between items-center gap-3">
+          <div class="flex flex-col gap-1">
+            <button
+              class="erp-btn-secondary is-lg"
+              onclick="window.location.href='../order-management/order-management.html'"
+              type="button"
+            >
+              <span class="material-symbols-outlined text-[18px]">receipt_long</span>
+              檢視訂單
+            </button>
+            <span class="text-[11px] text-on-surface-variant/60 ml-1">訂單編號：ACC-2310-001</span>
+          </div>
           <button
             class="erp-btn-secondary is-lg"
             data-modal-close="viewModal"
@@ -1274,6 +1298,8 @@
             // 更新 header 副標題顯示編號
             const subtitle = modal.querySelector("#recordModalSubtitle");
             if (subtitle) subtitle.textContent = d.recordId || "—";
+            const orderId = modal.querySelector("#recordModalOrderId");
+            if (orderId) orderId.textContent = "訂單編號：" + (d.recordId || "—");
             // 帶入各欄位值
             const setById = (id, val) => {
               const el = modal.querySelector("#" + id);
