@@ -179,17 +179,6 @@
         box-shadow: 0 16px 32px -8px rgba(39, 24, 18, 0.08); /* slight deep brown hint */
       }
 
-      /* Custom scrollbar for table if needed */
-      .table-container::-webkit-scrollbar {
-        height: 6px;
-      }
-      .table-container::-webkit-scrollbar-track {
-        background: #f9f2ef;
-      }
-      .table-container::-webkit-scrollbar-thumb {
-        background: #dbc1b7;
-        border-radius: 4px;
-      }
     </style>
   </head>
   <body
@@ -226,7 +215,7 @@
                 </div>
               </div>
               <div class="erp-kpi-value-row">
-                <span class="erp-kpi-value">120</span
+                <span id="totalCustomersKpi" class="erp-kpi-value">—</span
                 ><span class="erp-kpi-unit">人</span>
               </div>
             </div>
@@ -238,210 +227,247 @@
                 </div>
               </div>
               <div class="erp-kpi-value-row">
-                <span class="erp-kpi-value">10</span
+                <span id="unassignedCustomersKpi" class="erp-kpi-value">—</span
                 ><span class="erp-kpi-unit">人</span>
               </div>
             </div>
             <div class="erp-kpi-card">
               <div class="erp-kpi-head">
-                <p class="erp-kpi-title">追蹤中客戶</p>
+                <p class="erp-kpi-title">已分配客戶</p>
                 <div class="erp-kpi-icon">
                   <span class="material-symbols-outlined">visibility</span>
                 </div>
               </div>
               <div class="erp-kpi-value-row">
-                <span class="erp-kpi-value">75</span
+                <span id="assignedCustomersKpi" class="erp-kpi-value">—</span
                 ><span class="erp-kpi-unit">人</span>
               </div>
             </div>
             <div class="erp-kpi-card">
               <div class="erp-kpi-head">
-                <p class="erp-kpi-title">重點關注</p>
+                <p class="erp-kpi-title">可分配業務</p>
                 <div class="erp-kpi-icon">
                   <span class="material-symbols-outlined">priority_high</span>
                 </div>
               </div>
               <div class="erp-kpi-value-row">
-                <span class="erp-kpi-value">20</span
+                <span id="activeEmployeesKpi" class="erp-kpi-value">—</span
                 ><span class="erp-kpi-unit">人</span>
               </div>
             </div>
             <div class="erp-kpi-card">
               <div class="erp-kpi-head">
-                <p class="erp-kpi-title">已成交</p>
+                <p class="erp-kpi-title">平均業務負載</p>
                 <div class="erp-kpi-icon">
                   <span class="material-symbols-outlined">task_alt</span>
                 </div>
               </div>
               <div class="erp-kpi-value-row">
-                <span class="erp-kpi-value">15</span
-                ><span class="erp-kpi-unit">人</span>
+                <span id="averageLoadKpi" class="erp-kpi-value">—</span
+                ><span class="erp-kpi-unit">位</span>
               </div>
             </div>
           </div>
           <!-- Main Action Section & Table -->
           <div
-            class="bg-surface-elevated rounded border border-surface-border ambient-shadow flex flex-col erp-table-card"
+            class="bg-surface-elevated rounded-xl ambient-shadow border border-surface-border overflow-hidden erp-table-card"
           >
             <!-- Section Header -->
             <div
-              class="px-8 py-6 border-b border-surface-border flex justify-between items-end"
+              class="px-6 py-5 border-b border-surface-border flex flex-col md:flex-row md:items-center justify-between gap-4"
             >
               <div>
-                <h2 class="font-headline-md text-headline-md text-primary mb-1">
-                  待分配客戶
+                <h2 class="font-headline-md text-headline-md text-primary">
+                  客戶分配管理
                 </h2>
                 <p class="font-body-sm text-body-sm text-on-surface-variant">
-                  依目前業務負載平均分配客戶
+                  支援首次分配與重新分配，儲存前僅建立草稿預覽。
                 </p>
               </div>
-              <div class="flex gap-3">
-                <button class="erp-btn-secondary is-md">返回上一步</button>
-                <button class="erp-btn-secondary is-md">一鍵分配</button>
-                <button class="erp-btn-primary is-md">確認分配</button>
+              <div class="flex items-center gap-3">
+                <button
+                  type="button"
+                  id="resetAssignmentDemoButton"
+                  class="erp-btn-secondary is-md"
+                  hidden
+                >
+                  重置展示資料
+                </button>
               </div>
             </div>
+            <div
+              class="px-6 py-4 border-b border-surface-border flex flex-col xl:flex-row xl:items-center justify-between gap-3"
+            >
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="filterAllButton" class="erp-btn-sm is-secondary" data-status-filter="all" type="button">全部</button>
+                <button id="filterUnassignedButton" class="erp-btn-sm is-secondary" data-status-filter="unassigned" type="button">待分配</button>
+                <button id="filterAssignedButton" class="erp-btn-sm is-secondary" data-status-filter="assigned" type="button">已分配</button>
+              </div>
+              <div class="w-full xl:w-80">
+                <input
+                  id="customerSearchInput"
+                  type="search"
+                  placeholder="搜尋客編、姓名、電話、Email、車型、目前業務"
+                  class="erp-search erp-header-search w-full"
+                />
+              </div>
+            </div>
+            <p id="pageStateMessage" class="hidden"></p>
+            <p
+              id="assignmentStatusMessage"
+              class="px-6 py-2 text-body-sm text-on-surface-variant hidden"
+            ></p>
             <!-- Table -->
-            <div class="table-container overflow-x-auto w-full">
+            <div class="erp-table-responsive">
               <table
-                class="w-full text-left border-collapse min-w-[800px] erp-table"
+                class="w-full text-left border-collapse erp-table"
+                style="table-layout: auto"
               >
                 <thead>
                   <tr
-                    class="border-b border-surface-border bg-surface/50 erp-table-header"
+                    class="border-b border-surface-border bg-surface-container-low/50 erp-table-header"
                   >
                     <th
-                      class="py-4 px-8 font-label-md text-label-md text-primary font-bold"
+                      scope="col"
+                      class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap"
+                    >
+                      客戶編號
+                    </th>
+                    <th
+                      scope="col"
+                      class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap"
                     >
                       客戶姓名
                     </th>
                     <th
-                      class="py-4 px-8 font-label-md text-label-md text-primary font-bold"
+                      scope="col"
+                      class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap"
                     >
-                      預算
+                      聯絡方式
                     </th>
                     <th
-                      class="py-4 px-8 font-label-md text-label-md text-primary font-bold"
+                      scope="col"
+                      class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap"
                     >
                       偏好車型
                     </th>
                     <th
-                      class="py-4 px-8 font-label-md text-label-md text-primary font-bold"
+                      scope="col"
+                      class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap"
                     >
-                      客戶來源
+                      目前負責業務
                     </th>
                     <th
-                      class="py-4 px-8 font-label-md text-label-md text-primary font-bold"
+                      scope="col"
+                      class="py-3 px-4 font-label-md text-label-md text-primary text-center whitespace-nowrap"
                     >
-                      指派業務
+                      狀態
+                    </th>
+                    <th
+                      scope="col"
+                      class="py-3 px-4 font-label-md text-label-md text-primary text-right whitespace-nowrap"
+                    >
+                      操作
                     </th>
                   </tr>
                 </thead>
                 <tbody
+                  id="customerTableBody"
                   class="font-body-sm text-body-sm text-on-surface erp-table-body"
-                >
-                  <!-- Row 1 -->
-                  <tr
-                    class="border-b border-surface-border hover:bg-surface-container-low/50 transition-colors"
-                  >
-                    <td class="py-4 px-8">陳小姐</td>
-                    <td class="py-4 px-8">NT$ 800,000</td>
-                    <td class="py-4 px-8 text-on-surface-variant">-</td>
-                    <td class="py-4 px-8">Facebook 廣告</td>
-                    <td class="py-4 px-8">
-                      <select
-                        class="form-select w-full rounded border-surface-border bg-surface focus:border-gold-accent focus:ring-gold-accent focus:ring-1 text-sm py-1.5"
-                      >
-                        <option selected="">王大明</option>
-                        <option>陳怡君</option>
-                        <option>李大華</option>
-                        <option>張志強</option>
-                      </select>
-                    </td>
-                  </tr>
-                  <!-- Row 2 -->
-                  <tr
-                    class="border-b border-surface-border hover:bg-surface-container-low/50 transition-colors"
-                  >
-                    <td class="py-4 px-8">王先生</td>
-                    <td class="py-4 px-8 text-on-surface-variant">-</td>
-                    <td class="py-4 px-8">Toyota Altis</td>
-                    <td class="py-4 px-8">LINE 官方帳號</td>
-                    <td class="py-4 px-8">
-                      <select
-                        class="form-select w-full rounded border-surface-border bg-surface focus:border-gold-accent focus:ring-gold-accent focus:ring-1 text-sm py-1.5"
-                      >
-                        <option>王大明</option>
-                        <option selected="">陳怡君</option>
-                        <option>李大華</option>
-                        <option>張志強</option>
-                      </select>
-                    </td>
-                  </tr>
-                  <!-- Row 3 -->
-                  <tr
-                    class="border-b border-surface-border hover:bg-surface-container-low/50 transition-colors"
-                  >
-                    <td class="py-4 px-8">林小姐</td>
-                    <td class="py-4 px-8">NT$ 1,200,000</td>
-                    <td class="py-4 px-8 text-on-surface-variant">-</td>
-                    <td class="py-4 px-8">官網表單</td>
-                    <td class="py-4 px-8">
-                      <select
-                        class="form-select w-full rounded border-surface-border bg-surface focus:border-gold-accent focus:ring-gold-accent focus:ring-1 text-sm py-1.5"
-                      >
-                        <option>王大明</option>
-                        <option>陳怡君</option>
-                        <option selected="">李大華</option>
-                        <option>張志強</option>
-                      </select>
-                    </td>
-                  </tr>
-                  <!-- Row 4 -->
-                  <tr
-                    class="border-b border-surface-border hover:bg-surface-container-low/50 transition-colors"
-                  >
-                    <td class="py-4 px-8">張先生</td>
-                    <td class="py-4 px-8 text-on-surface-variant">-</td>
-                    <td class="py-4 px-8">BMW 320i</td>
-                    <td class="py-4 px-8">Google</td>
-                    <td class="py-4 px-8">
-                      <select
-                        class="form-select w-full rounded border-surface-border bg-surface focus:border-gold-accent focus:ring-gold-accent focus:ring-1 text-sm py-1.5"
-                      >
-                        <option>王大明</option>
-                        <option>陳怡君</option>
-                        <option>李大華</option>
-                        <option selected="">張志強</option>
-                      </select>
-                    </td>
-                  </tr>
-                  <!-- Row 5 -->
-                  <tr
-                    class="hover:bg-surface-container-low/50 transition-colors"
-                  >
-                    <td class="py-4 px-8">黃小姐</td>
-                    <td class="py-4 px-8">NT$ 700,000</td>
-                    <td class="py-4 px-8 text-on-surface-variant">-</td>
-                    <td class="py-4 px-8">LINE 官方帳號</td>
-                    <td class="py-4 px-8">
-                      <select
-                        class="form-select w-full rounded border-surface-border bg-surface focus:border-gold-accent focus:ring-gold-accent focus:ring-1 text-sm py-1.5"
-                      >
-                        <option selected="">王大明</option>
-                        <option>陳怡君</option>
-                        <option>李大華</option>
-                        <option>張志強</option>
-                      </select>
-                    </td>
-                  </tr>
-                </tbody>
+                ></tbody>
               </table>
+            </div>
+            <div
+              class="border-t border-surface-border px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 erp-pagination"
+            >
+              <p
+                id="assignmentTableResultCount"
+                class="font-body-sm text-body-sm text-on-surface-variant"
+              >
+                載入中
+              </p>
+              <div
+                id="assignmentTablePagination"
+                class="flex items-center gap-1 erp-pagination-pages"
+              ></div>
             </div>
           </div>
         </div>
       </div>
     </main>
+    <div
+      id="assignmentModal"
+      class="fixed inset-0 z-[1100] hidden items-center justify-center bg-black/30 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="assignmentModalTitle"
+    >
+      <div class="w-full max-w-xl rounded border border-surface-border bg-surface-elevated shadow-xl">
+        <div class="px-6 py-4 border-b border-surface-border">
+          <h3 id="assignmentModalTitle" class="font-headline-md text-headline-md text-primary">客戶分配確認</h3>
+          <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">儲存前僅預覽，不會改動正式資料。</p>
+        </div>
+        <div class="px-6 py-4 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-body-sm">
+            <p>客戶編號：<span id="modalCustomerId">—</span></p>
+            <p>客戶姓名：<span id="modalCustomerName">—</span></p>
+            <p>聯絡電話：<span id="modalCustomerPhone">—</span></p>
+            <p>偏好車型：<span id="modalCustomerVehicle">—</span></p>
+          </div>
+          <div class="space-y-2">
+            <p class="font-label-md text-label-md text-primary">目前分配</p>
+            <p id="modalCurrentAssignment">目前負責業務：尚未分配</p>
+            <p id="modalCurrentAssignedAt" class="text-body-sm text-on-surface-variant"></p>
+          </div>
+          <div class="space-y-2">
+            <label for="modalAssigneeSelect" class="font-label-md text-label-md text-primary">新分配業務</label>
+            <select
+              id="modalAssigneeSelect"
+              class="form-select w-full rounded border-surface-border bg-surface focus:border-gold-accent focus:ring-gold-accent focus:ring-1 text-sm py-1.5"
+            ></select>
+            <p id="modalPreviewText" class="text-body-sm text-on-surface-variant"></p>
+            <p id="modalLoadPreviewText" class="text-body-sm text-on-surface-variant"></p>
+            <p id="modalValidationMessage" class="text-body-sm text-error hidden"></p>
+          </div>
+        </div>
+        <div class="px-6 py-4 border-t border-surface-border flex justify-end gap-3">
+          <button id="modalCancelButton" type="button" class="erp-btn-secondary is-md">取消</button>
+          <button id="modalSaveButton" type="button" class="erp-btn-primary is-md" disabled>儲存變更</button>
+        </div>
+      </div>
+    </div>
+    <div
+      id="resetConfirmModal"
+      class="fixed inset-0 z-[1110] hidden items-center justify-center bg-black/30 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="resetConfirmModalTitle"
+    >
+      <div class="w-full max-w-lg rounded border border-surface-border bg-surface-elevated shadow-xl">
+        <div class="px-6 py-4 border-b border-surface-border">
+          <h3 id="resetConfirmModalTitle" class="font-headline-md text-headline-md text-primary">
+            重置客戶分配展示資料
+          </h3>
+        </div>
+        <div class="px-6 py-4 space-y-2">
+          <p class="text-body-sm text-on-surface-variant">
+            此操作會清除目前瀏覽器中的客戶分配展示變更，並恢復 JSON 初始資料。原始 JSON 檔案不會被修改。
+          </p>
+          <p
+            id="resetDraftWarningMessage"
+            class="text-body-sm text-on-secondary-container hidden"
+          >
+            目前有尚未儲存的分配變更，確認重置後將捨棄該草稿。
+          </p>
+          <p id="resetConfirmErrorMessage" class="text-body-sm text-error hidden"></p>
+        </div>
+        <div class="px-6 py-4 border-t border-surface-border flex justify-end gap-3">
+          <button id="resetCancelButton" type="button" class="erp-btn-secondary is-md">取消</button>
+          <button id="resetConfirmButton" type="button" class="erp-btn-primary is-md">確認重置</button>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="./customer-distribute.js"></script>
     <script src="../../assets/js/page-transition.js"></script>
   </body>
 </html>

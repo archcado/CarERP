@@ -259,7 +259,7 @@
                 </div>
               </div>
               <div class="erp-kpi-value-row">
-                <span class="erp-kpi-value">4</span>
+                <span id="totalSalespersonsKpi" class="erp-kpi-value">—</span>
                 <span class="erp-kpi-unit">人</span>
               </div>
             </div>
@@ -271,7 +271,7 @@
                 </div>
               </div>
               <div class="erp-kpi-value-row">
-                <span class="erp-kpi-value">15</span>
+                <span id="monthlyWonVehiclesKpi" class="erp-kpi-value">—</span>
                 <span class="erp-kpi-unit">輛</span>
               </div>
             </div>
@@ -283,8 +283,7 @@
                 </div>
               </div>
               <div class="erp-kpi-value-row">
-                <span class="erp-kpi-value">NT$ 780</span>
-                <span class="erp-kpi-unit">萬</span>
+                <span id="monthlyWonAmountKpi" class="erp-kpi-value">—</span>
               </div>
             </div>
             <div class="erp-kpi-card">
@@ -295,8 +294,7 @@
                 </div>
               </div>
               <div class="erp-kpi-value-row">
-                <span class="erp-kpi-value">NT$ 180</span>
-                <span class="erp-kpi-unit">萬</span>
+                <span id="monthlyCommissionKpi" class="erp-kpi-value">—</span>
               </div>
             </div>
           </div>
@@ -351,220 +349,10 @@
                     </th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-surface-border/50 erp-table-body">
-                  <!-- Row 1 -->
-                  <tr
-                    class="hover:bg-surface-container-low/50 transition-colors"
-                  >
-                    <td
-                      class="font-body-md text-body-md py-4 px-6 text-primary font-medium"
-                    >
-                      S001
-                    </td>
-                    <td class="py-4 px-6">
-                      <span class="font-label-md text-label-md text-sidebar-bg"
-                        >王大明</span
-                      >
-                    </td>
-                    <td
-                      class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
-                    >
-                      35 人
-                    </td>
-                    <td
-                      class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
-                    >
-                      5 輛
-                    </td>
-                    <td
-                      class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
-                    >
-                      NT$ 2,600,000
-                    </td>
-                    <td class="py-4 px-6 text-right">
-                      <div class="erp-table-actions">
-                        <button
-                          type="button"
-                          class="erp-btn-sm is-secondary"
-                          onclick="
-                            window.location.href =
-                              'salesperson-customers.html?salespersonId=S001'
-                          "
-                        >
-                          查看客戶
-                        </button>
-                        <button
-                          type="button"
-                          class="erp-btn-sm is-secondary"
-                          data-edit-salesperson
-                          data-salesperson-id="S001"
-                        >
-                          編輯
-                        </button>
-                        <button class="erp-btn-sm is-primary">刪除</button>
-                      </div>
-                    </td>
-                  </tr>
-                  <!-- Row 2 -->
-                  <tr
-                    class="hover:bg-surface-container-low/50 transition-colors"
-                  >
-                    <td
-                      class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
-                    >
-                      S002
-                    </td>
-                    <td class="py-4 px-6">
-                      <span class="font-label-md text-label-md text-sidebar-bg"
-                        >陳怡君</span
-                      >
-                    </td>
-                    <td
-                      class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
-                    >
-                      30 人
-                    </td>
-                    <td
-                      class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
-                    >
-                      4 輛
-                    </td>
-                    <td
-                      class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
-                    >
-                      NT$ 2,100,000
-                    </td>
-                    <td class="py-4 px-6 text-right">
-                      <div class="erp-table-actions">
-                        <button
-                          type="button"
-                          class="erp-btn-sm is-secondary"
-                          onclick="
-                            window.location.href =
-                              'salesperson-customers.html?salespersonId=S002'
-                          "
-                        >
-                          查看客戶
-                        </button>
-                        <button
-                          type="button"
-                          class="erp-btn-sm is-secondary"
-                          data-edit-salesperson
-                          data-salesperson-id="S002"
-                        >
-                          編輯
-                        </button>
-                        <button class="erp-btn-sm is-primary">刪除</button>
-                      </div>
-                    </td>
-                  </tr>
-                  <!-- Row 3 -->
-                  <tr
-                    class="hover:bg-surface-container-low/50 transition-colors"
-                  >
-                    <td
-                      class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
-                    >
-                      S003
-                    </td>
-                    <td class="py-4 px-6">
-                      <span class="font-label-md text-label-md text-sidebar-bg"
-                        >林雅婷</span
-                      >
-                    </td>
-                    <td
-                      class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
-                    >
-                      28 人
-                    </td>
-                    <td
-                      class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
-                    >
-                      3 輛
-                    </td>
-                    <td
-                      class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
-                    >
-                      NT$ 1,800,000
-                    </td>
-                    <td class="py-4 px-6 text-right">
-                      <div class="erp-table-actions">
-                        <button
-                          type="button"
-                          class="erp-btn-sm is-secondary"
-                          onclick="
-                            window.location.href =
-                              'salesperson-customers.html?salespersonId=S003'
-                          "
-                        >
-                          查看客戶
-                        </button>
-                        <button
-                          type="button"
-                          class="erp-btn-sm is-secondary"
-                          data-edit-salesperson
-                          data-salesperson-id="S003"
-                        >
-                          編輯
-                        </button>
-                        <button class="erp-btn-sm is-primary">刪除</button>
-                      </div>
-                    </td>
-                  </tr>
-                  <!-- Row 4 -->
-                  <tr
-                    class="hover:bg-surface-container-low/50 transition-colors"
-                  >
-                    <td
-                      class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
-                    >
-                      S004
-                    </td>
-                    <td class="py-4 px-6">
-                      <span class="font-label-md text-label-md text-sidebar-bg"
-                        >張志豪</span
-                      >
-                    </td>
-                    <td
-                      class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
-                    >
-                      24 人
-                    </td>
-                    <td
-                      class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
-                    >
-                      3 輛
-                    </td>
-                    <td
-                      class="py-4 px-6 font-body-sm text-body-sm text-on-surface"
-                    >
-                      NT$ 1,520,000
-                    </td>
-                    <td class="py-4 px-6 text-right">
-                      <div class="erp-table-actions">
-                        <button
-                          type="button"
-                          class="erp-btn-sm is-secondary"
-                          onclick="
-                            window.location.href =
-                              'salesperson-customers.html?salespersonId=S004'
-                          "
-                        >
-                          查看客戶
-                        </button>
-                        <button
-                          type="button"
-                          class="erp-btn-sm is-secondary"
-                          data-edit-salesperson
-                          data-salesperson-id="S004"
-                        >
-                          編輯
-                        </button>
-                        <button class="erp-btn-sm is-primary">刪除</button>
-                      </div>
-                    </td>
-                  </tr>
-                </tbody>
+                <tbody
+                  id="salespersonTableBody"
+                  class="divide-y divide-surface-border/50 erp-table-body"
+                ></tbody>
               </table>
             </div>
           </div>
@@ -739,7 +527,7 @@
         </div>
       </div>
     </div>
-    <script src="./sales-center.js" defer></script>
+    <script type="module" src="./sales-center.js"></script>
     <script src="../../assets/js/page-transition.js"></script>
   </body>
 </html>
