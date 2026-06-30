@@ -214,65 +214,81 @@
       pointer-events: auto;
     }
   </style>
+  <link href="../../assets/css/layout.css" rel="stylesheet" />
   <link href="../../assets/css/components.css" rel="stylesheet" />
 </head>
 
-<body class="bg-surface text-on-surface antialiased min-h-screen overflow-x-hidden">
+<body class="bg-surface text-on-surface antialiased h-screen overflow-hidden flex">
 
   <!-- Sidebar Navigation -->
   <script>
     window.currentPage = "registry";
   </script>
+  <script src="../../assets/js/current-user.js"></script>
   <div data-sidebar></div>
   <script src="../../assets/layouts/sidebar.js"></script>
 
   <!-- Main Content Area -->
-  <main class="min-h-screen flex flex-col relative lg:ml-[250px]">
+  <main class="erp-app-main flex flex-col min-w-0 relative">
 
     <!-- Top App Bar -->
     <header
-      class="fixed top-0 right-0 w-full lg:w-[calc(100%_-_250px)] h-[70px] bg-sidebar-bg border-b border-primary-container flex items-center justify-between px-4 lg:px-margin-desktop z-30 shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)]">
-      <div class="ml-auto flex items-center justify-end gap-4">
-
-        <!-- no page title -->
-        <button class="text-on-primary-container hover:text-gold-accent transition-colors">
-          <span class="material-symbols-outlined">notifications</span>
+      class="erp-topbar h-[70px] bg-sidebar-bg border-b border-primary-container flex items-center justify-between px-4 lg:px-margin-desktop w-full shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)]">
+      <div class="flex items-center min-w-0 gap-2 lg:hidden">
+        <button
+          type="button"
+          class="erp-mobile-menu-button p-2 text-on-primary-container hover:text-gold-accent transition-colors rounded-full hover:bg-primary-container active:scale-95"
+          data-sidebar-toggle
+          aria-label="開啟主選單"
+          aria-expanded="false"
+          aria-controls="erp-sidebar">
+          <span class="material-symbols-outlined">menu</span>
         </button>
-        <button class="text-on-primary-container hover:text-gold-accent transition-colors">
+        <span class="font-label-md text-label-md text-on-primary whitespace-nowrap">智富車庫 ERP</span>
+      </div>
+      <div class="erp-topbar-end">
+        <!-- Notifications -->
+        <button
+          type="button"
+          class="erp-topbar-icon-btn erp-topbar-notification"
+          aria-label="通知">
+          <span class="material-symbols-outlined">notifications</span>
+          <span class="erp-topbar-notification-badge" aria-hidden="true"></span>
+        </button>
+
+        <!-- Settings (Desktop only) -->
+        <button
+          type="button"
+          class="erp-topbar-icon-btn erp-topbar-settings hidden lg:flex"
+          aria-label="系統設定">
           <span class="material-symbols-outlined">settings</span>
         </button>
-        <div class="h-8 w-px bg-primary-container"></div>
 
-        <!-- User Profile Dropdown -->
-        <div class="relative">
-          <button class="flex items-center gap-3 text-on-primary-container hover:text-gold-accent transition-colors"
-            id="userMenuBtn">
-            <img alt="使用者頭像" class="w-10 h-10 rounded-full object-cover border border-primary-container"
-              src="../../assets/images/avatar-default.jpg" />
-            <div class="text-left hidden sm:block">
-              <p class="font-label-md text-label-md text-on-primary">
-                王大明
-              </p>
-              <p class="text-on-primary-container text-[10px] font-normal">
-                業務主管
-              </p>
-            </div>
-          </button>
-          <div
-            class="user-dropdown absolute right-0 mt-2 w-48 bg-surface-elevated rounded-lg ambient-shadow border border-surface-border z-50 py-2"
-            id="userDropdown">
-            <a class="block px-4 py-2 font-body-sm text-body-sm text-on-surface hover:bg-surface-container transition-colors"
-              href="#">變更密碼</a>
-            <div class="h-px bg-surface-border my-1"></div>
-            <a class="block px-4 py-2 font-body-sm text-body-sm text-error hover:bg-error-container transition-colors"
-              href="#">登出</a>
+        <!-- Divider (Desktop only) -->
+        <div class="erp-topbar-divider hidden lg:block"></div>
+
+        <!-- User Section (Desktop only) -->
+        <div class="erp-topbar-user hidden lg:flex">
+          <img
+            class="erp-topbar-avatar"
+            data-current-user-avatar
+            src="../../assets/images/avatar-default.jpg"
+            alt="目前登入者頭像" />
+          <div class="erp-topbar-user-text">
+            <span
+              class="erp-topbar-user-name"
+              data-current-user-name></span>
+            <span
+              class="erp-topbar-user-role"
+              data-current-user-role></span>
           </div>
         </div>
       </div>
     </header>
 
     <!-- Page Canvas -->
-    <div class="flex-1 overflow-x-hidden overflow-y-auto erp-page-a erp-page-container is-header-offset">
+    <div class="erp-content-scroll">
+    <div class="overflow-x-hidden erp-page-a erp-page-container">
       <div class="erp-main-page-header flex flex-wrap items-center justify-between">
         <div>
           <h3 class="erp-main-page-title">車籍資料</h3>
@@ -336,6 +352,7 @@
           </table>
         </div>
       </div>
+    </div>
     </div>
   </main>
 

@@ -1,4 +1,4 @@
-<!-- 客戶管理 -->
+﻿<!-- 客戶管理 -->
 <!doctype html>
 <html lang="zh-TW">
   <head>
@@ -179,6 +179,7 @@
       };
     </script>
 
+    <link href="../../assets/css/layout.css" rel="stylesheet" />
     <link href="../../assets/css/components.css" rel="stylesheet" />
 
     <style>
@@ -312,11 +313,12 @@
     </script>
 
     <div data-sidebar></div>
-    <script src="../../assets/layouts/sidebar.js"></script>
+    <script src="../../assets/js/current-user.js"></script>
+<script src="../../assets/layouts/sidebar.js"></script>
 
     <main class="erp-app-main min-w-0 flex-1 h-screen min-h-0 flex flex-col overflow-hidden bg-surface relative">
       <header
-        class="h-[70px] shrink-0 bg-sidebar-bg border-b border-primary-container flex items-center justify-between px-4 md:px-6 lg:px-margin-desktop z-40 shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)]"
+        class="erp-topbar h-[70px] shrink-0 bg-sidebar-bg border-b border-primary-container flex items-center justify-between px-4 md:px-6 lg:px-margin-desktop z-40 shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)]"
       >
         <div class="flex items-center min-w-0 gap-2 lg:hidden">
           <button
@@ -356,11 +358,11 @@
             <img
               alt="Profile"
               class="w-10 h-10 rounded-full object-cover border border-primary-container"
-              src="../../assets/images/avatar-default.jpg"
+              src="../../assets/images/avatar-default.jpg" data-current-user-avatar="../../assets/images/avatar-default.jpg"
             />
             <div class="text-left hidden md:block">
-              <p class="text-label-md font-label-md text-on-primary">王大明</p>
-              <p class="text-[10px] font-label-sm text-on-primary-container">系統管理員</p>
+              <p class="text-label-md font-label-md text-on-primary"><span data-current-user-name></span></p>
+              <p class="text-[10px] font-label-sm text-on-primary-container"><span data-current-user-role></span></p>
             </div>
           </button>
         </div>
