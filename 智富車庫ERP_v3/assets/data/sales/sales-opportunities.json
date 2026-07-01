@@ -11,6 +11,9 @@
       "probability": 60,
       "createdAt": "2026-06-05T10:00:00+08:00",
       "expectedCloseDate": "2026-07-20",
+      "completedAt": null,
+      "lostAt": null,
+      "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
       "note": ""
@@ -26,6 +29,9 @@
       "probability": 70,
       "createdAt": "2026-06-08T09:15:00+08:00",
       "expectedCloseDate": "2026-07-10",
+      "completedAt": null,
+      "lostAt": null,
+      "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
       "note": ""
@@ -41,6 +47,9 @@
       "probability": 80,
       "createdAt": "2026-06-12T13:00:00+08:00",
       "expectedCloseDate": "2026-07-05",
+      "completedAt": null,
+      "lostAt": null,
+      "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
       "note": ""
@@ -56,6 +65,9 @@
       "probability": 40,
       "createdAt": "2026-06-16T10:20:00+08:00",
       "expectedCloseDate": "2026-07-28",
+      "completedAt": null,
+      "lostAt": null,
+      "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
       "note": ""
@@ -71,6 +83,9 @@
       "probability": 45,
       "createdAt": "2026-06-10T15:00:00+08:00",
       "expectedCloseDate": "2026-08-02",
+      "completedAt": null,
+      "lostAt": null,
+      "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
       "note": ""
@@ -86,6 +101,9 @@
       "probability": 20,
       "createdAt": "2026-06-09T14:30:00+08:00",
       "expectedCloseDate": "2026-07-30",
+      "completedAt": null,
+      "lostAt": null,
+      "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
       "note": ""
@@ -101,6 +119,9 @@
       "probability": 35,
       "createdAt": "2026-05-15T11:40:00+08:00",
       "expectedCloseDate": "2026-07-15",
+      "completedAt": null,
+      "lostAt": null,
+      "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
       "note": "追蹤延遲。"
@@ -116,6 +137,9 @@
       "probability": 58,
       "createdAt": "2026-06-13T16:10:00+08:00",
       "expectedCloseDate": "2026-07-18",
+      "completedAt": null,
+      "lostAt": null,
+      "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
       "note": ""
@@ -131,6 +155,9 @@
       "probability": 100,
       "createdAt": "2026-05-02T10:30:00+08:00",
       "expectedCloseDate": "2026-06-20",
+      "completedAt": "2026-06-18T15:20:00+08:00",
+      "lostAt": null,
+      "lostStage": null,
       "closedAt": "2026-06-18T15:20:00+08:00",
       "lostReasonCode": null,
       "note": ""
@@ -146,6 +173,9 @@
       "probability": 0,
       "createdAt": "2026-05-20T14:00:00+08:00",
       "expectedCloseDate": "2026-06-15",
+      "completedAt": null,
+      "lostAt": "2026-06-14T19:00:00+08:00",
+      "lostStage": "quotationSent",
       "closedAt": "2026-06-14T19:00:00+08:00",
       "lostReasonCode": "priceTooHigh",
       "note": ""
@@ -161,6 +191,9 @@
       "probability": 100,
       "createdAt": "2026-05-28T09:10:00+08:00",
       "expectedCloseDate": "2026-06-30",
+      "completedAt": "2026-06-25T17:30:00+08:00",
+      "lostAt": null,
+      "lostStage": null,
       "closedAt": "2026-06-25T17:30:00+08:00",
       "lostReasonCode": null,
       "note": ""
@@ -176,6 +209,9 @@
       "probability": 78,
       "createdAt": "2026-06-20T11:05:00+08:00",
       "expectedCloseDate": "2026-07-12",
+      "completedAt": null,
+      "lostAt": null,
+      "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
       "note": ""
@@ -191,6 +227,9 @@
       "probability": 100,
       "createdAt": "2026-03-20T13:20:00+08:00",
       "expectedCloseDate": "2026-06-05",
+      "completedAt": "2026-05-30T12:40:00+08:00",
+      "lostAt": null,
+      "lostStage": null,
       "closedAt": "2026-05-30T12:40:00+08:00",
       "lostReasonCode": null,
       "note": ""
@@ -206,6 +245,9 @@
       "probability": 0,
       "createdAt": "2026-02-22T10:00:00+08:00",
       "expectedCloseDate": "2026-03-15",
+      "completedAt": null,
+      "lostAt": "2026-03-12T16:40:00+08:00",
+      "lostStage": "quotationSent",
       "closedAt": "2026-03-12T16:40:00+08:00",
       "lostReasonCode": "competitorWon",
       "note": "同一客戶的歷史商機。"
@@ -221,6 +263,9 @@
       "probability": 0,
       "createdAt": "2025-12-01T09:00:00+08:00",
       "expectedCloseDate": "2026-01-31",
+      "completedAt": null,
+      "lostAt": null,
+      "lostStage": null,
       "closedAt": "2026-01-10T10:00:00+08:00",
       "lostReasonCode": null,
       "note": "客戶暫停購車。"
@@ -236,6 +281,9 @@
       "probability": 65,
       "createdAt": "2026-06-28T09:45:00+08:00",
       "expectedCloseDate": "2026-07-25",
+      "completedAt": null,
+      "lostAt": null,
+      "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
       "note": "同客戶追加第二台車需求。"

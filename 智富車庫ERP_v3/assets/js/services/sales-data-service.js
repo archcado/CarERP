@@ -559,6 +559,89 @@ export async function validateSalesDataIntegrity() {
       opportunity.closedAt,
       `salesOpportunities.closedAt(${opportunity.opportunityId})`,
     );
+    parseDate(
+      opportunity.completedAt,
+      `salesOpportunities.completedAt(${opportunity.opportunityId})`,
+    );
+    parseDate(
+      opportunity.lostAt,
+      `salesOpportunities.lostAt(${opportunity.opportunityId})`,
+    );
+
+    // 驗證 won 狀態
+    if (opportunity.status === "won") {
+      if (normalizedStage !== "dealCompleted") {
+        throw new Error(
+          `salesOpportunities won status must have stage=dealCompleted: ${opportunity.opportunityId}`,
+        );
+      }
+      if (!opportunity.completedAt) {
+        throw new Error(
+          `salesOpportunities won status must have completedAt: ${opportunity.opportunityId}`,
+        );
+      }
+      if (opportunity.lostAt || opportunity.lostStage) {
+        throw new Error(
+          `salesOpportunities won status must not have lostAt/lostStage: ${opportunity.opportunityId}`,
+        );
+      }
+      // 驗證 completedAt >= createdAt
+      const createdAt = new Date(opportunity.createdAt);
+      const completedAt = new Date(opportunity.completedAt);
+      if (completedAt < createdAt) {
+        throw new Error(
+          `salesOpportunities completedAt must be >= createdAt: ${opportunity.opportunityId}`,
+        );
+      }
+      // closedAt 應等於 completedAt
+      if (opportunity.closedAt && opportunity.closedAt !== opportunity.completedAt) {
+        console.warn(
+          `salesOpportunities closedAt differs from completedAt: ${opportunity.opportunityId}`,
+        );
+      }
+    }
+
+    // 驗證 lost 狀態
+    if (opportunity.status === "lost") {
+      if (!opportunity.lostAt) {
+        throw new Error(
+          `salesOpportunities lost status must have lostAt: ${opportunity.opportunityId}`,
+        );
+      }
+      if (!opportunity.lostStage) {
+        throw new Error(
+          `salesOpportunities lost status must have lostStage: ${opportunity.opportunityId}`,
+        );
+      }
+      if (opportunity.completedAt) {
+        throw new Error(
+          `salesOpportunities lost status must not have completedAt: ${opportunity.opportunityId}`,
+        );
+      }
+      // 驗證 lostStage 是有效階段
+      if (!stageCodeSet.has(opportunity.lostStage)) {
+        throw new Error(
+          `salesOpportunities invalid lostStage: ${opportunity.opportunityId} -> ${opportunity.lostStage}`,
+        );
+      }
+      // 驗證 lostAt >= createdAt
+      const createdAt = new Date(opportunity.createdAt);
+      const lostAt = new Date(opportunity.lostAt);
+      if (lostAt < createdAt) {
+        throw new Error(
+          `salesOpportunities lostAt must be >= createdAt: ${opportunity.opportunityId}`,
+        );
+      }
+    }
+
+    // 驗證 open 狀態
+    if (opportunity.status === "open") {
+      if (opportunity.completedAt || opportunity.lostAt || opportunity.lostStage) {
+        throw new Error(
+          `salesOpportunities open status must not have completedAt/lostAt/lostStage: ${opportunity.opportunityId}`,
+        );
+      }
+    }
 
     if (opportunity.status === "won" && opportunity.closedAt === null) {
       throw new Error(
