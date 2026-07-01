@@ -1178,91 +1178,124 @@
 
   }
 
-  // Dropdown Logic
+  // Dropdown Logic - Safe handling for optional user menu
   const userBtn = document.getElementById("userMenuBtn");
   const userDropdown = document.getElementById("userDropdown");
 
-  userBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    userDropdown.classList.toggle("active");
-  });
+  if (userBtn && userDropdown) {
+    userBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      userDropdown.classList.toggle("active");
+    });
 
-  document.addEventListener("click", (e) => {
-    if (!userDropdown.contains(e.target) && e.target !== userBtn) {
-      userDropdown.classList.remove("active");
-    }
-  });
+    document.addEventListener("click", (e) => {
+      if (!userDropdown.contains(e.target) && e.target !== userBtn) {
+        userDropdown.classList.remove("active");
+      }
+    });
+  }
 
   // Modal Logic
   const addmodal = document.getElementById("addmodal");
 
-  function openaddModal() {
-    addmodal.classList.add("active");
-    document.body.style.overflow = "hidden"; // Prevent background scrolling
-  }
-  function closeaddModal() {
-    addmodal.classList.remove("active");
-    document.body.style.overflow = "";
-  }
+  let openaddModal = function() {
+    console.warn("新增 Modal 無法開啟：元素不存在");
+  };
 
-  // Close modal on outside click
-  addmodal.addEventListener("click", (e) => {
-    if (e.target === addmodal) {
-      closeaddModal();
-    }
-  });
+  let closeaddModal = function() {};
+
+  if (addmodal) {
+    openaddModal = function() {
+      const form = document.querySelector("#addmodal form");
+      if (form) {
+        form.reset();
+      }
+      addmodal.classList.add("active");
+      document.body.style.overflow = "hidden"; // Prevent background scrolling
+    };
+
+    closeaddModal = function() {
+      addmodal.classList.remove("active");
+      document.body.style.overflow = "";
+    };
+
+    // Close modal on outside click
+    addmodal.addEventListener("click", (e) => {
+      if (e.target === addmodal) {
+        closeaddModal();
+      }
+    });
+  } else {
+    console.warn("新增 Modal 元素不存在");
+  }
 
   // Modal Logic -> 可查看可編輯
   const modal = document.getElementById("formModal");
 
-  function openModal() {
-    modal.classList.add("active");
-    document.body.style.overflow = "hidden"; // Prevent background scrolling
+  let openModal = function() {
+    console.warn("編輯 Modal 無法開啟：元素不存在");
+  };
+
+  let closeModal = function() {};
+
+  if (modal) {
+    openModal = function() {
+      modal.classList.add("active");
+      document.body.style.overflow = "hidden"; // Prevent background scrolling
+    };
+
+    closeModal = function() {
+      modal.classList.remove("active");
+      document.body.style.overflow = "";
+    };
+
+    // Close modal on outside click
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) {
+        closeModal();
+      }
+    });
+
+    // Escape key to close modal
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal.classList.contains("active")) {
+        closeModal();
+      }
+    });
+  } else {
+    console.warn("編輯 Modal 元素不存在");
   }
-
-  function closeModal() {
-    modal.classList.remove("active");
-    document.body.style.overflow = "";
-  }
-
-  // Close modal on outside click
-  modal.addEventListener("click", (e) => {
-    if (e.target === modal) {
-      closeModal();
-    }
-  });
-
-  // Escape key to close modal
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && modal.classList.contains("active")) {
-      closeModal();
-    }
-  });
 
   // view Modal Form -> 只能查看不能編輯
   const viewModal = document.getElementById("viewModal");
 
+  let openViewModal = function() {
+    console.warn("查看 Modal 無法開啟：元素不存在");
+  };
 
-  function openViewModal() {
-    viewModal.classList.remove("hidden");
-    viewModal.classList.add("flex");
+  let closeViewModal = function() {};
 
-    document.body.style.overflow = "hidden";
+  if (viewModal) {
+    openViewModal = function() {
+      viewModal.classList.remove("hidden");
+      viewModal.classList.add("flex");
+      document.body.style.overflow = "hidden";
+    };
+
+    closeViewModal = function() {
+      viewModal.classList.add("hidden");
+      viewModal.classList.remove("flex");
+      document.body.style.overflow = "";
+    };
+
+    viewModal.addEventListener("click", (e) => {
+      if (e.target === viewModal) {
+        closeViewModal();
+      }
+    });
+  } else {
+    console.warn("查看 Modal 元素不存在");
   }
-
-  function closeViewModal() {
-    viewModal.classList.add("hidden");
-    viewModal.classList.remove("flex");
-
-    document.body.style.overflow = "";
-  }
-
-
-  viewModal.addEventListener("click", (e) => {
-    if (e.target === viewModal) {
-      closeViewModal();
-    }
-  });
 
   renderVehicleTable();
 
@@ -1406,22 +1439,28 @@ function deleteVehicle(id) {
   if (!vehicle) return;
 
   deleteTargetId = id;
-  document.getElementById("deleteModalDesc").innerText =
-    `記錄 ${vehicle.number} 將被永久刪除且無法復原。`;
+  const deleteDesc = document.getElementById("deleteModalDesc");
+  if (deleteDesc) {
+    deleteDesc.innerText = `記錄 ${vehicle.number} 將被永久刪除且無法復原。`;
+  }
 
   openDeleteModal();
 }
 
 function openDeleteModal() {
   const modal = document.getElementById("deleteModal");
-  modal.classList.add("active");
-  document.body.style.overflow = "hidden";
+  if (modal) {
+    modal.classList.add("active");
+    document.body.style.overflow = "hidden";
+  }
 }
 
 function closeDeleteModal() {
   const modal = document.getElementById("deleteModal");
-  modal.classList.remove("active");
-  document.body.style.overflow = "";
+  if (modal) {
+    modal.classList.remove("active");
+    document.body.style.overflow = "";
+  }
   deleteTargetId = null;
 }
 
@@ -1433,9 +1472,12 @@ function confirmDelete() {
 }
 
 // 點擊背景關閉
-document.getElementById("deleteModal").addEventListener("click", (e) => {
-  if (e.target === document.getElementById("deleteModal")) closeDeleteModal();
-});
+const deleteModal = document.getElementById("deleteModal");
+if (deleteModal) {
+  deleteModal.addEventListener("click", (e) => {
+    if (e.target === deleteModal) closeDeleteModal();
+  });
+}
 
   // 篩選下拉式選單
   function filterVehicles() {
@@ -1457,6 +1499,31 @@ document.getElementById("deleteModal").addEventListener("click", (e) => {
 
     renderVehicleTable(filteredVehicles);
 
+  }
+
+  // 搜尋功能
+  const searchInput = document.querySelector(".erp-header-search");
+  if (searchInput) {
+    searchInput.addEventListener("input", (event) => {
+      const keyword = event.target.value.trim().toLowerCase();
+
+      if (!keyword) {
+        renderVehicleTable();
+        return;
+      }
+
+      const filteredVehicles = vehicles.filter((vehicle) => {
+        return (
+          (vehicle.number && vehicle.number.toLowerCase().includes(keyword)) ||
+          (vehicle.plateNumber && vehicle.plateNumber.toLowerCase().includes(keyword)) ||
+          (vehicle.vin && vehicle.vin.toLowerCase().includes(keyword)) ||
+          (vehicle.brand && vehicle.brand.toLowerCase().includes(keyword)) ||
+          (vehicle.model && vehicle.model.toLowerCase().includes(keyword))
+        );
+      });
+
+      renderVehicleTable(filteredVehicles);
+    });
   }
 
 </script>
