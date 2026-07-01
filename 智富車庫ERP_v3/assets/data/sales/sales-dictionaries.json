@@ -171,6 +171,22 @@
   ],
   "lostReasonCodes": [
     {
+      "code": "budget",
+      "label": "預算不足"
+    },
+    {
+      "code": "timeline",
+      "label": "購買時程不符"
+    },
+    {
+      "code": "competing",
+      "label": "競品比較中"
+    },
+    {
+      "code": "interest",
+      "label": "客戶興趣不足"
+    },
+    {
       "code": "priceTooHigh",
       "label": "價格因素"
     },

@@ -1,5 +1,12 @@
 const DATA_BASE_URL = new URL("../../data/sales/", import.meta.url);
 
+// 統計期間：所有銷售頁面使用一致的分析期間
+const ANALYSIS_PERIOD = Object.freeze({
+  startDate: new Date("2026-06-01T00:00:00+08:00"),
+  endDate: new Date("2026-06-30T23:59:59+08:00"),
+  label: "2026/06",
+});
+
 const DATASET_CONFIG = Object.freeze({
   employees: { file: "employees.json", rootKey: "employees" },
   customers: { file: "customers.json", rootKey: "customers" },
@@ -1129,7 +1136,8 @@ export async function getEmployeeSalesSummary(employeeId) {
     getSalesActivities(),
     ]);
 
-  const now = new Date();
+  // 使用固定的分析期間而非系統日期
+  const analysisPeriodEnd = ANALYSIS_PERIOD.endDate;
   const openOpportunities = ownOpportunities.filter(
     (item) => item.status === "open",
   );
@@ -1137,7 +1145,7 @@ export async function getEmployeeSalesSummary(employeeId) {
     if (item.status !== "won" || item.closedAt === null) return false;
     return isCurrentMonth(
       parseDate(item.closedAt, "opportunity.closedAt"),
-      now,
+      analysisPeriodEnd,
     );
   });
 
@@ -1211,7 +1219,8 @@ export async function getSalesCenterSummary() {
     getSalesOpportunities(),
   ]);
 
-  const now = new Date();
+  // 使用固定的分析期間而非系統日期
+  const analysisPeriodEnd = ANALYSIS_PERIOD.endDate;
   const totalEmployeeCount = employees.length;
   const activeEmployeeCount = employees.filter(
     (item) => item.employmentStatus === "active",
@@ -1221,7 +1230,7 @@ export async function getSalesCenterSummary() {
     if (item.status !== "won" || item.closedAt === null) return false;
     return isCurrentMonth(
       parseDate(item.closedAt, "opportunity.closedAt"),
-      now,
+      analysisPeriodEnd,
     );
   });
 

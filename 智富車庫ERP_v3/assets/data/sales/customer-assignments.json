@@ -1,164 +1,364 @@
 {
   "customerAssignments": [
     {
-      "assignmentId": "ASN001",
+      "assignmentId": "A001",
+      "employeeId": "S001",
       "customerId": "C001",
-      "employeeId": "S001",
-      "assignedAt": "2026-06-03T10:00:00+08:00",
-      "unassignedAt": null,
+      "assignedAt": "2026-05-08T10:00:00+08:00",
       "isCurrent": true,
-      "assignmentSource": "manager",
-      "note": ""
-    },
-    {
-      "assignmentId": "ASN002",
-      "customerId": "C002",
-      "employeeId": "S001",
-      "assignedAt": "2026-06-05T11:30:00+08:00",
-      "unassignedAt": null,
-      "isCurrent": true,
-      "assignmentSource": "manager",
-      "note": ""
-    },
-    {
-      "assignmentId": "ASN003",
-      "customerId": "C003",
-      "employeeId": "S002",
-      "assignedAt": "2026-02-20T15:00:00+08:00",
-      "unassignedAt": null,
-      "isCurrent": true,
-      "assignmentSource": "manager",
-      "note": ""
-    },
-    {
-      "assignmentId": "ASN004",
-      "customerId": "C004",
-      "employeeId": "S002",
-      "assignedAt": "2026-06-01T10:20:00+08:00",
-      "unassignedAt": "2026-06-16T09:00:00+08:00",
-      "isCurrent": false,
-      "assignmentSource": "manager",
-      "note": "負載調整前原指派。"
-    },
-    {
-      "assignmentId": "ASN005",
-      "customerId": "C004",
-      "employeeId": "S001",
-      "assignedAt": "2026-06-16T09:00:00+08:00",
-      "unassignedAt": null,
-      "isCurrent": true,
-      "assignmentSource": "manualAdjust",
-      "note": "重新分配案例。"
-    },
-    {
-      "assignmentId": "ASN006",
-      "customerId": "C005",
-      "employeeId": "S003",
-      "assignedAt": "2026-06-06T17:00:00+08:00",
-      "unassignedAt": null,
-      "isCurrent": true,
-      "assignmentSource": "manager",
-      "note": ""
-    },
-    {
-      "assignmentId": "ASN007",
-      "customerId": "C006",
-      "employeeId": "S002",
-      "assignedAt": "2026-06-09T14:00:00+08:00",
-      "unassignedAt": null,
-      "isCurrent": true,
-      "assignmentSource": "autoLoadBalance",
-      "note": ""
-    },
-    {
-      "assignmentId": "ASN008",
-      "customerId": "C007",
-      "employeeId": "S001",
-      "assignedAt": "2026-05-10T10:30:00+08:00",
-      "unassignedAt": null,
-      "isCurrent": true,
-      "assignmentSource": "manager",
-      "note": ""
-    },
-    {
-      "assignmentId": "ASN009",
-      "customerId": "C008",
-      "employeeId": "S003",
-      "assignedAt": "2026-06-11T16:00:00+08:00",
-      "unassignedAt": null,
-      "isCurrent": true,
-      "assignmentSource": "manager",
-      "note": ""
-    },
-    {
-      "assignmentId": "ASN010",
-      "customerId": "C009",
-      "employeeId": "S002",
-      "assignedAt": "2026-04-18T10:00:00+08:00",
-      "unassignedAt": null,
-      "isCurrent": true,
-      "assignmentSource": "manager",
-      "note": ""
-    },
-    {
-      "assignmentId": "ASN011",
-      "customerId": "C010",
-      "employeeId": "S003",
-      "assignedAt": "2026-04-25T18:30:00+08:00",
-      "unassignedAt": null,
-      "isCurrent": true,
-      "assignmentSource": "manager",
-      "note": ""
-    },
-    {
-      "assignmentId": "ASN012",
-      "customerId": "C011",
-      "employeeId": "S004",
-      "assignedAt": "2026-06-02T12:10:00+08:00",
-      "unassignedAt": "2026-06-12T09:00:00+08:00",
-      "isCurrent": false,
+      "note": "",
       "assignmentSource": "systemMigration",
-      "note": "離職業務移交前紀錄。"
+      "unassignedAt": null
     },
     {
-      "assignmentId": "ASN013",
-      "customerId": "C011",
-      "employeeId": "S003",
-      "assignedAt": "2026-06-12T09:00:00+08:00",
-      "unassignedAt": null,
-      "isCurrent": true,
-      "assignmentSource": "manager",
-      "note": ""
-    },
-    {
-      "assignmentId": "ASN014",
-      "customerId": "C012",
+      "assignmentId": "A002",
       "employeeId": "S001",
-      "assignedAt": "2026-06-12T17:45:00+08:00",
-      "unassignedAt": null,
+      "customerId": "C002",
+      "assignedAt": "2026-05-15T10:00:00+08:00",
       "isCurrent": true,
-      "assignmentSource": "autoLoadBalance",
-      "note": ""
+      "note": "",
+      "assignmentSource": "systemMigration",
+      "unassignedAt": null
     },
     {
-      "assignmentId": "ASN015",
+      "assignmentId": "A003",
+      "employeeId": "S001",
+      "customerId": "C003",
+      "assignedAt": "2026-05-22T10:00:00+08:00",
+      "isCurrent": true,
+      "note": "",
+      "assignmentSource": "systemMigration",
+      "unassignedAt": null
+    },
+    {
+      "assignmentId": "A004",
+      "employeeId": "S001",
+      "customerId": "C004",
+      "assignedAt": "2026-05-01T10:00:00+08:00",
+      "isCurrent": true,
+      "note": "",
+      "assignmentSource": "systemMigration",
+      "unassignedAt": null
+    },
+    {
+      "assignmentId": "A005",
+      "employeeId": "S001",
+      "customerId": "C005",
+      "assignedAt": "2026-05-08T10:00:00+08:00",
+      "isCurrent": true,
+      "note": "",
+      "assignmentSource": "systemMigration",
+      "unassignedAt": null
+    },
+    {
+      "assignmentId": "A006",
+      "employeeId": "S001",
+      "customerId": "C006",
+      "assignedAt": "2026-05-15T10:00:00+08:00",
+      "isCurrent": true,
+      "note": "",
+      "assignmentSource": "systemMigration",
+      "unassignedAt": null
+    },
+    {
+      "assignmentId": "A007",
+      "employeeId": "S001",
+      "customerId": "C007",
+      "assignedAt": "2026-05-22T10:00:00+08:00",
+      "isCurrent": true,
+      "note": "",
+      "assignmentSource": "systemMigration",
+      "unassignedAt": null
+    },
+    {
+      "assignmentId": "A008",
+      "employeeId": "S001",
+      "customerId": "C008",
+      "assignedAt": "2026-05-01T10:00:00+08:00",
+      "isCurrent": true,
+      "note": "",
+      "assignmentSource": "systemMigration",
+      "unassignedAt": null
+    },
+    {
+      "assignmentId": "A009",
+      "employeeId": "S001",
+      "customerId": "C009",
+      "assignedAt": "2026-05-08T10:00:00+08:00",
+      "isCurrent": true,
+      "note": "",
+      "assignmentSource": "systemMigration",
+      "unassignedAt": null
+    },
+    {
+      "assignmentId": "A010",
+      "employeeId": "S001",
+      "customerId": "C010",
+      "assignedAt": "2026-05-15T10:00:00+08:00",
+      "isCurrent": true,
+      "note": "",
+      "assignmentSource": "systemMigration",
+      "unassignedAt": null
+    },
+    {
+      "assignmentId": "A011",
+      "employeeId": "S001",
+      "customerId": "C011",
+      "assignedAt": "2026-05-22T10:00:00+08:00",
+      "isCurrent": true,
+      "note": "",
+      "assignmentSource": "systemMigration",
+      "unassignedAt": null
+    },
+    {
+      "assignmentId": "A012",
+      "employeeId": "S001",
+      "customerId": "C012",
+      "assignedAt": "2026-05-01T10:00:00+08:00",
+      "isCurrent": true,
+      "note": "",
+      "assignmentSource": "systemMigration",
+      "unassignedAt": null
+    },
+    {
+      "assignmentId": "A013",
+      "employeeId": "S002",
       "customerId": "C013",
-      "employeeId": "S003",
-      "assignedAt": "2026-03-15T09:00:00+08:00",
-      "unassignedAt": null,
+      "assignedAt": "2026-05-08T10:00:00+08:00",
       "isCurrent": true,
-      "assignmentSource": "manager",
-      "note": ""
+      "note": "",
+      "assignmentSource": "systemMigration",
+      "unassignedAt": null
     },
     {
-      "assignmentId": "ASN016",
+      "assignmentId": "A014",
+      "employeeId": "S002",
+      "customerId": "C014",
+      "assignedAt": "2026-05-15T10:00:00+08:00",
+      "isCurrent": true,
+      "note": "",
+      "assignmentSource": "systemMigration",
+      "unassignedAt": null
+    },
+    {
+      "assignmentId": "A015",
+      "employeeId": "S002",
+      "customerId": "C015",
+      "assignedAt": "2026-05-22T10:00:00+08:00",
+      "isCurrent": true,
+      "note": "",
+      "assignmentSource": "systemMigration",
+      "unassignedAt": null
+    },
+    {
+      "assignmentId": "A016",
+      "employeeId": "S002",
       "customerId": "C016",
-      "employeeId": "S004",
-      "assignedAt": "2025-11-21T11:00:00+08:00",
-      "unassignedAt": "2026-01-10T10:05:00+08:00",
-      "isCurrent": false,
-      "assignmentSource": "manager",
-      "note": "客戶暫停購車後解除指派。"
+      "assignedAt": "2026-05-01T10:00:00+08:00",
+      "isCurrent": true,
+      "note": "",
+      "assignmentSource": "systemMigration",
+      "unassignedAt": null
+    },
+    {
+      "assignmentId": "A017",
+      "employeeId": "S002",
+      "customerId": "C017",
+      "assignedAt": "2026-05-08T10:00:00+08:00",
+      "isCurrent": true,
+      "note": "",
+      "assignmentSource": "systemMigration",
+      "unassignedAt": null
+    },
+    {
+      "assignmentId": "A018",
+      "employeeId": "S002",
+      "customerId": "C018",
+      "assignedAt": "2026-05-15T10:00:00+08:00",
+      "isCurrent": true,
+      "note": "",
+      "assignmentSource": "systemMigration",
+      "unassignedAt": null
+    },
+    {
+      "assignmentId": "A019",
+      "employeeId": "S002",
+      "customerId": "C019",
+      "assignedAt": "2026-05-22T10:00:00+08:00",
+      "isCurrent": true,
+      "note": "",
+      "assignmentSource": "systemMigration",
+      "unassignedAt": null
+    },
+    {
+      "assignmentId": "A020",
+      "employeeId": "S002",
+      "customerId": "C020",
+      "assignedAt": "2026-05-01T10:00:00+08:00",
+      "isCurrent": true,
+      "note": "",
+      "assignmentSource": "systemMigration",
+      "unassignedAt": null
+    },
+    {
+      "assignmentId": "A021",
+      "employeeId": "S002",
+      "customerId": "C021",
+      "assignedAt": "2026-05-08T10:00:00+08:00",
+      "isCurrent": true,
+      "note": "",
+      "assignmentSource": "systemMigration",
+      "unassignedAt": null
+    },
+    {
+      "assignmentId": "A022",
+      "employeeId": "S002",
+      "customerId": "C022",
+      "assignedAt": "2026-05-15T10:00:00+08:00",
+      "isCurrent": true,
+      "note": "",
+      "assignmentSource": "systemMigration",
+      "unassignedAt": null
+    },
+    {
+      "assignmentId": "A023",
+      "employeeId": "S002",
+      "customerId": "C023",
+      "assignedAt": "2026-05-22T10:00:00+08:00",
+      "isCurrent": true,
+      "note": "",
+      "assignmentSource": "systemMigration",
+      "unassignedAt": null
+    },
+    {
+      "assignmentId": "A024",
+      "employeeId": "S002",
+      "customerId": "C024",
+      "assignedAt": "2026-05-01T10:00:00+08:00",
+      "isCurrent": true,
+      "note": "",
+      "assignmentSource": "systemMigration",
+      "unassignedAt": null
+    },
+    {
+      "assignmentId": "A025",
+      "employeeId": "S003",
+      "customerId": "C025",
+      "assignedAt": "2026-05-08T10:00:00+08:00",
+      "isCurrent": true,
+      "note": "",
+      "assignmentSource": "systemMigration",
+      "unassignedAt": null
+    },
+    {
+      "assignmentId": "A026",
+      "employeeId": "S003",
+      "customerId": "C026",
+      "assignedAt": "2026-05-15T10:00:00+08:00",
+      "isCurrent": true,
+      "note": "",
+      "assignmentSource": "systemMigration",
+      "unassignedAt": null
+    },
+    {
+      "assignmentId": "A027",
+      "employeeId": "S003",
+      "customerId": "C027",
+      "assignedAt": "2026-05-22T10:00:00+08:00",
+      "isCurrent": true,
+      "note": "",
+      "assignmentSource": "systemMigration",
+      "unassignedAt": null
+    },
+    {
+      "assignmentId": "A028",
+      "employeeId": "S003",
+      "customerId": "C028",
+      "assignedAt": "2026-05-01T10:00:00+08:00",
+      "isCurrent": true,
+      "note": "",
+      "assignmentSource": "systemMigration",
+      "unassignedAt": null
+    },
+    {
+      "assignmentId": "A029",
+      "employeeId": "S003",
+      "customerId": "C029",
+      "assignedAt": "2026-05-08T10:00:00+08:00",
+      "isCurrent": true,
+      "note": "",
+      "assignmentSource": "systemMigration",
+      "unassignedAt": null
+    },
+    {
+      "assignmentId": "A030",
+      "employeeId": "S003",
+      "customerId": "C030",
+      "assignedAt": "2026-05-15T10:00:00+08:00",
+      "isCurrent": true,
+      "note": "",
+      "assignmentSource": "systemMigration",
+      "unassignedAt": null
+    },
+    {
+      "assignmentId": "A031",
+      "employeeId": "S003",
+      "customerId": "C031",
+      "assignedAt": "2026-05-22T10:00:00+08:00",
+      "isCurrent": true,
+      "note": "",
+      "assignmentSource": "systemMigration",
+      "unassignedAt": null
+    },
+    {
+      "assignmentId": "A032",
+      "employeeId": "S003",
+      "customerId": "C032",
+      "assignedAt": "2026-05-01T10:00:00+08:00",
+      "isCurrent": true,
+      "note": "",
+      "assignmentSource": "systemMigration",
+      "unassignedAt": null
+    },
+    {
+      "assignmentId": "A033",
+      "employeeId": "S003",
+      "customerId": "C033",
+      "assignedAt": "2026-05-08T10:00:00+08:00",
+      "isCurrent": true,
+      "note": "",
+      "assignmentSource": "systemMigration",
+      "unassignedAt": null
+    },
+    {
+      "assignmentId": "A034",
+      "employeeId": "S003",
+      "customerId": "C034",
+      "assignedAt": "2026-05-15T10:00:00+08:00",
+      "isCurrent": true,
+      "note": "",
+      "assignmentSource": "systemMigration",
+      "unassignedAt": null
+    },
+    {
+      "assignmentId": "A035",
+      "employeeId": "S003",
+      "customerId": "C035",
+      "assignedAt": "2026-05-22T10:00:00+08:00",
+      "isCurrent": true,
+      "note": "",
+      "assignmentSource": "systemMigration",
+      "unassignedAt": null
+    },
+    {
+      "assignmentId": "A036",
+      "employeeId": "S003",
+      "customerId": "C036",
+      "assignedAt": "2026-05-01T10:00:00+08:00",
+      "isCurrent": true,
+      "note": "",
+      "assignmentSource": "systemMigration",
+      "unassignedAt": null
     }
   ]
 }
