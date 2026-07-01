@@ -294,7 +294,7 @@
           <h3 class="erp-main-page-title">車籍資料</h3>
           <p class="erp-main-page-desc">管理車籍、認證與文件資訊</p>
         </div>
-        <button class="erp-btn-primary is-lg w-full md:w-auto" onclick="openaddModal()">
+        <button id="addVehicleBtn" class="erp-btn-primary is-lg w-full md:w-auto" type="button">
           <span class="material-symbols-outlined text-[18px]">add</span>
           新增車籍資料
         </button>
@@ -367,7 +367,7 @@
         <h3 class="font-headline-md text-headline-md text-on-surface">
           新增車籍資料
         </h3>
-        <button class="text-on-surface-variant hover:text-on-surface transition-colors p-1" onclick="closeaddModal()">
+        <button type="button" id="addModalCloseBtn" class="text-on-surface-variant hover:text-on-surface transition-colors p-1">
           <span class="material-symbols-outlined">close</span>
         </button>
       </div>
@@ -487,10 +487,10 @@
       <!-- Modal Footer -->
       <div
         class="px-6 py-4 border-t border-surface-border bg-surface-container-low flex justify-end gap-3 rounded-b-xl">
-        <button class="erp-btn-secondary is-md" onclick="closeaddModal()">
+        <button type="button" id="addModalCancelBtn" class="erp-btn-secondary is-md">
           取消
         </button>
-        <button class="erp-btn-primary is-md" onclick="saveVehicle()">
+        <button type="button" id="addFormSubmitBtn" class="erp-btn-primary is-md">
           儲存
         </button>
       </div>
@@ -510,7 +510,7 @@
         <h3 class="font-headline-md text-headline-md text-on-surface">
           編輯車籍資料
         </h3>
-        <button class="text-on-surface-variant hover:text-on-surface transition-colors p-1" onclick="closeModal()">
+        <button type="button" id="editModalCloseBtn" class="text-on-surface-variant hover:text-on-surface transition-colors p-1">
           <span class="material-symbols-outlined">close</span>
         </button>
       </div>
@@ -636,10 +636,10 @@
       <!-- Modal Footer -->
       <div
         class="px-6 py-4 border-t border-surface-border bg-surface-container-low flex justify-end gap-3 rounded-b-xl">
-        <button class="erp-btn-secondary is-md" onclick="closeModal()">
+        <button type="button" id="editModalCancelBtn" class="erp-btn-secondary is-md">
           取消
         </button>
-        <button class="erp-btn-primary is-md" onclick="updateVehicle()">
+        <button type="button" id="editFormSubmitBtn" class="erp-btn-primary is-md">
           儲存
         </button>
       </div>
@@ -664,7 +664,7 @@
           </p>
         </div>
 
-        <button class="text-on-surface-variant hover:text-primary" onclick="closeViewModal()">
+        <button type="button" id="viewModalCloseBtn" class="text-on-surface-variant hover:text-primary">
           <span class="material-symbols-outlined">
             close
           </span>
@@ -830,7 +830,7 @@
       <!-- Footer -->
       <div class="px-8 py-5 bg-surface-container-low border-t border-surface-border flex justify-end">
 
-        <button class="erp-btn-secondary is-lg" onclick="closeViewModal()">
+        <button type="button" id="viewModalCloseConfirmBtn" class="erp-btn-secondary is-lg">
           關閉
         </button>
 
@@ -857,10 +857,11 @@
 
       <!-- Buttons -->
       <div class="flex gap-3 w-full mt-2">
-        <button class="erp-btn-secondary is-md flex-1" onclick="closeDeleteModal()">取消</button>
+        <button type="button" id="deleteModalCancelBtn" class="erp-btn-secondary is-md flex-1">取消</button>
         <button
-          class="flex-1 px-4 py-2 rounded-lg border border-error text-error font-label-md text-label-md hover:bg-error-container transition-colors"
-          onclick="confirmDelete()">確認刪除</button>
+          type="button"
+          id="deleteModalConfirmBtn"
+          class="flex-1 px-4 py-2 rounded-lg border border-error text-error font-label-md text-label-md hover:bg-error-container transition-colors">確認刪除</button>
       </div>
 
     </div>
@@ -998,20 +999,26 @@
                 <div class="erp-table-actions justify-center">
 
                     <button
+                        type="button"
                         class="erp-btn-sm is-secondary"
-                        onclick="viewVehicle(${vehicle.id})">
+                        data-action="view"
+                        data-id="${vehicle.id}">
                         查看
                     </button>
 
                     <button
+                        type="button"
                         class="erp-btn-sm is-secondary"
-                        onclick="editVehicle(${vehicle.id})">
+                        data-action="edit"
+                        data-id="${vehicle.id}">
                         編輯
                     </button>
 
                     <button
+                        type="button"
                         class="erp-btn-sm is-primary"
-                        onclick="deleteVehicle(${vehicle.id})">
+                        data-action="delete"
+                        data-id="${vehicle.id}">
                         刪除
                     </button>
 
@@ -1523,6 +1530,131 @@ if (deleteModal) {
       });
 
       renderVehicleTable(filteredVehicles);
+    });
+  }
+
+  // ==========================================
+  // 按鈕事件綁定 - 使用事件委派與 ID 選擇器
+  // ==========================================
+
+  // 新增按鈕
+  const addVehicleBtn = document.getElementById("addVehicleBtn");
+  if (addVehicleBtn) {
+    addVehicleBtn.addEventListener("click", () => {
+      openaddModal();
+    });
+  }
+
+  // 新增 Modal 內按鈕
+  const addModalCloseBtn = document.getElementById("addModalCloseBtn");
+  if (addModalCloseBtn) {
+    addModalCloseBtn.addEventListener("click", () => {
+      closeaddModal();
+    });
+  }
+
+  const addModalCancelBtn = document.getElementById("addModalCancelBtn");
+  if (addModalCancelBtn) {
+    addModalCancelBtn.addEventListener("click", () => {
+      closeaddModal();
+    });
+  }
+
+  const addFormSubmitBtn = document.getElementById("addFormSubmitBtn");
+  if (addFormSubmitBtn) {
+    addFormSubmitBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      saveVehicle();
+    });
+  }
+
+  // 編輯 Modal 內按鈕
+  const editModalCloseBtn = document.getElementById("editModalCloseBtn");
+  if (editModalCloseBtn) {
+    editModalCloseBtn.addEventListener("click", () => {
+      closeModal();
+    });
+  }
+
+  const editModalCancelBtn = document.getElementById("editModalCancelBtn");
+  if (editModalCancelBtn) {
+    editModalCancelBtn.addEventListener("click", () => {
+      closeModal();
+    });
+  }
+
+  const editFormSubmitBtn = document.getElementById("editFormSubmitBtn");
+  if (editFormSubmitBtn) {
+    editFormSubmitBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      updateVehicle();
+    });
+  }
+
+  // 查看 Modal 內按鈕
+  const viewModalCloseBtn = document.getElementById("viewModalCloseBtn");
+  if (viewModalCloseBtn) {
+    viewModalCloseBtn.addEventListener("click", () => {
+      closeViewModal();
+    });
+  }
+
+  const viewModalCloseConfirmBtn = document.getElementById("viewModalCloseConfirmBtn");
+  if (viewModalCloseConfirmBtn) {
+    viewModalCloseConfirmBtn.addEventListener("click", () => {
+      closeViewModal();
+    });
+  }
+
+  // 刪除 Modal 內按鈕
+  const deleteModalCancelBtn = document.getElementById("deleteModalCancelBtn");
+  if (deleteModalCancelBtn) {
+    deleteModalCancelBtn.addEventListener("click", () => {
+      closeDeleteModal();
+    });
+  }
+
+  const deleteModalConfirmBtn = document.getElementById("deleteModalConfirmBtn");
+  if (deleteModalConfirmBtn) {
+    deleteModalConfirmBtn.addEventListener("click", () => {
+      confirmDelete();
+    });
+  }
+
+  // 表格操作按鈕 - 事件委派
+  const vehicleTableBody = document.getElementById("vehicleTableBody");
+  if (vehicleTableBody) {
+    vehicleTableBody.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-action]");
+
+      if (!button) {
+        return;
+      }
+
+      const action = button.dataset.action;
+      const vehicleId = parseInt(button.dataset.id, 10);
+
+      if (!vehicleId) {
+        console.error("操作按鈕缺少 data-id");
+        return;
+      }
+
+      switch (action) {
+        case "view":
+          viewVehicle(vehicleId);
+          break;
+
+        case "edit":
+          editVehicle(vehicleId);
+          break;
+
+        case "delete":
+          deleteVehicle(vehicleId);
+          break;
+
+        default:
+          console.warn("未知的車籍操作", action);
+      }
     });
   }
 
