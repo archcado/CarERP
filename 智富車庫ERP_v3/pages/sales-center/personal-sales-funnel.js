@@ -1,4 +1,16 @@
-import { getEmployees } from "../../assets/js/services/sales-data-service.js";
+import { getEmployees, getSalesOpportunities, getCustomerAssignments } from "../../assets/js/services/sales-data-service.js";
+import {
+  buildOverallFunnelSummary,
+  buildEmployeeFunnelSummary,
+  buildEmployeeFunnelRows,
+  STAGE_LABELS,
+} from "../../assets/js/services/sales-funnel-service.js";
+
+const ANALYSIS_PERIOD = Object.freeze({
+  startDate: "2026-06-01T00:00:00+08:00",
+  endDate: "2026-06-30T23:59:59+08:00",
+  label: "2026/06",
+});
 
 const FUNNEL_STAGES = Object.freeze([
   "已分配客戶",
@@ -25,12 +37,16 @@ const EMPLOYMENT_STATUS_META = Object.freeze({
 
 const state = {
   employees: [],
+  opportunities: [],
+  assignments: [],
   scope: "all",
   selectedEmployeeId: null,
   selectedEmployeeName: null,
   isEmployeeLoading: false,
   employeeLoadError: null,
   dataConnected: false,
+  isDataLoading: false,
+  dataLoadError: null,
   viewState: null,
 };
 
@@ -102,19 +118,18 @@ function renderLargestDropKpi(viewState) {
   const element = document.getElementById("funnelLargestDropStageKpi");
   if (!element) return;
 
-  const stage = viewState.largestDropStage;
-  if (!stage || !stage.from || !stage.to) {
+  const largestLostStage = viewState.largestDropStage;
+  if (!largestLostStage) {
     element.className =
       "funnel-kpi-stage funnel-kpi-text-value funnel-kpi-stage--pending";
-    element.textContent = "尚待統計";
+    element.textContent = "尚無流失資料";
     return;
   }
 
   element.className = "funnel-kpi-stage funnel-kpi-text-value";
   element.innerHTML = `
-    <span class="funnel-kpi-stage__from">${stage.from}</span>
-    <span class="funnel-kpi-stage__arrow">→</span>
-    <span class="funnel-kpi-stage__to">${stage.to}</span>
+    <span class="funnel-kpi-stage__label">${largestLostStage.label}</span>
+    <span class="funnel-kpi-stage__count">${largestLostStage.lossCount} 件</span>
   `;
 }
 
@@ -132,11 +147,9 @@ function renderAnalysisPanel(viewState) {
     formatPercentValue(viewState.overallConversionRate),
   );
   const largestDropText =
-    viewState.largestDropStage &&
-    viewState.largestDropStage.from &&
-    viewState.largestDropStage.to
-      ? `${viewState.largestDropStage.from} → ${viewState.largestDropStage.to}`
-      : "尚待統計";
+    viewState.largestDropStage && viewState.largestDropStage.label
+      ? viewState.largestDropStage.label
+      : "尚無流失資料";
   setText("largestDropStage", largestDropText);
   setHidden("conversionAnalysisList", true);
 }
@@ -150,12 +163,11 @@ function renderKpis(viewState) {
 
 function renderFunnelViewState(viewState) {
   state.dataConnected = Boolean(viewState.dataConnected);
-  setText(
-    "funnelStatsScope",
-    state.dataConnected
-      ? "依目前商機階段分布呈現（非累積漏斗）"
-      : "尚未接入銷售階段歷程資料",
-  );
+  const statsText =
+    state.dataConnected && viewState.mode === DISPLAY_MODES.ready
+      ? "2026/06 建立之有效商機目前階段分布（非累積漏斗）"
+      : "尚未接入銷售階段歷程資料";
+  setText("funnelStatsScope", statsText);
   renderStateMessage(viewState);
   renderKpis(viewState);
   renderFunnelStages(viewState);
@@ -201,9 +213,77 @@ function buildViewStateByQuery() {
 
 function initializeFunnelView() {
   renderFunnelViewState({ ...createBaseViewState(), mode: DISPLAY_MODES.loading });
-  const viewState = buildViewStateByQuery();
-  state.viewState = viewState;
-  renderFunnelViewState(viewState);
+}
+
+function loadFunnelViewState(scope) {
+  try {
+    let summary;
+
+    if (scope === "all") {
+      summary = buildOverallFunnelSummary(
+        state.opportunities,
+        state.employees,
+        ANALYSIS_PERIOD,
+      );
+    } else if (scope === "employee" && state.selectedEmployeeId) {
+      summary = buildEmployeeFunnelSummary(
+        state.selectedEmployeeId,
+        state.opportunities,
+        state.employees,
+        ANALYSIS_PERIOD,
+      );
+    } else {
+      summary = buildOverallFunnelSummary(
+        state.opportunities,
+        state.employees,
+        ANALYSIS_PERIOD,
+      );
+    }
+
+    // 轉換為 flatViewState 格式
+    const flatViewState = {
+      mode: DISPLAY_MODES.ready,
+      dataConnected: true,
+      activeEmployeeCount: summary.activeEmployeeCount,
+      completedDealCount: summary.completedDealCount,
+      overallConversionRate: summary.overallConversionRate,
+      largestDropStage: summary.largestDropStage,
+      stages: Object.keys(summary.stageCounts).map((stageCode) => {
+        const stageLabelOrder = [
+          "已分配客戶",
+          "需求已確認",
+          "已到店體驗",
+          "報價已送出",
+          "合約已簽署",
+          "交易已完成",
+        ];
+        const codeToLabel = {
+          assignedCustomer: stageLabelOrder[0],
+          requirementConfirmed: stageLabelOrder[1],
+          storeExperienceCompleted: stageLabelOrder[2],
+          quotationSent: stageLabelOrder[3],
+          contractSigned: stageLabelOrder[4],
+          dealCompleted: stageLabelOrder[5],
+        };
+        return {
+          label: codeToLabel[stageCode] || stageCode,
+          count: summary.stageCounts[stageCode],
+        };
+      }),
+    };
+
+    state.viewState = flatViewState;
+    renderFunnelViewState(flatViewState);
+    updateEmployeeFooterCount();
+  } catch (error) {
+    console.error("[personal-sales-funnel] 計算漏斗狀態失敗", error);
+    const errorViewState = {
+      ...createBaseViewState(),
+      mode: DISPLAY_MODES.error,
+    };
+    state.viewState = errorViewState;
+    renderFunnelViewState(errorViewState);
+  }
 }
 
 function getEmploymentStatusMeta(employmentStatus) {
@@ -284,16 +364,16 @@ function renderEmployeeFunnelTable() {
 
   tableBody.replaceChildren();
 
-  if (state.isEmployeeLoading) {
-    setEmployeeTableState("業務資料載入中…", "info");
-    tableBody.appendChild(createTableStatusRow("業務資料載入中…"));
+  if (state.isDataLoading || state.isEmployeeLoading) {
+    setEmployeeTableState("資料載入中…", "info");
+    tableBody.appendChild(createTableStatusRow("資料載入中…"));
     updateEmployeeFooterCount();
     return;
   }
 
-  if (state.employeeLoadError) {
-    setEmployeeTableState("業務資料載入失敗，請稍後再試", "error");
-    tableBody.appendChild(createTableStatusRow("業務資料載入失敗，請稍後再試"));
+  if (state.dataLoadError || state.employeeLoadError) {
+    setEmployeeTableState("資料載入失敗，請稍後再試", "error");
+    tableBody.appendChild(createTableStatusRow("資料載入失敗，請稍後再試"));
     updateEmployeeFooterCount();
     return;
   }
@@ -305,24 +385,35 @@ function renderEmployeeFunnelTable() {
     return;
   }
 
+  // 使用新服務計算表格行資料
+  const tableRows = buildEmployeeFunnelRows(
+    state.opportunities,
+    state.employees,
+    state.assignments,
+    ANALYSIS_PERIOD,
+  );
+
   const fragment = document.createDocumentFragment();
-  state.employees.forEach((employee) => {
-    const employeeId = String(employee.employeeId || "");
-    const statusMeta = getEmploymentStatusMeta(employee.employmentStatus);
+  tableRows.forEach((row) => {
+    const employeeId = String(row.employeeId || "");
+    const statusMeta = getEmploymentStatusMeta(row.employmentStatus);
     const isSelected =
       state.scope === "employee" && state.selectedEmployeeId === employeeId;
 
-    const row = document.createElement("tr");
-    row.className = "border-b border-surface-border hover:bg-surface-container-low/30 transition-colors";
-    row.dataset.employeeId = employeeId;
-    row.setAttribute("aria-selected", isSelected ? "true" : "false");
-    row.innerHTML = `
-      <td class="py-3 px-4 text-on-surface-variant whitespace-nowrap">${employee.employeeCode || "—"}</td>
-      <td class="py-3 px-4 font-semibold text-primary whitespace-nowrap">${employee.name || "—"}</td>
+    const conversionRateDisplay =
+      row.conversionRate !== null ? `${row.conversionRate.toFixed(1)}%` : "—";
+
+    const tr = document.createElement("tr");
+    tr.className = "border-b border-surface-border hover:bg-surface-container-low/30 transition-colors";
+    tr.dataset.employeeId = employeeId;
+    tr.setAttribute("aria-selected", isSelected ? "true" : "false");
+    tr.innerHTML = `
+      <td class="py-3 px-4 text-on-surface-variant whitespace-nowrap">${row.employeeCode || "—"}</td>
+      <td class="py-3 px-4 font-semibold text-primary whitespace-nowrap">${row.employeeName || "—"}</td>
       <td class="py-3 px-4 whitespace-nowrap"><span class="erp-badge ${statusMeta.badgeClass}">${statusMeta.label}</span></td>
-      <td class="hidden md:table-cell py-3 px-4 whitespace-nowrap">—</td>
-      <td class="hidden md:table-cell py-3 px-4 whitespace-nowrap">—</td>
-      <td class="hidden md:table-cell py-3 px-4 whitespace-nowrap">—</td>
+      <td class="hidden md:table-cell py-3 px-4 whitespace-nowrap">${row.assignedCustomerCount}</td>
+      <td class="hidden md:table-cell py-3 px-4 whitespace-nowrap">${row.completedDealCount}</td>
+      <td class="hidden md:table-cell py-3 px-4 whitespace-nowrap">${conversionRateDisplay}</td>
       <td class="py-3 px-4 text-center">
         <div class="erp-table-actions justify-center">
         <button
@@ -336,7 +427,7 @@ function renderEmployeeFunnelTable() {
         </div>
       </td>
     `;
-    fragment.appendChild(row);
+    fragment.appendChild(tr);
   });
 
   tableBody.appendChild(fragment);
@@ -362,6 +453,7 @@ function setFunnelScopeAll() {
   state.selectedEmployeeName = null;
   applyFunnelScopePresentation();
   updateSelectedEmployeeRows();
+  loadFunnelViewState("all");
 }
 
 function setFunnelScopeEmployee(employeeId) {
@@ -372,10 +464,11 @@ function setFunnelScopeEmployee(employeeId) {
   }
 
   state.scope = "employee";
-  state.selectedEmployeeId = employee.employeeId;
+  state.selectedEmployeeId = String(employee.employeeId);
   state.selectedEmployeeName = employee.name;
   applyFunnelScopePresentation();
   updateSelectedEmployeeRows();
+  loadFunnelViewState("employee");
 
   const funnelSection = document.getElementById("detailedFunnelSection");
   funnelSection?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -426,8 +519,37 @@ async function loadEmployees() {
   }
 }
 
-function showEmployeeTableError() {
-  setEmployeeTableState("業務資料載入失敗，請稍後再試", "error");
+async function loadFunnelData() {
+  state.isDataLoading = true;
+  state.dataLoadError = null;
+
+  try {
+    const [opportunities, assignments] = await Promise.all([
+      getSalesOpportunities(),
+      getCustomerAssignments(),
+    ]);
+
+    state.opportunities = Array.isArray(opportunities) ? opportunities : [];
+    state.assignments = Array.isArray(assignments) ? assignments : [];
+    state.dataConnected = true;
+  } catch (error) {
+    state.dataLoadError = error;
+    state.opportunities = [];
+    state.assignments = [];
+    state.dataConnected = false;
+    throw error;
+  } finally {
+    state.isDataLoading = false;
+  }
+}
+
+function showDataLoadError() {
+  const errorViewState = {
+    ...createBaseViewState(),
+    mode: DISPLAY_MODES.error,
+  };
+  state.viewState = errorViewState;
+  renderFunnelViewState(errorViewState);
   renderEmployeeFunnelTable();
 }
 
@@ -436,13 +558,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     initializeFunnelView();
     bindEmployeeFunnelEvents();
 
-    await loadEmployees();
+    // 平行載入員工和商機資料
+    await Promise.all([loadEmployees(), loadFunnelData()]);
+
+    // 呈現員工表格
     renderEmployeeFunnelTable();
 
+    // 初始化為全體漏斗
     setFunnelScopeAll();
   } catch (error) {
     console.error("[personal-sales-funnel] 初始化失敗", error);
-    showEmployeeTableError();
+    showDataLoadError();
     setFunnelScopeAll();
   }
 });

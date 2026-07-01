@@ -1,5 +1,12 @@
 const DATA_BASE_URL = new URL("../../data/sales/", import.meta.url);
 
+// 統計期間：所有銷售頁面使用一致的分析期間
+const ANALYSIS_PERIOD = Object.freeze({
+  startDate: new Date("2026-06-01T00:00:00+08:00"),
+  endDate: new Date("2026-06-30T23:59:59+08:00"),
+  label: "2026/06",
+});
+
 const DATASET_CONFIG = Object.freeze({
   employees: { file: "employees.json", rootKey: "employees" },
   customers: { file: "customers.json", rootKey: "customers" },
@@ -559,6 +566,89 @@ export async function validateSalesDataIntegrity() {
       opportunity.closedAt,
       `salesOpportunities.closedAt(${opportunity.opportunityId})`,
     );
+    parseDate(
+      opportunity.completedAt,
+      `salesOpportunities.completedAt(${opportunity.opportunityId})`,
+    );
+    parseDate(
+      opportunity.lostAt,
+      `salesOpportunities.lostAt(${opportunity.opportunityId})`,
+    );
+
+    // 驗證 won 狀態
+    if (opportunity.status === "won") {
+      if (normalizedStage !== "dealCompleted") {
+        throw new Error(
+          `salesOpportunities won status must have stage=dealCompleted: ${opportunity.opportunityId}`,
+        );
+      }
+      if (!opportunity.completedAt) {
+        throw new Error(
+          `salesOpportunities won status must have completedAt: ${opportunity.opportunityId}`,
+        );
+      }
+      if (opportunity.lostAt || opportunity.lostStage) {
+        throw new Error(
+          `salesOpportunities won status must not have lostAt/lostStage: ${opportunity.opportunityId}`,
+        );
+      }
+      // 驗證 completedAt >= createdAt
+      const createdAt = new Date(opportunity.createdAt);
+      const completedAt = new Date(opportunity.completedAt);
+      if (completedAt < createdAt) {
+        throw new Error(
+          `salesOpportunities completedAt must be >= createdAt: ${opportunity.opportunityId}`,
+        );
+      }
+      // closedAt 應等於 completedAt
+      if (opportunity.closedAt && opportunity.closedAt !== opportunity.completedAt) {
+        console.warn(
+          `salesOpportunities closedAt differs from completedAt: ${opportunity.opportunityId}`,
+        );
+      }
+    }
+
+    // 驗證 lost 狀態
+    if (opportunity.status === "lost") {
+      if (!opportunity.lostAt) {
+        throw new Error(
+          `salesOpportunities lost status must have lostAt: ${opportunity.opportunityId}`,
+        );
+      }
+      if (!opportunity.lostStage) {
+        throw new Error(
+          `salesOpportunities lost status must have lostStage: ${opportunity.opportunityId}`,
+        );
+      }
+      if (opportunity.completedAt) {
+        throw new Error(
+          `salesOpportunities lost status must not have completedAt: ${opportunity.opportunityId}`,
+        );
+      }
+      // 驗證 lostStage 是有效階段
+      if (!stageCodeSet.has(opportunity.lostStage)) {
+        throw new Error(
+          `salesOpportunities invalid lostStage: ${opportunity.opportunityId} -> ${opportunity.lostStage}`,
+        );
+      }
+      // 驗證 lostAt >= createdAt
+      const createdAt = new Date(opportunity.createdAt);
+      const lostAt = new Date(opportunity.lostAt);
+      if (lostAt < createdAt) {
+        throw new Error(
+          `salesOpportunities lostAt must be >= createdAt: ${opportunity.opportunityId}`,
+        );
+      }
+    }
+
+    // 驗證 open 狀態
+    if (opportunity.status === "open") {
+      if (opportunity.completedAt || opportunity.lostAt || opportunity.lostStage) {
+        throw new Error(
+          `salesOpportunities open status must not have completedAt/lostAt/lostStage: ${opportunity.opportunityId}`,
+        );
+      }
+    }
 
     if (opportunity.status === "won" && opportunity.closedAt === null) {
       throw new Error(
@@ -1046,7 +1136,8 @@ export async function getEmployeeSalesSummary(employeeId) {
     getSalesActivities(),
     ]);
 
-  const now = new Date();
+  // 使用固定的分析期間而非系統日期
+  const analysisPeriodEnd = ANALYSIS_PERIOD.endDate;
   const openOpportunities = ownOpportunities.filter(
     (item) => item.status === "open",
   );
@@ -1054,7 +1145,7 @@ export async function getEmployeeSalesSummary(employeeId) {
     if (item.status !== "won" || item.closedAt === null) return false;
     return isCurrentMonth(
       parseDate(item.closedAt, "opportunity.closedAt"),
-      now,
+      analysisPeriodEnd,
     );
   });
 
@@ -1128,7 +1219,8 @@ export async function getSalesCenterSummary() {
     getSalesOpportunities(),
   ]);
 
-  const now = new Date();
+  // 使用固定的分析期間而非系統日期
+  const analysisPeriodEnd = ANALYSIS_PERIOD.endDate;
   const totalEmployeeCount = employees.length;
   const activeEmployeeCount = employees.filter(
     (item) => item.employmentStatus === "active",
@@ -1138,7 +1230,7 @@ export async function getSalesCenterSummary() {
     if (item.status !== "won" || item.closedAt === null) return false;
     return isCurrentMonth(
       parseDate(item.closedAt, "opportunity.closedAt"),
-      now,
+      analysisPeriodEnd,
     );
   });
 
