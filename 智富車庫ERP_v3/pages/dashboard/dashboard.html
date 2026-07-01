@@ -746,24 +746,35 @@
         function renderDashboard(user) {
           const config = dashboardByRole[user.role] || dashboardByRole.ADMIN;
 
-          document.getElementById("current-user-name").textContent =
-            user.displayName || user.account || "使用者";
+          // Topbar 使用者資訊由 current-user.js 透過 data 屬性自動綁定，不在此重複更新
 
-          document.getElementById("current-user-role").textContent =
-            user.roleName || "未指定角色";
+          const iconElement =
+            document.getElementById("role-panel-icon");
+          const titleElement =
+            document.getElementById("role-panel-title");
+          const periodElement =
+            document.getElementById("role-panel-period");
+          const descriptionElement =
+            document.getElementById("role-panel-description");
+          const cardsElement =
+            document.getElementById("role-panel-cards");
 
-          document.getElementById("role-panel-icon").textContent = config.icon;
+          if (
+            !iconElement ||
+            !titleElement ||
+            !periodElement ||
+            !descriptionElement ||
+            !cardsElement
+          ) {
+            console.error("Dashboard 動態區塊元素不完整");
+            return;
+          }
 
-          document.getElementById("role-panel-title").textContent =
-            config.title;
-
-          document.getElementById("role-panel-period").textContent =
-            config.period;
-
-          document.getElementById("role-panel-description").textContent =
-            config.description;
-
-          document.getElementById("role-panel-cards").innerHTML = config.cards
+          iconElement.textContent = config.icon;
+          titleElement.textContent = config.title;
+          periodElement.textContent = config.period;
+          descriptionElement.textContent = config.description;
+          cardsElement.innerHTML = config.cards
             .map(createMetricCard)
             .join("");
         }
