@@ -344,59 +344,7 @@
                 <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant text-center">操作</th>
               </tr>
             </thead>
-            <tbody class="font-body-sm text-body-sm text-on-surface erp-table-body">
-              <tr class="border-b border-surface-border hover:bg-surface-container-lowest transition-colors">
-                <td class="px-4 py-3 erp-col-number">ac01</td>
-                <td class="px-4 py-3 erp-col-year text-center">香蕉交</td>
-                <td class="px-4 py-3 font-medium erp-col-plate">123465@gmail</td>
-                <td class="px-4 py-3">帳務</td>
-                <td class="px-4 py-3">啟用中</td>
-                <td class="px-4 py-3">2026-06-28-15:32</td>
-                <td class="px-4 py-3 text-center">
-                  <div class="erp-table-actions justify-center">
-                    <button
-                      class="erp-btn-sm is-secondary"
-                      onclick="openAccountViewModal({
-                        id: 'ac01',
-                        name: '香蕉交',
-                        email: '123465@gmail',
-                        role: '帳務',
-                        status: '啟用中',
-                        lastLogin: '2026-06-28 15:32'
-                      })"
-                    >查看</button>
-                    <button class="erp-btn-sm is-secondary" onclick="openModal()">
-                      編輯
-                    </button>
-                  </div>
-                </td>
-              </tr>
-              <tr class="border-b border-surface-border hover:bg-surface-container-lowest transition-colors">
-                <td class="px-4 py-3">sa01</td>
-                <td class="px-4 py-3 text-center">蕉交交</td>
-                <td class="px-4 py-3 font-medium">654321@gmail</td>
-                <td class="px-4 py-3">業務</td>
-                <td class="px-4 py-3">啟用中</td>
-                <td class="px-4 py-3">2026-06-28-14:05</td>
-                <td class="px-4 py-3 text-center">
-                  <div class="erp-table-actions justify-center">
-                    <button
-                      class="erp-btn-sm is-secondary"
-                      onclick="openAccountViewModal({
-                        id: 'sa01',
-                        name: '蕉交交',
-                        email: '654321@gmail',
-                        role: '業務',
-                        status: '啟用中',
-                        lastLogin: '2026-06-28 14:05'
-                      })"
-                    >查看</button>
-                    <button class="erp-btn-sm is-secondary" onclick="openModal()">
-                      編輯
-                    </button>
-                  </div>
-                </td>
-              </tr>
+            <tbody id="accountTableBody" class="font-body-sm text-body-sm text-on-surface erp-table-body">
             </tbody>
           </table>
         </div>
@@ -523,7 +471,7 @@
           
           <div class="space-y-1.5">
             <label class="font-label-sm text-label-sm text-on-surface-variant">電話號碼</label>
-            <input id="addModel"
+            <input id="addPhone"
             class="w-full px-3 py-2 border border-surface-border rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all"
             type="text" placeholder="" />
           </div>
@@ -563,10 +511,10 @@
           <div class="space-y-1.5 relative">
             <label class="font-label-sm text-label-sm text-on-surface-variant">權限</label>
             <div class="relative">
-              <select id="addFuelType"
+              <select id="addRole"
               class="w-full appearance-none px-3 py-2 border border-surface-border rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all cursor-pointer">
               <option selected="" >業務</option>
-              <option value="ev">帳務</option>
+              <option value="帳務">帳務</option>
             </select>
           </div>
         </div>
@@ -586,7 +534,7 @@
         <button class="erp-btn-secondary is-md" onclick="closeaddModal()">
           取消
         </button>
-        <button class="erp-btn-primary is-md" onclick="saveVehicle()">
+        <button class="erp-btn-primary is-md" onclick="saveAccount()">
           儲存
         </button>
       </div>
@@ -691,7 +639,7 @@
         <button class="erp-btn-secondary is-md" onclick="closeModal()">
           取消
         </button>
-        <button class="erp-btn-primary is-md" onclick="updateVehicle()">
+        <button class="erp-btn-primary is-md" onclick="updateAccount()">
           儲存
         </button>
       </div>
@@ -891,324 +839,98 @@
   </div>
 
   <script>
-    // 暫存資料庫 -> 寫死的資料
-    let vehicles = [
+    // 帳號資料
+    let accounts = [
       {
-        id: 1,
-        number: "VH-001",
-        year: "2024",
-        plateNumber: "ABC-1234",
-        brand: "Toyota",
-        model: "Corolla Cross",
-        color: "白色",
-        mileage: 8000,
-
-        vin: "JTDBR32E000000001",
-        fuelType: "汽油",
-        displacement: 1798,
-
-        price: 798000,
-
-        certification: "可認證",
-
-        status: "selling",
-
-        remark: "ACC環景、CarPlay"
+        id: 'ac01',
+        name: '香蕉交',
+        email: '123465@gmail',
+        role: '帳務',
+        status: '啟用中',
+        lastLogin: '2026-06-28 15:32',
+        idNumber: '',
+        birthday: '',
+        phone: '',
+        employmentStatus: '在職',
+        joinDate: '',
+        leaveDate: '',
+        enabled: '是',
+        remark: ''
       },
-
       {
-        id: 2,
-        number: "VH-002",
-        year: "2022",
-        plateNumber: "XYZ-9876",
-        brand: "Mercedes-Benz",
-        model: "GLC 300",
-        color: "黑色",
-        mileage: 24500,
-
-        vin: "WDC253000000002",
-        fuelType: "油電",
-        displacement: 1991,
-
-        price: 2150000,
-
-        certification: "不可認證",
-
-        status: "prep",
-
-        remark: "原廠保養紀錄"
+        id: 'sa01',
+        name: '蕉交交',
+        email: '654321@gmail',
+        role: '業務',
+        status: '啟用中',
+        lastLogin: '2026-06-28 14:05',
+        idNumber: '',
+        birthday: '',
+        phone: '',
+        employmentStatus: '在職',
+        joinDate: '',
+        leaveDate: '',
+        enabled: '是',
+        remark: ''
       }
     ];
 
 
-    // 暫存資料庫 -> 顯示在列表中
-    function renderVehicleTable(data = vehicles) {
-
-      const tbody =
-        document.getElementById("vehicleTableBody");
-
+    // 渲染帳號列表
+    function renderAccountTable(data = accounts) {
+      const tbody = document.getElementById("accountTableBody");
       tbody.innerHTML = "";
-
-      data.forEach(vehicle => {
-
-        let statusText = "";
-        let statusClass = "";
-
-        switch (vehicle.status) {
-
-          case "selling":
-            statusText = "車況正常";
-            statusClass = "is-success";
-            break;
-
-          case "prep":
-            statusText = "整備中";
-            statusClass = "is-neutral";
-            break;
-
-          case "sold":
-            statusText = "待檢查";
-            statusClass = "is-warning";
-            break;
-        }
-
+      data.forEach(account => {
         tbody.innerHTML += `
-        <tr class="border-b border-surface-border hover:bg-surface-container-lowest transition-colors">
-
-            <td class="px-4 py-3 erp-col-number">
-                ${vehicle.number}
+          <tr class="border-b border-surface-border hover:bg-surface-container-lowest transition-colors">
+            <td class="px-4 py-3 erp-col-number">${account.id}</td>
+            <td class="px-4 py-3 erp-col-year text-center">${account.name}</td>
+            <td class="px-4 py-3 font-medium erp-col-plate">${account.email}</td>
+            <td class="px-4 py-3">${account.role}</td>
+            <td class="px-4 py-3">${account.status}</td>
+            <td class="px-4 py-3">${account.lastLogin}</td>
+            <td class="px-4 py-3 text-center">
+              <div class="erp-table-actions justify-center">
+                <button class="erp-btn-sm is-secondary" onclick="viewAccount('${account.id}')">查看</button>
+                <button class="erp-btn-sm is-secondary" onclick="openEditModal('${account.id}')">編輯</button>
+              </div>
             </td>
-
-            <td class="px-4 py-3 erp-col-year text-center">
-                ${vehicle.year}
-            </td>
-
-            <td class="px-4 py-3 font-medium erp-col-plate">
-                ${vehicle.plateNumber}
-            </td>
-
-            <td class="px-4 py-3 erp-col-brand">
-                ${vehicle.brand}
-            </td>
-
-            <td class="px-4 py-3 erp-col-model">
-                ${vehicle.model}
-            </td>
-
-            <td class="px-4 py-3 erp-col-mileage">
-                ${Number(vehicle.mileage).toLocaleString()}
-            </td>
-
-            <td class="px-4 py-3 font-medium erp-col-amount-lg">
-                $${Number(vehicle.price).toLocaleString()}
-            </td>
-
-            <td class="px-4 py-3 erp-col-status">
-                <span class="erp-badge ${statusClass} inline-flex justify-center">
-                    ${statusText}
-                </span>
-            </td>
-
-            <td class="px-4 py-3 text-right erp-col-action">
-                <div class="erp-table-actions justify-center">
-
-                    <button
-                        class="erp-btn-sm is-secondary"
-                        onclick="viewVehicle(${vehicle.id})">
-                        查看
-                    </button>
-
-                    <button
-                        class="erp-btn-sm is-secondary"
-                        onclick="editVehicle(${vehicle.id})">
-                        編輯
-                    </button>
-
-                    <button
-                        class="erp-btn-sm is-primary"
-                        onclick="deleteVehicle(${vehicle.id})">
-                        刪除
-                    </button>
-
-                </div>
-            </td>
-
-        </tr>
+          </tr>
         `;
       });
     }
 
-    // 儲存表單
-    function saveVehicle() {
-
-      const newId =
-        Math.max(...vehicles.map(v => v.id)) + 1;
-
-      const vehicle = {
-
-        id: newId,
-
-        number:
-          "VH-" +
-          String(newId).padStart(3, "0"),
-
-        year:
-          document.getElementById("addYear").value,
-
-        plateNumber:
-          document.getElementById("addPlateNumber").value,
-
-        brand:
-          document.getElementById("addBrand").value,
-
-        model:
-          document.getElementById("addModel").value,
-
-        color:
-          document.getElementById("addColor").value,
-
-        mileage:
-          document.getElementById("addMileage").value,
-
-        vin:
-          document.getElementById("addVin").value,
-
-        fuelType:
-          document.getElementById("addFuelType").value,
-
-        displacement:
-          document.getElementById("addDisplacement").value,
-
-        price:
-          document.getElementById("addPrice").value,
-
-        certification:
-          document.getElementById("addCertification").value,
-
-        status:
-          document.getElementById("addStatus").value,
-
-        remark:
-          document.getElementById("addRemark").value
+    // 儲存新帳號
+    function saveAccount() {
+      const newAccount = {
+        id: document.getElementById("addYear").value,
+        name: document.getElementById("addYear").value,
+        email: document.getElementById("addModel").value,
+        role: document.getElementById("addRole").value,
+        status: document.getElementById("addFuelType").value === '是' ? '啟用中' : '停用中',
+        lastLogin: '—',
+        idNumber: document.getElementById("addPlateNumber").value,
+        birthday: document.getElementById("addBrand").value,
+        phone: document.getElementById("addPhone").value,
+        employmentStatus: document.getElementById("addVin").value,
+        joinDate: document.getElementById("addColor").value,
+        leaveDate: document.getElementById("addMileage").value,
+        enabled: document.getElementById("addFuelType").value,
+        remark: document.getElementById("addRemark").value
       };
-
-      vehicles.push(vehicle);
-
-      renderVehicleTable();
-
+      accounts.push(newAccount);
+      renderAccountTable();
       closeaddModal();
-
     }
 
-    // 查看表單
-    function viewVehicle(id) {
-
-      const vehicle =
-        vehicles.find(v => v.id === id);
-
-
-      if (!vehicle) {
-        return;
-      }
-
-      document.getElementById("viewNumber").innerText =
-        vehicle.number;
-
-      document.getElementById("viewNumber2").innerText =
-        vehicle.number;
-
-      document.getElementById("viewPlate").innerText =
-        vehicle.plateNumber;
-
-      document.getElementById("viewYear").innerText =
-        vehicle.year;
-
-      document.getElementById("viewBrand").innerText =
-        vehicle.brand;
-
-      document.getElementById("viewModel").innerText =
-        vehicle.model;
-
-      document.getElementById("viewColor").innerText =
-        vehicle.color;
-
-      document.getElementById("viewMileage").innerText =
-        Number(vehicle.mileage).toLocaleString() + " KM";
-
-      document.getElementById("viewFuel").innerText =
-        vehicle.fuelType;
-
-      document.getElementById("viewCC").innerText =
-        vehicle.displacement + " cc";
-
-      document.getElementById("viewVin").innerText =
-        vehicle.vin;
-
-      document.getElementById("viewPrice").innerText =
-        "$" + Number(vehicle.price).toLocaleString();
-
-      const certificationBadge =
-      document.getElementById("viewCertification");
-
-    if (vehicle.certification === "可認證" || vehicle.certification === "yes") {
-
-      certificationBadge.innerText = "可認證";
-      certificationBadge.className = "erp-badge is-success";
-
-    } else {
-
-      certificationBadge.innerText = "不可認證";
-      certificationBadge.className = "erp-badge is-warning";
-
+    // 查看帳號
+    function viewAccount(id) {
+      const account = accounts.find(a => a.id === id);
+      if (!account) return;
+      openAccountViewModal(account);
     }
 
-
-    const statusBadge =
-      document.getElementById("viewStatus");
-
-    if (vehicle.status === "selling") {
-
-      statusBadge.innerText = "車況正常";
-      statusBadge.className = "erp-badge is-success";
-
-    }
-    else if (vehicle.status === "prep") {
-
-      statusBadge.innerText = "整備中";
-      statusBadge.className = "erp-badge is-neutral";
-
-    }
-    else {
-
-      statusBadge.innerText = "待檢查";
-      statusBadge.className = "erp-badge is-warning";
-
-    }
-
-      document.getElementById("viewRemark").innerText =
-        vehicle.remark;
-
-
-      openViewModal();
-
-    }
-
-    // Dropdown Logic
-    const userBtn = document.getElementById("userMenuBtn");
-    const userDropdown = document.getElementById("userDropdown");
-
-    userBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      userDropdown.classList.toggle("active");
-    });
-
-    document.addEventListener("click", (e) => {
-      if (!userDropdown.contains(e.target) && e.target !== userBtn) {
-        userDropdown.classList.remove("active");
-      }
-    });
-
-    // Modal Logic
+    // 新增 Modal
     const addmodal = document.getElementById("addmodal");
 
     function openaddModal() {
@@ -1227,12 +949,25 @@
       }
     });
 
-    // Modal Logic -> 可查看可編輯
+    // 編輯 Modal
     const modal = document.getElementById("formModal");
+    let editId = null;
 
-    function openModal() {
+    function openEditModal(id) {
+      const account = accounts.find(a => a.id === id);
+      if (!account) return;
+      editId = id;
+      document.getElementById("editYear").value = account.id;
+      document.getElementById("editPlateNumber").value = account.idNumber || '';
+      document.getElementById("editBrand").value = account.birthday || '';
+      document.getElementById("editModel").value = account.email || '';
+      document.getElementById("editColor").value = account.joinDate || '';
+      document.getElementById("editMileage").value = account.leaveDate || '';
+      document.getElementById("editVin").value = account.employmentStatus || '';
+      document.getElementById("editFuelType").value = account.enabled || '是';
+      document.getElementById("editRemark").value = account.remark || '';
       modal.classList.add("active");
-      document.body.style.overflow = "hidden"; // Prevent background scrolling
+      document.body.style.overflow = "hidden";
     }
 
     function closeModal() {
@@ -1305,192 +1040,36 @@
       }
     });
 
-    renderVehicleTable();
-
-    let editId = null;
-
-
-    // 編輯功能
-    function editVehicle(id) {
-
-      const vehicle =
-        vehicles.find(v => v.id === id);
-
-
-      if (!vehicle) {
-        return;
-      }
-
-      editId = id;
-
-      document.getElementById("editYear").value =
-        vehicle.year;
-
-
-      document.getElementById("editPlateNumber").value =
-        vehicle.plateNumber;
-
-
-      document.getElementById("editBrand").value =
-        vehicle.brand;
-
-
-      document.getElementById("editModel").value =
-        vehicle.model;
-
-
-      document.getElementById("editColor").value =
-        vehicle.color;
-
-
-      document.getElementById("editMileage").value =
-        vehicle.mileage;
-
-
-      document.getElementById("editVin").value =
-        vehicle.vin;
-
-
-      document.getElementById("editFuelType").value =
-        vehicle.fuelType;
-
-
-      document.getElementById("editDisplacement").value =
-        vehicle.displacement;
-
-
-      document.getElementById("editPrice").value =
-        vehicle.price;
-
-
-      document.getElementById("editCertification").value =
-        vehicle.certification;
-
-
-      document.getElementById("editStatus").value =
-        vehicle.status;
-
-
-      document.getElementById("editRemark").value =
-        vehicle.remark;
-
-
-
-      openModal();
-
-    }
-
-
-    // 編輯過後的儲存功能
-    function updateVehicle() {
-
-      const vehicle =
-        vehicles.find(
-          v => v.id === editId
-        );
-
-      if (!vehicle) {
-        return;
-      }
-
-      vehicle.year =
-        document.getElementById("editYear").value;
-
-      vehicle.plateNumber =
-        document.getElementById("editPlateNumber").value;
-
-      vehicle.brand =
-        document.getElementById("editBrand").value;
-
-      vehicle.model =
-        document.getElementById("editModel").value;
-
-      vehicle.color =
-        document.getElementById("editColor").value;
-
-      vehicle.mileage =
-        document.getElementById("editMileage").value;
-
-      vehicle.vin =
-        document.getElementById("editVin").value;
-
-      vehicle.fuelType =
-        document.getElementById("editFuelType").value;
-
-      vehicle.displacement =
-        document.getElementById("editDisplacement").value;
-
-      vehicle.price =
-        document.getElementById("editPrice").value;
-
-      vehicle.certification =
-        document.getElementById("editCertification").value;
-
-      vehicle.status =
-        document.getElementById("editStatus").value;
-
-      vehicle.remark =
-        document.getElementById("editRemark").value;
-
-      renderVehicleTable();
-
+    // 更新帳號
+    function updateAccount() {
+      const account = accounts.find(a => a.id === editId);
+      if (!account) return;
+      account.idNumber = document.getElementById("editPlateNumber").value;
+      account.birthday = document.getElementById("editBrand").value;
+      account.email = document.getElementById("editModel").value;
+      account.joinDate = document.getElementById("editColor").value;
+      account.leaveDate = document.getElementById("editMileage").value;
+      account.employmentStatus = document.getElementById("editVin").value;
+      account.enabled = document.getElementById("editFuelType").value;
+      account.status = document.getElementById("editFuelType").value === '是' ? '啟用中' : '停用中';
+      account.remark = document.getElementById("editRemark").value;
+      renderAccountTable();
       closeModal();
-
-    }
-
-
-    // 刪除車輛
-    function deleteVehicle(id) {
-
-      const vehicle =
-        vehicles.find(v => v.id === id);
-
-      if (!vehicle) {
-        return;
-      }
-
-      const confirmDelete =
-        confirm(
-          `確定要刪除 ${vehicle.number} ${vehicle.brand} ${vehicle.model} 嗎？`
-        );
-
-      if (!confirmDelete) {
-        return;
-      }
-
-      vehicles =
-        vehicles.filter(
-          v => v.id !== id
-        );
-
-      renderVehicleTable();
-
-      alert("刪除成功");
-
     }
   
-    // 篩選下拉式選單
+    // 篩選
     function filterVehicles() {
+      const status = document.getElementById("filterStatus").value;
+      if (status === "all") {
+        renderAccountTable();
+        return;
+      }
+      const statusText = status === "sold" ? "啟用中" : "停用中";
+      const filtered = accounts.filter(a => a.status === statusText);
+      renderAccountTable(filtered);
+    }
 
-  const status =
-    document.getElementById("filterStatus").value;
-
-  if (status === "all") {
-
-    renderVehicleTable();
-    return;
-
-  }
-
-  const filteredVehicles =
-    vehicles.filter(
-      vehicle => vehicle.status === status
-    );
-
-  renderVehicleTable(filteredVehicles);
-
-}
-  
+    renderAccountTable();
   </script>
   <script src="../../assets/js/page-transition.js"></script>
 </body>
