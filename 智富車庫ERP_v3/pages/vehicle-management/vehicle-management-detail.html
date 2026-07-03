@@ -240,7 +240,7 @@
       <div class="erp-main-page-header flex flex-col md:flex-row md:items-end justify-between gap-5">
         <div>
           <h1 class="erp-main-page-title">車輛詳細資料</h1>
-          <p class="erp-main-page-desc">檢視與維護單一車輛完整資訊</p>
+          <p id="page-vehicle-name" class="erp-main-page-desc">檢視與維護單一車輛完整資訊</p>
         </div>
         <div class="flex items-center gap-3"> <a href="./vehicle-management.html" class="erp-btn-secondary is-lg"> <span
               class="material-symbols-outlined text-[18px]">arrow_back</span> 返回車輛列表 </a>
@@ -256,7 +256,7 @@
                 class="material-symbols-outlined">sell</span> </span>
           </div>
           <div class="erp-kpi-value-row">
-            <p class="erp-kpi-value erp-kpi-value-fluid">NT$ 1,280</p> <span class="erp-kpi-unit">萬</span>
+            <p class="erp-kpi-value erp-kpi-value-fluid" id="kpi-sale-price">NT$ 0</p> <span class="erp-kpi-unit">萬</span>
           </div>
         </article>
         <article class="erp-kpi-card">
@@ -265,7 +265,7 @@
                 class="material-symbols-outlined">payments</span> </span>
           </div>
           <div class="erp-kpi-value-row">
-            <p class="erp-kpi-value erp-kpi-value-fluid">NT$ 1,050</p> <span class="erp-kpi-unit">萬</span>
+            <p class="erp-kpi-value erp-kpi-value-fluid" id="kpi-purchase-price">NT$ 0</p> <span class="erp-kpi-unit">萬</span>
           </div>
         </article>
         <article class="erp-kpi-card">
@@ -274,14 +274,14 @@
                 class="material-symbols-outlined">monitoring</span> </span>
           </div>
           <div class="erp-kpi-value-row">
-            <p class="erp-kpi-value erp-kpi-value-fluid">NT$ 230</p> <span class="erp-kpi-unit">萬</span>
+            <p class="erp-kpi-value erp-kpi-value-fluid" id="kpi-profit">NT$ 0</p> <span class="erp-kpi-unit">萬</span>
           </div>
         </article>
       </section>
       <section
         class="w-full aspect-[21/9] rounded-xl overflow-hidden ambient-shadow border border-surface-border relative group">
-        <img alt="Professional studio photography of a black 2021 BMW 320i" class="w-full h-full object-cover"
-          src="https://lh3.googleusercontent.com/aida-public/AB6AXuDYcq87rDAOJLZ4PEc-FE4RXBVcMBXuL4noJ_6Hc009H5bVzUmdjKiGepRA58UCw7XP9VIAuTP1wxZKt10Br3MSvG82Pe4D3Mcl0TCGJl9GmNQrOmwqiRU4cu0WAscypnnWEOpEIujTBG3gj0ectU0RSzf3IkEha8YQYv-6thy3vgin-aNpqQuL800dnRb2viN6RQ8McnnICHOkWYeRTWAnfPxAY2FGg6OW9bvJqz2xw-xWTNc8xNwprFwJyh4MSk8F1uUCZEw9CFc" />
+        <img id="vehicle-image" alt="車輛照片" class="w-full h-full object-cover"
+          src="" />
         <div class="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent pointer-events-none"></div>
       </section>
       <section class="erp-table-card">
@@ -298,35 +298,35 @@
               <tbody>
                 <tr>
                   <td>車牌號碼</td>
-                  <td>ABC-1234</td>
+                  <td id="info-plate"></td>
                 </tr>
                 <tr>
                   <td>出廠年份</td>
-                  <td>2021</td>
+                  <td id="info-year"></td>
                 </tr>
                 <tr>
                   <td>廠牌</td>
-                  <td>BMW</td>
+                  <td id="info-brand"></td>
                 </tr>
                 <tr>
                   <td>車型</td>
-                  <td>320i M Sport</td>
+                  <td id="info-model"></td>
                 </tr>
                 <tr>
                   <td>排氣量</td>
-                  <td>1,998 cc</td>
+                  <td id="info-displacement"></td>
                 </tr>
                 <tr>
                   <td>車身顏色</td>
-                  <td>Black Sapphire</td>
+                  <td id="info-color"></td>
                 </tr>
                 <tr>
                   <td>車身號碼 (VIN)</td>
-                  <td>WBA5F1234567890</td>
+                  <td id="info-vin"></td>
                 </tr>
                 <tr>
                   <td>庫存狀態</td>
-                  <td><span class="erp-badge is-success">在庫中</span></td>
+                  <td><span id="info-status" class="erp-badge is-success">在庫中</span></td>
                 </tr>
               </tbody>
 
@@ -349,60 +349,20 @@
                 <tr class="erp-table-header">
                   <th class="erp-col-date">日期</th>
                   <th>項目</th>
+                  <th>廠商</th>
                   <th class="erp-col-amount erp-col-right">費用</th>
                   <th class="erp-col-status">狀態</th>
                   <th class="erp-col-action erp-col-right">操作</th>
                 </tr>
               </thead>
               <tbody>
-                <tr data-date="2023-10-22" data-status="已完成" data-item="全車大美容、內裝清潔保養" data-cost="NT$ 12,000"
-                  data-cost-raw="12000">
-                  <td>2023-10-22</td>
-                  <td>全車大美容、內裝清潔保養</td>
-                  <td class="erp-col-right">NT$ 12,000</td>
-                  <td><span class="erp-badge is-success">已完成</span></td>
-                  <td>
-                    <div class="erp-table-actions">
-                      <button class="erp-btn-table is-sm" type="button" data-view-btn>查看</button>
-                      <button class="erp-btn-table is-sm" type="button" data-edit-btn>編輯</button>
-                      <button class="erp-btn-sm is-primary" type="button" data-delete-btn>刪除</button>
-                    </div>
-                  </td>
-                </tr>
-                <tr data-date="2023-10-21" data-status="已完成" data-item="更換原廠機油、機油芯" data-cost="NT$ 8,000"
-                  data-cost-raw="8000">
-                  <td>2023-10-21</td>
-                  <td>更換原廠機油、機油芯</td>
-                  <td class="erp-col-right">NT$ 8,000</td>
-                  <td><span class="erp-badge is-success">已完成</span></td>
-                  <td>
-                    <div class="erp-table-actions">
-                      <button class="erp-btn-table is-sm" type="button" data-view-btn>查看</button>
-                      <button class="erp-btn-table is-sm" type="button" data-edit-btn>編輯</button>
-                      <button class="erp-btn-sm is-primary" type="button" data-delete-btn>刪除</button>
-                    </div>
-                  </td>
-                </tr>
-                <tr data-date="2023-10-20" data-status="待驗收" data-item="前後來令片更換" data-cost="NT$ 5,000"
-                  data-cost-raw="5000">
-                  <td>2023-10-20</td>
-                  <td>前後來令片更換</td>
-                  <td class="erp-col-right">NT$ 5,000</td>
-                  <td><span class="erp-badge is-warning">待驗收</span></td>
-                  <td>
-                    <div class="erp-table-actions">
-                      <button class="erp-btn-table is-sm" type="button" data-view-btn>查看</button>
-                      <button class="erp-btn-table is-sm" type="button" data-edit-btn>編輯</button>
-                      <button class="erp-btn-sm is-primary" type="button" data-delete-btn>刪除</button>
-                    </div>
-                  </td>
-                </tr>
+                <!-- 整備紀錄列由 JS 依所選車輛動態產生 -->
               </tbody>
               <tfoot id="maintenanceTfoot">
                 <tr
                   class="bg-surface-container-low border-t-2 border-primary-container font-body-sm text-body-sm text-on-surface">
-                  <td class="py-3 px-4 text-right font-semibold" colspan="2">整備總計：</td>
-                  <td class="py-3 px-4 text-right font-semibold whitespace-nowrap" id="maintenance-total">NT$ 25,000</td>
+                  <td class="py-3 px-4 text-right font-semibold" colspan="3">整備總計：</td>
+                  <td class="py-3 px-4 text-right font-semibold whitespace-nowrap" id="maintenance-total">NT$ 0</td>
                   <td class="py-3 px-4" colspan="2"></td>
                 </tr>
               </tfoot>
@@ -410,7 +370,7 @@
           </div>
         </div>
         <div class="erp-pagination">
-          <p class="erp-pagination-info">顯示 1-3 筆，共 3 筆資料</p>
+          <p class="erp-pagination-info" id="maintenance-pagination-info">顯示 0-0 筆，共 0 筆資料</p>
           <div class="erp-pagination-pages"> <button class="erp-page" type="button">‹</button> <button
               class="erp-page is-active" type="button">1</button> <button class="erp-page" type="button">›</button>
           </div>
@@ -455,6 +415,10 @@
             <div>
               <p class="text-xs text-on-surface-variant mb-1">整備費用</p>
               <p id="view-cost" class="text-sm font-semibold text-on-surface"></p>
+            </div>
+            <div>
+              <p class="text-xs text-on-surface-variant mb-1">廠商</p>
+              <p id="view-vendor" class="text-sm font-semibold text-on-surface"></p>
             </div>
           </div>
         </div>
@@ -508,6 +472,9 @@
         </label>
         <label class="text-sm text-on-surface-variant">整備費用（NT$）
           <input class="erp-modal-input mt-2" id="edit-cost" type="number" />
+        </label>
+        <label class="text-sm text-on-surface-variant">廠商
+          <input class="erp-modal-input mt-2" id="edit-vendor" type="text" placeholder="請輸入廠商名稱" />
         </label>
       </div>
       <div class="px-6 py-4 border-t border-surface-border flex justify-end gap-3 bg-surface-container-low">
@@ -568,6 +535,9 @@
         <label class="text-sm text-on-surface-variant">整備費用（NT$）
           <input class="erp-modal-input mt-2" id="add-cost" type="number" placeholder="請輸入金額" />
         </label>
+        <label class="text-sm text-on-surface-variant">廠商
+          <input class="erp-modal-input mt-2" id="add-vendor" type="text" placeholder="請輸入廠商名稱" />
+        </label>
       </div>
       <div class="px-6 py-4 border-t border-surface-border flex justify-end gap-3 bg-surface-container-low">
         <button class="erp-btn-secondary is-md" data-modal-close type="button">取消</button>
@@ -576,8 +546,50 @@
     </div>
   </div>
 
+  <!-- 共用車輛資料（與 vehicle-management.html 共用同一份資料） -->
+  <script src="../../assets/js/vehicle-data.js"></script>
+
   <script>
     (function () {
+
+      // ── 依網址參數 id 找出對應車輛，不再寫死車輛資料 ──
+      const urlParams = new URLSearchParams(window.location.search);
+      const vehicleId = urlParams.get("id");
+      const currentVehicle =
+        vehicles.find(v => v.id === vehicleId) || vehicles[0];
+
+      function formatWan(amount) {
+        const value = Number(amount) || 0;
+        return `NT$ ${(value / 10000).toLocaleString("zh-TW", {
+          maximumFractionDigits: 1,
+        })}`;
+      }
+
+      function fillVehicleInfo(vehicle) {
+        if (!vehicle) return;
+
+        document.getElementById("page-vehicle-name").textContent =
+          `${vehicle.brand} ${vehicle.model || ""}（${vehicle.plateNumber || ""}）`;
+
+        document.getElementById("vehicle-image").src = vehicle.image || "";
+        document.getElementById("vehicle-image").alt = vehicle.name || "車輛照片";
+
+        document.getElementById("info-plate").textContent = vehicle.plateNumber || "-";
+        document.getElementById("info-year").textContent = vehicle.year || "-";
+        document.getElementById("info-brand").textContent = vehicle.brand || "-";
+        document.getElementById("info-model").textContent = vehicle.model || "-";
+        document.getElementById("info-displacement").textContent = vehicle.displacement || "-";
+        document.getElementById("info-color").textContent = vehicle.color || "-";
+        document.getElementById("info-vin").textContent = vehicle.vin || "-";
+
+        const statusEl = document.getElementById("info-status");
+        const isSold = vehicle.status === "已成交";
+        statusEl.textContent = isSold ? "已成交" : "在庫中";
+        statusEl.className = "erp-badge " + (isSold ? "is-neutral" : "is-success");
+
+        document.getElementById("kpi-sale-price").textContent = formatWan(vehicle.price);
+        document.getElementById("kpi-purchase-price").textContent = formatWan(vehicle.purchasePrice);
+      }
 
       // ── Modal 開關基礎邏輯 ──
       function openModal(id) {
@@ -625,7 +637,52 @@
       // ── 整備紀錄 tbody ──
       const tbody = document.querySelector("#maintenanceTable tbody");
 
-      // ── 總計計算 ──
+      // ── 整備列 DOM 產生 ──
+      function buildRow(record) {
+        const tr = document.createElement("tr");
+        const cost = formatCurrency(record.cost);
+
+        tr.dataset.date = record.date;
+        tr.dataset.status = record.status;
+        tr.dataset.item = record.item;
+        tr.dataset.vendor = record.vendor || "";
+        tr.dataset.cost = cost;
+        tr.dataset.costRaw = record.cost;
+
+        tr.innerHTML = `
+      <td>${record.date}</td>
+      <td>${record.item}</td>
+      <td>${record.vendor || "-"}</td>
+      <td class="erp-col-right">${cost}</td>
+      <td><span class="erp-badge ${badgeClass(record.status)}">${record.status}</span></td>
+      <td>
+        <div class="erp-table-actions">
+          <button class="erp-btn-table is-sm" type="button" data-view-btn>查看</button>
+          <button class="erp-btn-table is-sm" type="button" data-edit-btn>編輯</button>
+          <button class="erp-btn-sm is-primary" type="button" data-delete-btn>刪除</button>
+        </div>
+      </td>`;
+
+        bindRowButtons(tr);
+        return tr;
+      }
+
+      function renderMaintenanceRows(records) {
+        tbody.innerHTML = "";
+        (records || []).forEach(record => {
+          tbody.appendChild(buildRow(record));
+        });
+        updateTotal();
+        updatePaginationInfo();
+      }
+
+      function updatePaginationInfo() {
+        const count = tbody.rows.length;
+        document.getElementById("maintenance-pagination-info").textContent =
+          count > 0 ? `顯示 1-${count} 筆，共 ${count} 筆資料` : "顯示 0-0 筆，共 0 筆資料";
+      }
+
+      // ── 總計計算（同步更新預估毛利 KPI） ──
       function updateTotal() {
         let total = 0;
         Array.from(tbody.rows).forEach(row => {
@@ -634,10 +691,12 @@
         });
         document.getElementById("maintenance-total").textContent =
           formatCurrency(total);
-      }
 
-      // 初始化時計算一次
-      updateTotal();
+        const salePrice = Number(currentVehicle.price) || 0;
+        const purchasePrice = Number(currentVehicle.purchasePrice) || 0;
+        const profit = salePrice - purchasePrice - total;
+        document.getElementById("kpi-profit").textContent = formatWan(profit);
+      }
 
       // ── 綁定動態按鈕（查看／編輯／刪除）──
       function bindRowButtons(row) {
@@ -646,6 +705,7 @@
           document.getElementById("view-status").textContent = row.dataset.status;
           document.getElementById("view-item").textContent = row.dataset.item;
           document.getElementById("view-cost").textContent = row.dataset.cost;
+          document.getElementById("view-vendor").textContent = row.dataset.vendor || "-";
           openModal("viewMaintenanceModal");
         });
 
@@ -653,6 +713,7 @@
           document.getElementById("edit-date").value = row.dataset.date;
           document.getElementById("edit-item").value = row.dataset.item;
           document.getElementById("edit-cost").value = row.dataset.costRaw;
+          document.getElementById("edit-vendor").value = row.dataset.vendor || "";
           const sel = document.getElementById("edit-status");
           Array.from(sel.options).forEach(o => o.selected = o.value === row.dataset.status);
           document.getElementById("editMaintenanceModal").dataset.targetRow = Array.from(tbody.rows).indexOf(row);
@@ -666,9 +727,6 @@
         });
       }
 
-      // 初始化既有列
-      Array.from(tbody.rows).forEach(row => bindRowButtons(row));
-
       // ── 儲存編輯 ──
       document.getElementById("edit-save-btn").addEventListener("click", () => {
         const modal = document.getElementById("editMaintenanceModal");
@@ -678,18 +736,21 @@
         const newStatus = document.getElementById("edit-status").value;
         const newItem = document.getElementById("edit-item").value;
         const newCostRaw = document.getElementById("edit-cost").value;
+        const newVendor = document.getElementById("edit-vendor").value;
         const newCost = formatCurrency(newCostRaw);
 
         row.cells[0].textContent = newDate;
         row.cells[1].textContent = newItem;
-        row.cells[2].textContent = newCost;
-        const badge = row.cells[3].querySelector(".erp-badge");
+        row.cells[2].textContent = newVendor || "-";
+        row.cells[3].textContent = newCost;
+        const badge = row.cells[4].querySelector(".erp-badge");
         badge.textContent = newStatus;
         badge.className = "erp-badge " + badgeClass(newStatus);
 
         row.dataset.date = newDate;
         row.dataset.status = newStatus;
         row.dataset.item = newItem;
+        row.dataset.vendor = newVendor;
         row.dataset.cost = newCost;
         row.dataset.costRaw = newCostRaw;
 
@@ -703,6 +764,7 @@
         const rowIdx = parseInt(modal.dataset.targetRow);
         tbody.deleteRow(rowIdx);
         updateTotal();
+        updatePaginationInfo();
         closeModal("deleteMaintenanceModal");
       });
 
@@ -712,44 +774,29 @@
         const status = document.getElementById("add-status").value;
         const item = document.getElementById("add-item").value.trim();
         const costRaw = document.getElementById("add-cost").value;
-        const cost = formatCurrency(costRaw);
+        const vendor = document.getElementById("add-vendor").value.trim();
 
         if (!date || !item || !costRaw) {
           alert("請填寫日期、整備項目與費用");
           return;
         }
 
-        const tr = document.createElement("tr");
-        tr.dataset.date = date;
-        tr.dataset.status = status;
-        tr.dataset.item = item;
-        tr.dataset.cost = cost;
-        tr.dataset.costRaw = costRaw;
-
-        tr.innerHTML = `
-      <td>${date}</td>
-      <td>${item}</td>
-      <td class="erp-col-right">${cost}</td>
-      <td><span class="erp-badge ${badgeClass(status)}">${status}</span></td>
-      <td>
-        <div class="erp-table-actions">
-          <button class="erp-btn-table is-sm" type="button" data-view-btn>查看</button>
-          <button class="erp-btn-table is-sm" type="button" data-edit-btn>編輯</button>
-          <button class="erp-btn-sm is-primary" type="button" data-delete-btn>刪除</button>
-        </div>
-      </td>`;
-
-        tbody.appendChild(tr);
-        bindRowButtons(tr);
+        tbody.appendChild(buildRow({ date, item, cost: costRaw, status, vendor }));
 
         document.getElementById("add-date").value = "";
         document.getElementById("add-item").value = "";
         document.getElementById("add-cost").value = "";
+        document.getElementById("add-vendor").value = "";
         document.getElementById("add-status").selectedIndex = 0;
 
         updateTotal();
+        updatePaginationInfo();
         closeModal("addMaintenanceModal");
       });
+
+      // ── 初始化：依車輛資料渲染整頁 ──
+      fillVehicleInfo(currentVehicle);
+      renderMaintenanceRows(currentVehicle.maintenance);
 
     })();
   </script>
