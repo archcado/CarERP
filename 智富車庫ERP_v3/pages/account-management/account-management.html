@@ -333,6 +333,7 @@
           <table class="w-full text-left border-collapse erp-table">
             <thead>
               <tr class="border-b border-surface-border bg-surface-container-low erp-table-header">
+                <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant erp-col-number">員工編號</th>
                 <th class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant erp-col-number">帳號</th>
                 <th
                   class="px-4 py-4 font-label-md text-label-md text-on-primary-fixed-variant erp-col-year text-center">
@@ -380,9 +381,14 @@
           </div>
           <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
             <div class="space-y-1">
+              <p class="font-label-md text-label-md text-on-surface-variant">員工編號</p>
+              <p id="accountViewId" class="font-body-md text-body-md text-on-surface font-semibold">—</p>
+            </div>
+                        <div class="space-y-1">
               <p class="font-label-md text-label-md text-on-surface-variant">帳號</p>
               <p id="accountViewId" class="font-body-md text-body-md text-on-surface font-semibold">—</p>
             </div>
+            
             <div class="space-y-1">
               <p class="font-label-md text-label-md text-on-surface-variant">姓名</p>
               <p id="accountViewName" class="font-body-md text-body-md text-on-surface font-medium">—</p>
