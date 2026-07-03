@@ -196,14 +196,6 @@ function getStageBadgeClass(stageCode) {
   return `erp-badge ${stageClassMap[stageCode] || "is-neutral"}`;
 }
 
-function setSalespersonStatusBadge(statusCode) {
-  const badge = document.getElementById("salespersonStatus");
-  if (!badge) return;
-
-  const isActive = statusCode === "active";
-  badge.className = `erp-badge ${isActive ? "is-success" : "is-neutral"}`;
-}
-
 function buildCustomerViewModel({
   customer,
   opportunities,
@@ -299,6 +291,13 @@ async function initializePageData() {
     return;
   }
 
+  if (salesperson.employmentStatus !== "active") {
+    state.hasValidSalesperson = false;
+    resetForInvalidSalesperson();
+    updatePageMessage("此業務人員目前無法使用，請返回業務清單。", "warning");
+    return;
+  }
+
   state.hasValidSalesperson = true;
   state.salespersonId = requestedSalespersonId;
   state.salesperson = salesperson;
@@ -354,7 +353,6 @@ function resetForInvalidSalesperson() {
   setText("breadcrumbSalespersonName", "找不到業務");
   setText("salespersonAvatar", "—");
   setText("pageTitle", "找不到指定業務");
-  setText("salespersonStatus", "—");
   setText("salespersonId", "—");
   setText("salespersonPhone", "—");
   setText("salespersonEmail", "—");
@@ -363,10 +361,6 @@ function resetForInvalidSalesperson() {
   setText("newCustomers", "0");
   setText("activeCustomers", "0");
   setText("overdueCustomers", "0");
-  const statusBadge = document.getElementById("salespersonStatus");
-  if (statusBadge) {
-    statusBadge.className = "erp-badge is-neutral";
-  }
   document.title = "找不到指定業務 - 業務客戶名單 | 智富車庫 ERP";
 }
 
@@ -399,17 +393,14 @@ function initializeSalespersonContext() {
   }
 
   const salesperson = state.salesperson;
-  const isActive = salesperson.employmentStatus === "active";
 
   setText("breadcrumbSalespersonName", salesperson.name);
   setText("salespersonAvatar", getAvatarText(salesperson.name));
   setText("pageTitle", `${salesperson.name}｜客戶名單`);
-  setText("salespersonStatus", isActive ? "在職" : "停用或離職");
   setText("salespersonId", salesperson.employeeCode || salesperson.employeeId);
   setText("salespersonPhone", getDisplayValue(salesperson.phone));
   setText("salespersonEmail", getDisplayValue(salesperson.email));
   setText("tableSalespersonName", salesperson.name);
-  setSalespersonStatusBadge(salesperson.employmentStatus);
 
   document.title = `${salesperson.name} - 業務客戶名單 | 智富車庫 ERP`;
   updateKpis();

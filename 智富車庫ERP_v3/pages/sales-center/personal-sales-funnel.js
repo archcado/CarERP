@@ -327,7 +327,7 @@ function createTableStatusRow(content) {
   const row = document.createElement("tr");
   row.className = "border-b border-surface-border hover:bg-surface-container-low/30 transition-colors";
   const cell = document.createElement("td");
-  cell.colSpan = 7;
+  cell.colSpan = 6;
   cell.className =
     "py-3 px-4 text-center font-body-sm text-body-sm text-on-surface-variant whitespace-nowrap";
   cell.textContent = content;
@@ -396,7 +396,6 @@ function renderEmployeeFunnelTable() {
   const fragment = document.createDocumentFragment();
   tableRows.forEach((row) => {
     const employeeId = String(row.employeeId || "");
-    const statusMeta = getEmploymentStatusMeta(row.employmentStatus);
     const isSelected =
       state.scope === "employee" && state.selectedEmployeeId === employeeId;
 
@@ -410,7 +409,6 @@ function renderEmployeeFunnelTable() {
     tr.innerHTML = `
       <td class="py-3 px-4 text-on-surface-variant whitespace-nowrap">${row.employeeCode || "—"}</td>
       <td class="py-3 px-4 font-semibold text-primary whitespace-nowrap">${row.employeeName || "—"}</td>
-      <td class="py-3 px-4 whitespace-nowrap"><span class="erp-badge ${statusMeta.badgeClass}">${statusMeta.label}</span></td>
       <td class="hidden md:table-cell py-3 px-4 whitespace-nowrap">${row.assignedCustomerCount}</td>
       <td class="hidden md:table-cell py-3 px-4 whitespace-nowrap">${row.completedDealCount}</td>
       <td class="hidden md:table-cell py-3 px-4 whitespace-nowrap">${conversionRateDisplay}</td>

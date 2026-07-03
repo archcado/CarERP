@@ -315,7 +315,7 @@ function createStatusBadge(row) {
 
   if (employee.employmentStatus === "inactive") {
     span.className = "erp-badge is-warning";
-    span.textContent = "停用業務";
+    span.textContent = "待重新分配";
     return span;
   }
 
