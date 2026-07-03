@@ -13,13 +13,13 @@
       mobileLabel: "文件管理",
       pages: {
         "document-management.html": "sales",
-        "document-management-get.html": "get",
+        "document-get-management.html": "get",
       },
       items: [
         { page: "sales", href: "document-management.html", label: "售車合約" },
         {
           page: "get",
-          href: "document-management-get.html",
+          href: "document-get-management.html",
           label: "收車合約",
         },
       ],
