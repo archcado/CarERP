@@ -1,4 +1,4 @@
-﻿<!-- 車輛管理 -->
+<!-- 車輛管理 -->
 <!doctype html>
 <html class="light" lang="zh-TW">
 
@@ -380,56 +380,12 @@
   </div>
 </body>
 
+<!-- 共用車輛資料（與 vehicle-management-detail.html 共用同一份資料） -->
+<script src="../../assets/js/vehicle-data.js"></script>
+
 <script>
-  // 加入資料
-  let vehicles = [
-
-    {
-      id: "V001",
-      name: "Toyota Corolla Cross",
-      year: 2024,
-      brand: "Toyota",
-      mileage: 8000,
-      price: 798000,
-      status: "販售中",
-      image: "https://lh3.googleusercontent.com/aida-public/AB6AXuDl04ndCc0v4u_OK8EUAOO1DqM0flhEGj_7hfRE6Ty0YDONNnYidnUUeoH-x7GLq5rA2ymW3kc9qj36whYHH9riiX_hC2RAY5t0VMP5d9_SYbE7Oh_ohRiuIPnGg0aRFxVwRf0JZOxrZN00fNEirvL1Pev1hyRs3mwPSWiKJdQORsne-WPGArsJqVfYFDFEZDps-5zvXuYZGftwxy5Gqz4MRTfKJ-TN03hKDoVJksIOrLrNvuavUskuDUPHYIwHVQRDzY6ZcKNvGxVY"
-    },
-
-    {
-      id: "V002",
-      name: "Lexus NX200",
-      year: 2021,
-      brand: "Lexus",
-      mileage: 25000,
-      price: 1380000,
-      status: "販售中",
-      image: "https://images.openai.com/static-rsc-4/lFAFZYF1pELrUcgU8VmLJcjb4lW3pmbcXReE9Z2X6tNE29Rv4cF605gmsPQBirREYh8VL0Zm4600NOAfd4Uz9-ICNQnQxZa3vgYBW__7z294B7E6R34l2S3UQkmN3HhcnZ3wGMmTtjswDyfQE0EkwSfA3kmzjfUhwD6ulNmBX1qJgE3cV860qwq4gA1Ocb46?purpose=fullsize"
-    },
-
-    {
-      id: "V003",
-      name: "Audi A3 Sportback",
-      year: 2019,
-      brand: "Audi",
-      mileage: 68000,
-      price: 950000,
-      status: "販售中",
-      image: "https://images.openai.com/static-rsc-4/1qbffKmFMelpRysLr2sfpt2v7KmlC9VD9osbRcZ1ioGuyGl-wX6RGqfMyia6cPbLOqUU3ijwurWONPT9mkiOou7c3l0WwfjRmYxpGXf35JApmZf9VB2qMF4_p_euXOeGY6xuGCLTrFOJr50YX7uMxOu1Wl6Olf9K750HiXbVmiBdIikDbvTEMI44MV4pZsQK?purpose=fullsize"
-    },
-
-    {
-      id: "V004",
-      name: "Mercedes-Benz C300",
-      year: 2022,
-      brand: "Mercedes-Benz",
-      mileage: 32000,
-      price: 1850000,
-      status: "已成交",
-      saleDate: "2023/10/12",
-      image: "https://lh3.googleusercontent.com/aida-public/AB6AXuAR1JNaNb-oc-clJcnmg25dGhDLFHNvCS74wz57nL3y_ye7DfdN0HPpazrgo17cPA5vrJINGc4Qxa6sZv8fqrS8LRhg_SpSJXrFMWohC28QjEY3BQ8aB-aUtfEMfo8eu2RfZK1cwC7qt7SsTOy8YrbL9ZSwQdAXOiKzN5zjJS1cEBXzjJw5qvgpfenDT_K-fxMcEhx9dU_29SKwiRt1PohVfuWStsLpybtUGtbyrUAKkyLQ8z6Y8L3zSCDOF3mYK4C7lkmzGrhbVvTc"
-    }
-
-  ];
+  // 注意：vehicles 陣列已改由 ../../assets/js/vehicle-data.js 提供，
+  // 這裡不再寫死車輛資料，車卡片點擊會依 id 帶到詳細頁面查對應資料。
 
   function formatPrice(price) {
     const amount = Number(price);
@@ -707,7 +663,7 @@
 
   }
 
-  // 詳細頁導覽
+  // 詳細頁導覽（帶入車輛 id，讓詳細頁依此查對應資料）
   function openDetail(id) {
 
     window.location.href =
@@ -724,5 +680,4 @@
 
 
 
-</html>
 </html>
