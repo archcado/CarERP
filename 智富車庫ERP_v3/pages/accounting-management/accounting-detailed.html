@@ -1,0 +1,463 @@
+<!doctype html>
+<html class="h-full" lang="zh-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>智富車庫 ERP - 銷售帳務明細</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "surface-container-low": "#f9f2ef",
+              tertiary: "#000000",
+              "surface-variant": "#e8e1de",
+              "tertiary-container": "#121d22",
+              "surface-container-high": "#ede7e4",
+              "sidebar-bg": "#140804",
+              outline: "#817570",
+              "on-secondary-container": "#785a19",
+              "secondary-fixed": "#ffdea3",
+              "tertiary-fixed": "#d9e4ec",
+              "on-primary-fixed": "#271812",
+              "on-secondary": "#ffffff",
+              error: "#ba1a1a",
+              "on-tertiary-fixed": "#121d22",
+              "on-error": "#ffffff",
+              "surface-elevated": "#FFFFFF",
+              "on-tertiary": "#ffffff",
+              surface: "#fff8f5",
+              "inverse-on-surface": "#f6efec",
+              "surface-container-highest": "#e8e1de",
+              "secondary-fixed-dim": "#e8c176",
+              "primary-container": "#271812",
+              secondary: "#775a19",
+              "error-muted": "#BA1A1A",
+              "on-tertiary-fixed-variant": "#3e484e",
+              "on-secondary-fixed-variant": "#5c4200",
+              "inverse-surface": "#33302e",
+              "surface-dim": "#dfd9d6",
+              "on-surface-variant": "#4f4541",
+              "gold-accent": "#775A19",
+              primary: "#000000",
+              "secondary-container": "#fdd587",
+              "surface-container": "#f3ecea",
+              "primary-fixed-dim": "#dbc1b7",
+              "surface-tint": "#6e5a52",
+              "inverse-primary": "#dbc1b7",
+              "on-surface": "#1d1b1a",
+              "on-secondary-fixed": "#261900",
+              "error-container": "#ffdad6",
+              "surface-bright": "#fff8f5",
+              "on-tertiary-container": "#7a858c",
+              "on-primary-fixed-variant": "#55433b",
+              "primary-fixed": "#f9ddd2",
+              "surface-container-lowest": "#ffffff",
+              "tertiary-fixed-dim": "#bdc8cf",
+              "on-primary": "#ffffff",
+              "success-muted": "#8DA399",
+              "on-primary-container": "#967f76",
+              "on-error-container": "#93000a",
+              "outline-variant": "#d2c3be",
+              "on-background": "#1d1b1a",
+              background: "#fff8f5",
+              "surface-border": "#EBE1D9",
+            },
+            borderRadius: {
+              DEFAULT: "0.25rem",
+              lg: "0.5rem",
+              xl: "0.75rem",
+              full: "9999px",
+            },
+            spacing: {
+              unit: "4px",
+              "container-max": "1440px",
+              gutter: "24px",
+              "margin-mobile": "16px",
+              "margin-desktop": "48px",
+            },
+            fontFamily: {
+              "label-sm": ["Plus Jakarta Sans"],
+              "body-sm": ["Plus Jakarta Sans"],
+              "body-md": ["Plus Jakarta Sans"],
+              "headline-lg": ["Plus Jakarta Sans"],
+              "headline-md": ["Plus Jakarta Sans"],
+              "label-md": ["Plus Jakarta Sans"],
+              "headline-xl": ["Plus Jakarta Sans"],
+              "headline-lg-mobile": ["Plus Jakarta Sans"],
+              "body-lg": ["Plus Jakarta Sans"],
+            },
+            fontSize: {
+              "label-sm": [
+                "11px",
+                { lineHeight: "14px", letterSpacing: "0.02em", fontWeight: "500" },
+              ],
+              "body-sm": [
+                "14px",
+                { lineHeight: "20px", letterSpacing: "0em", fontWeight: "400" },
+              ],
+              "body-md": [
+                "16px",
+                { lineHeight: "24px", letterSpacing: "0em", fontWeight: "400" },
+              ],
+              "headline-lg": [
+                "32px",
+                { lineHeight: "40px", letterSpacing: "-0.01em", fontWeight: "600" },
+              ],
+              "headline-md": [
+                "24px",
+                { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "600" },
+              ],
+              "label-md": [
+                "13px",
+                { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "600" },
+              ],
+              "headline-xl": [
+                "40px",
+                { lineHeight: "48px", letterSpacing: "-0.02em", fontWeight: "700" },
+              ],
+              "headline-lg-mobile": [
+                "28px",
+                { lineHeight: "34px", letterSpacing: "-0.01em", fontWeight: "600" },
+              ],
+              "body-lg": [
+                "18px",
+                { lineHeight: "28px", letterSpacing: "0em", fontWeight: "400" },
+              ],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        background-color: #fff8f5;
+        color: #1d1b1a;
+      }
+
+      .ambient-shadow {
+        box-shadow: 0 16px 32px -12px rgba(20, 8, 4, 0.08);
+      }
+
+      .material-symbols-outlined {
+        font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+      }
+
+      .detail-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 24px;
+      }
+
+      .detail-kpi-grid .erp-kpi-value-currency {
+        font-size: 30px;
+        font-weight: 700;
+        line-height: 1.15;
+      }
+
+      .breakdown-row td {
+        vertical-align: middle;
+      }
+
+      .breakdown-op {
+        width: 40px;
+        text-align: center;
+        color: #817570;
+      }
+    </style>
+    <link href="../../assets/css/layout.css" rel="stylesheet" />
+    <link href="../../assets/css/components.css" rel="stylesheet" />
+  </head>
+  <body class="antialiased h-screen overflow-hidden flex bg-surface">
+    <script>
+      window.currentPage = "accounting";
+    </script>
+    <script src="../../assets/js/current-user.js"></script>
+    <div data-sidebar></div>
+    <script src="../../assets/layouts/sidebar.js"></script>
+
+    <div class="erp-app-main flex-1 min-w-0 flex flex-col h-screen min-h-0 overflow-hidden">
+      <div
+        data-sales-center-topbar="fixed"
+        data-topbar-module="accounting"
+        data-topbar-role="財務主管"
+      ></div>
+      <script src="../../assets/layouts/sales-center-topbar.js"></script>
+
+      <div class="erp-content-scroll">
+        <main class="erp-page-c erp-page-container" data-page-transition>
+          <!-- Header -->
+          <div class="erp-main-page-header flex flex-col xl:flex-row xl:items-end justify-between gap-6">
+            <div>
+              <button
+                class="erp-btn-secondary is-sm mb-3"
+                onclick="window.location.href='accounting.html'"
+                type="button"
+              >
+                <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+                返回銷售帳務列表
+              </button>
+              <h1 class="erp-main-page-title" id="detail-title">銷售帳務明細</h1>
+              <p class="erp-main-page-desc" id="detail-subtitle">
+                車牌 — · 編號 —
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <button
+                class="erp-btn-secondary is-lg"
+                onclick="window.location.href='../order-management/order-management.html'"
+                type="button"
+              >
+                <span class="material-symbols-outlined text-[18px]">receipt_long</span>
+                檢視訂單
+              </button>
+              <button class="erp-btn-primary is-lg" id="save-btn" type="button">
+                <span class="material-symbols-outlined text-[18px]">save</span>
+                儲存變更
+              </button>
+            </div>
+          </div>
+
+          <!-- 車輛基本資訊 -->
+          <section class="bg-surface-elevated rounded-xl border border-surface-border ambient-shadow p-6">
+            <div class="flex items-center gap-2 mb-5 pb-2 border-b border-surface-border">
+              <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
+              <h4 class="font-label-md text-label-md text-secondary uppercase tracking-wider">車輛基本資訊</h4>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
+              <div class="space-y-1">
+                <p class="font-label-md text-label-md text-on-surface-variant">編號</p>
+                <p class="font-body-md text-body-md text-on-surface font-medium" id="info-id">—</p>
+              </div>
+              <div class="space-y-1">
+                <p class="font-label-md text-label-md text-on-surface-variant">車牌號碼</p>
+                <p class="font-body-md text-body-md text-on-surface font-semibold" id="info-plate">—</p>
+              </div>
+              <div class="space-y-1">
+                <p class="font-label-md text-label-md text-on-surface-variant">廠牌</p>
+                <p class="font-body-md text-body-md text-on-surface" id="info-brand">—</p>
+              </div>
+              <div class="space-y-1">
+                <p class="font-label-md text-label-md text-on-surface-variant">型式</p>
+                <p class="font-body-md text-body-md text-on-surface" id="info-model">—</p>
+              </div>
+              <div class="space-y-1">
+                <p class="font-label-md text-label-md text-on-surface-variant">年份</p>
+                <p class="font-body-md text-body-md text-on-surface" id="info-year">—</p>
+              </div>
+              <div class="space-y-1">
+                <p class="font-label-md text-label-md text-on-surface-variant">成交日期</p>
+                <p class="font-body-md text-body-md text-on-surface" id="info-date">—</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- KPI 卡片 -->
+          <section class="erp-page-kpi detail-kpi-grid">
+            <article class="erp-kpi-card">
+              <div class="erp-kpi-head">
+                <span class="erp-kpi-title">收車價格</span>
+                <span class="erp-kpi-icon">
+                  <span class="material-symbols-outlined">directions_car</span>
+                </span>
+              </div>
+              <div class="erp-kpi-value-row is-currency">
+                <span class="erp-kpi-value erp-kpi-value-currency" id="kpi-purchase">NT$ 0</span>
+              </div>
+            </article>
+            <article class="erp-kpi-card">
+              <div class="erp-kpi-head">
+                <span class="erp-kpi-title">整備成本</span>
+                <span class="erp-kpi-icon">
+                  <span class="material-symbols-outlined">build</span>
+                </span>
+              </div>
+              <div class="erp-kpi-value-row is-currency">
+                <span class="erp-kpi-value erp-kpi-value-currency" id="kpi-prep">NT$ 0</span>
+              </div>
+            </article>
+            <article class="erp-kpi-card">
+              <div class="erp-kpi-head">
+                <span class="erp-kpi-title">業務抽成</span>
+                <span class="erp-kpi-icon">
+                  <span class="material-symbols-outlined">payments</span>
+                </span>
+              </div>
+              <div class="erp-kpi-value-row is-currency">
+                <span class="erp-kpi-value erp-kpi-value-currency" id="kpi-commission">NT$ 0</span>
+              </div>
+            </article>
+            <article class="erp-kpi-card">
+              <div class="erp-kpi-head">
+                <span class="erp-kpi-title">售價</span>
+                <span class="erp-kpi-icon">
+                  <span class="material-symbols-outlined">sell</span>
+                </span>
+              </div>
+              <div class="erp-kpi-value-row is-currency">
+                <span class="erp-kpi-value erp-kpi-value-currency text-gold-accent" id="kpi-price">NT$ 0</span>
+              </div>
+            </article>
+            <article class="erp-kpi-card !bg-primary-container !border-primary-container">
+              <div class="erp-kpi-head">
+                <span class="erp-kpi-title !text-on-primary-container">銷售毛利</span>
+                <span class="erp-kpi-icon !bg-surface-bright/10 !text-surface-bright">
+                  <span class="material-symbols-outlined">monitoring</span>
+                </span>
+              </div>
+              <div class="erp-kpi-value-row is-currency">
+                <span class="erp-kpi-value erp-kpi-value-currency !text-surface-bright" id="kpi-profit">
+                  NT$ 0
+                </span>
+              </div>
+            </article>
+          </section>
+
+          <!-- 明細與總計 -->
+          <section class="bg-surface-elevated rounded-xl ambient-shadow border border-surface-border overflow-hidden">
+            <div class="px-6 py-5 border-b border-surface-border">
+              <h2 class="font-headline-md text-headline-md text-primary">損益明細</h2>
+              <p class="font-body-sm text-body-sm text-on-surface-variant">
+                收車價格、整備成本、業務抽成與售價之明細與加總，金額單位：NT$
+              </p>
+            </div>
+            <div class="erp-table-responsive erp-table-container">
+              <table class="w-full text-left border-collapse erp-table">
+                <thead>
+                  <tr class="border-b border-surface-border bg-surface-container-low/50 erp-table-header">
+                    <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">項目</th>
+                    <th class="py-3 px-4 font-label-md text-label-md text-primary text-right whitespace-nowrap">金額</th>
+                    <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">備註</th>
+                  </tr>
+                </thead>
+                <tbody class="font-body-sm text-body-sm text-on-surface erp-table-body">
+                  <tr class="breakdown-row border-b border-surface-border">
+                    <td class="py-3 px-4 font-medium">收車價格</td>
+                    <td class="py-3 px-4 text-right font-semibold" id="row-purchase">NT$ 0</td>
+                    <td class="py-3 px-4 text-on-surface-variant">向前手收購之成本</td>
+                  </tr>
+                  <tr class="breakdown-row border-b border-surface-border">
+                    <td class="py-3 px-4 font-medium">整備成本</td>
+                    <td class="py-3 px-4 text-right font-semibold" id="row-prep">NT$ 0</td>
+                    <td class="py-3 px-4 text-on-surface-variant">維修、美容、驗車等整備費用</td>
+                  </tr>
+                  <tr class="breakdown-row border-b border-surface-border">
+                    <td class="py-3 px-4 font-medium">業務抽成</td>
+                    <td class="py-3 px-4 text-right font-semibold" id="row-commission">NT$ 0</td>
+                    <td class="py-3 px-4 text-on-surface-variant">業務人員成交獎金</td>
+                  </tr>
+                  <tr class="breakdown-row border-b-2 border-primary-container">
+                    <td class="py-3 px-4 font-semibold text-gold-accent">售價</td>
+                    <td class="py-3 px-4 text-right font-semibold text-gold-accent" id="row-price">NT$ 0</td>
+                    <td class="py-3 px-4 text-on-surface-variant">實際成交金額</td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr class="bg-surface-container-low border-t-2 border-primary-container">
+                    <td class="py-4 px-4 font-semibold text-primary" colspan="1">
+                      毛利總計（售價 − 收車價格 − 整備成本 − 業務抽成）
+                    </td>
+                    <td class="py-4 px-4 text-right font-semibold text-gold-accent whitespace-nowrap" id="row-total">
+                      NT$ 0
+                    </td>
+                    <td class="py-4 px-4"></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script>
+      // 示範資料，正式環境請改為向後端 API 請求
+      const accountingRecords = {
+        "ACC-001": {
+          id: "ACC-001",
+          plate: "ABC-1234",
+          brand: "Toyota",
+          model: "RAV4 2.0",
+          year: "2020",
+          date: "2023/10/12",
+          purchase: 650000,
+          prep: 25000,
+          commission: 15000,
+          price: 780000,
+        },
+        "ACC-002": {
+          id: "ACC-002",
+          plate: "DEF-5678",
+          brand: "Honda",
+          model: "CR-V 1.5",
+          year: "2019",
+          date: "-",
+          purchase: 720000,
+          prep: 18000,
+          commission: 10000,
+          price: 0,
+        },
+      };
+
+      function formatCurrency(value) {
+        const n = Number(value) || 0;
+        return "NT$ " + n.toLocaleString("zh-TW");
+      }
+
+      function getRecordIdFromUrl() {
+        const params = new URLSearchParams(window.location.search);
+        return params.get("id");
+      }
+
+      function renderDetail() {
+        const id = getRecordIdFromUrl();
+        const record = accountingRecords[id] || Object.values(accountingRecords)[0];
+        if (!record) return;
+
+        document.getElementById("detail-title").textContent = record.plate + " 銷售帳務明細";
+        document.getElementById("detail-subtitle").textContent =
+          "車牌 " + record.plate + " · 編號 " + record.id;
+
+        document.getElementById("info-id").textContent = record.id;
+        document.getElementById("info-plate").textContent = record.plate;
+        document.getElementById("info-brand").textContent = record.brand;
+        document.getElementById("info-model").textContent = record.model;
+        document.getElementById("info-year").textContent = record.year;
+        document.getElementById("info-date").textContent = record.date;
+
+        document.getElementById("kpi-purchase").textContent = formatCurrency(record.purchase);
+        document.getElementById("kpi-prep").textContent = formatCurrency(record.prep);
+        document.getElementById("kpi-commission").textContent = formatCurrency(record.commission);
+        document.getElementById("kpi-price").textContent = formatCurrency(record.price);
+
+        document.getElementById("row-purchase").textContent = formatCurrency(record.purchase);
+        document.getElementById("row-prep").textContent = formatCurrency(record.prep);
+        document.getElementById("row-commission").textContent = formatCurrency(record.commission);
+        document.getElementById("row-price").textContent = formatCurrency(record.price);
+
+        const profit = record.price - record.purchase - record.prep - record.commission;
+        document.getElementById("kpi-profit").textContent = formatCurrency(profit);
+        document.getElementById("row-total").textContent = formatCurrency(profit);
+      }
+
+      document.addEventListener("DOMContentLoaded", renderDetail);
+
+      document.getElementById("save-btn")?.addEventListener("click", () => {
+        // TODO: 串接後端 API 儲存變更
+        alert("儲存功能待串接後端 API");
+      });
+    </script>
+    <script src="../../assets/js/page-transition.js"></script>
+  </body>
+</html>
