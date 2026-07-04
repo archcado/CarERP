@@ -58,8 +58,8 @@
       <span class="material-symbols-outlined">folder_open</span>
       <span class="font-label-md text-label-md">文件管理</span>
     </a>
-    <a data-sidebar-page="acmanagement" data-sidebar-href="pages/account-management/account-management.html" href="../../pages/account-management/account-management.html">
-      <span class="material-symbols-outlined">folder_open</span>
+    <a data-sidebar-page="usermanagement" data-sidebar-href="pages/user-management/user-management.html" href="../../pages/user-management/user-management.html">
+      <span class="material-symbols-outlined">settings</span>
       <span class="font-label-md text-label-md">帳號管理</span>
     </a>
   </nav>
@@ -94,7 +94,7 @@
       "accounting-management.html": "accounting",
       "document-management.html": "document",
       "vehicle-registry.html": "registry",
-      "account-management.html": "acmanagement",
+      "user-management.html": "usermanagement",
     };
 
     if (exactMatches[filename]) {
@@ -109,7 +109,7 @@
     if (path.includes("/accounting-management/")) return "accounting";
     if (path.includes("/document-management/")) return "document";
     if (path.includes("/vehicle-registry/")) return "registry";
-    if (path.includes("/account-management/")) return "acmanagement";
+    if (path.includes("/user-management/")) return "usermanagement";
 
     return "";
   }
