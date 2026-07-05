@@ -319,6 +319,30 @@
         flex-basis: auto;
       }
     }
+
+    .erp-action-toast {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #271812;
+      color: #fff8f5;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      z-index: 9999;
+      white-space: nowrap;
+    }
+    .erp-action-toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .erp-action-toast.is-error { background: #ba1a1a; }
+    .erp-action-toast.is-success { background: #2d4a3e; }
   </style>
   <link href="../../assets/css/layout.css" rel="stylesheet" />
   <link href="../../assets/css/components.css" rel="stylesheet" />
@@ -434,7 +458,7 @@
                 </tr>
               </thead>
               <tbody class="font-body-sm text-body-sm text-on-surface erp-table-body">
-                <tr class="border-b border-surface-border hover:bg-surface-container-low/30 transition-colors">
+                <tr class="border-b border-surface-border hover:bg-surface-container-low/30 transition-colors" data-row-id="PD-001">
                   <td class="py-3 px-4 whitespace-nowrap">PD-001</td>
                   <td class="py-3 px-4 font-semibold whitespace-nowrap">
                     ABC-1234
@@ -446,37 +470,30 @@
                   <td class="py-3 px-4">1,000,000</td>
                   <!-- <td class="py-3 px-4">300,000</td> -->
                   <td class="py-3 px-4 whitespace-nowrap">2024/06/01</td>
-                  <td class="py-3 px-4 text-right">
-                    <div class="erp-table-actions justify-end">
-                      <!-- <button class="erp-btn-sm is-secondary" data-modal-open="procurementModal" type="button">
-                        編輯
-                      </button> -->
-                      <!-- <button class="erp-btn-sm is-primary" onclick="
-                            window.location.href =
-                              '../vehicle-management/vehicle-management-detail.html?id=V001'
-                          " type="button">
-                        查看
-                      </button> -->
-
-
-                      <div class="erp-table-actions justify-center">
-                        <button class="erp-btn-sm is-secondary" data-modal-open="viewModal" data-record-id="PD-001"
-                          data-record-plate="ABC-1234" data-record-brand="賓士" data-record-model="S400"
-                          data-record-year="2016" data-record-color="白色" data-record-displacement=""
-                          data-record-purchase-price="1000000" data-record-cost=""
-                          data-record-purchase-date="2024-06-01" data-record-cert-status="" data-record-trade-in=""
-                          data-record-trade-in-price="" data-record-notes="" type="button">
-                          查看
-                        </button>
-
-                        <button class="erp-btn-sm is-secondary" data-modal-open="procurementModal" type="button">
-                          編輯
-                        </button>
-                        <button class="erp-btn-sm is-primary" data-modal-open="deleteModal" data-record-id="PD-001"
-                          data-record-plate="ABC-1234" type="button">
-                          刪除
-                        </button>
-                      </div>
+                  <td class="py-3 px-4">
+                    <div class="flex items-center gap-2 justify-center">
+                      <button class="erp-btn-sm is-secondary inline-flex items-center justify-center"
+                        data-modal-open="viewModal" data-record-id="PD-001"
+                        data-record-plate="ABC-1234" data-record-brand="賓士" data-record-model="S400"
+                        data-record-year="2016" data-record-color="白色" data-record-displacement=""
+                        data-record-purchase-price="1000000"
+                        data-record-purchase-date="2024-06-01" data-record-cert-status="" data-record-trade-in="否"
+                        data-record-trade-in-price="" data-record-owner-name="" data-record-owner-id=""
+                        data-record-notes="" type="button">查看</button>
+                      <button class="erp-btn-sm is-secondary"
+                        data-modal-open="procurementModal"
+                        data-record-id="PD-001" data-record-plate="ABC-1234"
+                        data-record-brand="賓士" data-record-model="S400"
+                        data-record-year="2016" data-record-color="白色" data-record-displacement=""
+                        data-record-purchase-price="1000000" data-record-purchase-date="2024-06-01"
+                        data-record-owner-name="" data-record-owner-id=""
+                        data-record-trade-in="否" data-record-trade-in-price=""
+                        data-record-cert-status="" data-record-notes=""
+                        type="button">編輯</button>
+                      <button class="erp-btn-sm is-primary"
+                        data-modal-open="deleteModal" data-record-id="PD-001"
+                        data-record-plate="ABC-1234" type="button">刪除</button>
+                    </div>
                   </td>
                 </tr>
               </tbody>
@@ -519,7 +536,7 @@
         <div class="flex items-center gap-3">
           <!-- 這是icon，可能可以不用 -->
           <!-- <span class="material-symbols-outlined text-gold-accent">shopping_cart</span> -->
-          <h3 class="font-headline-md text-headline-md text-primary">
+          <h3 class="font-headline-md text-headline-md text-primary" id="procurementModalTitle">
             編輯採購帳務
           </h3>
         </div>
@@ -529,43 +546,51 @@
         </button>
       </div>
 
-      <form class="p-8 space-y-6 overflow-y-auto max-h-[80vh]">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
-          <div class="space-y-2">
-            <label class="block font-label-md text-label-md text-on-surface-variant">廠牌
-              <span class="text-on-surface-variant/50">（必填，最多50字）</span></label>
-            <input class="erp-modal-input" placeholder="請輸入廠牌，例如：Toyota" type="text" />
+      <form class="p-8 space-y-6 overflow-y-auto max-h-[80vh]" id="procurementForm">
+        <input type="hidden" id="pm-edit-record-id" value="">
+        <!-- 車牌查詢 -->
+        <div class="space-y-2">
+          <label class="block font-label-md text-label-md text-on-surface-variant" for="pm-plate-input">車牌號碼
+            <span class="text-on-surface-variant/50">（必填，輸入後按查詢自動帶入車輛資料）</span></label>
+          <div class="flex gap-3">
+            <input class="erp-modal-input flex-1" id="pm-plate-input" placeholder="例如：AAA-1001" type="text" />
+            <button class="erp-btn-secondary is-lg shrink-0" id="pm-plate-search-btn" type="button">
+              <span class="material-symbols-outlined text-[18px]">search</span>
+              查詢
+            </button>
           </div>
-          <div class="space-y-2">
-            <label class="block font-label-md text-label-md text-on-surface-variant">車型
-              <span class="text-on-surface-variant/50">（必填，最多50字）</span></label>
-            <input class="erp-modal-input" placeholder="請輸入車型，例如：Camry" type="text" />
-          </div>
+          <p class="font-label-sm text-label-sm text-error hidden" id="pm-plate-error">查無此車牌，請確認後重新輸入。</p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
-          <div class="space-y-2">
-            <label class="block font-label-md text-label-md text-on-surface-variant">年份
-              <span class="text-on-surface-variant/50">（西元年份）</span></label>
-            <input class="erp-modal-input" placeholder="例如：2020" type="number" />
+        <!-- 車輛自動帶入資訊 -->
+        <div class="rounded-xl border border-surface-border bg-surface-container-low p-5 space-y-4" id="pm-vehicle-info-block">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant">info</span>
+            <p class="font-label-md text-label-md text-on-surface-variant">車輛資料（由車牌查詢後自動帶入，唯讀）</p>
           </div>
-          <div class="space-y-2">
-            <label class="block font-label-md text-label-md text-on-surface-variant">排氣量（CC）
-              <span class="text-on-surface-variant/50">（必填）</span></label>
-            <input class="erp-modal-input" placeholder="請輸入，例如：2000" type="text" />
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+            <div class="space-y-1">
+              <p class="font-label-md text-label-md text-on-surface-variant">廠牌</p>
+              <p class="font-body-md text-body-md text-on-surface font-medium" id="pm-info-brand">—</p>
+            </div>
+            <div class="space-y-1">
+              <p class="font-label-md text-label-md text-on-surface-variant">車型</p>
+              <p class="font-body-md text-body-md text-on-surface font-medium" id="pm-info-model">—</p>
+            </div>
           </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
-          <div class="space-y-2">
-            <label class="block font-label-md text-label-md text-on-surface-variant">車牌號碼
-              <span class="text-on-surface-variant/50">（必填，最多10字）</span></label>
-            <input class="erp-modal-input" placeholder="請輸入車牌號碼" type="text" />
-          </div>
-          <div class="space-y-2">
-            <label class="block font-label-md text-label-md text-on-surface-variant">車身顏色
-              <span class="text-on-surface-variant/50">（選填，最多10字）</span></label>
-            <input class="erp-modal-input" placeholder="例如：白色" type="text" />
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+            <div class="space-y-1">
+              <p class="font-label-md text-label-md text-on-surface-variant">年份</p>
+              <p class="font-body-md text-body-md text-on-surface font-medium" id="pm-info-year">—</p>
+            </div>
+            <div class="space-y-1">
+              <p class="font-label-md text-label-md text-on-surface-variant">排氣量</p>
+              <p class="font-body-md text-body-md text-on-surface font-medium" id="pm-info-displacement">—</p>
+            </div>
+            <div class="space-y-1">
+              <p class="font-label-md text-label-md text-on-surface-variant">車身顏色</p>
+              <p class="font-body-md text-body-md text-on-surface font-medium" id="pm-info-color">—</p>
+            </div>
           </div>
         </div>
 
@@ -573,12 +598,12 @@
           <div class="space-y-2">
             <label class="block font-label-md text-label-md text-on-surface-variant">採購價格
               <span class="text-on-surface-variant/50">（必填）</span></label>
-            <input class="erp-modal-input" type="number" />
+            <input class="erp-modal-input" id="pm-purchase-price" type="number" />
           </div>
           <div class="space-y-2">
             <label class="block font-label-md text-label-md text-on-surface-variant">採購日期
               <span class="text-on-surface-variant/50">（西元日期）</span></label>
-            <input class="erp-modal-input" type="date" />
+            <input class="erp-modal-input" id="pm-purchase-date" type="date" />
           </div>
         </div>
 
@@ -587,11 +612,11 @@
 
           <div class="space-y-2">
             <label class="block font-label-md text-label-md text-on-surface-variant">車主</label>
-            <input class="erp-modal-input" placeholder="請輸入姓名" type="text" />
+            <input class="erp-modal-input" id="pm-owner-name" placeholder="請輸入姓名" type="text" />
           </div>
           <div class="space-y-2">
             <label class="block font-label-md text-label-md text-on-surface-variant">車主身分證字號</label>
-            <input class="erp-modal-input" placeholder="請輸入身分證字號" type="text" />
+            <input class="erp-modal-input" id="pm-owner-id" placeholder="請輸入身分證字號" type="text" />
           </div>
 
         </div>
@@ -601,7 +626,7 @@
             <label class="block font-label-md text-label-md text-on-surface-variant">是否舊換新
               <span class="text-on-surface-variant/50">（下拉選單）</span></label>
             <div class="relative">
-              <select class="erp-modal-input">
+              <select class="erp-modal-input" id="pm-trade-in">
                 <option>是</option>
                 <option>否</option>
               </select>
@@ -611,7 +636,7 @@
           <div class="space-y-2">
             <label class="block font-label-md text-label-md text-on-surface-variant">舊換新價格
               <span class="text-on-surface-variant/50">金額</span></label>
-            <input class="erp-modal-input" placeholder="例如：50,000" type="text" />
+            <input class="erp-modal-input" id="pm-trade-in-price" placeholder="例如：50,000" type="text" />
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-1 gap-gutter">
@@ -619,7 +644,7 @@
               <label class="block font-label-md text-label-md text-on-surface-variant">認證狀態
                 <span class="text-on-surface-variant/50">（下拉選單）</span></label>
               <div class="relative">
-                <select class="erp-modal-input">
+                <select class="erp-modal-input" id="pm-cert-status">
                   <option>請選擇認證狀態</option>
                   <option>已認證</option>
                   <option>不可認證</option>
@@ -633,7 +658,7 @@
         <div class="space-y-2">
           <label class="block font-label-md text-label-md text-on-surface-variant">備註
             <span class="text-on-surface-variant/50">（選填，最多500字）</span></label>
-          <textarea class="erp-modal-input" placeholder="請輸入備註內容" rows="4"></textarea>
+          <textarea class="erp-modal-input" id="pm-notes" placeholder="請輸入備註內容" rows="4"></textarea>
         </div>
       </form>
 
@@ -641,7 +666,7 @@
         <button class="erp-btn-secondary is-lg" data-modal-close="procurementModal" type="button">
           取消
         </button>
-        <button class="erp-btn-primary is-lg" type="button">儲存資料</button>
+        <button class="erp-btn-primary is-lg" id="pm-save-btn" type="button">儲存資料</button>
       </div>
     </div>
   </div>
@@ -732,11 +757,11 @@
             </div>
             <div class="space-y-1">
               <p class="font-label-md text-label-md text-on-surface-variant">車主姓名</p>
-              <p class="font-body-md text-body-md text-on-surface font-semibold" id="view-trade-in-price">—</p>
+              <p class="font-body-md text-body-md text-on-surface font-semibold" id="view-owner-name">—</p>
             </div>
             <div class="space-y-1">
               <p class="font-label-md text-label-md text-on-surface-variant">車主身分證字號</p>
-              <p class="font-body-md text-body-md text-on-surface font-semibold" id="view-trade-in-price">—</p>
+              <p class="font-body-md text-body-md text-on-surface font-semibold" id="view-owner-id">—</p>
             </div>
           </div>
         </div>
@@ -788,6 +813,8 @@
     </div>
   </div>
 
+  <div id="erp-action-toast" class="erp-action-toast"></div>
+
   <script>
     (function () {
       const modalOpens = document.querySelectorAll("[data-modal-open]");
@@ -836,10 +863,71 @@
           setById("view-cert-status", d.recordCertStatus || "—");
           setById("view-trade-in", d.recordTradeIn || "—");
           setById("view-trade-in-price", fmtMoney(d.recordTradeInPrice));
+          setById("view-owner-name", d.recordOwnerName || "—");
+          setById("view-owner-id", d.recordOwnerId || "—");
           setById("view-notes", d.recordNotes || "—");
         }
 
-        // 若是刪除 modal，帶入記錄編號
+        // 若是 procurementModal，根據是否有 data-record-id 決定編輯或新增模式
+        if (name === "procurementModal") {
+          const form = document.getElementById("procurementForm");
+          const titleEl = document.getElementById("procurementModalTitle");
+          const infoIds = ["pm-info-brand", "pm-info-model", "pm-info-year", "pm-info-displacement", "pm-info-color"];
+          const dataKeyMap = { "pm-info-brand": "recordBrand", "pm-info-model": "recordModel", "pm-info-year": "recordYear", "pm-info-displacement": "recordDisplacement", "pm-info-color": "recordColor" };
+          if (trigger && trigger.dataset.recordId) {
+            // 編輯模式
+            if (titleEl) titleEl.textContent = "編輯採購帳務";
+            const d = trigger.dataset;
+            if (form) {
+              const editIdEl = form.querySelector("#pm-edit-record-id");
+              if (editIdEl) editIdEl.value = d.recordId || "";
+              const plateInput = form.querySelector("#pm-plate-input");
+              if (plateInput) plateInput.value = d.recordPlate || "";
+              infoIds.forEach(function(id) {
+                const el = form.querySelector("#" + id);
+                if (el) el.textContent = d[dataKeyMap[id]] || "—";
+              });
+              const errEl = form.querySelector("#pm-plate-error");
+              if (errEl) errEl.classList.add("hidden");
+              const setVal = (id, val) => { const el = form.querySelector("#" + id); if (el) el.value = val || ""; };
+              setVal("pm-purchase-price", d.recordPurchasePrice);
+              setVal("pm-purchase-date", d.recordPurchaseDate);
+              setVal("pm-owner-name", d.recordOwnerName);
+              setVal("pm-owner-id", d.recordOwnerId);
+              setVal("pm-trade-in", d.recordTradeIn);
+              setVal("pm-trade-in-price", d.recordTradeInPrice);
+              setVal("pm-cert-status", d.recordCertStatus);
+              const notesEl = form.querySelector("#pm-notes");
+              if (notesEl) notesEl.value = d.recordNotes || "";
+            }
+          } else {
+            // 新增模式
+            if (titleEl) titleEl.textContent = "新增採購帳務";
+            if (form) {
+              const editIdEl = form.querySelector("#pm-edit-record-id");
+              if (editIdEl) editIdEl.value = "";
+              const plateInput = form.querySelector("#pm-plate-input");
+              if (plateInput) plateInput.value = "";
+              infoIds.forEach(function(id) {
+                const el = form.querySelector("#" + id);
+                if (el) el.textContent = "—";
+              });
+              const errEl = form.querySelector("#pm-plate-error");
+              if (errEl) errEl.classList.add("hidden");
+              ["pm-purchase-price", "pm-purchase-date", "pm-owner-name", "pm-owner-id", "pm-trade-in-price"].forEach(function(id) {
+                const el = form.querySelector("#" + id);
+                if (el) el.value = "";
+              });
+              const tradeInEl = form.querySelector("#pm-trade-in");
+              if (tradeInEl) tradeInEl.selectedIndex = 1;
+              const certEl = form.querySelector("#pm-cert-status");
+              if (certEl) certEl.selectedIndex = 0;
+              const notesEl = form.querySelector("#pm-notes");
+              if (notesEl) notesEl.value = "";
+            }
+          }
+        }
+
         if (name === "deleteModal" && trigger && trigger.dataset.recordId) {
           const d = trigger.dataset;
           const msgEl = modal.querySelector("#deleteModalMessage");
@@ -865,6 +953,8 @@
           document.body.classList.remove("overflow-hidden");
         }
       }
+
+      window.__erp = { openModal: openModal, closeModal: closeModal };
 
       modalOpens.forEach((button) => {
         button.addEventListener("click", () =>
@@ -892,6 +982,208 @@
           closeModal(modal.dataset.modal);
         });
       });
+    })();
+  </script>
+  <script src="../../assets/js/vehicle-data.js"></script>
+  <script>
+    (function () {
+      function lookupVehicleByPlate(plate) {
+        if (typeof vehicles === "undefined") return null;
+        const normalized = plate.trim().toUpperCase();
+        return vehicles.find(function (v) {
+          return v.plateNumber.toUpperCase() === normalized;
+        }) || null;
+      }
+
+      function fillVehicleInfo(v) {
+        document.getElementById("pm-info-brand").textContent = v.brand || "—";
+        document.getElementById("pm-info-model").textContent = v.model || "—";
+        document.getElementById("pm-info-year").textContent = v.year || "—";
+        document.getElementById("pm-info-displacement").textContent = v.displacement || "—";
+        document.getElementById("pm-info-color").textContent = v.color || "—";
+      }
+
+      function clearVehicleInfo() {
+        ["pm-info-brand", "pm-info-model", "pm-info-year", "pm-info-displacement", "pm-info-color"].forEach(function (id) {
+          document.getElementById(id).textContent = "—";
+        });
+      }
+
+      document.addEventListener("click", function (e) {
+        if (e.target.closest("#pm-plate-search-btn")) {
+          const plateInput = document.getElementById("pm-plate-input");
+          const errEl = document.getElementById("pm-plate-error");
+          const plate = plateInput ? plateInput.value.trim() : "";
+          const vehicle = lookupVehicleByPlate(plate);
+          if (vehicle) {
+            fillVehicleInfo(vehicle);
+            errEl && errEl.classList.add("hidden");
+          } else {
+            clearVehicleInfo();
+            errEl && errEl.classList.remove("hidden");
+          }
+        }
+      });
+
+      // 按 Enter 在車牌輸入框也觸發查詢
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && e.target && e.target.id === "pm-plate-input") {
+          e.preventDefault();
+          const btn = document.getElementById("pm-plate-search-btn");
+          if (btn) btn.click();
+        }
+      });
+    })();
+  </script>
+  <script>
+    (function () {
+      function showToast(msg, type) {
+        var toast = document.getElementById("erp-action-toast");
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.className = "erp-action-toast " + (type === "error" ? "is-error" : "is-success");
+        toast.classList.add("is-visible");
+        setTimeout(function () { toast.classList.remove("is-visible"); }, 2800);
+      }
+
+      function recalcPagination() {
+        var rows = document.querySelectorAll("tbody.erp-table-body tr[data-row-id]");
+        var n = rows.length;
+        var el = document.querySelector(".erp-pagination p");
+        if (el) el.textContent = n > 0 ? "顯示 1 - " + n + " 筆，共 " + n + " 筆記錄" : "共 0 筆記錄";
+      }
+
+      function findRowById(id) {
+        return document.querySelector("tr[data-row-id='" + id + "']");
+      }
+
+      function nextId() {
+        var rows = document.querySelectorAll("tbody.erp-table-body tr[data-row-id]");
+        return "PD-" + String(rows.length + 1).padStart(3, "0");
+      }
+
+      function fmtNum(v) {
+        var n = Number(v);
+        return (v === "" || isNaN(n)) ? "-" : n.toLocaleString("zh-TW");
+      }
+
+      function fmtDate(v) {
+        return v ? v.replace(/-/g, "/") : "-";
+      }
+
+      function buildActions(id, plate, brand, model, year, color, disp, pp, pd, ownerName, ownerId, tradeIn, tip, cert, notes) {
+        var vBtn = '<button class="erp-btn-sm is-secondary inline-flex items-center justify-center" type="button"'
+          + ' data-modal-open="viewModal" data-record-id="' + id + '" data-record-plate="' + plate + '"'
+          + ' data-record-brand="' + brand + '" data-record-model="' + model + '" data-record-year="' + year + '"'
+          + ' data-record-color="' + color + '" data-record-displacement="' + disp + '"'
+          + ' data-record-purchase-price="' + pp + '" data-record-purchase-date="' + pd + '"'
+          + ' data-record-cert-status="' + cert + '" data-record-trade-in="' + tradeIn + '"'
+          + ' data-record-trade-in-price="' + tip + '" data-record-owner-name="' + ownerName + '"'
+          + ' data-record-owner-id="' + ownerId + '" data-record-notes="' + notes + '">查看</button>';
+        var eBtn = '<button class="erp-btn-sm is-secondary" type="button"'
+          + ' data-modal-open="procurementModal" data-record-id="' + id + '" data-record-plate="' + plate + '"'
+          + ' data-record-brand="' + brand + '" data-record-model="' + model + '" data-record-year="' + year + '"'
+          + ' data-record-color="' + color + '" data-record-displacement="' + disp + '"'
+          + ' data-record-purchase-price="' + pp + '" data-record-purchase-date="' + pd + '"'
+          + ' data-record-owner-name="' + ownerName + '" data-record-owner-id="' + ownerId + '"'
+          + ' data-record-trade-in="' + tradeIn + '" data-record-trade-in-price="' + tip + '"'
+          + ' data-record-cert-status="' + cert + '" data-record-notes="' + notes + '">編輯</button>';
+        var dBtn = '<button class="erp-btn-sm is-primary" type="button"'
+          + ' data-modal-open="deleteModal" data-record-id="' + id + '" data-record-plate="' + plate + '">刪除</button>';
+        return '<div class="flex items-center gap-2 justify-center">' + vBtn + eBtn + dBtn + '</div>';
+      }
+
+      function bindNewRow(tr) {
+        tr.querySelectorAll("[data-modal-open]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            if (window.__erp) window.__erp.openModal(btn.dataset.modalOpen, btn);
+          });
+        });
+      }
+
+      // 儲存資料（編輯 / 新增）
+      var saveBtn = document.getElementById("pm-save-btn");
+      if (saveBtn) {
+        saveBtn.addEventListener("click", function () {
+          var editId     = (document.getElementById("pm-edit-record-id") || {}).value || "";
+          var plate      = ((document.getElementById("pm-plate-input") || {}).value || "").trim();
+          var brand      = ((document.getElementById("pm-info-brand") || {}).textContent || "").trim();
+          var model      = ((document.getElementById("pm-info-model") || {}).textContent || "").trim();
+          var year       = ((document.getElementById("pm-info-year")  || {}).textContent || "").trim();
+          var color      = ((document.getElementById("pm-info-color") || {}).textContent || "").trim();
+          var disp       = ((document.getElementById("pm-info-displacement") || {}).textContent || "").trim();
+          var pp         = ((document.getElementById("pm-purchase-price") || {}).value || "").trim();
+          var pd         = ((document.getElementById("pm-purchase-date") || {}).value || "").trim();
+          var ownerName  = ((document.getElementById("pm-owner-name") || {}).value || "").trim();
+          var ownerId    = ((document.getElementById("pm-owner-id")   || {}).value || "").trim();
+          var tradeIn    = (document.getElementById("pm-trade-in") || {}).value || "";
+          var tip        = ((document.getElementById("pm-trade-in-price") || {}).value || "").trim();
+          var cert       = (document.getElementById("pm-cert-status") || {}).value || "";
+          var notes      = ((document.getElementById("pm-notes") || {}).value || "").trim();
+
+          if (!plate || brand === "—") { showToast("請先輸入車牌並查詢車輛資料", "error"); return; }
+          if (!pp)                     { showToast("請填寫採購價格", "error"); return; }
+
+          var normDisp = (disp === "—") ? "" : disp;
+          var normCert = (cert === "請選擇認證狀態") ? "" : cert;
+
+          if (editId) {
+            var editTr = findRowById(editId);
+            if (editTr) {
+              var cells = editTr.querySelectorAll("td");
+              if (cells[1]) cells[1].textContent = plate;
+              if (cells[2]) cells[2].textContent = brand;
+              if (cells[3]) cells[3].textContent = model;
+              if (cells[4]) cells[4].textContent = year;
+              if (cells[5]) cells[5].textContent = color;
+              if (cells[6]) cells[6].textContent = fmtNum(pp);
+              if (cells[7]) cells[7].textContent = fmtDate(pd);
+              if (cells[8]) {
+                cells[8].innerHTML = buildActions(editId, plate, brand, model, year, color, normDisp, pp, pd, ownerName, ownerId, tradeIn, tip, normCert, notes);
+                bindNewRow(editTr);
+              }
+            }
+            showToast("記錄 " + editId + " 已更新", "success");
+          } else {
+            var newId = nextId();
+            var tbody = document.querySelector("tbody.erp-table-body");
+            var newTr = document.createElement("tr");
+            newTr.className = "border-b border-surface-border hover:bg-surface-container-low/30 transition-colors";
+            newTr.setAttribute("data-row-id", newId);
+            newTr.innerHTML =
+              '<td class="py-3 px-4 whitespace-nowrap">' + newId + '</td>' +
+              '<td class="py-3 px-4 font-semibold whitespace-nowrap">' + plate + '</td>' +
+              '<td class="py-3 px-4">' + brand + '</td>' +
+              '<td class="py-3 px-4">' + model + '</td>' +
+              '<td class="py-3 px-4">' + year + '</td>' +
+              '<td class="py-3 px-4">' + color + '</td>' +
+              '<td class="py-3 px-4">' + fmtNum(pp) + '</td>' +
+              '<td class="py-3 px-4 whitespace-nowrap">' + fmtDate(pd) + '</td>' +
+              '<td class="py-3 px-4">' + buildActions(newId, plate, brand, model, year, color, normDisp, pp, pd, ownerName, ownerId, tradeIn, tip, normCert, notes) + '</td>';
+            tbody.appendChild(newTr);
+            bindNewRow(newTr);
+            showToast("記錄 " + newId + " 已建立", "success");
+          }
+
+          if (window.__erp) window.__erp.closeModal("procurementModal");
+          recalcPagination();
+        });
+      }
+
+      // 確認刪除
+      var delBtn = document.querySelector('[data-modal="deleteModal"] .erp-btn-danger');
+      if (delBtn) {
+        delBtn.addEventListener("click", function () {
+          var idEl = document.getElementById("deleteModalRecordId");
+          var recordId = idEl ? idEl.textContent.trim() : "";
+          if (!recordId) return;
+          var rowToDel = findRowById(recordId);
+          if (rowToDel) rowToDel.parentNode.removeChild(rowToDel);
+          if (window.__erp) window.__erp.closeModal("deleteModal");
+          showToast("記錄 " + recordId + " 已刪除", "success");
+          recalcPagination();
+        });
+      }
     })();
   </script>
   <script src="../../assets/js/page-transition.js"></script>

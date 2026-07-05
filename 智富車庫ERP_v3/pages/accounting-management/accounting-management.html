@@ -336,6 +336,29 @@
         font-weight: 700;
         line-height: 1.15;
       }
+
+      .erp-action-toast {
+        position: fixed;
+        bottom: 28px;
+        left: 50%;
+        transform: translateX(-50%) translateY(16px);
+        background: #2b140a;
+        color: #fff;
+        padding: 12px 24px;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 500;
+        opacity: 0;
+        transition: opacity 0.25s, transform 0.25s;
+        z-index: 9999;
+        pointer-events: none;
+        white-space: nowrap;
+      }
+      .erp-action-toast.is-visible {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+      .erp-action-toast.is-error { background: #ba1a1a; }
     </style>
     <link href="../../assets/css/layout.css" rel="stylesheet" />
     <link href="../../assets/css/components.css" rel="stylesheet" />
@@ -629,18 +652,17 @@
                     </td>
                     <td class="py-3 px-4 whitespace-nowrap">2023/10/12</td>
                     <td class="py-3 px-4 text-center">
-                      <div class="erp-table-actions justify-center">
-                        <button
-                          class="erp-btn-sm is-secondary"
-                          data-modal-open="viewModal"
-                          type="button"
+                      <div class="flex items-center gap-2 justify-center">
+                        <a
+                          class="erp-btn-sm is-secondary inline-flex items-center justify-center"
+                          href="accounting-detailed.html?id=ACC-001"
                         >
                           查看
-                        </button>
+                        </a>
                         <button
                           class="erp-btn-sm is-secondary"
                           data-modal-open="recordModal"
-                          data-record-id="ACC-2310-002"
+                          data-record-id="ACC-001"
                           data-record-plate="ABC-1234"
                           data-record-brand="Toyota"
                           data-record-model="RAV4 2.0"
@@ -661,6 +683,7 @@
                         <button
                           class="erp-btn-sm is-primary"
                           data-modal-open="deleteModal"
+                          data-record-id="ACC-001"
                           type="button"
                         >
                           刪除
@@ -705,18 +728,17 @@
                       -
                     </td>
                     <td class="py-3 px-4 text-center">
-                      <div class="erp-table-actions justify-center">
-                        <button
-                          class="erp-btn-sm is-secondary"
-                          data-modal-open="viewModal"
-                          type="button"
+                      <div class="flex items-center gap-2 justify-center">
+                        <a
+                          class="erp-btn-sm is-secondary inline-flex items-center justify-center"
+                          href="accounting-detailed.html?id=ACC-002"
                         >
                           查看
-                        </button>
+                        </a>
                         <button
                           class="erp-btn-sm is-secondary"
                           data-modal-open="recordModal"
-                          data-record-id="ACC-2310-002"
+                          data-record-id="ACC-002"
                           data-record-plate="DEF-5678"
                           data-record-brand="Honda"
                           data-record-model="CR-V 1.5"
@@ -737,6 +759,7 @@
                         <button
                           class="erp-btn-sm is-primary"
                           data-modal-open="deleteModal"
+                          data-record-id="ACC-002"
                           type="button"
                         >
                           刪除
@@ -891,32 +914,49 @@
                   <label class="block font-label-md text-label-md text-on-surface-variant" for="edit-record-id">管理編號</label>
                   <input class="erp-modal-input" id="edit-record-id" readonly type="text" placeholder="—" />
                 </div>
-                <div class="space-y-2">
+                <div class="space-y-2 sm:col-span-2">
                   <label class="block font-label-md text-label-md text-on-surface-variant" for="edit-plate">車牌號碼</label>
-                  <input class="erp-modal-input" id="edit-plate" placeholder="例: ABC-1234" type="text" />
-                </div>
-                <div class="space-y-2">
-                  <label class="block font-label-md text-label-md text-on-surface-variant" for="edit-brand">廠牌</label>
-                  <input class="erp-modal-input" id="edit-brand" placeholder="例: Toyota" type="text" />
-                </div>
-                <div class="space-y-2">
-                  <label class="block font-label-md text-label-md text-on-surface-variant" for="edit-model">車種型式</label>
-                  <input class="erp-modal-input" id="edit-model" placeholder="例: RAV4 2.0" type="text" />
-                </div>
-                <div class="space-y-2">
-                  <label class="block font-label-md text-label-md text-on-surface-variant" for="edit-year">年份</label>
-                  <input class="erp-modal-input" id="edit-year" placeholder="例: 2020" type="number" />
-                </div>
-                <div class="space-y-2">
-                  <label class="block font-label-md text-label-md text-on-surface-variant" for="edit-cert">認證狀態</label>
-                  <div class="relative">
-                    <select class="erp-modal-input" id="edit-cert">
-                      <option value="未認證">未認證</option>
-                      <option value="SAVE">SAVE 認證</option>
-                      <option value="HOT">HOT 認證</option>
-                    </select>
-                    <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none" style="font-size:20px">expand_more</span>
+                  <div class="flex gap-3">
+                    <input class="erp-modal-input flex-1" id="edit-plate" placeholder="例: ABC-1234" type="text" />
+                    <button class="erp-btn-secondary is-lg shrink-0" id="edit-plate-search-btn" type="button">
+                      <span class="material-symbols-outlined text-[18px]">search</span>
+                      查詢
+                    </button>
                   </div>
+                  <p class="font-label-sm text-label-sm text-error hidden mt-1" id="edit-plate-error">查無此車牌，請確認後重新輸入。</p>
+                </div>
+              </div>
+              <!-- 車輛資料唯讀展示區 -->
+              <div class="rounded-xl border border-surface-border bg-surface-container-low p-5 space-y-4 mt-5" id="edit-vehicle-info-block">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant">info</span>
+                  <p class="font-label-md text-label-md text-on-surface-variant">車輛資料（由車牌查詢後自動帶入，唯讀）</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div class="space-y-1">
+                    <p class="font-label-md text-label-md text-on-surface-variant">廠牌</p>
+                    <p class="font-body-md text-body-md text-on-surface font-medium" id="edit-info-brand">—</p>
+                  </div>
+                  <div class="space-y-1">
+                    <p class="font-label-md text-label-md text-on-surface-variant">車種型式</p>
+                    <p class="font-body-md text-body-md text-on-surface font-medium" id="edit-info-model">—</p>
+                  </div>
+                  <div class="space-y-1">
+                    <p class="font-label-md text-label-md text-on-surface-variant">年份</p>
+                    <p class="font-body-md text-body-md text-on-surface font-medium" id="edit-info-year">—</p>
+                  </div>
+                </div>
+              </div>
+              <!-- 認證狀態 -->
+              <div class="space-y-2 mt-5">
+                <label class="block font-label-md text-label-md text-on-surface-variant" for="edit-cert">認證狀態</label>
+                <div class="relative">
+                  <select class="erp-modal-input" id="edit-cert">
+                    <option value="未認證">未認證</option>
+                    <option value="SAVE">SAVE 認證</option>
+                    <option value="HOT">HOT 認證</option>
+                  </select>
+                  <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none" style="font-size:20px">expand_more</span>
                 </div>
               </div>
             </div>
@@ -1157,7 +1197,7 @@
           </h3>
           <p class="font-body-sm text-body-sm text-on-surface-variant mb-6">
             記錄
-            <strong class="text-on-surface">ACC-2310-001</strong>
+            <strong class="text-on-surface" id="deleteModalRecordId">—</strong>
             將被永久刪除且無法復原。
           </p>
           <div class="flex flex-col sm:flex-row gap-3">
@@ -1213,33 +1253,48 @@
                 <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
                 <h4 class="font-label-md text-label-md text-secondary uppercase tracking-wider">車輛基本資訊</h4>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
-                <div class="space-y-2">
-                  <label class="block font-label-md text-label-md text-on-surface-variant" for="add-plate">車牌號碼</label>
-                  <input class="erp-modal-input" id="add-plate" placeholder="例: ABC-1234" type="text" />
+              <div class="space-y-2">
+                <label class="block font-label-md text-label-md text-on-surface-variant" for="add-plate">車牌號碼</label>
+                <div class="flex gap-3">
+                  <input class="erp-modal-input flex-1" id="add-plate" placeholder="例: ABC-1234" type="text" />
+                  <button class="erp-btn-secondary is-lg shrink-0" id="add-plate-search-btn" type="button">
+                    <span class="material-symbols-outlined text-[18px]">search</span>
+                    查詢
+                  </button>
                 </div>
-                <div class="space-y-2">
-                  <label class="block font-label-md text-label-md text-on-surface-variant" for="add-brand">廠牌</label>
-                  <input class="erp-modal-input" id="add-brand" placeholder="例: Toyota" type="text" />
+                <p class="font-label-sm text-label-sm text-error hidden mt-1" id="add-plate-error">查無此車牌，請確認後重新輸入。</p>
+              </div>
+              <!-- 車輛資料唯讀展示區 -->
+              <div class="rounded-xl border border-surface-border bg-surface-container-low p-5 space-y-4 mt-4" id="add-vehicle-info-block">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant">info</span>
+                  <p class="font-label-md text-label-md text-on-surface-variant">車輛資料（由車牌查詢後自動帶入，唯讀）</p>
                 </div>
-                <div class="space-y-2">
-                  <label class="block font-label-md text-label-md text-on-surface-variant" for="add-model">車種型式</label>
-                  <input class="erp-modal-input" id="add-model" placeholder="例: RAV4 2.0" type="text" />
-                </div>
-                <div class="space-y-2">
-                  <label class="block font-label-md text-label-md text-on-surface-variant" for="add-year">年份</label>
-                  <input class="erp-modal-input" id="add-year" placeholder="例: 2020" type="number" />
-                </div>
-                <div class="space-y-2">
-                  <label class="block font-label-md text-label-md text-on-surface-variant" for="add-cert">認證狀態</label>
-                  <div class="relative">
-                    <select class="erp-modal-input" id="add-cert">
-                      <option value="未認證">未認證</option>
-                      <option value="SAVE">SAVE 認證</option>
-                      <option value="HOT">HOT 認證</option>
-                    </select>
-                    <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none" style="font-size:20px">expand_more</span>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div class="space-y-1">
+                    <p class="font-label-md text-label-md text-on-surface-variant">廠牌</p>
+                    <p class="font-body-md text-body-md text-on-surface font-medium" id="add-info-brand">—</p>
                   </div>
+                  <div class="space-y-1">
+                    <p class="font-label-md text-label-md text-on-surface-variant">車種型式</p>
+                    <p class="font-body-md text-body-md text-on-surface font-medium" id="add-info-model">—</p>
+                  </div>
+                  <div class="space-y-1">
+                    <p class="font-label-md text-label-md text-on-surface-variant">年份</p>
+                    <p class="font-body-md text-body-md text-on-surface font-medium" id="add-info-year">—</p>
+                  </div>
+                </div>
+              </div>
+              <!-- 認證狀態 -->
+              <div class="space-y-2 mt-5">
+                <label class="block font-label-md text-label-md text-on-surface-variant" for="add-cert">認證狀態</label>
+                <div class="relative">
+                  <select class="erp-modal-input" id="add-cert">
+                    <option value="未認證">未認證</option>
+                    <option value="SAVE">SAVE 認證</option>
+                    <option value="HOT">HOT 認證</option>
+                  </select>
+                  <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none" style="font-size:20px">expand_more</span>
                 </div>
               </div>
             </div>
@@ -1336,10 +1391,15 @@
             };
             setById("edit-record-id", d.recordId);
             setById("edit-plate", d.recordPlate);
-            setById("edit-brand", d.recordBrand);
-            setById("edit-model", d.recordModel);
-            setById("edit-year", d.recordYear);
             setById("edit-cert", d.recordCert);
+            // 帶入唯讀車輛資料展示區
+            const setInfoById = (id, val) => {
+              const el = modal.querySelector("#" + id);
+              if (el) el.textContent = val || "—";
+            };
+            setInfoById("edit-info-brand", d.recordBrand);
+            setInfoById("edit-info-model", d.recordModel);
+            setInfoById("edit-info-year", d.recordYear);
             setById("edit-purchase", d.recordPurchase);
             setById("edit-prep", d.recordPrep);
             setById("edit-price", d.recordPrice);
@@ -1348,6 +1408,12 @@
             setById("edit-deposit", d.recordDeposit);
             setById("edit-balance", d.recordBalance);
             setById("edit-loan", d.recordLoan);
+          }
+
+          // 若是刪除 modal，帶入記錄編號
+          if (name === "deleteModal" && trigger && trigger.dataset.recordId) {
+            const recordIdEl = modal.querySelector("#deleteModalRecordId");
+            if (recordIdEl) recordIdEl.textContent = trigger.dataset.recordId;
           }
 
           modal.classList.remove("hidden");
@@ -1364,6 +1430,8 @@
             document.body.classList.remove("overflow-hidden");
           }
         }
+
+        window.__erp = { openModal: openModal, closeModal: closeModal };
 
         modalOpens.forEach((button) => {
           button.addEventListener("click", () =>
@@ -1390,6 +1458,267 @@
           document.querySelectorAll("[data-modal].flex").forEach((modal) => {
             closeModal(modal.dataset.modal);
           });
+        });
+      })();
+    </script>
+  <!-- Toast -->
+  <div id="erp-action-toast" class="erp-action-toast"></div>
+
+  <script>
+    (function () {
+      // ---- Toast ----
+      function showToast(msg, isError) {
+        var el = document.getElementById('erp-action-toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.className = 'erp-action-toast is-visible' + (isError ? ' is-error' : '');
+        clearTimeout(el._t);
+        el._t = setTimeout(function () { el.classList.remove('is-visible'); }, 2800);
+      }
+
+      // ---- 重算合計列 ----
+      function recalcTotals() {
+        var tbody = document.querySelector('.erp-table .erp-table-body');
+        var tfoot = document.querySelector('.erp-table tfoot');
+        if (!tbody || !tfoot) return;
+        var pur = 0, pre = 0, com = 0, pri = 0;
+        tbody.querySelectorAll('tr').forEach(function (row) {
+          var cells = row.querySelectorAll('td');
+          if (cells.length < 6) return;
+          var n = function (c) { return parseInt(c.textContent.replace(/[^0-9]/g, '') || '0', 10) || 0; };
+          pur += n(cells[2]); pre += n(cells[3]); com += n(cells[4]);
+          if (cells[5].textContent.trim() !== '-') pri += n(cells[5]);
+        });
+        var fmt = function (v) { return v ? v.toLocaleString('zh-TW') : '-'; };
+        var tds = tfoot.querySelectorAll('td');
+        if (tds[1]) tds[1].textContent = fmt(pur);
+        if (tds[2]) tds[2].textContent = fmt(pre);
+        if (tds[3]) tds[3].textContent = fmt(com);
+        if (tds[4]) tds[4].textContent = fmt(pri);
+      }
+
+      // ---- 尋找表格行 ----
+      function findRowById(id) {
+        var rows = document.querySelectorAll('.erp-table .erp-table-body tr');
+        for (var i = 0; i < rows.length; i++) {
+          var c = rows[i].querySelector('td');
+          if (c && c.textContent.trim() === id) return rows[i];
+        }
+        return null;
+      }
+
+      // ---- 格式化 ----
+      function fmtNum(v) {
+        var n = parseInt(String(v).replace(/[^0-9]/g, '') || '0', 10) || 0;
+        return n ? n.toLocaleString('zh-TW') : '-';
+      }
+      function fmtDate(v) { return v ? v.replace(/-/g, '/') : '-'; }
+
+      // ---- 連結新建列的按鈕事件 ----
+      function bindNewRow(tr) {
+        tr.querySelectorAll('[data-modal-open]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            window.__erp.openModal(btn.dataset.modalOpen, btn);
+          });
+        });
+      }
+
+      // ---- 儲存記錄 ----
+      var saveBtn = document.querySelector('[data-modal="recordModal"] .erp-btn-primary.is-lg');
+      if (saveBtn) {
+        saveBtn.addEventListener('click', function () {
+          var m = document.querySelector('[data-modal="recordModal"]');
+          var id       = m.querySelector('#edit-record-id').value.trim();
+          var plate    = m.querySelector('#edit-plate').value.trim();
+          var purchase = m.querySelector('#edit-purchase').value;
+          var prep     = m.querySelector('#edit-prep').value;
+          var price    = m.querySelector('#edit-price').value;
+          var date     = m.querySelector('#edit-date').value;
+          var commission = m.querySelector('#edit-commission').value;
+          var deposit  = m.querySelector('#edit-deposit').value;
+          var balance  = m.querySelector('#edit-balance').value;
+          var loan     = m.querySelector('#edit-loan').value;
+          var cert     = m.querySelector('#edit-cert').value;
+          var brand    = m.querySelector('#edit-info-brand').textContent.trim();
+          var model    = m.querySelector('#edit-info-model').textContent.trim();
+          var year     = m.querySelector('#edit-info-year').textContent.trim();
+
+          if (!id) { showToast('找不到管理編號', true); return; }
+          var row = findRowById(id);
+          if (!row) { showToast('找不到對應記錄', true); return; }
+
+          var cells = row.querySelectorAll('td');
+          cells[1].textContent = plate;
+          cells[2].textContent = fmtNum(purchase);
+          cells[3].textContent = fmtNum(prep);
+          cells[4].textContent = fmtNum(commission);
+          cells[5].className = 'py-3 px-4 text-right font-semibold whitespace-nowrap' + (price ? ' text-gold-accent' : ' text-on-surface-variant');
+          cells[5].textContent = fmtNum(price);
+          cells[6].className = 'py-3 px-4 whitespace-nowrap' + (date ? '' : ' text-on-surface-variant');
+          cells[6].textContent = fmtDate(date);
+
+          var editBtn = row.querySelector('[data-modal-open="recordModal"]');
+          if (editBtn) {
+            Object.assign(editBtn.dataset, {
+              recordPlate: plate, recordBrand: brand, recordModel: model, recordYear: year,
+              recordPurchase: purchase, recordPrep: prep, recordCert: cert,
+              recordPrice: price, recordCommission: commission, recordDate: date,
+              recordDeposit: deposit, recordBalance: balance, recordLoan: loan
+            });
+          }
+
+          recalcTotals();
+          window.__erp.closeModal('recordModal');
+          showToast('記錄 ' + id + ' 已儲存');
+        });
+      }
+
+      // ---- 確認刪除 ----
+      var delBtn = document.querySelector('[data-modal="deleteModal"] .erp-btn-danger');
+      if (delBtn) {
+        delBtn.addEventListener('click', function () {
+          var idEl = document.getElementById('deleteModalRecordId');
+          var id = idEl ? idEl.textContent.trim() : '';
+          if (id && id !== '—') {
+            var row = findRowById(id);
+            if (row) row.remove();
+          }
+          recalcTotals();
+          window.__erp.closeModal('deleteModal');
+          showToast('記錄 ' + (id || '—') + ' 已刪除');
+        });
+      }
+
+      // ---- 建立記錄 ----
+      var createBtn = document.querySelector('[data-modal="addRecordModal"] .erp-btn-primary.is-lg');
+      if (createBtn) {
+        createBtn.addEventListener('click', function () {
+          var m = document.querySelector('[data-modal="addRecordModal"]');
+          var plate    = m.querySelector('#add-plate').value.trim();
+          var brand    = m.querySelector('#add-info-brand').textContent.trim();
+          var model    = m.querySelector('#add-info-model').textContent.trim();
+          var year     = m.querySelector('#add-info-year').textContent.trim();
+          var cert     = m.querySelector('#add-cert').value;
+          var purchase = m.querySelector('#add-purchase').value;
+          var prep     = m.querySelector('#add-prep').value;
+          var price    = m.querySelector('#add-price').value;
+          var date     = m.querySelector('#add-date').value;
+          var commission = m.querySelector('#add-commission').value;
+          var deposit  = m.querySelector('#add-deposit').value;
+          var balance  = m.querySelector('#add-balance').value;
+          var loan     = m.querySelector('#add-loan').value;
+
+          if (!plate) { showToast('請輸入車牌號碼', true); return; }
+          if (!brand || brand === '—') { showToast('請先查詢車牌以帶入車輛資料', true); return; }
+
+          var rows = document.querySelectorAll('.erp-table .erp-table-body tr');
+          var newId = 'ACC-' + String(rows.length + 1).padStart(3, '0');
+
+          var tbody = document.querySelector('.erp-table .erp-table-body');
+          var tr = document.createElement('tr');
+          tr.className = 'border-b border-surface-border hover:bg-surface-container-low/30 transition-colors';
+          var priCls = price ? 'text-right font-semibold text-gold-accent whitespace-nowrap' : 'text-right text-on-surface-variant whitespace-nowrap';
+          var datCls = date ? 'whitespace-nowrap' : 'text-on-surface-variant whitespace-nowrap';
+          tr.innerHTML =
+            '<td class="py-3 px-4 text-on-surface-variant whitespace-nowrap">' + newId + '</td>' +
+            '<td class="py-3 px-4 font-semibold text-primary whitespace-nowrap">' + plate + '</td>' +
+            '<td class="py-3 px-4 text-right font-semibold whitespace-nowrap">' + fmtNum(purchase) + '</td>' +
+            '<td class="py-3 px-4 text-right font-semibold whitespace-nowrap">' + fmtNum(prep) + '</td>' +
+            '<td class="py-3 px-4 text-right font-semibold whitespace-nowrap">' + fmtNum(commission) + '</td>' +
+            '<td class="py-3 px-4 ' + priCls + '">' + fmtNum(price) + '</td>' +
+            '<td class="py-3 px-4 ' + datCls + '">' + fmtDate(date) + '</td>' +
+            '<td class="py-3 px-4 text-center">' +
+              '<div class="flex items-center gap-2 justify-center">' +
+                '<a class="erp-btn-sm is-secondary inline-flex items-center justify-center" href="accounting-detailed.html?id=' + newId + '">查看</a>' +
+                '<button class="erp-btn-sm is-secondary" type="button"' +
+                  ' data-modal-open="recordModal" data-record-id="' + newId + '"' +
+                  ' data-record-plate="' + plate + '" data-record-brand="' + brand + '"' +
+                  ' data-record-model="' + model + '" data-record-year="' + year + '"' +
+                  ' data-record-purchase="' + purchase + '" data-record-prep="' + prep + '"' +
+                  ' data-record-cert="' + cert + '" data-record-price="' + price + '"' +
+                  ' data-record-commission="' + commission + '" data-record-date="' + date + '"' +
+                  ' data-record-deposit="' + deposit + '" data-record-balance="' + balance + '"' +
+                  ' data-record-loan="' + loan + '">編輯</button>' +
+                '<button class="erp-btn-sm is-primary" type="button"' +
+                  ' data-modal-open="deleteModal" data-record-id="' + newId + '">刪除</button>' +
+              '</div>' +
+            '</td>';
+
+          tbody.appendChild(tr);
+          bindNewRow(tr);
+          recalcTotals();
+          window.__erp.closeModal('addRecordModal');
+          showToast('記錄 ' + newId + ' 已建立');
+        });
+      }
+    })();
+  </script>
+
+    <script src="../../assets/js/vehicle-data.js"></script>
+    <script>
+      (function () {
+        function lookupVehicleByPlate(plate) {
+          if (typeof vehicles === "undefined") return null;
+          var normalized = plate.trim().toUpperCase();
+          return vehicles.find(function (v) {
+            return v.plateNumber.toUpperCase() === normalized;
+          }) || null;
+        }
+
+        function fillVehicleInfo(prefix, v) {
+          var brand = document.getElementById(prefix + "-info-brand");
+          var model = document.getElementById(prefix + "-info-model");
+          var year = document.getElementById(prefix + "-info-year");
+          if (brand) brand.textContent = v.brand || "—";
+          if (model) model.textContent = v.model || "—";
+          if (year) year.textContent = v.year || "—";
+        }
+
+        function clearVehicleInfo(prefix) {
+          ["brand", "model", "year"].forEach(function (field) {
+            var el = document.getElementById(prefix + "-info-" + field);
+            if (el) el.textContent = "—";
+          });
+        }
+
+        document.addEventListener("click", function (e) {
+          var btn = e.target.closest("#add-plate-search-btn, #edit-plate-search-btn");
+          if (!btn) return;
+          var prefix = btn.id === "add-plate-search-btn" ? "add" : "edit";
+          var plateInput = document.getElementById(prefix + "-plate");
+          var errEl = document.getElementById(prefix + "-plate-error");
+          var plate = plateInput ? plateInput.value.trim() : "";
+          var vehicle = lookupVehicleByPlate(plate);
+          if (vehicle) {
+            fillVehicleInfo(prefix, vehicle);
+            if (errEl) errEl.classList.add("hidden");
+          } else {
+            clearVehicleInfo(prefix);
+            if (errEl) errEl.classList.remove("hidden");
+          }
+        });
+
+        // 按 Enter 在車牌輸入框觸發查詢
+        document.addEventListener("keydown", function (e) {
+          if (e.key !== "Enter") return;
+          if (!e.target) return;
+          if (e.target.id === "add-plate" || e.target.id === "edit-plate") {
+            e.preventDefault();
+            var prefix = e.target.id === "add-plate" ? "add" : "edit";
+            var btn = document.getElementById(prefix + "-plate-search-btn");
+            if (btn) btn.click();
+          }
+        });
+
+        // 開啟 addRecordModal 時清空車輛資料
+        document.addEventListener("click", function (e) {
+          var opener = e.target.closest("[data-modal-open]");
+          if (!opener || opener.dataset.modalOpen !== "addRecordModal") return;
+          var plateInput = document.getElementById("add-plate");
+          if (plateInput) plateInput.value = "";
+          clearVehicleInfo("add");
+          var errEl = document.getElementById("add-plate-error");
+          if (errEl) errEl.classList.add("hidden");
         });
       })();
     </script>
