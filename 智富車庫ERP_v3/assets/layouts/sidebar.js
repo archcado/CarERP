@@ -11,6 +11,30 @@
   const OVERLAY_VISIBLE_CLASS = "is-visible";
   const BODY_LOCK_CLASS = "erp-sidebar-lock-scroll";
 
+  const ERP_ROUTES = Object.freeze({
+    dashboard: "../dashboard/dashboard.html",
+    vehicleManagement: "../vehicle-management/vehicle-management.html",
+    customerManagement: "../customer-management/customer-management.html",
+    orderManagement: "../order-management/order-management.html",
+    salesCenter: "../sales-center/sales-center.html",
+    accountingManagement: "../accounting-management/accounting-management.html",
+    vehicleRegistry: "../vehicle-registry/vehicle-registry.html",
+    documentManagement: "../document-management/document-management.html",
+    accountManagement: "../user-management/account-management.html",
+  });
+
+  const PAGE_KEYS = Object.freeze({
+    dashboard: "dashboard",
+    vehicle: "vehicle",
+    customer: "customer",
+    order: "order",
+    sales: "sales",
+    accounting: "accounting",
+    registry: "registry",
+    document: "document",
+    accountManagement: "accountmanagement",
+  });
+
   const SIDEBAR_MARKUP = `
 <!-- Sidebar Navigation -->
 <aside
@@ -26,39 +50,39 @@
 
   <!-- Navigation -->
   <nav class="flex-1 mt-4 flex flex-col gap-1 px-3">
-    <a data-sidebar-page="dashboard" data-sidebar-href="pages/dashboard/dashboard.html" href="../../pages/dashboard/dashboard.html">
+    <a data-sidebar-page="${PAGE_KEYS.dashboard}" data-sidebar-href="${ERP_ROUTES.dashboard}" href="${ERP_ROUTES.dashboard}">
       <span class="material-symbols-outlined">dashboard</span>
       <span class="font-label-md text-label-md">儀表板</span>
     </a>
-    <a data-sidebar-page="vehicle" data-sidebar-href="pages/vehicle-management/vehicle-management.html" href="../../pages/vehicle-management/vehicle-management.html">
+    <a data-sidebar-page="${PAGE_KEYS.vehicle}" data-sidebar-href="${ERP_ROUTES.vehicleManagement}" href="${ERP_ROUTES.vehicleManagement}">
       <span class="material-symbols-outlined">directions_car</span>
       <span class="font-label-md text-label-md">車輛管理</span>
     </a>
-    <a data-sidebar-page="customer" data-sidebar-href="pages/customer-management/customer-management.html" href="../../pages/customer-management/customer-management.html">
+    <a data-sidebar-page="${PAGE_KEYS.customer}" data-sidebar-href="${ERP_ROUTES.customerManagement}" href="${ERP_ROUTES.customerManagement}">
       <span class="material-symbols-outlined">group</span>
       <span class="font-label-md text-label-md">客戶管理</span>
     </a>
-    <a data-sidebar-page="order" data-sidebar-href="pages/order-management/order-management.html" href="../../pages/order-management/order-management.html">
+    <a data-sidebar-page="${PAGE_KEYS.order}" data-sidebar-href="${ERP_ROUTES.orderManagement}" href="${ERP_ROUTES.orderManagement}">
       <span class="material-symbols-outlined">receipt_long</span>
       <span class="font-label-md text-label-md">訂單管理</span>
     </a>
-    <a data-sidebar-page="sales" data-sidebar-href="pages/sales-center/sales-center.html" href="../../pages/sales-center/sales-center.html">
+    <a data-sidebar-page="${PAGE_KEYS.sales}" data-sidebar-href="${ERP_ROUTES.salesCenter}" href="${ERP_ROUTES.salesCenter}">
       <span class="material-symbols-outlined">badge</span>
       <span class="font-label-md text-label-md">業務中心</span>
     </a>
-    <a data-sidebar-page="accounting" data-sidebar-href="pages/accounting-management/accounting-management.html" href="../../pages/accounting-management/accounting-management.html">
+    <a data-sidebar-page="${PAGE_KEYS.accounting}" data-sidebar-href="${ERP_ROUTES.accountingManagement}" href="${ERP_ROUTES.accountingManagement}">
       <span class="material-symbols-outlined">shopping_cart</span>
       <span class="font-label-md text-label-md">帳務管理</span>
     </a>
-    <a data-sidebar-page="registry" data-sidebar-href="pages/vehicle-registry/vehicle-registry.html" href="../../pages/vehicle-registry/vehicle-registry.html">
+    <a data-sidebar-page="${PAGE_KEYS.registry}" data-sidebar-href="${ERP_ROUTES.vehicleRegistry}" href="${ERP_ROUTES.vehicleRegistry}">
       <span class="material-symbols-outlined">credit_card</span>
       <span class="font-label-md text-label-md">車籍資料</span>
     </a>
-    <a data-sidebar-page="document" data-sidebar-href="pages/document-management/document-management.html" href="../../pages/document-management/document-management.html">
+    <a data-sidebar-page="${PAGE_KEYS.document}" data-sidebar-href="${ERP_ROUTES.documentManagement}" href="${ERP_ROUTES.documentManagement}">
       <span class="material-symbols-outlined">folder_open</span>
       <span class="font-label-md text-label-md">文件管理</span>
     </a>
-    <a data-sidebar-page="usermanagement" data-sidebar-href="pages/user-management/user-management.html" href="../../pages/user-management/user-management.html">
+    <a data-sidebar-page="${PAGE_KEYS.accountManagement}" data-sidebar-href="${ERP_ROUTES.accountManagement}" href="${ERP_ROUTES.accountManagement}">
       <span class="material-symbols-outlined">settings</span>
       <span class="font-label-md text-label-md">帳號管理</span>
     </a>
@@ -73,12 +97,8 @@
   </div>
 </aside>`;
 
-  const script = document.currentScript;
-  const scriptUrl = new URL(script.src, window.location.href);
-  const rootUrl = new URL("../../", scriptUrl);
-
   function resolvePageUrl(path) {
-    return new URL(path, rootUrl).href;
+    return new URL(path, window.location.href).href;
   }
 
   function inferCurrentPage() {
@@ -94,7 +114,7 @@
       "accounting-management.html": "accounting",
       "document-management.html": "document",
       "vehicle-registry.html": "registry",
-      "user-management.html": "usermanagement",
+      "account-management.html": PAGE_KEYS.accountManagement,
     };
 
     if (exactMatches[filename]) {
@@ -109,7 +129,7 @@
     if (path.includes("/accounting-management/")) return "accounting";
     if (path.includes("/document-management/")) return "document";
     if (path.includes("/vehicle-registry/")) return "registry";
-    if (path.includes("/user-management/")) return "usermanagement";
+    if (path.includes("/user-management/")) return PAGE_KEYS.accountManagement;
 
     return "";
   }
@@ -120,7 +140,6 @@
       window.currentPage ||
       container.dataset.currentPage ||
       "";
-
     container.querySelectorAll("[data-sidebar-page]").forEach((link) => {
       const icon = link.querySelector(".material-symbols-outlined");
       const isActive = link.dataset.sidebarPage === currentPage;
