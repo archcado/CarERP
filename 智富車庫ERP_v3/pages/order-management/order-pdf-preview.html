@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="zh-TW"><head>
 <meta charset="utf-8">
 <meta content="width=device-width, initial-scale=1.0" name="viewport">
-<title>列印訂單預覽 - 智富車庫 ERP 系統</title>
+<title>訂單預覽 - 智富車庫 ERP 系統</title>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
@@ -160,15 +160,15 @@
 <main class="flex-1 mt-[70px] p-margin-desktop overflow-y-auto flex flex-col items-center">
 <!-- Action Bar -->
 <div class="no-print w-full max-w-[800px] flex justify-between items-center mb-6">
-<h1 class="font-title-lg text-title-lg text-on-surface">列印訂單預覽</h1>
+<h1 class="font-title-lg text-title-lg text-on-surface">訂單預覽</h1>
 <div class="flex gap-3">
-<button class="erp-btn erp-btn-outline gap-2">
-<span class="material-symbols-outlined text-[18px]">close</span>
-                關閉
-            </button>
-<button class="erp-btn erp-btn-primary gap-2" onclick="window.print()">
+<button class="erp-btn erp-btn-outline gap-2" onclick="window.print()">
 <span class="material-symbols-outlined text-[18px]">print</span>
                 列印文件
+            </button>
+<button class="erp-btn erp-btn-primary gap-2">
+<span class="material-symbols-outlined text-[18px]">save</span>    
+                保存
             </button>
 </div>
 </div>
@@ -177,8 +177,7 @@
 <!-- Document Header -->
 <div class="flex justify-between items-start border-b-2 border-primary-container pb-8 mb-10">
 <div>
-<h2 class="font-display-lg text-[32px] text-primary-container tracking-tight">智富車庫 Automotive ERP</h2>
-<p class="font-label-md text-label-md text-on-surface-variant mt-2 tracking-[0.2em] uppercase">Corporate Sales &amp; Operations Report</p>
+<h2 class="font-display-lg text-[32px] text-primary-container tracking-tight">智富車庫ERP</h2>
 </div>
 <div class="text-right">
 <div class="font-label-md text-label-md text-outline mb-1">訂單編號</div>
@@ -190,10 +189,10 @@
 <div>
 <div class="font-label-md text-label-md text-on-surface-variant mb-3 border-b border-outline-variant pb-1 uppercase tracking-wider">基本資訊 / Basic Info</div>
 <div class="grid grid-cols-3 gap-y-2 mt-3">
-<span class="text-body-md text-on-surface-variant">簽約日期:</span>
-<span class="text-body-md text-on-surface col-span-2 font-medium">2023-10-25</span>
 <span class="text-body-md text-on-surface-variant">業務代表:</span>
 <span class="text-body-md text-on-surface col-span-2 font-medium">陳冠宇 (EMP-104)</span>
+<span class="text-body-md text-on-surface-variant">交易車輛:</span>
+<span class="text-body-md text-on-surface col-span-2 font-medium">ABC-1234</span>
 </div>
 </div>
 <div>
@@ -208,7 +207,7 @@
 </div>
 <!-- Vehicle Details -->
 <div class="mb-10 flex-1">
-<div class="font-label-md text-label-md text-on-surface-variant mb-4 uppercase tracking-wider">車輛明細 / Itemized Details</div>
+<div class="font-label-md text-label-md text-on-surface-variant mb-4 uppercase tracking-wider">車輛金額明細 / Itemized Details</div>
 <table class="w-full border-collapse">
 <thead class="bg-surface-container-low text-left">
 <tr>
@@ -219,14 +218,9 @@
 </thead>
 <tbody>
 <tr class="border-b border-outline-variant/40">
-<td class="py-5 px-4 font-body-md text-on-surface font-medium">主車輛</td>
-<td class="py-5 px-4 font-body-md text-on-surface">Mercedes-Benz S-Class S450 4MATIC L</td>
-<td class="py-5 px-4 font-body-md text-on-surface text-right font-semibold">7,500,000</td>
-</tr>
-<tr class="border-b border-outline-variant/40">
-<td class="py-5 px-4 font-body-md text-on-surface font-medium">選配</td>
-<td class="py-5 px-4 font-body-md text-on-surface-variant">尊榮套件 (全景天窗, 後座娛樂系統)</td>
-<td class="py-5 px-4 font-body-md text-on-surface text-right font-semibold">850,000</td>
+<td class="py-5 px-4 font-body-md text-on-surface font-medium">車輛價格</td>
+<td class="py-5 px-4 font-body-md text-on-surface-variant">Mercedes-Benz S-Class S450 4MATIC L</td>
+<td class="py-5 px-4 font-body-md text-on-surface text-right font-semibold">500,000</td>
 </tr>
 <tr class="border-b border-outline-variant/40">
 <td class="py-5 px-4 font-body-md text-on-surface font-medium">手續費</td>
@@ -240,7 +234,7 @@
 <div class="w-1/2 self-end mb-16">
 <div class="flex justify-between py-2.5 border-b border-outline-variant border-dashed">
 <span class="text-body-md text-on-surface-variant">小計 Subtotal</span>
-<span class="text-body-md text-on-surface font-semibold">8,365,000</span>
+<span class="text-body-md text-on-surface font-semibold">500,000</span>
 </div>
 <div class="flex justify-between py-2.5 border-b border-outline-variant border-dashed">
 <span class="text-body-md text-on-surface-variant">折扣 Discount</span>
@@ -248,28 +242,29 @@
 </div>
 <div class="flex justify-between py-5 mt-4 border-b-2 border-primary-container">
 <span class="font-title-lg text-on-surface">總計 Total Amount</span>
-<span class="text-[36px] font-bold text-primary-container tracking-tight">8,350,000</span>
+<span class="text-[36px] font-bold text-primary-container tracking-tight">500,000</span>
 </div>
 </div>
 <!-- Signature Section -->
 <div class="mt-auto grid grid-cols-2 gap-16 pt-10 border-t border-outline-variant/30">
-<div>
-<div class="font-label-md text-on-surface-variant mb-20 uppercase tracking-tight">業務代表簽名 / Authorized Signature</div>
-<div class="border-t border-primary-container pt-3 font-label-md text-on-surface-variant">
-                    Date: <span class="ml-4 text-on-surface">____ / ____ / ____</span>
-</div>
-</div>
-<div>
-<div class="font-label-md text-on-surface-variant mb-20 uppercase tracking-tight">客戶確認簽名 / Customer Signature</div>
-<div class="border-t border-primary-container pt-3 font-label-md text-on-surface-variant">
-                    Date: <span class="ml-4 text-on-surface">____ / ____ / ____</span>
-</div>
-</div>
+  <div>
+    <div class="font-label-md text-on-surface-variant mb-10 uppercase tracking-tight">業務代表簽名 / Authorized Signature</div>
+    <div class="flex items-center gap-3">
+      <button class="px-5 py-2 rounded-full bg-secondary-container text-on-surface font-label-md text-label-md hover:opacity-80 transition">確認上傳</button>
+      <span class="font-label-md text-on-surface-variant">（簽名）</span>
+    </div>
+  </div>
+  <div>
+    <div class="font-label-md text-on-surface-variant mb-10 uppercase tracking-tight">客戶確認簽名 / Customer Signature</div>
+    <div class="flex items-center gap-3">
+      <button class="px-5 py-2 rounded-full bg-secondary-container text-on-surface font-label-md text-label-md hover:opacity-80 transition">確認上傳</button>
+      <span class="font-label-md text-on-surface-variant">（簽名）</span>
+    </div>
+  </div>
 </div>
 <!-- Footer Print Note -->
 <div class="absolute bottom-6 left-16 right-16 flex justify-between items-center opacity-40">
-<span class="text-[10px] font-label-md uppercase">Gilded Automotive ERP System</span>
-<span class="text-[10px] font-label-md">Page 01 of 01</span>
+<div class="flex-1 text-center text-on-surface"><span class="ml-4 text-on-surface">Date: ____ / ____ / ____</span></div>
 </div>
 </div>
 </main>
