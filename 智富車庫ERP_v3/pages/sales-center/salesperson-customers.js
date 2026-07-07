@@ -45,7 +45,10 @@ const state = {
   stageLabelMap: new Map(),
   sourceLabelMap: new Map(),
   opportunityStatusLabelMap: new Map(),
+  activityTypeLabelMap: new Map(),
   stageOrderMap: new Map(),
+  isLoading: false,
+  loadError: null,
 };
 
 function setText(id, value) {
@@ -85,6 +88,19 @@ function parseDateTimeOrNull(value) {
     return null;
   }
   return parsed;
+}
+
+function getActivityDateValue(activity) {
+  return activity?.activityAt ?? activity?.activityDate ?? null;
+}
+
+function getActivitySummaryValue(activity) {
+  return activity?.summary ?? activity?.description ?? null;
+}
+
+function getActivityTypeLabel(activityType) {
+  if (!activityType) return "互動紀錄";
+  return state.activityTypeLabelMap.get(activityType) || activityType;
 }
 
 function formatDateTime(value) {
@@ -195,7 +211,7 @@ function showInvalidSalespersonState() {
 }
 
 function showEmptySalespersonCustomersState() {
-  updatePageMessage("目前沒有負責中的客戶", "info");
+  hideLoadingState();
 }
 
 function getStageBadgeClass(stageCode) {
@@ -218,8 +234,8 @@ function buildCustomerViewModel({
   const primaryOpportunity = selectPrimaryOpportunity(opportunities);
 
   const latestActivity = [...activities].sort((a, b) => {
-    const dateA = parseDateTimeOrNull(a.activityAt);
-    const dateB = parseDateTimeOrNull(b.activityAt);
+    const dateA = parseDateTimeOrNull(getActivityDateValue(a));
+    const dateB = parseDateTimeOrNull(getActivityDateValue(b));
     return (dateB?.getTime() || 0) - (dateA?.getTime() || 0);
   })[0] || null;
 
@@ -254,10 +270,15 @@ function buildCustomerViewModel({
     opportunityId: primaryOpportunity?.opportunityId || null,
     expectedAmount: primaryOpportunity?.expectedAmount ?? null,
     quotedAmount: primaryOpportunity?.quotedAmount ?? null,
-    lastContactAt: latestActivity?.activityAt || null,
-    nextFollowUpAt: latestActivity?.nextFollowUpAt || null,
+    lastContactAt: getActivityDateValue(latestActivity),
+    nextFollowUpAt: latestActivity?.nextFollowUpAt ?? null,
     isOverdue,
-    latestActivitySummary: latestActivity?.summary || null,
+    latestActivityType: latestActivity?.activityType || null,
+    latestActivityTypeLabel: latestActivity
+      ? getActivityTypeLabel(latestActivity.activityType)
+      : null,
+    latestActivitySummary: getActivitySummaryValue(latestActivity),
+    latestActivityResult: latestActivity?.result || null,
     note: customer.note || "",
   };
 }
@@ -293,6 +314,9 @@ async function initializePageData() {
   );
   state.opportunityStatusLabelMap = new Map(
     (dictionaries.opportunityStatuses || []).map((item) => [item.code, item.label]),
+  );
+  state.activityTypeLabelMap = new Map(
+    (dictionaries.activityTypes || []).map((item) => [item.code, item.label]),
   );
   state.stageOrderMap = new Map(
     normalizedSalesStages.map((item) => [item.code, item.order]),
@@ -492,8 +516,226 @@ function buildOpportunityStatusText(statusCode) {
   return state.opportunityStatusLabelMap.get(statusCode) || statusCode;
 }
 
+function getAppliedFilterDescription() {
+  const conditions = [];
+  const keyword = state.searchKeyword.trim();
+  const selectedStage = SALES_STAGE_CODE_SET.has(state.stage) ? state.stage : "";
+
+  if (keyword) {
+    conditions.push(`關鍵字「${keyword}」`);
+  }
+  if (selectedStage) {
+    conditions.push(`階段「${buildStageText(selectedStage)}」`);
+  }
+
+  return conditions.join("、");
+}
+
+function getEmptyStateConfig() {
+  if (state.isLoading) {
+    return {
+      icon: "progress_activity",
+      title: "客戶資料載入中",
+      description: "正在整理此業務的客戶、銷售階段與最近互動。",
+      isLoading: true,
+      action: null,
+    };
+  }
+
+  if (state.loadError) {
+    return {
+      icon: "error",
+      title: "客戶資料載入失敗",
+      description: "請重新整理頁面後再試；若問題持續發生，請檢查資料來源與瀏覽器主控台。",
+      isLoading: false,
+      action: null,
+    };
+  }
+
+  if (!state.hasValidSalesperson) {
+    return {
+      icon: "person_off",
+      title: "找不到指定業務資料",
+      description: "網址中的業務識別碼不存在、已停用，或目前無法使用。",
+      isLoading: false,
+      action: null,
+    };
+  }
+
+  if (state.customers.length === 0) {
+    return {
+      icon: "group_off",
+      title: `${state.salesperson?.name || "此業務"}目前尚未負責客戶`,
+      description: "完成客戶分配後，負責中的客戶會顯示在此名單。",
+      isLoading: false,
+      action: null,
+    };
+  }
+
+  const keyword = state.searchKeyword.trim();
+  const selectedStage = SALES_STAGE_CODE_SET.has(state.stage) ? state.stage : "";
+
+  if (keyword && selectedStage) {
+    return {
+      icon: "search_off",
+      title: "找不到同時符合兩項條件的客戶",
+      description: `目前條件為關鍵字「${keyword}」與階段「${buildStageText(selectedStage)}」。`,
+      isLoading: false,
+      action: "clear-filters",
+    };
+  }
+
+  if (keyword) {
+    return {
+      icon: "search_off",
+      title: `找不到符合「${keyword}」的客戶`,
+      description: "可調整搜尋文字，或清除條件查看完整客戶名單。",
+      isLoading: false,
+      action: "clear-filters",
+    };
+  }
+
+  if (selectedStage) {
+    return {
+      icon: "filter_alt_off",
+      title: `目前沒有處於「${buildStageText(selectedStage)}」階段的客戶`,
+      description: "可改選其他銷售階段，或清除條件查看完整客戶名單。",
+      isLoading: false,
+      action: "clear-filters",
+    };
+  }
+
+  return {
+    icon: "inbox",
+    title: "目前沒有可顯示的客戶資料",
+    description: "請確認客戶分配與銷售資料是否完整。",
+    isLoading: false,
+    action: null,
+  };
+}
+
+function createCustomerEmptyStateRow() {
+  const config = getEmptyStateConfig();
+  const tr = document.createElement("tr");
+  const td = document.createElement("td");
+  td.colSpan = 6;
+  td.className = "px-6 py-8";
+
+  const wrapper = document.createElement("div");
+  wrapper.className =
+    "customer-empty-state flex flex-col items-center justify-center text-center";
+
+  const iconWrapper = document.createElement("div");
+  iconWrapper.className = "customer-empty-state-icon mb-4";
+  const icon = document.createElement("span");
+  icon.className = `material-symbols-outlined text-[26px] ${
+    config.isLoading ? "animate-spin" : ""
+  }`;
+  icon.textContent = config.icon;
+  iconWrapper.appendChild(icon);
+
+  const title = document.createElement("p");
+  title.className = "font-semibold text-sidebar-bg";
+  title.textContent = config.title;
+
+  const description = document.createElement("p");
+  description.className =
+    "mt-2 max-w-xl font-body-sm text-body-sm text-on-surface-variant";
+  description.textContent = config.description;
+
+  wrapper.appendChild(iconWrapper);
+  wrapper.appendChild(title);
+  wrapper.appendChild(description);
+
+  if (config.action === "clear-filters") {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "erp-btn-secondary is-md mt-5";
+    button.dataset.action = "clear-customer-filters";
+    button.textContent = "清除搜尋與篩選";
+    wrapper.appendChild(button);
+  }
+
+  td.appendChild(wrapper);
+  tr.appendChild(td);
+  return tr;
+}
+
+function createRecentActivityCell(customer) {
+  const activityCell = document.createElement("td");
+  activityCell.className = "py-4 px-5";
+
+  const summary = document.createElement("p");
+  summary.className =
+    "recent-activity-summary font-body-sm text-body-sm text-on-surface";
+  const activitySummary = getDisplayValue(
+    customer.latestActivitySummary,
+    "尚無摘要",
+  );
+  summary.textContent = customer.lastContactAt
+    ? `${getDisplayValue(customer.latestActivityTypeLabel, "互動紀錄")}｜${activitySummary}`
+    : "尚無互動紀錄";
+
+  const activityTime = document.createElement("p");
+  activityTime.className =
+    "mt-1 font-label-sm text-label-sm text-on-surface-variant";
+  activityTime.textContent = customer.lastContactAt
+    ? `最近聯絡：${formatDateTime(customer.lastContactAt)}`
+    : "尚未建立聯絡時間";
+
+  activityCell.appendChild(summary);
+  activityCell.appendChild(activityTime);
+
+  const nextFollowUp = document.createElement("p");
+  nextFollowUp.className = customer.isOverdue
+    ? "mt-1 font-label-sm text-label-sm font-semibold text-error"
+    : "mt-1 font-label-sm text-label-sm text-on-surface-variant";
+  nextFollowUp.textContent = customer.nextFollowUpAt
+    ? `${customer.isOverdue ? "追蹤逾期" : "下次追蹤"}：${formatDateTime(
+        customer.nextFollowUpAt,
+      )}`
+    : "下次追蹤：尚未安排";
+  activityCell.appendChild(nextFollowUp);
+
+  return activityCell;
+}
+
+function getTotalPages() {
+  return Math.max(
+    1,
+    Math.ceil(state.filteredCustomers.length / state.rowsPerPage),
+  );
+}
+
+function getPaginationItems(totalPages, currentPage) {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, index) => index + 1);
+  }
+
+  const items = [1];
+  const rangeStart = Math.max(2, currentPage - 1);
+  const rangeEnd = Math.min(totalPages - 1, currentPage + 1);
+
+  if (rangeStart > 2) {
+    items.push("ellipsis-start");
+  }
+
+  for (let page = rangeStart; page <= rangeEnd; page += 1) {
+    items.push(page);
+  }
+
+  if (rangeEnd < totalPages - 1) {
+    items.push("ellipsis-end");
+  }
+
+  items.push(totalPages);
+  return items;
+}
+
 function renderCustomerRows() {
   const tableBody = document.getElementById("customerTableBody");
+  if (!tableBody) return;
+
   const startIndex = (state.currentPage - 1) * state.rowsPerPage;
   const pageRows = state.filteredCustomers.slice(
     startIndex,
@@ -503,15 +745,7 @@ function renderCustomerRows() {
   tableBody.replaceChildren();
 
   if (pageRows.length === 0) {
-    const tr = document.createElement("tr");
-    const td = document.createElement("td");
-    td.colSpan = 5;
-    td.className = "py-14 px-6 text-center text-on-surface-variant";
-    td.textContent = state.hasValidSalesperson
-      ? "找不到符合條件的客戶資料"
-      : "找不到指定業務資料";
-    tr.appendChild(td);
-    tableBody.appendChild(tr);
+    tableBody.appendChild(createCustomerEmptyStateRow());
     return;
   }
 
@@ -532,9 +766,17 @@ function renderCustomerRows() {
     nameWrapper.appendChild(idDiv);
     customerCell.appendChild(nameWrapper);
 
-    const phoneCell = document.createElement("td");
-    phoneCell.className = "py-4 px-5 font-body-sm text-body-sm text-on-surface";
-    phoneCell.textContent = getDisplayValue(customer.phone);
+    const contactCell = document.createElement("td");
+    contactCell.className = "py-4 px-5";
+    const phone = document.createElement("p");
+    phone.className = "font-body-sm text-body-sm text-on-surface";
+    phone.textContent = getDisplayValue(customer.phone);
+    const email = document.createElement("p");
+    email.className =
+      "mt-1 font-label-sm text-label-sm text-on-surface-variant break-all";
+    email.textContent = getDisplayValue(customer.email);
+    contactCell.appendChild(phone);
+    contactCell.appendChild(email);
 
     const vehicleCell = document.createElement("td");
     vehicleCell.className = "py-4 px-5 font-body-sm text-body-sm text-on-surface";
@@ -546,6 +788,8 @@ function renderCustomerRows() {
     stageBadge.className = getStageBadgeClass(customer.stage);
     stageBadge.textContent = buildStageText(customer.stage);
     stageCell.appendChild(stageBadge);
+
+    const activityCell = createRecentActivityCell(customer);
 
     const actionCell = document.createElement("td");
     actionCell.className = "py-4 px-5 text-right";
@@ -561,9 +805,10 @@ function renderCustomerRows() {
     actionCell.appendChild(actionWrapper);
 
     tr.appendChild(customerCell);
-    tr.appendChild(phoneCell);
+    tr.appendChild(contactCell);
     tr.appendChild(vehicleCell);
     tr.appendChild(stageCell);
+    tr.appendChild(activityCell);
     tr.appendChild(actionCell);
     tableBody.appendChild(tr);
   }
@@ -571,16 +816,20 @@ function renderCustomerRows() {
 
 function renderPagination() {
   const pagination = document.getElementById("pagination");
+  if (!pagination) return;
+
   const totalRows = state.filteredCustomers.length;
-  const totalPages = Math.max(1, Math.ceil(totalRows / state.rowsPerPage));
+  const totalPages = getTotalPages();
+  const shouldHide =
+    state.isLoading ||
+    Boolean(state.loadError) ||
+    !state.hasValidSalesperson ||
+    totalRows === 0 ||
+    totalPages <= 1;
 
-  if (state.currentPage > totalPages) {
-    state.currentPage = totalPages;
-  }
-
-  const previousDisabled = state.currentPage === 1;
-  const nextDisabled = state.currentPage === totalPages || totalRows === 0;
   pagination.replaceChildren();
+  pagination.classList.toggle("hidden", shouldHide);
+  if (shouldHide) return;
 
   const createNavButton = (label, page, disabled, ariaLabel) => {
     const button = document.createElement("button");
@@ -601,39 +850,73 @@ function renderPagination() {
   };
 
   pagination.appendChild(
-    createNavButton("chevron_left", state.currentPage - 1, previousDisabled, "上一頁"),
+    createNavButton(
+      "chevron_left",
+      state.currentPage - 1,
+      state.currentPage <= 1,
+      "上一頁",
+    ),
   );
 
-  for (let pageNumber = 1; pageNumber <= totalPages; pageNumber += 1) {
+  for (const item of getPaginationItems(totalPages, state.currentPage)) {
+    if (typeof item !== "number") {
+      const ellipsis = document.createElement("span");
+      ellipsis.className =
+        "px-1.5 py-1.5 text-on-surface-variant select-none";
+      ellipsis.textContent = "…";
+      ellipsis.setAttribute("aria-hidden", "true");
+      pagination.appendChild(ellipsis);
+      continue;
+    }
+
     const button = document.createElement("button");
     button.type = "button";
-    button.dataset.page = String(pageNumber);
+    button.dataset.page = String(item);
     button.className =
-      pageNumber === state.currentPage
-        ? "px-3 py-1.5 rounded transition-colors font-label-sm erp-page bg-sidebar-bg text-surface-bright"
-        : "px-3 py-1.5 rounded transition-colors font-label-sm erp-page border border-surface-border text-sidebar-bg hover:bg-surface-container";
-    button.textContent = String(pageNumber);
-    button.setAttribute("aria-label", `前往第 ${pageNumber} 頁`);
-    if (pageNumber === state.currentPage) {
+      item === state.currentPage
+        ? "min-w-8 px-2.5 py-1.5 rounded transition-colors font-label-sm erp-page bg-sidebar-bg text-surface-bright"
+        : "min-w-8 px-2.5 py-1.5 rounded transition-colors font-label-sm erp-page border border-surface-border text-sidebar-bg hover:bg-surface-container";
+    button.textContent = String(item);
+    button.setAttribute("aria-label", `前往第 ${item} 頁`);
+    if (item === state.currentPage) {
       button.setAttribute("aria-current", "page");
     }
     pagination.appendChild(button);
   }
 
   pagination.appendChild(
-    createNavButton("chevron_right", state.currentPage + 1, nextDisabled, "下一頁"),
+    createNavButton(
+      "chevron_right",
+      state.currentPage + 1,
+      state.currentPage >= totalPages,
+      "下一頁",
+    ),
   );
 }
 
 function renderResultCount() {
   const resultCount = document.getElementById("resultCount");
-  const total = state.filteredCustomers.length;
+  if (!resultCount) return;
 
+  if (state.isLoading) {
+    resultCount.textContent = "資料載入中…";
+    return;
+  }
+
+  if (state.loadError) {
+    resultCount.textContent = "資料載入失敗";
+    return;
+  }
+
+  const total = state.filteredCustomers.length;
   if (total === 0) {
     if (state.hasValidSalesperson && state.customers.length === 0) {
       resultCount.textContent = "目前沒有負責中的客戶";
     } else if (state.hasValidSalesperson) {
-      resultCount.textContent = "目前沒有符合條件的資料";
+      const description = getAppliedFilterDescription();
+      resultCount.textContent = description
+        ? `0 筆結果｜${description}`
+        : "目前沒有符合條件的資料";
     } else {
       resultCount.textContent = "找不到指定業務資料";
     }
@@ -642,13 +925,31 @@ function renderResultCount() {
 
   const start = (state.currentPage - 1) * state.rowsPerPage + 1;
   const end = Math.min(start + state.rowsPerPage - 1, total);
-  resultCount.textContent = `顯示第 ${start} 至 ${end} 筆，共 ${total} 筆目前載入資料`;
+  resultCount.textContent = `顯示 ${start}–${end} 筆，共 ${total} 筆｜第 ${state.currentPage}/${getTotalPages()} 頁`;
+}
+
+function renderRowsPerPageControl() {
+  const select = document.getElementById("rowsPerPageSelect");
+  if (!select) return;
+
+  select.value = String(state.rowsPerPage);
+  select.disabled =
+    state.isLoading || Boolean(state.loadError) || !state.hasValidSalesperson;
 }
 
 function renderCustomerTable() {
+  const totalPages = getTotalPages();
+  if (state.currentPage > totalPages) {
+    state.currentPage = totalPages;
+  }
+  if (state.currentPage < 1) {
+    state.currentPage = 1;
+  }
+
   renderCustomerRows();
   renderPagination();
   renderResultCount();
+  renderRowsPerPageControl();
 }
 
 function applyFilters() {
@@ -673,6 +974,7 @@ function applyFilters() {
       customer.preferredModel,
       customer.preferredVehicle,
       stageLabel,
+      customer.latestActivitySummary,
     ]
       .map((value) => toSafeLowerCase(value))
       .join(" ");
@@ -692,21 +994,27 @@ function applyFilters() {
     return;
   }
 
-  if (state.filteredCustomers.length === 0) {
-    const conditions = [];
-    if (state.searchKeyword) {
-      conditions.push(`關鍵字「${state.searchKeyword}」`);
-    }
-    if (selectedStage) {
-      conditions.push(`階段「${buildStageText(selectedStage)}」`);
-    }
+  hideLoadingState();
+}
 
-    const conditionText = conditions.length > 0 ? conditions.join("、") : "目前條件";
-    updatePageMessage(`找不到符合${conditionText}的客戶資料。`, "info");
-    return;
+function clearCustomerFilters() {
+  const searchInput = document.getElementById("customerSearch");
+  const stageFilter = document.getElementById("stageFilter");
+
+  state.searchInputValue = "";
+  state.searchKeyword = "";
+  state.stage = "";
+  state.currentPage = 1;
+
+  if (searchInput) {
+    searchInput.value = "";
+  }
+  if (stageFilter) {
+    stageFilter.value = "";
   }
 
-  hideLoadingState();
+  applyFilters();
+  searchInput?.focus();
 }
 
 function changePage(pageNumber) {
@@ -763,10 +1071,12 @@ function openCustomerDetail(customerId) {
     : "尚無商機";
 
   setText("modalOrderStatus", opportunityText);
-  const latestActivityText = getDisplayValue(
-    customer.latestActivitySummary,
-    "尚無聯絡紀錄",
-  );
+  const latestActivityText = customer.lastContactAt
+    ? `${getDisplayValue(customer.latestActivityTypeLabel, "互動紀錄")}｜${getDisplayValue(
+        customer.latestActivitySummary,
+        "尚無摘要",
+      )}`
+    : "尚無聯絡紀錄";
   const noteText = getDisplayValue(customer.note, "—");
   setText(
     "modalCustomerNote",
@@ -889,6 +1199,7 @@ function goToCustomerManagement(customerId) {
 function bindEvents() {
   const searchForm = document.getElementById("customerSearchForm");
   const searchInput = document.getElementById("customerSearch");
+  const rowsPerPageSelect = document.getElementById("rowsPerPageSelect");
 
   searchInput.addEventListener("input", (event) => {
     state.searchInputValue = event.target.value;
@@ -906,6 +1217,20 @@ function bindEvents() {
     state.stage = SALES_STAGE_CODE_SET.has(selectedStage) ? selectedStage : "";
     applyFilters();
   });
+
+  if (rowsPerPageSelect) {
+    rowsPerPageSelect.value = String(state.rowsPerPage);
+    rowsPerPageSelect.addEventListener("change", (event) => {
+      const nextPageSize = Number(event.target.value);
+      if (![5, 10, 20].includes(nextPageSize)) {
+        event.target.value = String(state.rowsPerPage);
+        return;
+      }
+      state.rowsPerPage = nextPageSize;
+      state.currentPage = 1;
+      renderCustomerTable();
+    });
+  }
 
   document
     .getElementById("exportButton")
@@ -934,6 +1259,14 @@ function bindEvents() {
     .addEventListener("click", goToSalespersonEdit);
 
   document.getElementById("customerTableBody").addEventListener("click", (event) => {
+    const clearButton = event.target.closest(
+      "[data-action='clear-customer-filters']",
+    );
+    if (clearButton) {
+      clearCustomerFilters();
+      return;
+    }
+
     const trigger = event.target.closest("[data-action='open-customer-detail']");
     if (!trigger) return;
     openCustomerDetail(trigger.dataset.customerId || "");
@@ -962,14 +1295,18 @@ function bindEvents() {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-  try {
-    showLoadingState();
+  state.isLoading = true;
+  state.loadError = null;
+  showLoadingState();
+  renderCustomerTable();
 
+  try {
     await initializePageData();
+    state.isLoading = false;
+    state.loadError = null;
     bindEvents();
     applyFilters();
 
-    hideLoadingState();
     if (!state.hasValidSalesperson) {
       showInvalidSalespersonState();
     } else if (state.customers.length === 0) {
@@ -977,6 +1314,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   } catch (error) {
     console.error(error);
+    state.isLoading = false;
+    state.loadError = error;
+    state.filteredCustomers = [];
     showDataLoadError();
+    renderCustomerTable();
   }
 });

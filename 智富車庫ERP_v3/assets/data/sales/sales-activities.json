@@ -9,7 +9,10 @@
       "description": "待跟進",
       "activityDate": "2026-06-02T09:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-02T09:00:00+08:00",
+      "summary": "待跟進",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0002",
@@ -20,7 +23,10 @@
       "description": "待跟進",
       "activityDate": "2026-06-03T09:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-03T09:00:00+08:00",
+      "summary": "待跟進",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0003",
@@ -31,7 +37,10 @@
       "description": "車型討論",
       "activityDate": "2026-06-04T09:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-04T09:00:00+08:00",
+      "summary": "車型討論",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0004",
@@ -42,7 +51,10 @@
       "description": "車型討論",
       "activityDate": "2026-06-04T11:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-04T11:00:00+08:00",
+      "summary": "車型討論",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0005",
@@ -53,7 +65,10 @@
       "description": "需求確認",
       "activityDate": "2026-06-05T09:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-05T09:00:00+08:00",
+      "summary": "需求確認",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0006",
@@ -64,7 +79,10 @@
       "description": "試乘測試",
       "activityDate": "2026-06-06T09:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-06T09:00:00+08:00",
+      "summary": "試乘測試",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0007",
@@ -75,7 +93,10 @@
       "description": "試乘測試",
       "activityDate": "2026-06-06T11:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-06T11:00:00+08:00",
+      "summary": "試乘測試",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0008",
@@ -86,7 +107,10 @@
       "description": "試乘測試",
       "activityDate": "2026-06-07T09:00:00+08:00",
       "result": "流失",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-07T09:00:00+08:00",
+      "summary": "試乘測試",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0009",
@@ -97,7 +121,10 @@
       "description": "方案提交",
       "activityDate": "2026-06-08T09:00:00+08:00",
       "result": "流失",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-08T09:00:00+08:00",
+      "summary": "方案提交",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0010",
@@ -108,7 +135,10 @@
       "description": "方案提交",
       "activityDate": "2026-06-08T11:00:00+08:00",
       "result": "流失",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-08T11:00:00+08:00",
+      "summary": "方案提交",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0011",
@@ -119,7 +149,10 @@
       "description": "報價",
       "activityDate": "2026-06-09T09:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-09T09:00:00+08:00",
+      "summary": "報價",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0012",
@@ -130,7 +163,10 @@
       "description": "報價",
       "activityDate": "2026-06-09T11:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-09T11:00:00+08:00",
+      "summary": "報價",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0013",
@@ -141,7 +177,10 @@
       "description": "方案提交",
       "activityDate": "2026-06-10T09:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-10T09:00:00+08:00",
+      "summary": "方案提交",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0014",
@@ -152,7 +191,10 @@
       "description": "方案提交",
       "activityDate": "2026-06-10T11:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-10T11:00:00+08:00",
+      "summary": "方案提交",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0015",
@@ -163,7 +205,10 @@
       "description": "簽署程序",
       "activityDate": "2026-06-11T09:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-11T09:00:00+08:00",
+      "summary": "簽署程序",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0016",
@@ -174,7 +219,10 @@
       "description": "簽署程序",
       "activityDate": "2026-06-12T09:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-12T09:00:00+08:00",
+      "summary": "簽署程序",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0017",
@@ -185,7 +233,10 @@
       "description": "簽署程序",
       "activityDate": "2026-06-12T11:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-12T11:00:00+08:00",
+      "summary": "簽署程序",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0018",
@@ -196,7 +247,10 @@
       "description": "交車完成",
       "activityDate": "2026-06-13T09:00:00+08:00",
       "result": "成交",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-13T09:00:00+08:00",
+      "summary": "交車完成",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0019",
@@ -207,7 +261,10 @@
       "description": "待跟進",
       "activityDate": "2026-06-14T09:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-14T09:00:00+08:00",
+      "summary": "待跟進",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0020",
@@ -218,7 +275,10 @@
       "description": "初次聯絡",
       "activityDate": "2026-06-15T09:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-15T09:00:00+08:00",
+      "summary": "初次聯絡",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0021",
@@ -229,7 +289,10 @@
       "description": "初次聯絡",
       "activityDate": "2026-06-16T09:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-16T09:00:00+08:00",
+      "summary": "初次聯絡",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0022",
@@ -240,7 +303,10 @@
       "description": "需求確認",
       "activityDate": "2026-06-17T09:00:00+08:00",
       "result": "流失",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-17T09:00:00+08:00",
+      "summary": "需求確認",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0023",
@@ -251,7 +317,10 @@
       "description": "需求確認",
       "activityDate": "2026-06-17T11:00:00+08:00",
       "result": "流失",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-17T11:00:00+08:00",
+      "summary": "需求確認",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0024",
@@ -262,7 +331,10 @@
       "description": "需求確認",
       "activityDate": "2026-06-18T09:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-18T09:00:00+08:00",
+      "summary": "需求確認",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0025",
@@ -273,7 +345,10 @@
       "description": "試乘測試",
       "activityDate": "2026-06-19T09:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-19T09:00:00+08:00",
+      "summary": "試乘測試",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0026",
@@ -284,7 +359,10 @@
       "description": "試乘測試",
       "activityDate": "2026-06-19T11:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-19T11:00:00+08:00",
+      "summary": "試乘測試",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0027",
@@ -295,7 +373,10 @@
       "description": "到店賞車",
       "activityDate": "2026-06-20T09:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-20T09:00:00+08:00",
+      "summary": "到店賞車",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0028",
@@ -306,7 +387,10 @@
       "description": "到店賞車",
       "activityDate": "2026-06-20T11:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-20T11:00:00+08:00",
+      "summary": "到店賞車",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0029",
@@ -317,7 +401,10 @@
       "description": "報價",
       "activityDate": "2026-06-21T09:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-21T09:00:00+08:00",
+      "summary": "報價",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0030",
@@ -328,7 +415,10 @@
       "description": "方案提交",
       "activityDate": "2026-06-22T09:00:00+08:00",
       "result": "流失",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-22T09:00:00+08:00",
+      "summary": "方案提交",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0031",
@@ -339,7 +429,10 @@
       "description": "方案提交",
       "activityDate": "2026-06-22T11:00:00+08:00",
       "result": "流失",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-22T11:00:00+08:00",
+      "summary": "方案提交",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0032",
@@ -350,7 +443,10 @@
       "description": "報價",
       "activityDate": "2026-06-23T09:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-23T09:00:00+08:00",
+      "summary": "報價",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0033",
@@ -361,7 +457,10 @@
       "description": "報價",
       "activityDate": "2026-06-23T11:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-23T11:00:00+08:00",
+      "summary": "報價",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0034",
@@ -372,7 +471,10 @@
       "description": "合約簽署",
       "activityDate": "2026-06-24T09:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-24T09:00:00+08:00",
+      "summary": "合約簽署",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0035",
@@ -383,7 +485,10 @@
       "description": "合約簽署",
       "activityDate": "2026-06-24T11:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-24T11:00:00+08:00",
+      "summary": "合約簽署",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0036",
@@ -394,7 +499,10 @@
       "description": "簽署程序",
       "activityDate": "2026-06-25T09:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-25T09:00:00+08:00",
+      "summary": "簽署程序",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0037",
@@ -405,7 +513,10 @@
       "description": "簽署程序",
       "activityDate": "2026-06-25T11:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-25T11:00:00+08:00",
+      "summary": "簽署程序",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0038",
@@ -416,7 +527,10 @@
       "description": "待跟進",
       "activityDate": "2026-06-26T09:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-26T09:00:00+08:00",
+      "summary": "待跟進",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0039",
@@ -427,7 +541,10 @@
       "description": "需求確認",
       "activityDate": "2026-06-27T09:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-27T09:00:00+08:00",
+      "summary": "需求確認",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0040",
@@ -438,7 +555,10 @@
       "description": "需求確認",
       "activityDate": "2026-06-27T11:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-27T11:00:00+08:00",
+      "summary": "需求確認",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0041",
@@ -449,7 +569,10 @@
       "description": "車型討論",
       "activityDate": "2026-06-28T09:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-28T09:00:00+08:00",
+      "summary": "車型討論",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0042",
@@ -460,7 +583,10 @@
       "description": "試乘測試",
       "activityDate": "2026-06-01T09:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-01T09:00:00+08:00",
+      "summary": "試乘測試",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0043",
@@ -471,7 +597,10 @@
       "description": "試乘測試",
       "activityDate": "2026-06-01T11:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-01T11:00:00+08:00",
+      "summary": "試乘測試",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0044",
@@ -482,7 +611,10 @@
       "description": "試乘測試",
       "activityDate": "2026-06-02T09:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-02T09:00:00+08:00",
+      "summary": "試乘測試",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0045",
@@ -493,7 +625,10 @@
       "description": "方案提交",
       "activityDate": "2026-06-03T09:00:00+08:00",
       "result": "流失",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-03T09:00:00+08:00",
+      "summary": "方案提交",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0046",
@@ -504,7 +639,10 @@
       "description": "方案提交",
       "activityDate": "2026-06-03T11:00:00+08:00",
       "result": "流失",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-03T11:00:00+08:00",
+      "summary": "方案提交",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0047",
@@ -515,7 +653,10 @@
       "description": "方案提交",
       "activityDate": "2026-06-04T09:00:00+08:00",
       "result": "流失",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-04T09:00:00+08:00",
+      "summary": "方案提交",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0048",
@@ -526,7 +667,10 @@
       "description": "方案提交",
       "activityDate": "2026-06-04T11:00:00+08:00",
       "result": "流失",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-04T11:00:00+08:00",
+      "summary": "方案提交",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0049",
@@ -537,7 +681,10 @@
       "description": "方案提交",
       "activityDate": "2026-06-05T09:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-05T09:00:00+08:00",
+      "summary": "方案提交",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0050",
@@ -548,7 +695,10 @@
       "description": "簽署程序",
       "activityDate": "2026-06-06T09:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-06T09:00:00+08:00",
+      "summary": "簽署程序",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0051",
@@ -559,7 +709,10 @@
       "description": "簽署程序",
       "activityDate": "2026-06-06T11:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-06T11:00:00+08:00",
+      "summary": "簽署程序",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0052",
@@ -570,7 +723,10 @@
       "description": "合約簽署",
       "activityDate": "2026-06-07T09:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-07T09:00:00+08:00",
+      "summary": "合約簽署",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0053",
@@ -581,7 +737,10 @@
       "description": "合約簽署",
       "activityDate": "2026-06-07T11:00:00+08:00",
       "result": "待跟進",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-07T11:00:00+08:00",
+      "summary": "合約簽署",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0054",
@@ -592,7 +751,10 @@
       "description": "交車",
       "activityDate": "2026-06-08T09:00:00+08:00",
       "result": "成交",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-08T09:00:00+08:00",
+      "summary": "交車",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0055",
@@ -603,7 +765,10 @@
       "description": "交車完成",
       "activityDate": "2026-06-09T09:00:00+08:00",
       "result": "成交",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-09T09:00:00+08:00",
+      "summary": "交車完成",
+      "nextFollowUpAt": null
     },
     {
       "activityId": "ACT0056",
@@ -614,7 +779,10 @@
       "description": "交車完成",
       "activityDate": "2026-06-09T11:00:00+08:00",
       "result": "成交",
-      "note": ""
+      "note": "",
+      "activityAt": "2026-06-09T11:00:00+08:00",
+      "summary": "交車完成",
+      "nextFollowUpAt": null
     }
   ]
 }

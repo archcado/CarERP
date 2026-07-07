@@ -198,6 +198,7 @@
 
       .salesperson-customer-table {
         width: 100%;
+        min-width: 1120px;
         table-layout: fixed;
       }
 
@@ -207,26 +208,31 @@
         padding-right: 12px;
         overflow-wrap: anywhere;
         word-break: break-word;
+        vertical-align: middle;
       }
 
       .salesperson-customer-table .col-customer {
-        width: 20%;
+        width: 16%;
       }
 
-      .salesperson-customer-table .col-phone {
-        width: 20%;
+      .salesperson-customer-table .col-contact {
+        width: 16%;
       }
 
       .salesperson-customer-table .col-vehicle {
-        width: 25%;
+        width: 18%;
       }
 
       .salesperson-customer-table .col-stage {
-        width: 20%;
+        width: 14%;
+      }
+
+      .salesperson-customer-table .col-activity {
+        width: 24%;
       }
 
       .salesperson-customer-table .col-actions {
-        width: 15%;
+        width: 12%;
       }
 
       .salesperson-customer-table .erp-table-actions {
@@ -241,25 +247,31 @@
         white-space: nowrap;
       }
 
+      .recent-activity-summary {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+      }
+
+      .customer-empty-state {
+        min-height: 260px;
+      }
+
+      .customer-empty-state-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 9999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #f3ecea;
+        color: #775a19;
+      }
+
       @media (max-width: 1279px) {
-        .salesperson-customer-table .col-customer {
-          width: 20%;
-        }
-
-        .salesperson-customer-table .col-phone {
-          width: 20%;
-        }
-
-        .salesperson-customer-table .col-vehicle {
-          width: 25%;
-        }
-
-        .salesperson-customer-table .col-stage {
-          width: 20%;
-        }
-
-        .salesperson-customer-table .col-actions {
-          width: 15%;
+        .salesperson-customer-table {
+          min-width: 1040px;
         }
       }
 
@@ -540,7 +552,7 @@
           <section
             class="salesperson-table-card bg-surface-elevated rounded-xl shadow-sm border border-surface-border overflow-hidden erp-table-card"
           >
-            <p id="pageStateMessage" class="hidden"></p>
+            <p id="pageStateMessage" class="hidden" aria-live="polite"></p>
             <div
               class="p-5 md:p-6 border-b border-surface-border bg-surface-bright flex flex-col xl:flex-row xl:items-center justify-between gap-4"
             >
@@ -562,7 +574,7 @@
                 <p
                   class="font-body-sm text-body-sm text-on-surface-variant mt-1"
                 >
-                  搜尋可搭配銷售階段篩選，兩項條件會同時套用。
+                  搜尋可搭配銷售階段篩選；最近互動取自銷售活動紀錄，未安排追蹤時會明確標示。
                 </p>
               </div>
 
@@ -633,6 +645,9 @@
               <table
                 class="salesperson-customer-table text-left border-collapse erp-status-table erp-table"
               >
+                <caption class="sr-only">
+                  此業務目前負責的客戶、聯絡方式、偏好車型、銷售階段與最近互動
+                </caption>
                 <thead>
                   <tr
                     class="bg-surface-container-low border-b border-surface-border erp-table-header"
@@ -643,9 +658,9 @@
                       客戶姓名
                     </th>
                     <th
-                      class="col-phone font-label-md text-label-md text-sidebar-bg py-4 px-5 font-semibold tracking-wider"
+                      class="col-contact font-label-md text-label-md text-sidebar-bg py-4 px-5 font-semibold tracking-wider"
                     >
-                      聯絡電話
+                      聯絡方式
                     </th>
                     <th
                       class="col-vehicle font-label-md text-label-md text-sidebar-bg py-4 px-5 font-semibold tracking-wider"
@@ -656,6 +671,11 @@
                       class="col-stage font-label-md text-label-md text-sidebar-bg py-4 px-5 font-semibold tracking-wider text-center"
                     >
                       銷售階段
+                    </th>
+                    <th
+                      class="col-activity font-label-md text-label-md text-sidebar-bg py-4 px-5 font-semibold tracking-wider"
+                    >
+                      最近互動
                     </th>
                     <th
                       class="col-actions font-label-md text-label-md text-sidebar-bg py-4 px-5 font-semibold tracking-wider text-right"
@@ -674,19 +694,38 @@
 
             <!-- 分頁 -->
             <div
-              class="p-4 border-t border-surface-border bg-surface-bright flex flex-col sm:flex-row sm:items-center justify-between gap-3 erp-pagination"
+              class="p-4 border-t border-surface-border bg-surface-bright flex flex-col lg:flex-row lg:items-center justify-between gap-4 erp-pagination"
             >
               <span
                 id="resultCount"
                 class="font-body-sm text-body-sm text-on-surface-variant erp-pagination-info"
+                aria-live="polite"
               >
                 載入中
               </span>
 
-              <div
-                id="pagination"
-                class="flex gap-1 erp-pagination-pages"
-              ></div>
+              <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                <label
+                  for="rowsPerPageSelect"
+                  class="flex items-center gap-2 font-body-sm text-body-sm text-on-surface-variant"
+                >
+                  每頁顯示
+                  <select
+                    id="rowsPerPageSelect"
+                    class="rounded-lg border-surface-border bg-surface px-2.5 py-1.5 text-sm focus:border-gold-accent focus:ring-gold-accent"
+                  >
+                    <option value="5">5 筆</option>
+                    <option value="10">10 筆</option>
+                    <option value="20">20 筆</option>
+                  </select>
+                </label>
+
+                <div
+                  id="pagination"
+                  class="flex flex-wrap items-center gap-1 erp-pagination-pages"
+                  aria-label="客戶名單分頁"
+                ></div>
+              </div>
             </div>
           </section>
         </div>
