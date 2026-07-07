@@ -28,6 +28,15 @@ const FOLLOW_UP_FILTER_CODE_SET = new Set(
   Object.keys(FOLLOW_UP_STATUS_DEFINITIONS),
 );
 
+const KPI_FILTER_DEFINITIONS = Object.freeze({
+  today: Object.freeze({ label: "今日待聯絡" }),
+  overdue: Object.freeze({ label: "逾期追蹤" }),
+  unplanned: Object.freeze({ label: "尚未安排追蹤" }),
+  completedThisWeek: Object.freeze({ label: "本週已完成" }),
+});
+
+const KPI_FILTER_CODE_SET = new Set(Object.keys(KPI_FILTER_DEFINITIONS));
+
 const SALES_STAGE_DEFINITIONS = Object.freeze([
   Object.freeze({ code: "assignedCustomer", label: "已分配客戶", order: 1 }),
   Object.freeze({ code: "requirementConfirmed", label: "需求已確認", order: 2 }),
@@ -59,6 +68,7 @@ const state = {
   searchKeyword: "",
   stage: "",
   followUpStatus: "",
+  kpiFilter: "",
   currentPage: 1,
   rowsPerPage: 5,
   activeCustomerId: null,
@@ -169,6 +179,33 @@ function isSameLocalDate(dateA, dateB) {
   );
 }
 
+function getStartOfLocalWeek(referenceDate = new Date()) {
+  const start = new Date(
+    referenceDate.getFullYear(),
+    referenceDate.getMonth(),
+    referenceDate.getDate(),
+    0,
+    0,
+    0,
+    0,
+  );
+  const dayOfWeek = start.getDay();
+  const daysFromMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+  start.setDate(start.getDate() - daysFromMonday);
+  return start;
+}
+
+function isDateInCurrentWeek(value, referenceDate = new Date()) {
+  const targetDate = parseDateTimeOrNull(value);
+  if (!targetDate) return false;
+
+  const weekStart = getStartOfLocalWeek(referenceDate);
+  const nextWeekStart = new Date(weekStart);
+  nextWeekStart.setDate(nextWeekStart.getDate() + 7);
+
+  return targetDate >= weekStart && targetDate < nextWeekStart;
+}
+
 function getFollowUpStatusCode(followUp, referenceDate = new Date()) {
   if (!followUp || followUp.status !== "scheduled") {
     return "unplanned";
@@ -197,6 +234,46 @@ function getFollowUpStatusLabel(statusCode) {
 function getPriorityLabel(priority) {
   const labels = { normal: "一般", high: "高", urgent: "緊急" };
   return labels[priority] || "一般";
+}
+
+function formatTaskTime(value) {
+  const parsed = parseDateTimeOrNull(value);
+  if (!parsed) return "—";
+  return new Intl.DateTimeFormat("zh-TW", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(parsed);
+}
+
+function formatTaskDate(value) {
+  const parsed = parseDateTimeOrNull(value);
+  if (!parsed) return "日期未定";
+  return new Intl.DateTimeFormat("zh-TW", {
+    month: "numeric",
+    day: "numeric",
+  }).format(parsed);
+}
+
+function getOverdueDayCount(value, referenceDate = new Date()) {
+  const parsed = parseDateTimeOrNull(value);
+  if (!parsed || parsed.getTime() >= referenceDate.getTime()) return 0;
+
+  const scheduledDay = new Date(
+    parsed.getFullYear(),
+    parsed.getMonth(),
+    parsed.getDate(),
+  );
+  const referenceDay = new Date(
+    referenceDate.getFullYear(),
+    referenceDate.getMonth(),
+    referenceDate.getDate(),
+  );
+
+  return Math.max(
+    1,
+    Math.floor((referenceDay.getTime() - scheduledDay.getTime()) / 86400000),
+  );
 }
 
 function toDateInputValue(value) {
@@ -396,6 +473,11 @@ function buildCustomerViewModel({
   const stageOrder = stageCode ? (state.stageOrderMap.get(stageCode) ?? null) : null;
   const opportunityStatus = primaryOpportunity?.status || null;
   const followUpStatusCode = getFollowUpStatusCode(activeFollowUp);
+  const completedThisWeekFollowUps = followUps.filter(
+    (item) =>
+      item.status === "completed" &&
+      isDateInCurrentWeek(item.completedAt || item.updatedAt),
+  );
 
   return {
     customerId: customer.customerId,
@@ -435,8 +517,9 @@ function buildCustomerViewModel({
       : null,
     followUpPurpose: activeFollowUp?.purpose || null,
     followUpPriority: activeFollowUp?.priority || "normal",
-    isOverdue:
-      followUpStatusCode === "overdue" && opportunityStatus === "open",
+    isOverdue: followUpStatusCode === "overdue",
+    hasCompletedThisWeek: completedThisWeekFollowUps.length > 0,
+    completedThisWeekCount: completedThisWeekFollowUps.length,
     note: customer.note || "",
   };
 }
@@ -481,6 +564,7 @@ function rebuildCustomerViewModels() {
   });
 
   updateKpis();
+  renderTodayTaskList();
 }
 
 async function initializePageData() {
@@ -574,6 +658,7 @@ async function initializePageData() {
   state.searchKeyword = "";
   state.stage = "";
   state.followUpStatus = "";
+  state.kpiFilter = "";
   initializeSalespersonContext();
 }
 
@@ -591,6 +676,7 @@ function resetForInvalidSalesperson() {
   state.searchKeyword = "";
   state.stage = "";
   state.followUpStatus = "";
+  state.kpiFilter = "";
   state.currentPage = 1;
   state.activeCustomerId = null;
   setText("breadcrumbSalespersonName", "找不到業務");
@@ -652,37 +738,266 @@ function initializeSalespersonContext() {
   updateKpis();
 }
 
+function customerMatchesKpiFilter(customer, filterCode) {
+  switch (filterCode) {
+    case "today":
+      return customer.followUpStatusCode === "today";
+    case "overdue":
+      return customer.followUpStatusCode === "overdue";
+    case "unplanned":
+      return (
+        customer.opportunityStatus === "open" &&
+        customer.followUpStatusCode === "unplanned"
+      );
+    case "completedThisWeek":
+      return customer.hasCompletedThisWeek === true;
+    default:
+      return true;
+  }
+}
+
+function renderKpiFilterState() {
+  const activeDefinition = KPI_FILTER_DEFINITIONS[state.kpiFilter] || null;
+  const hint = document.getElementById("activeKpiFilterHint");
+  const isDisabled =
+    state.isLoading || Boolean(state.loadError) || !state.hasValidSalesperson;
+
+  document.querySelectorAll("[data-kpi-filter]").forEach((button) => {
+    const filterCode = button.dataset.kpiFilter || "";
+    const isActive = filterCode === state.kpiFilter;
+    button.classList.toggle("is-active", isActive);
+    button.setAttribute("aria-pressed", String(isActive));
+    button.disabled = isDisabled;
+  });
+
+  if (!hint) return;
+  if (activeDefinition) {
+    hint.textContent = `目前篩選：${activeDefinition.label}`;
+    hint.classList.remove("hidden");
+  } else {
+    hint.textContent = "";
+    hint.classList.add("hidden");
+  }
+}
+
 function updateKpis() {
   if (!state.hasValidSalesperson) {
-    setText("totalCustomers", "0");
-    setText("newCustomers", "0");
-    setText("activeCustomers", "0");
-    setText("overdueCustomers", "0");
+    setText("todayFollowUpCustomers", "0");
+    setText("overdueFollowUpCustomers", "0");
+    setText("unplannedFollowUpCustomers", "0");
+    setText("completedThisWeekCustomers", "0");
+    renderKpiFilterState();
     return;
   }
 
-  const totalCustomers = state.customers.length;
+  const countCustomers = (filterCode) =>
+    state.customers.filter((customer) =>
+      customerMatchesKpiFilter(customer, filterCode),
+    ).length;
 
-  // Definition for "new customer": currently assigned customer created within current month.
-  const now = new Date();
-  const newCustomerCount = state.customers.filter(
-    (item) => isCurrentMonth(item.createdAt, now),
-  ).length;
+  setText("todayFollowUpCustomers", String(countCustomers("today")));
+  setText("overdueFollowUpCustomers", String(countCustomers("overdue")));
+  setText("unplannedFollowUpCustomers", String(countCustomers("unplanned")));
+  setText(
+    "completedThisWeekCustomers",
+    String(countCustomers("completedThisWeek")),
+  );
+  renderKpiFilterState();
+}
 
-  const openCustomerCount = new Set(
-    state.customers
-      .filter((item) => item.opportunityStatus === "open")
-      .map((item) => item.customerId),
-  ).size;
+function getTodayTaskCustomers() {
+  const statusRank = { overdue: 0, today: 1 };
+  const priorityRank = { urgent: 0, high: 1, normal: 2 };
 
-  const overdueCustomerCount = new Set(
-    state.customers.filter((item) => item.isOverdue).map((item) => item.customerId),
-  ).size;
+  return state.customers
+    .filter(
+      (customer) =>
+        customer.currentFollowUp &&
+        ["overdue", "today"].includes(customer.followUpStatusCode),
+    )
+    .sort((customerA, customerB) => {
+      const statusDifference =
+        (statusRank[customerA.followUpStatusCode] ?? 9) -
+        (statusRank[customerB.followUpStatusCode] ?? 9);
+      if (statusDifference !== 0) return statusDifference;
 
-  setText("totalCustomers", String(totalCustomers));
-  setText("newCustomers", String(newCustomerCount));
-  setText("activeCustomers", String(openCustomerCount));
-  setText("overdueCustomers", String(overdueCustomerCount));
+      const priorityDifference =
+        (priorityRank[customerA.followUpPriority] ?? 9) -
+        (priorityRank[customerB.followUpPriority] ?? 9);
+      if (priorityDifference !== 0) return priorityDifference;
+
+      const timeA =
+        parseDateTimeOrNull(customerA.nextFollowUpAt)?.getTime() ||
+        Number.MAX_SAFE_INTEGER;
+      const timeB =
+        parseDateTimeOrNull(customerB.nextFollowUpAt)?.getTime() ||
+        Number.MAX_SAFE_INTEGER;
+      return timeA - timeB;
+    });
+}
+
+function createTodayTaskState({ icon, title, description = "" }) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "today-task-empty";
+
+  const iconWrap = document.createElement("span");
+  iconWrap.className = "today-task-empty-icon";
+  const iconElement = document.createElement("span");
+  iconElement.className = "material-symbols-outlined";
+  iconElement.textContent = icon;
+  iconWrap.appendChild(iconElement);
+
+  const titleElement = document.createElement("p");
+  titleElement.className = "font-semibold text-sidebar-bg";
+  titleElement.textContent = title;
+
+  wrapper.append(iconWrap, titleElement);
+
+  if (description) {
+    const descriptionElement = document.createElement("p");
+    descriptionElement.className = "font-body-sm text-body-sm";
+    descriptionElement.textContent = description;
+    wrapper.appendChild(descriptionElement);
+  }
+
+  return wrapper;
+}
+
+function createTaskChip(text, className = "") {
+  const chip = document.createElement("span");
+  chip.className = `today-task-chip ${className}`.trim();
+  chip.textContent = text;
+  return chip;
+}
+
+function renderTodayTaskList() {
+  const list = document.getElementById("todayTaskList");
+  if (!list) return;
+
+  list.replaceChildren();
+  setText("todayTaskCount", "0");
+
+  if (state.isLoading) {
+    list.appendChild(
+      createTodayTaskState({
+        icon: "hourglass_top",
+        title: "正在整理今日待辦...",
+      }),
+    );
+    return;
+  }
+
+  if (state.loadError) {
+    list.appendChild(
+      createTodayTaskState({
+        icon: "error",
+        title: "今日待辦載入失敗",
+        description: "請重新整理頁面後再試一次。",
+      }),
+    );
+    return;
+  }
+
+  if (!state.hasValidSalesperson) {
+    list.appendChild(
+      createTodayTaskState({
+        icon: "person_off",
+        title: "目前沒有可顯示的業務待辦",
+      }),
+    );
+    return;
+  }
+
+  const tasks = getTodayTaskCustomers();
+  setText("todayTaskCount", String(tasks.length));
+
+  if (tasks.length === 0) {
+    list.appendChild(
+      createTodayTaskState({
+        icon: "task_alt",
+        title: "目前沒有待處理的今日或逾期追蹤",
+        description: "可從下方客戶表格安排新的追蹤工作。",
+      }),
+    );
+    return;
+  }
+
+  tasks.forEach((customer) => {
+    const followUp = customer.currentFollowUp;
+    const isOverdue = customer.followUpStatusCode === "overdue";
+    const item = document.createElement("article");
+    item.className = `today-task-item${isOverdue ? " is-overdue" : ""}`;
+
+    const timeColumn = document.createElement("div");
+    timeColumn.className = "today-task-time";
+
+    const timeMain = document.createElement("p");
+    timeMain.className = "today-task-time-main";
+    timeMain.textContent = isOverdue
+      ? `逾期 ${getOverdueDayCount(customer.nextFollowUpAt)} 天`
+      : formatTaskTime(customer.nextFollowUpAt);
+
+    const timeSub = document.createElement("p");
+    timeSub.className = "today-task-time-sub";
+    timeSub.textContent = isOverdue
+      ? `${formatTaskDate(customer.nextFollowUpAt)} ${formatTaskTime(customer.nextFollowUpAt)}`
+      : "今日";
+    timeColumn.append(timeMain, timeSub);
+
+    const content = document.createElement("div");
+    content.className = "min-w-0";
+
+    const customerButton = document.createElement("button");
+    customerButton.type = "button";
+    customerButton.className = "today-task-customer-button";
+    customerButton.dataset.action = "open-today-task-customer";
+    customerButton.dataset.customerId = customer.customerId;
+    customerButton.textContent = `${customer.name}｜${customer.customerId}`;
+
+    const purpose = document.createElement("p");
+    purpose.className = "today-task-purpose";
+    purpose.textContent = customer.followUpPurpose || "未填寫追蹤目的";
+
+    const meta = document.createElement("div");
+    meta.className = "today-task-meta";
+    meta.append(
+      createTaskChip(customer.followUpTypeLabel || "一般追蹤"),
+      createTaskChip(buildStageText(customer.stage)),
+    );
+
+    if (isOverdue) {
+      meta.appendChild(createTaskChip("逾期追蹤", "is-overdue"));
+    }
+    if (customer.followUpPriority === "high") {
+      meta.appendChild(createTaskChip("高優先", "is-priority-high"));
+    }
+    if (customer.followUpPriority === "urgent") {
+      meta.appendChild(createTaskChip("緊急", "is-priority-urgent"));
+    }
+
+    content.append(customerButton, purpose, meta);
+
+    const actions = document.createElement("div");
+    actions.className = "today-task-actions";
+
+    const completeButton = document.createElement("button");
+    completeButton.type = "button";
+    completeButton.className = "erp-btn-primary erp-btn-sm";
+    completeButton.dataset.action = "quick-complete-follow-up";
+    completeButton.dataset.customerId = customer.customerId;
+    completeButton.textContent = "快速完成";
+
+    const rescheduleButton = document.createElement("button");
+    rescheduleButton.type = "button";
+    rescheduleButton.className = "erp-btn-secondary erp-btn-sm";
+    rescheduleButton.dataset.action = "reschedule-follow-up";
+    rescheduleButton.dataset.customerId = customer.customerId;
+    rescheduleButton.textContent = "重新安排";
+
+    actions.append(completeButton, rescheduleButton);
+    item.append(timeColumn, content, actions);
+    list.appendChild(item);
+  });
 }
 
 function getCustomerById(customerId) {
@@ -720,6 +1035,9 @@ function getAppliedFilterDescription() {
     conditions.push(
       `追蹤狀態「${getFollowUpStatusLabel(state.followUpStatus)}」`,
     );
+  }
+  if (KPI_FILTER_CODE_SET.has(state.kpiFilter)) {
+    conditions.push(`工作摘要「${KPI_FILTER_DEFINITIONS[state.kpiFilter].label}」`);
   }
 
   return conditions.join("、");
@@ -1187,6 +1505,9 @@ function applyFilters() {
   )
     ? state.followUpStatus
     : "";
+  const selectedKpiFilter = KPI_FILTER_CODE_SET.has(state.kpiFilter)
+    ? state.kpiFilter
+    : "";
 
   state.filteredCustomers = state.customers.filter((customer) => {
     const stageLabel = buildStageText(customer.stage);
@@ -1213,11 +1534,15 @@ function applyFilters() {
     const matchesFollowUp =
       !selectedFollowUpStatus ||
       customer.followUpStatusCode === selectedFollowUpStatus;
+    const matchesKpi =
+      !selectedKpiFilter ||
+      customerMatchesKpiFilter(customer, selectedKpiFilter);
 
-    return matchesKeyword && matchesStage && matchesFollowUp;
+    return matchesKeyword && matchesStage && matchesFollowUp && matchesKpi;
   });
 
   state.currentPage = 1;
+  renderKpiFilterState();
   renderCustomerTable();
 
   if (state.customers.length === 0) {
@@ -1237,6 +1562,7 @@ function clearCustomerFilters() {
   state.searchKeyword = "";
   state.stage = "";
   state.followUpStatus = "";
+  state.kpiFilter = "";
   state.currentPage = 1;
 
   if (searchInput) {
@@ -1446,7 +1772,7 @@ function getActiveFollowUpById(followUpId) {
   return state.followUps.find((item) => item.followUpId === followUpId) || null;
 }
 
-function openFollowUpModal(customerId) {
+function openFollowUpModal(customerId, { mode = "manage" } = {}) {
   const customer = getCustomerById(customerId);
   if (!customer) return;
 
@@ -1458,9 +1784,18 @@ function openFollowUpModal(customerId) {
   const defaultDate = new Date(now.getTime() + 24 * 60 * 60 * 1000);
   defaultDate.setHours(10, 0, 0, 0);
 
+  const isQuickCompleteMode = mode === "complete" && Boolean(followUp);
+  const isRescheduleMode = mode === "reschedule" && Boolean(followUp);
+
   setText(
     "followUpModalTitle",
-    followUp ? "管理追蹤" : "安排追蹤",
+    isQuickCompleteMode
+      ? "快速完成追蹤"
+      : isRescheduleMode
+        ? "重新安排追蹤"
+        : followUp
+          ? "管理追蹤"
+          : "安排追蹤",
   );
   setText(
     "followUpCustomerName",
@@ -1487,11 +1822,24 @@ function openFollowUpModal(customerId) {
     .classList.toggle("hidden", !followUp);
   document
     .getElementById("followUpCompleteButton")
-    .classList.toggle("hidden", !followUp);
+    .classList.toggle("hidden", !followUp || isRescheduleMode);
   document
     .getElementById("followUpCancelTaskButton")
-    .classList.toggle("hidden", !followUp);
-  setText("followUpSaveButton", followUp ? "儲存變更" : "儲存安排");
+    .classList.toggle(
+      "hidden",
+      !followUp || isQuickCompleteMode || isRescheduleMode,
+    );
+
+  const saveButton = document.getElementById("followUpSaveButton");
+  saveButton.classList.toggle("hidden", isQuickCompleteMode);
+  setText(
+    "followUpSaveButton",
+    isRescheduleMode
+      ? "確認重新安排"
+      : followUp
+        ? "儲存變更"
+        : "儲存安排",
+  );
 
   const modal = document.getElementById("followUpModal");
   modal.classList.add("is-open");
@@ -1500,6 +1848,15 @@ function openFollowUpModal(customerId) {
   state.followUpFormSnapshot = getFollowUpFormSnapshot();
 
   window.setTimeout(() => {
+    if (isQuickCompleteMode) {
+      const completionFields = document.getElementById(
+        "followUpCompletionFields",
+      );
+      completionFields.scrollIntoView({ behavior: "smooth", block: "center" });
+      document.getElementById("followUpResult").focus();
+      return;
+    }
+
     document.getElementById("followUpDate").focus();
   }, 0);
 }
@@ -1719,7 +2076,26 @@ function bindEvents() {
     state.followUpStatus = FOLLOW_UP_FILTER_CODE_SET.has(selectedStatus)
       ? selectedStatus
       : "";
+    state.kpiFilter = "";
     applyFilters();
+  });
+
+  document.querySelectorAll("[data-kpi-filter]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const requestedFilter = button.dataset.kpiFilter || "";
+      if (!KPI_FILTER_CODE_SET.has(requestedFilter)) return;
+
+      state.kpiFilter =
+        state.kpiFilter === requestedFilter ? "" : requestedFilter;
+      state.followUpStatus = "";
+
+      const followUpFilter = document.getElementById("followUpFilter");
+      if (followUpFilter) {
+        followUpFilter.value = "";
+      }
+
+      applyFilters();
+    });
   });
 
   if (rowsPerPageSelect) {
@@ -1793,6 +2169,28 @@ function bindEvents() {
     openCustomerDetail(trigger.dataset.customerId || "");
   });
 
+  document.getElementById("todayTaskList").addEventListener("click", (event) => {
+    const actionButton = event.target.closest("button[data-action]");
+    if (!actionButton) return;
+
+    const customerId = actionButton.dataset.customerId || "";
+    if (!customerId) return;
+
+    switch (actionButton.dataset.action) {
+      case "quick-complete-follow-up":
+        openFollowUpModal(customerId, { mode: "complete" });
+        break;
+      case "reschedule-follow-up":
+        openFollowUpModal(customerId, { mode: "reschedule" });
+        break;
+      case "open-today-task-customer":
+        openCustomerDetail(customerId);
+        break;
+      default:
+        break;
+    }
+  });
+
   document
     .getElementById("followUpForm")
     .addEventListener("submit", saveFollowUpFromForm);
@@ -1838,6 +2236,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   state.loadError = null;
   showLoadingState();
   renderCustomerTable();
+  renderTodayTaskList();
 
   try {
     await initializePageData();
@@ -1845,6 +2244,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     state.loadError = null;
     bindEvents();
     applyFilters();
+    renderTodayTaskList();
 
     if (!state.hasValidSalesperson) {
       showInvalidSalespersonState();
@@ -1858,5 +2258,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     state.filteredCustomers = [];
     showDataLoadError();
     renderCustomerTable();
+    renderTodayTaskList();
   }
 });

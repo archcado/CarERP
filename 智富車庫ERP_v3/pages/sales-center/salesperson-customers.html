@@ -291,6 +291,189 @@
         line-height: 18px;
       }
 
+      .customer-kpi-filter-card {
+        width: 100%;
+        min-height: 154px;
+        text-align: left;
+        cursor: pointer;
+        transition:
+          border-color 160ms ease,
+          box-shadow 160ms ease,
+          transform 160ms ease,
+          background-color 160ms ease;
+      }
+
+      .customer-kpi-filter-card:hover {
+        border-color: #d8c6b7;
+        transform: translateY(-1px);
+      }
+
+      .customer-kpi-filter-card:focus-visible {
+        outline: 3px solid rgba(119, 90, 25, 0.2);
+        outline-offset: 3px;
+      }
+
+      .customer-kpi-filter-card.is-active {
+        border-color: #775a19;
+        background: #fffaf0;
+        box-shadow: 0 0 0 2px rgba(119, 90, 25, 0.12);
+      }
+
+      .customer-kpi-filter-card.is-active .erp-kpi-icon {
+        background: #eadfc7;
+        color: #5f4613;
+      }
+
+      .customer-kpi-caption {
+        margin-top: 10px;
+        color: #817570;
+        font-size: 12px;
+        line-height: 18px;
+      }
+
+      .customer-kpi-filter-card.is-active .customer-kpi-caption {
+        color: #5f4613;
+        font-weight: 600;
+      }
+
+      .today-task-panel {
+        overflow: hidden;
+      }
+
+      .today-task-list {
+        display: grid;
+      }
+
+      .today-task-item {
+        display: grid;
+        grid-template-columns: 96px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 18px;
+        padding: 18px 20px;
+        border-top: 1px solid #ebe1d9;
+        background: #ffffff;
+      }
+
+      .today-task-item:first-child {
+        border-top: 0;
+      }
+
+      .today-task-item.is-overdue {
+        background: #fff9f8;
+      }
+
+      .today-task-time {
+        min-width: 0;
+      }
+
+      .today-task-time-main {
+        color: #271812;
+        font-size: 18px;
+        line-height: 24px;
+        font-weight: 700;
+      }
+
+      .today-task-item.is-overdue .today-task-time-main {
+        color: #93000a;
+      }
+
+      .today-task-time-sub {
+        margin-top: 3px;
+        color: #817570;
+        font-size: 12px;
+        line-height: 16px;
+      }
+
+      .today-task-customer-button {
+        color: #271812;
+        font-size: 15px;
+        line-height: 22px;
+        font-weight: 700;
+        text-align: left;
+      }
+
+      .today-task-customer-button:hover {
+        color: #775a19;
+      }
+
+      .today-task-purpose {
+        margin-top: 4px;
+        color: #4f4541;
+        font-size: 13px;
+        line-height: 20px;
+      }
+
+      .today-task-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        margin-top: 8px;
+      }
+
+      .today-task-chip {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 9999px;
+        padding: 3px 8px;
+        background: #f3ecea;
+        color: #6f625d;
+        font-size: 11px;
+        line-height: 16px;
+        font-weight: 600;
+      }
+
+      .today-task-chip.is-overdue {
+        background: #ffdad6;
+        color: #93000a;
+      }
+
+      .today-task-chip.is-priority-high {
+        background: #f5ead5;
+        color: #775a19;
+      }
+
+      .today-task-chip.is-priority-urgent {
+        background: #ffdad6;
+        color: #93000a;
+      }
+
+      .today-task-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        flex-wrap: nowrap;
+      }
+
+      .today-task-actions .erp-btn-sm {
+        min-width: 88px;
+        white-space: nowrap;
+      }
+
+      .today-task-empty {
+        min-height: 176px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 28px 20px;
+        color: #817570;
+        text-align: center;
+      }
+
+      .today-task-empty-icon {
+        width: 44px;
+        height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9999px;
+        background: #f3ecea;
+        color: #775a19;
+      }
+
       .follow-up-form-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -440,6 +623,21 @@
           grid-template-columns: 1fr;
         }
 
+        .today-task-item {
+          grid-template-columns: 72px minmax(0, 1fr);
+          gap: 12px;
+          padding: 16px;
+        }
+
+        .today-task-actions {
+          grid-column: 1 / -1;
+          justify-content: stretch;
+        }
+
+        .today-task-actions .erp-btn-sm {
+          flex: 1;
+        }
+
         .follow-up-form-field.is-full {
           grid-column: auto;
         }
@@ -576,61 +774,144 @@
             </div>
           </section>
 
-          <!-- KPI -->
+          <!-- 今日工作 KPI -->
+          <section class="mb-8" aria-labelledby="workSummaryTitle">
+            <div
+              class="mb-4 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between"
+            >
+              <div>
+                <h2
+                  id="workSummaryTitle"
+                  class="font-headline-md text-headline-md text-sidebar-bg"
+                >
+                  今日工作摘要
+                </h2>
+                <p class="mt-1 font-body-sm text-body-sm text-on-surface-variant">
+                  點擊任一卡片可篩選下方客戶；再次點擊同一卡片可取消篩選。
+                </p>
+              </div>
+              <p
+                id="activeKpiFilterHint"
+                class="hidden font-label-md text-label-md text-gold-accent"
+                aria-live="polite"
+              ></p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter">
+              <button
+                type="button"
+                class="erp-kpi-card customer-kpi-filter-card"
+                data-kpi-filter="today"
+                aria-pressed="false"
+              >
+                <div class="erp-kpi-head">
+                  <p class="erp-kpi-title">今日待聯絡</p>
+                  <div class="erp-kpi-icon">
+                    <span class="material-symbols-outlined">today</span>
+                  </div>
+                </div>
+                <div class="erp-kpi-value-row">
+                  <span id="todayFollowUpCustomers" class="erp-kpi-value">—</span>
+                  <span class="erp-kpi-unit">人</span>
+                </div>
+                <p class="customer-kpi-caption">今日已排定且尚未完成的追蹤</p>
+              </button>
+
+              <button
+                type="button"
+                class="erp-kpi-card customer-kpi-filter-card"
+                data-kpi-filter="overdue"
+                aria-pressed="false"
+              >
+                <div class="erp-kpi-head">
+                  <p class="erp-kpi-title">逾期追蹤</p>
+                  <div class="erp-kpi-icon">
+                    <span class="material-symbols-outlined"
+                      >notification_important</span
+                    >
+                  </div>
+                </div>
+                <div class="erp-kpi-value-row">
+                  <span id="overdueFollowUpCustomers" class="erp-kpi-value">—</span>
+                  <span class="erp-kpi-unit">人</span>
+                </div>
+                <p class="customer-kpi-caption">已超過預定時間且尚未完成</p>
+              </button>
+
+              <button
+                type="button"
+                class="erp-kpi-card customer-kpi-filter-card"
+                data-kpi-filter="unplanned"
+                aria-pressed="false"
+              >
+                <div class="erp-kpi-head">
+                  <p class="erp-kpi-title">尚未安排追蹤</p>
+                  <div class="erp-kpi-icon">
+                    <span class="material-symbols-outlined">event_busy</span>
+                  </div>
+                </div>
+                <div class="erp-kpi-value-row">
+                  <span id="unplannedFollowUpCustomers" class="erp-kpi-value">—</span>
+                  <span class="erp-kpi-unit">人</span>
+                </div>
+                <p class="customer-kpi-caption">進行中商機尚未建立下一步</p>
+              </button>
+
+              <button
+                type="button"
+                class="erp-kpi-card customer-kpi-filter-card"
+                data-kpi-filter="completedThisWeek"
+                aria-pressed="false"
+              >
+                <div class="erp-kpi-head">
+                  <p class="erp-kpi-title">本週已完成</p>
+                  <div class="erp-kpi-icon">
+                    <span class="material-symbols-outlined">task_alt</span>
+                  </div>
+                </div>
+                <div class="erp-kpi-value-row">
+                  <span id="completedThisWeekCustomers" class="erp-kpi-value">—</span>
+                  <span class="erp-kpi-unit">人</span>
+                </div>
+                <p class="customer-kpi-caption">本週至少完成一次客戶追蹤</p>
+              </button>
+            </div>
+          </section>
+
+          <!-- 今日待辦清單 -->
           <section
-            class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter mb-8"
+            class="today-task-panel mb-8 rounded-xl border border-surface-border bg-surface-elevated shadow-sm"
+            aria-labelledby="todayTaskTitle"
           >
-            <div class="erp-kpi-card">
-              <div class="erp-kpi-head">
-                <p class="erp-kpi-title">負責客戶總數</p>
-                <div class="erp-kpi-icon">
-                  <span class="material-symbols-outlined">group</span>
-                </div>
+            <div
+              class="flex flex-col gap-3 border-b border-surface-border bg-surface-bright p-5 md:flex-row md:items-center md:justify-between md:p-6"
+            >
+              <div>
+                <h2
+                  id="todayTaskTitle"
+                  class="font-headline-md text-headline-md text-sidebar-bg"
+                >
+                  今日待辦清單
+                </h2>
+                <p class="mt-1 font-body-sm text-body-sm text-on-surface-variant">
+                  顯示今日排定與仍未完成的逾期追蹤，逾期與高優先級工作會優先排列。
+                </p>
               </div>
-              <div class="erp-kpi-value-row">
-                <span id="totalCustomers" class="erp-kpi-value">—</span>
-                <span class="erp-kpi-unit">人</span>
-              </div>
+
+              <span
+                class="inline-flex w-fit items-center rounded-full bg-surface-container-low px-3 py-1.5 font-label-md text-label-md text-on-surface-variant"
+              >
+                <span id="todayTaskCount" class="mr-1 text-sidebar-bg">0</span>
+                項待處理
+              </span>
             </div>
 
-            <div class="erp-kpi-card">
-              <div class="erp-kpi-head">
-                <p class="erp-kpi-title">本月新增客戶</p>
-                <div class="erp-kpi-icon">
-                  <span class="material-symbols-outlined">person_add</span>
-                </div>
-              </div>
-              <div class="erp-kpi-value-row">
-                <span id="newCustomers" class="erp-kpi-value">—</span>
-                <span class="erp-kpi-unit">人</span>
-              </div>
-            </div>
-
-            <div class="erp-kpi-card">
-              <div class="erp-kpi-head">
-                <p class="erp-kpi-title">洽談中客戶</p>
-                <div class="erp-kpi-icon">
-                  <span class="material-symbols-outlined">pending_actions</span>
-                </div>
-              </div>
-              <div class="erp-kpi-value-row">
-                <span id="activeCustomers" class="erp-kpi-value">—</span>
-                <span class="erp-kpi-unit">人</span>
-              </div>
-            </div>
-
-            <div class="erp-kpi-card">
-              <div class="erp-kpi-head">
-                <p class="erp-kpi-title">逾期追蹤</p>
-                <div class="erp-kpi-icon">
-                  <span class="material-symbols-outlined"
-                    >notification_important</span
-                  >
-                </div>
-              </div>
-              <div class="erp-kpi-value-row">
-                <span id="overdueCustomers" class="erp-kpi-value">—</span>
-                <span class="erp-kpi-unit">人</span>
+            <div id="todayTaskList" class="today-task-list" aria-live="polite">
+              <div class="today-task-empty">
+                <span class="today-task-empty-icon">
+                  <span class="material-symbols-outlined">hourglass_top</span>
+                </span>
+                <p>正在整理今日待辦...</p>
               </div>
             </div>
           </section>
