@@ -394,14 +394,29 @@
                   <option value="assignedAtDesc">最新分配優先</option>
                   <option value="assignedAtAsc">最早分配優先</option>
                 </select>
-                <div class="w-full xl:w-80">
-                  <input
-                    id="customerSearchInput"
-                    type="search"
-                    placeholder="搜尋客編、姓名、電話、Email、車型、目前業務"
-                    class="erp-search erp-header-search w-full"
-                  />
-                </div>
+                <form
+                  id="customerSearchForm"
+                  class="flex w-full sm:w-auto gap-2"
+                  role="search"
+                >
+                  <div class="w-full xl:w-80">
+                    <input
+                      id="customerSearchInput"
+                      type="search"
+                      placeholder="搜尋客編、姓名、電話、Email、車型、目前業務"
+                      class="erp-search erp-header-search w-full"
+                      autocomplete="off"
+                    />
+                  </div>
+                  <button
+                    id="customerSearchButton"
+                    type="submit"
+                    class="erp-btn-primary is-md shrink-0"
+                  >
+                    <span class="material-symbols-outlined text-[19px]" aria-hidden="true">search</span>
+                    搜尋
+                  </button>
+                </form>
               </div>
             </div>
             <p id="pageStateMessage" class="hidden"></p>
@@ -494,25 +509,65 @@
       aria-modal="true"
       aria-labelledby="assignmentModalTitle"
     >
-      <div class="w-full max-w-xl rounded border border-surface-border bg-surface-elevated shadow-xl">
+      <div class="w-full max-w-xl rounded-lg border border-surface-border bg-surface-elevated shadow-xl">
         <div class="px-6 py-4 border-b border-surface-border">
-          <h3 id="assignmentModalTitle" class="font-headline-md text-headline-md text-primary">客戶分配確認</h3>
-          <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">儲存前僅預覽，不會改動正式資料。</p>
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <h3 id="assignmentModalTitle" class="font-headline-md text-headline-md text-primary">
+                指派負責業務
+              </h3>
+              <p id="assignmentModalDescription" class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                第一步先選擇負責業務，下一步再確認分配內容。
+              </p>
+            </div>
+            <button
+              id="assignmentModalCloseButton"
+              type="button"
+              class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-primary disabled:cursor-not-allowed disabled:opacity-50"
+              aria-label="關閉客戶分配視窗"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">close</span>
+            </button>
+          </div>
+
+          <div class="mt-5" aria-label="客戶分配步驟">
+            <div class="flex items-start">
+              <div class="flex min-w-0 flex-1 flex-col items-center text-center">
+                <span
+                  id="assignmentStepIndicator1"
+                  class="flex h-8 w-8 items-center justify-center rounded-full bg-gold-accent text-sm font-semibold text-white"
+                  aria-current="step"
+                >1</span>
+                <span id="assignmentStepLabel1" class="mt-2 text-sm font-semibold text-primary">選擇業務</span>
+              </div>
+              <div class="mt-4 h-px flex-1 bg-outline-variant" aria-hidden="true">
+                <div id="assignmentStepProgressLine" class="h-full w-0 bg-gold-accent transition-all"></div>
+              </div>
+              <div class="flex min-w-0 flex-1 flex-col items-center text-center">
+                <span
+                  id="assignmentStepIndicator2"
+                  class="flex h-8 w-8 items-center justify-center rounded-full border border-outline-variant bg-surface text-sm font-semibold text-on-surface-variant"
+                >2</span>
+                <span id="assignmentStepLabel2" class="mt-2 text-sm font-medium text-on-surface-variant">確認分配</span>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="px-6 py-4 space-y-4">
+
+        <div id="assignmentStepOne" class="px-6 py-4 space-y-4">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-body-sm">
             <p>客戶編號：<span id="modalCustomerId">—</span></p>
             <p>客戶姓名：<span id="modalCustomerName">—</span></p>
             <p>聯絡電話：<span id="modalCustomerPhone">—</span></p>
             <p>偏好車型：<span id="modalCustomerVehicle">—</span></p>
           </div>
-          <div class="space-y-2">
+          <div class="space-y-2 rounded-lg border border-surface-border bg-surface-container-low/50 p-4">
             <p class="font-label-md text-label-md text-primary">目前分配</p>
             <p id="modalCurrentAssignment">目前負責業務：尚未分配</p>
             <p id="modalCurrentAssignedAt" class="text-body-sm text-on-surface-variant"></p>
           </div>
           <div class="space-y-2">
-            <label for="modalAssigneeSelect" class="font-label-md text-label-md text-primary">新分配業務</label>
+            <label for="modalAssigneeSelect" class="font-label-md text-label-md text-primary">新負責業務</label>
             <select
               id="modalAssigneeSelect"
               class="form-select w-full rounded border-surface-border bg-surface focus:border-gold-accent focus:ring-gold-accent focus:ring-1 text-sm py-1.5"
@@ -522,9 +577,80 @@
             <p id="modalValidationMessage" class="text-body-sm text-error hidden"></p>
           </div>
         </div>
-        <div class="px-6 py-4 border-t border-surface-border flex justify-end gap-3">
+
+        <div id="assignmentStepTwo" class="hidden px-6 py-4 space-y-4">
+          <div class="rounded-lg border border-surface-border bg-surface-container-low/50 p-4">
+            <p class="font-label-md text-label-md text-primary">請確認以下分配資訊</p>
+            <p class="mt-1 text-body-sm text-on-surface-variant">
+              確認後將立即更新客戶負責業務與業務負載資料。
+            </p>
+          </div>
+          <dl class="divide-y divide-surface-border rounded-lg border border-surface-border">
+            <div class="grid grid-cols-1 gap-1 px-4 py-3 sm:grid-cols-[140px_1fr]">
+              <dt class="text-body-sm text-on-surface-variant">客戶</dt>
+              <dd id="modalConfirmCustomer" class="text-body-sm font-semibold text-primary">—</dd>
+            </div>
+            <div class="grid grid-cols-1 gap-1 px-4 py-3 sm:grid-cols-[140px_1fr]">
+              <dt class="text-body-sm text-on-surface-variant">分配前</dt>
+              <dd id="modalConfirmBefore" class="text-body-sm text-primary">—</dd>
+            </div>
+            <div class="grid grid-cols-1 gap-1 px-4 py-3 sm:grid-cols-[140px_1fr]">
+              <dt class="text-body-sm text-on-surface-variant">分配後</dt>
+              <dd id="modalConfirmAfter" class="text-body-sm font-semibold text-primary">—</dd>
+            </div>
+            <div class="grid grid-cols-1 gap-1 px-4 py-3 sm:grid-cols-[140px_1fr]">
+              <dt class="text-body-sm text-on-surface-variant">負載變化</dt>
+              <dd id="modalConfirmLoad" class="text-body-sm text-primary">—</dd>
+            </div>
+          </dl>
+          <p id="modalConfirmValidationMessage" class="text-body-sm text-error hidden"></p>
+        </div>
+
+        <div
+          id="assignmentStepOneActions"
+          class="px-6 py-4 border-t border-surface-border flex justify-end gap-3"
+        >
           <button id="modalCancelButton" type="button" class="erp-btn-secondary is-md">取消</button>
-          <button id="modalSaveButton" type="button" class="erp-btn-primary is-md" disabled>儲存變更</button>
+          <button id="modalNextButton" type="button" class="erp-btn-primary is-md" disabled>下一步</button>
+        </div>
+        <div
+          id="assignmentStepTwoActions"
+          class="hidden px-6 py-4 border-t border-surface-border flex justify-end gap-3"
+        >
+          <button id="modalBackButton" type="button" class="erp-btn-secondary is-md">上一步</button>
+          <button id="modalSaveButton" type="button" class="erp-btn-primary is-md" disabled>
+            確認並儲存
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="assignmentDiscardModal"
+      class="fixed inset-0 z-[1120] hidden items-center justify-center bg-black/40 p-4"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="assignmentDiscardModalTitle"
+      aria-describedby="assignmentDiscardModalDescription"
+    >
+      <div class="w-full max-w-md rounded-lg border border-surface-border bg-surface-elevated shadow-xl">
+        <div class="px-6 py-4 border-b border-surface-border">
+          <h3 id="assignmentDiscardModalTitle" class="font-headline-md text-headline-md text-primary">
+            放棄未儲存變更
+          </h3>
+        </div>
+        <div class="px-6 py-4">
+          <p id="assignmentDiscardModalDescription" class="text-body-sm text-on-surface-variant">
+            目前的業務分配尚未儲存，確定要放棄這些變更嗎？
+          </p>
+        </div>
+        <div class="px-6 py-4 border-t border-surface-border flex justify-end gap-3">
+          <button id="assignmentDiscardContinueButton" type="button" class="erp-btn-secondary is-md">
+            繼續編輯
+          </button>
+          <button id="assignmentDiscardConfirmButton" type="button" class="erp-btn-primary is-md">
+            放棄變更
+          </button>
         </div>
       </div>
     </div>
