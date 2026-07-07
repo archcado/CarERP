@@ -25,6 +25,7 @@ const state = {
   filteredRows: [],
 
   statusFilter: "unassigned",
+  searchInputDraft: "",
   searchKeyword: "",
   sortMode: "createdAtDesc",
 
@@ -33,6 +34,8 @@ const state = {
 
   activeCustomerId: null,
   assignmentDraft: null,
+  assignmentModalStep: 1,
+  isAssignmentDiscardOpen: false,
   isSaving: false,
   isResetConfirmOpen: false,
   isResetting: false,
@@ -942,20 +945,176 @@ function renderPagination() {
   );
 }
 
-function closeAssignmentModal({ clearDraft = true } = {}) {
+function updateAssignmentStepper(step) {
+  const indicator1 = document.getElementById("assignmentStepIndicator1");
+  const indicator2 = document.getElementById("assignmentStepIndicator2");
+  const label1 = document.getElementById("assignmentStepLabel1");
+  const label2 = document.getElementById("assignmentStepLabel2");
+  const progressLine = document.getElementById("assignmentStepProgressLine");
+
+  if (indicator1) {
+    indicator1.textContent = step === 2 ? "✓" : "1";
+    indicator1.className =
+      "flex h-8 w-8 items-center justify-center rounded-full bg-gold-accent text-sm font-semibold text-white";
+    if (step === 1) {
+      indicator1.setAttribute("aria-current", "step");
+    } else {
+      indicator1.removeAttribute("aria-current");
+    }
+  }
+
+  if (indicator2) {
+    indicator2.textContent = "2";
+    indicator2.className =
+      step === 2
+        ? "flex h-8 w-8 items-center justify-center rounded-full bg-gold-accent text-sm font-semibold text-white"
+        : "flex h-8 w-8 items-center justify-center rounded-full border border-outline-variant bg-surface text-sm font-semibold text-on-surface-variant";
+    if (step === 2) {
+      indicator2.setAttribute("aria-current", "step");
+    } else {
+      indicator2.removeAttribute("aria-current");
+    }
+  }
+
+  if (label1) {
+    label1.className =
+      step === 1
+        ? "mt-2 text-sm font-semibold text-primary"
+        : "mt-2 text-sm font-medium text-on-surface-variant";
+  }
+  if (label2) {
+    label2.className =
+      step === 2
+        ? "mt-2 text-sm font-semibold text-primary"
+        : "mt-2 text-sm font-medium text-on-surface-variant";
+  }
+  if (progressLine) {
+    progressLine.classList.toggle("w-0", step !== 2);
+    progressLine.classList.toggle("w-full", step === 2);
+  }
+}
+
+function setAssignmentModalStep(step) {
+  const normalizedStep = step === 2 ? 2 : 1;
+  state.assignmentModalStep = normalizedStep;
+
+  setHidden("assignmentStepOne", normalizedStep !== 1);
+  setHidden("assignmentStepTwo", normalizedStep !== 2);
+  setHidden("assignmentStepOneActions", normalizedStep !== 1);
+  setHidden("assignmentStepTwoActions", normalizedStep !== 2);
+
+  setText(
+    "assignmentModalDescription",
+    normalizedStep === 1
+      ? "第一步先選擇負責業務，下一步再確認分配內容。"
+      : "請再次確認客戶、負責業務與負載變化後再儲存。",
+  );
+
+  updateAssignmentStepper(normalizedStep);
+  updateModalSaveButtonState();
+}
+
+function renderAssignmentConfirmation() {
+  const draft = state.assignmentDraft;
+  if (!draft) return false;
+
+  const row = state.customerRows.find((item) => item.customerId === draft.customerId);
+  const selectedEmployee = state.employeeMap.get(draft.selectedEmployeeId) || null;
+  if (!row || !selectedEmployee) return false;
+
+  const beforeText = row.isAssigned
+    ? `${getDisplayValue(row.currentEmployeeName)}（${getDisplayValue(row.currentEmployeeId)}）`
+    : "尚未分配";
+  const afterText = `${selectedEmployee.name}（${selectedEmployee.employeeId}）`;
+
+  setText("modalConfirmCustomer", `${row.name}（${row.customerId}）`);
+  setText("modalConfirmBefore", beforeText);
+  setText("modalConfirmAfter", afterText);
+
+  if (draft.mode === "reassign" && row.currentEmployeeId) {
+    const currentBefore = getEmployeeLoad(row.currentEmployeeId);
+    const targetBefore = getEmployeeLoad(selectedEmployee.employeeId);
+    setText(
+      "modalConfirmLoad",
+      `${row.currentEmployeeName}：${currentBefore} 位 → ${Math.max(0, currentBefore - 1)} 位；` +
+        `${selectedEmployee.name}：${targetBefore} 位 → ${targetBefore + 1} 位`,
+    );
+  } else {
+    const targetBefore = getEmployeeLoad(selectedEmployee.employeeId);
+    setText(
+      "modalConfirmLoad",
+      `${selectedEmployee.name}：${targetBefore} 位 → ${targetBefore + 1} 位`,
+    );
+  }
+
+  setText("modalConfirmValidationMessage", "");
+  setHidden("modalConfirmValidationMessage", true);
+  return true;
+}
+
+function handleAssignmentNextStep() {
+  const validation = validateAssignmentDraft();
+  if (!validation.isValid) {
+    updateModalSaveButtonState();
+    return;
+  }
+
+  if (!renderAssignmentConfirmation()) {
+    setText("modalValidationMessage", "無法建立確認內容，請重新選擇負責業務。");
+    setHidden("modalValidationMessage", false);
+    return;
+  }
+
+  setAssignmentModalStep(2);
+}
+
+function openAssignmentDiscardModal() {
+  const modal = document.getElementById("assignmentDiscardModal");
+  if (!modal || state.isSaving) return;
+  state.isAssignmentDiscardOpen = true;
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+}
+
+function closeAssignmentDiscardModal() {
+  const modal = document.getElementById("assignmentDiscardModal");
+  if (!modal) return;
+  state.isAssignmentDiscardOpen = false;
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
+}
+
+function closeAssignmentModal({ clearDraft = true, force = false } = {}) {
   const modal = document.getElementById("assignmentModal");
   if (!modal) return;
-  if (state.isSaving) return;
+  if (state.isSaving && !force) return;
 
+  closeAssignmentDiscardModal();
   modal.classList.add("hidden");
   modal.classList.remove("flex");
   document.body.style.overflow = "";
+  setAssignmentModalStep(1);
+
   if (clearDraft) {
     clearAssignmentDraft();
   }
 
   setText("modalValidationMessage", "");
   setHidden("modalValidationMessage", true);
+  setText("modalConfirmValidationMessage", "");
+  setHidden("modalConfirmValidationMessage", true);
+}
+
+function requestCloseAssignmentModal() {
+  const modal = document.getElementById("assignmentModal");
+  if (!modal || !modal.classList.contains("flex") || state.isSaving) return;
+
+  if (state.assignmentDraft?.isDirty) {
+    openAssignmentDiscardModal();
+    return;
+  }
+
+  closeAssignmentModal({ clearDraft: true });
 }
 
 function setResetConfirmError(message = "") {
@@ -1072,14 +1231,34 @@ function validateAssignmentDraft() {
 }
 
 function updateModalSaveButtonState() {
+  const nextButton = document.getElementById("modalNextButton");
   const saveButton = document.getElementById("modalSaveButton");
   const validationMessageElement = document.getElementById("modalValidationMessage");
-  if (!saveButton || !validationMessageElement) return;
+  const confirmValidationElement = document.getElementById(
+    "modalConfirmValidationMessage",
+  );
+  if (!nextButton || !saveButton || !validationMessageElement) return;
 
   const validation = validateAssignmentDraft();
-  saveButton.disabled = !validation.isValid;
+  const isStepOne = state.assignmentModalStep === 1;
+  const isStepTwo = state.assignmentModalStep === 2;
+
+  nextButton.disabled = !isStepOne || !validation.isValid || state.isSaving;
+  saveButton.disabled = !isStepTwo || !validation.isValid || state.isSaving;
+
   validationMessageElement.textContent = validation.message;
-  setHidden("modalValidationMessage", validation.isValid);
+  setHidden(
+    "modalValidationMessage",
+    !isStepOne || validation.isValid,
+  );
+
+  if (confirmValidationElement) {
+    confirmValidationElement.textContent = validation.message;
+    setHidden(
+      "modalConfirmValidationMessage",
+      !isStepTwo || validation.isValid,
+    );
+  }
 }
 
 function renderModalPreview() {
@@ -1193,6 +1372,8 @@ function openAssignmentModal(customerId) {
     isDirty: false,
   };
 
+  setText("assignmentModalTitle", row.isAssigned ? "變更負責業務" : "指派負責業務");
+  setAssignmentModalStep(1);
   setText("modalCustomerId", row.customerId);
   setText("modalCustomerName", row.name);
   setText("modalCustomerPhone", getDisplayValue(row.phone));
@@ -1216,14 +1397,22 @@ function openAssignmentModal(customerId) {
 
 function setModalSavingState(isSaving) {
   const saveButton = document.getElementById("modalSaveButton");
+  const nextButton = document.getElementById("modalNextButton");
+  const backButton = document.getElementById("modalBackButton");
   const cancelButton = document.getElementById("modalCancelButton");
+  const closeButton = document.getElementById("assignmentModalCloseButton");
   const assigneeSelect = document.getElementById("modalAssigneeSelect");
-  if (!saveButton || !cancelButton || !assigneeSelect) return;
+  if (!saveButton || !nextButton || !backButton || !cancelButton || !assigneeSelect) {
+    return;
+  }
 
   saveButton.disabled = isSaving || saveButton.disabled;
+  nextButton.disabled = isSaving || nextButton.disabled;
+  backButton.disabled = isSaving;
   cancelButton.disabled = isSaving;
   assigneeSelect.disabled = isSaving;
-  saveButton.textContent = isSaving ? "儲存中…" : "儲存變更";
+  if (closeButton) closeButton.disabled = isSaving;
+  saveButton.textContent = isSaving ? "儲存中…" : "確認並儲存";
 }
 
 async function handleSaveAssignment() {
@@ -1263,7 +1452,7 @@ async function handleSaveAssignment() {
     }
 
     await initializePageData();
-    closeAssignmentModal({ clearDraft: true });
+    closeAssignmentModal({ clearDraft: true, force: true });
   } catch (error) {
     console.error("儲存客戶分配失敗：", error);
     setText("modalValidationMessage", "儲存失敗，請確認資料後再試。");
@@ -1672,11 +1861,22 @@ function bindEvents() {
   const tableBody = document.getElementById("customerTableBody");
   const employeeLoadTableBody = document.getElementById("employeeLoadTableBody");
   const searchInput = document.getElementById("customerSearchInput");
+  const searchForm = document.getElementById("customerSearchForm");
   const sortSelect = document.getElementById("assignmentSortSelect");
   const modal = document.getElementById("assignmentModal");
   const modalAssigneeSelect = document.getElementById("modalAssigneeSelect");
+  const modalCloseButton = document.getElementById("assignmentModalCloseButton");
   const modalCancelButton = document.getElementById("modalCancelButton");
+  const modalNextButton = document.getElementById("modalNextButton");
+  const modalBackButton = document.getElementById("modalBackButton");
   const modalSaveButton = document.getElementById("modalSaveButton");
+  const discardModal = document.getElementById("assignmentDiscardModal");
+  const discardContinueButton = document.getElementById(
+    "assignmentDiscardContinueButton",
+  );
+  const discardConfirmButton = document.getElementById(
+    "assignmentDiscardConfirmButton",
+  );
   const autoAssignmentButton = document.getElementById("autoAssignmentButton");
   const autoAssignmentModal = document.getElementById("autoAssignmentModal");
   const autoAssignmentCancelButton = document.getElementById("autoAssignmentCancelButton");
@@ -1715,8 +1915,16 @@ function bindEvents() {
   }
 
   if (searchInput) {
+    searchInput.value = state.searchInputDraft;
     searchInput.addEventListener("input", (event) => {
-      state.searchKeyword = event.target.value || "";
+      state.searchInputDraft = event.target.value || "";
+    });
+  }
+
+  if (searchForm) {
+    searchForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      state.searchKeyword = state.searchInputDraft.trim();
       state.currentPage = 1;
       applyFiltersAndRender();
     });
@@ -1782,9 +1990,27 @@ function bindEvents() {
     });
   }
 
+  if (modalCloseButton) {
+    modalCloseButton.addEventListener("click", () => {
+      requestCloseAssignmentModal();
+    });
+  }
+
   if (modalCancelButton) {
     modalCancelButton.addEventListener("click", () => {
-      closeAssignmentModal({ clearDraft: true });
+      requestCloseAssignmentModal();
+    });
+  }
+
+  if (modalNextButton) {
+    modalNextButton.addEventListener("click", () => {
+      handleAssignmentNextStep();
+    });
+  }
+
+  if (modalBackButton) {
+    modalBackButton.addEventListener("click", () => {
+      setAssignmentModalStep(1);
     });
   }
 
@@ -1794,10 +2020,30 @@ function bindEvents() {
     });
   }
 
+  if (discardContinueButton) {
+    discardContinueButton.addEventListener("click", () => {
+      closeAssignmentDiscardModal();
+    });
+  }
+
+  if (discardConfirmButton) {
+    discardConfirmButton.addEventListener("click", () => {
+      closeAssignmentModal({ clearDraft: true, force: true });
+    });
+  }
+
+  if (discardModal) {
+    discardModal.addEventListener("click", (event) => {
+      if (event.target === discardModal) {
+        closeAssignmentDiscardModal();
+      }
+    });
+  }
+
   if (modal) {
     modal.addEventListener("click", (event) => {
       if (event.target === modal) {
-        closeAssignmentModal({ clearDraft: true });
+        requestCloseAssignmentModal();
       }
     });
   }
@@ -1850,8 +2096,12 @@ function bindEvents() {
       closeResetConfirmationModal();
       return;
     }
+    if (state.isAssignmentDiscardOpen && event.key === "Escape") {
+      closeAssignmentDiscardModal();
+      return;
+    }
     if (event.key === "Escape") {
-      closeAssignmentModal({ clearDraft: true });
+      requestCloseAssignmentModal();
     }
   });
 }
