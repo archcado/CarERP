@@ -22,6 +22,7 @@ const state = {
   salesperson: null,
   customers: [],
   filteredCustomers: [],
+  searchInputValue: "",
   searchKeyword: "",
   stage: "",
   currentPage: 1,
@@ -336,6 +337,7 @@ async function initializePageData() {
   state.filteredCustomers = [...state.customers];
   state.currentPage = 1;
   state.activeCustomerId = null;
+  state.searchInputValue = "";
   state.searchKeyword = "";
   state.stage = "";
   initializeSalespersonContext();
@@ -346,6 +348,7 @@ function resetForInvalidSalesperson() {
   state.salesperson = null;
   state.customers = [];
   state.filteredCustomers = [];
+  state.searchInputValue = "";
   state.searchKeyword = "";
   state.stage = "";
   state.currentPage = 1;
@@ -396,13 +399,13 @@ function initializeSalespersonContext() {
 
   setText("breadcrumbSalespersonName", salesperson.name);
   setText("salespersonAvatar", getAvatarText(salesperson.name));
-  setText("pageTitle", `${salesperson.name}｜客戶名單`);
+  setText("pageTitle", `${salesperson.name}的客戶名單`);
   setText("salespersonId", salesperson.employeeCode || salesperson.employeeId);
   setText("salespersonPhone", getDisplayValue(salesperson.phone));
   setText("salespersonEmail", getDisplayValue(salesperson.email));
   setText("tableSalespersonName", salesperson.name);
 
-  document.title = `${salesperson.name} - 業務客戶名單 | 智富車庫 ERP`;
+  document.title = `${salesperson.name}的客戶名單 | 智富車庫 ERP`;
   updateKpis();
 }
 
@@ -840,8 +843,17 @@ function goToCustomerManagement(customerId) {
 }
 
 function bindEvents() {
-  document.getElementById("customerSearch").addEventListener("input", (event) => {
-    state.searchKeyword = event.target.value.trim();
+  const searchForm = document.getElementById("customerSearchForm");
+  const searchInput = document.getElementById("customerSearch");
+
+  searchInput.addEventListener("input", (event) => {
+    state.searchInputValue = event.target.value;
+  });
+
+  searchForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    state.searchInputValue = searchInput.value;
+    state.searchKeyword = state.searchInputValue.trim();
     applyFilters();
   });
 
