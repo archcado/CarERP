@@ -13,6 +13,19 @@ const ROUTES = Object.freeze({
   customerManagement: "../customer-management/customer-management.html",
 });
 
+const SALES_STAGE_DEFINITIONS = Object.freeze([
+  Object.freeze({ code: "assignedCustomer", label: "已分配客戶", order: 1 }),
+  Object.freeze({ code: "requirementConfirmed", label: "需求已確認", order: 2 }),
+  Object.freeze({ code: "storeExperienceCompleted", label: "已到店體驗", order: 3 }),
+  Object.freeze({ code: "quotationSent", label: "報價已送出", order: 4 }),
+  Object.freeze({ code: "contractSigned", label: "合約已簽署", order: 5 }),
+  Object.freeze({ code: "dealCompleted", label: "交易已完成", order: 6 }),
+]);
+
+const SALES_STAGE_CODE_SET = new Set(
+  SALES_STAGE_DEFINITIONS.map((stage) => stage.code),
+);
+
 const PAGE_MESSAGE_CLASS =
   "mb-4 rounded-lg border border-surface-border bg-surface-elevated px-4 py-3 font-body-sm text-body-sm text-on-surface-variant";
 const PAGE_MESSAGE_HIDDEN_CLASS = "hidden";
@@ -258,8 +271,22 @@ async function initializePageData() {
     getSalesDictionaries(),
   ]);
 
+  const dictionaryStageMap = new Map(
+    (dictionaries.salesStages || []).map((item) => [item.code, item]),
+  );
+  const normalizedSalesStages = SALES_STAGE_DEFINITIONS.map((definition) => {
+    const dictionaryStage = dictionaryStageMap.get(definition.code);
+    return {
+      code: definition.code,
+      label: dictionaryStage?.label || definition.label,
+      order: Number.isFinite(dictionaryStage?.order)
+        ? dictionaryStage.order
+        : definition.order,
+    };
+  }).sort((a, b) => a.order - b.order);
+
   state.stageLabelMap = new Map(
-    (dictionaries.salesStages || []).map((item) => [item.code, item.label]),
+    normalizedSalesStages.map((item) => [item.code, item.label]),
   );
   state.sourceLabelMap = new Map(
     (dictionaries.customerSources || []).map((item) => [item.code, item.label]),
@@ -268,10 +295,10 @@ async function initializePageData() {
     (dictionaries.opportunityStatuses || []).map((item) => [item.code, item.label]),
   );
   state.stageOrderMap = new Map(
-    (dictionaries.salesStages || []).map((item) => [item.code, item.order]),
+    normalizedSalesStages.map((item) => [item.code, item.order]),
   );
 
-  populateStageFilterOptions(dictionaries.salesStages || []);
+  populateStageFilterOptions(normalizedSalesStages);
 
   const params = new URLSearchParams(window.location.search);
   const requestedSalespersonId = params.get("salespersonId");
@@ -371,21 +398,24 @@ function populateStageFilterOptions(stageItems) {
   const stageFilter = document.getElementById("stageFilter");
   if (!stageFilter) return;
 
-  stageFilter.innerHTML = "";
+  stageFilter.replaceChildren();
 
   const defaultOption = document.createElement("option");
   defaultOption.value = "";
   defaultOption.textContent = "全部階段";
   stageFilter.appendChild(defaultOption);
 
-  const sortedStages = [...stageItems]
-    .filter((item) => item.isActive)
-    .sort((a, b) => a.order - b.order);
+  const stageItemMap = new Map(
+    stageItems
+      .filter((item) => SALES_STAGE_CODE_SET.has(item.code))
+      .map((item) => [item.code, item]),
+  );
 
-  for (const stage of sortedStages) {
+  for (const definition of SALES_STAGE_DEFINITIONS) {
+    const stage = stageItemMap.get(definition.code) || definition;
     const option = document.createElement("option");
-    option.value = stage.code;
-    option.textContent = stage.label;
+    option.value = definition.code;
+    option.textContent = stage.label || definition.label;
     stageFilter.appendChild(option);
   }
 }
@@ -629,9 +659,11 @@ function applyFilters() {
     return;
   }
 
-  const keyword = toSafeLowerCase(state.searchKeyword);
+  const keyword = toSafeLowerCase(state.searchKeyword.trim());
+  const selectedStage = SALES_STAGE_CODE_SET.has(state.stage) ? state.stage : "";
 
   state.filteredCustomers = state.customers.filter((customer) => {
+    const stageLabel = buildStageText(customer.stage);
     const searchableText = [
       customer.customerId,
       customer.name,
@@ -640,12 +672,15 @@ function applyFilters() {
       customer.preferredBrand,
       customer.preferredModel,
       customer.preferredVehicle,
+      stageLabel,
     ]
       .map((value) => toSafeLowerCase(value))
       .join(" ");
 
     const matchesKeyword = !keyword || searchableText.includes(keyword);
-    const matchesStage = !state.stage || customer.stage === state.stage;
+    const matchesStage =
+      !selectedStage || customer.opportunityStageCode === selectedStage;
+
     return matchesKeyword && matchesStage;
   });
 
@@ -658,7 +693,16 @@ function applyFilters() {
   }
 
   if (state.filteredCustomers.length === 0) {
-    updatePageMessage("目前沒有符合條件的客戶資料", "info");
+    const conditions = [];
+    if (state.searchKeyword) {
+      conditions.push(`關鍵字「${state.searchKeyword}」`);
+    }
+    if (selectedStage) {
+      conditions.push(`階段「${buildStageText(selectedStage)}」`);
+    }
+
+    const conditionText = conditions.length > 0 ? conditions.join("、") : "目前條件";
+    updatePageMessage(`找不到符合${conditionText}的客戶資料。`, "info");
     return;
   }
 
@@ -858,7 +902,8 @@ function bindEvents() {
   });
 
   document.getElementById("stageFilter").addEventListener("change", (event) => {
-    state.stage = event.target.value;
+    const selectedStage = event.target.value;
+    state.stage = SALES_STAGE_CODE_SET.has(selectedStage) ? selectedStage : "";
     applyFilters();
   });
 
