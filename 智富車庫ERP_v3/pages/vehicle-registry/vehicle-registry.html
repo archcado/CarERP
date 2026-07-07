@@ -357,21 +357,23 @@
   </main>
 
 
-  <!-- add Modal Form -->
-  <div class="modal-overlay fixed inset-0 bg-sidebar-bg/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+<div class="modal-overlay fixed inset-0 bg-sidebar-bg/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
     id="addmodal">
     <div
-      class="modal-content bg-surface-elevated w-full max-w-4xl rounded-xl ambient-shadow border border-surface-border flex flex-col max-h-[90vh]">
-      <!-- Modal Header -->
-      <div class="flex items-center justify-between px-6 py-4 border-b border-surface-border">
-        <h3 class="font-headline-md text-headline-md text-on-surface">
-          新增車籍資料
-        </h3>
-        <button type="button" id="addModalCloseBtn" class="text-on-surface-variant hover:text-on-surface transition-colors p-1">
+      class="modal-content bg-surface-elevated w-full max-w-4xl rounded-xl ambient-shadow border border-surface-border flex flex-col max-h-[90vh] overflow-hidden">
+      <div class="px-8 py-6 border-b border-surface-border flex items-center justify-between bg-surface-container-low">
+        <div>
+          <h3 class="font-headline-md text-headline-md text-primary">
+            新增車籍資料
+          </h3>
+          <p id="addNumberSub" class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+            請填寫下方車籍欄位資訊
+          </p>
+        </div>
+        <button type="button" id="addModalCloseBtn" class="text-on-surface-variant hover:text-primary transition-colors p-1">
           <span class="material-symbols-outlined">close</span>
         </button>
       </div>
-      <!-- Modal Body (Scrollable) -->
       <div class="p-6 overflow-y-auto custom-scrollbar flex-1">
         <form class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
 
@@ -484,7 +486,6 @@
         </form>
       </div>
 
-      <!-- Modal Footer -->
       <div
         class="px-6 py-4 border-t border-surface-border bg-surface-container-low flex justify-end gap-3 rounded-b-xl">
         <button type="button" id="addModalCancelBtn" class="erp-btn-secondary is-md">
@@ -497,25 +498,25 @@
     </div>
   </div>
 
-  <!-- edit Modal Form -->
   <div class="modal-overlay fixed inset-0 bg-sidebar-bg/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
     id="formModal">
     <div
-      class="modal-content bg-surface-elevated w-full max-w-4xl rounded-xl ambient-shadow border border-surface-border flex flex-col max-h-[90vh]">
+      class="modal-content bg-surface-elevated w-full max-w-4xl rounded-xl ambient-shadow border border-surface-border flex flex-col max-h-[90vh] overflow-hidden">
 
-
-
-      <!-- Modal Header -->
-      <div class="flex items-center justify-between px-6 py-4 border-b border-surface-border">
-        <h3 class="font-headline-md text-headline-md text-on-surface">
-          編輯車籍資料
-        </h3>
-        <button type="button" id="editModalCloseBtn" class="text-on-surface-variant hover:text-on-surface transition-colors p-1">
+      <div class="px-8 py-6 border-b border-surface-border flex items-center justify-between bg-surface-container-low">
+        <div>
+          <h3 class="font-headline-md text-headline-md text-primary">
+            編輯車籍資料
+          </h3>
+          <p id="editNumberSub" class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+            修改並更新此車籍資料的詳細資訊
+          </p>
+        </div>
+        <button type="button" id="editModalCloseBtn" class="text-on-surface-variant hover:text-primary transition-colors p-1">
           <span class="material-symbols-outlined">close</span>
         </button>
       </div>
       
-      <!-- Modal Body (Scrollable) -->
       <div class="p-6 overflow-y-auto custom-scrollbar flex-1">
         <form class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
 
@@ -573,20 +574,11 @@
             <div class="relative">
               <select id="editFuelType"
                 class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all appearance-none">
-                <option value="汽油">
-                  汽油
-                </option>
-                <option value="柴油">
-                  柴油
-                </option>
-                <option value="油電">
-                  油電
-                </option>
-                <option value="電動車">
-                  電動車
-                </option>
+                <option value="汽油">汽油</option>
+                <option value="柴油">柴油</option>
+                <option value="油電">油電</option>
+                <option value="電動車">電動車</option>
               </select>
-
             </div>
           </div>
 
@@ -605,12 +597,8 @@
             <div class="relative">
               <select id="editCertification"
                 class="w-full appearance-none px-3 py-2 border border-surface-border rounded">
-                <option value="可認證">
-                  可認證
-                </option>
-                <option value="不可認證">
-                  不可認證
-                </option>
+                <option value="可認證">可認證</option>
+                <option value="不可認證">不可認證</option>
               </select>
             </div>
           </div>
@@ -628,12 +616,10 @@
 
           <div class="space-y-1.5 md:col-span-2">
             <label class="font-label-sm text-label-sm text-on-surface-variant">備註 / 車況紀錄</label>
-            <textarea id="editRemark" class="w-full px-3 py-2 border border-surface-border rounded" rows="3">
-              </textarea>
+            <textarea id="editRemark" class="w-full px-3 py-2 border border-surface-border rounded" rows="3"></textarea>
           </div>
         </form>
       </div>
-      <!-- Modal Footer -->
       <div
         class="px-6 py-4 border-t border-surface-border bg-surface-container-low flex justify-end gap-3 rounded-b-xl">
         <button type="button" id="editModalCancelBtn" class="erp-btn-secondary is-md">
@@ -646,16 +632,13 @@
     </div>
   </div>
 
-  <!-- view Modal Form -->
   <div
     class="fixed inset-0 z-50 hidden bg-sidebar-bg/60 backdrop-blur-sm items-center justify-center p-4 erp-modal-overlay"
     id="viewModal">
     <div
-      class="erp-modal-panel bg-surface-elevated w-full max-w-[720px] rounded-xl border border-surface-border overflow-hidden flex flex-col max-h-[90vh]">
+      class="erp-modal-panel bg-surface-elevated w-full max-w-[720px] rounded-xl border border-surface-border flex flex-col max-h-[90vh] overflow-hidden">
 
-      <!-- Header -->
       <div class="px-8 py-6 border-b border-surface-border flex items-center justify-between bg-surface-container-low">
-
         <div>
           <h3 class="font-headline-md text-headline-md text-primary">
             車籍資料詳情
@@ -663,19 +646,12 @@
           <p id="viewNumber" class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
           </p>
         </div>
-
         <button type="button" id="viewModalCloseBtn" class="text-on-surface-variant hover:text-primary">
-          <span class="material-symbols-outlined">
-            close
-          </span>
+          <span class="material-symbols-outlined">close</span>
         </button>
-
       </div>
 
-      <!-- Body -->
       <div class="p-8 overflow-y-auto flex-1 space-y-6">
-
-        <!-- 車輛基本資訊 -->
         <div>
           <div class="flex items-center gap-2 mb-4 pb-2 border-b border-surface-border">
             <span class="w-1 h-5 bg-secondary rounded-full"></span>
@@ -685,56 +661,32 @@
           </div>
           <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
             <div>
-              <p class="font-label-md text-label-md text-on-surface-variant">
-                編號
-              </p>
-              <p id="viewNumber2" class="font-body-md text-body-md text-on-surface font-semibold">
-              </p>
+              <p class="font-label-md text-label-md text-on-surface-variant">編號</p>
+              <p id="viewNumber2" class="font-body-md text-body-md text-on-surface font-semibold"></p>
             </div>
-
             <div>
-              <p class="font-label-md text-label-md text-on-surface-variant">
-                車牌號碼
-              </p>
-              <p id="viewPlate" class="font-body-md text-body-md text-on-surface font-semibold">
-              </p>
+              <p class="font-label-md text-label-md text-on-surface-variant">車牌號碼</p>
+              <p id="viewPlate" class="font-body-md text-body-md text-on-surface font-semibold"></p>
             </div>
-
             <div>
-              <p class="font-label-md text-label-md text-on-surface-variant">
-                年份
-              </p>
-              <p id="viewYear" class="font-body-md text-body-md text-on-surface">
-              </p>
+              <p class="font-label-md text-label-md text-on-surface-variant">年份</p>
+              <p id="viewYear" class="font-body-md text-body-md text-on-surface"></p>
             </div>
-
             <div>
-              <p class="font-label-md text-label-md text-on-surface-variant">
-                廠牌
-              </p>
-              <p id="viewBrand" class="font-body-md text-body-md text-on-surface">
-              </p>
+              <p class="font-label-md text-label-md text-on-surface-variant">廠牌</p>
+              <p id="viewBrand" class="font-body-md text-body-md text-on-surface"></p>
             </div>
-
             <div>
-              <p class="font-label-md text-label-md text-on-surface-variant">
-                車型
-              </p>
-              <p id="viewModel" class="font-body-md text-body-md text-on-surface">
-              </p>
+              <p class="font-label-md text-label-md text-on-surface-variant">車型</p>
+              <p id="viewModel" class="font-body-md text-body-md text-on-surface"></p>
             </div>
-
             <div>
-              <p class="font-label-md text-label-md text-on-surface-variant">
-                車身顏色
-              </p>
-              <p id="viewColor" class="font-body-md text-body-md text-on-surface">
-              </p>
+              <p class="font-label-md text-label-md text-on-surface-variant">車身顏色</p>
+              <p id="viewColor" class="font-body-md text-body-md text-on-surface"></p>
             </div>
           </div>
         </div>
 
-        <!-- 車況資訊 -->
         <div>
           <div class="flex items-center gap-2 mb-4 pb-2 border-b border-surface-border">
             <span class="w-1 h-5 bg-secondary rounded-full"></span>
@@ -743,42 +695,25 @@
             </h4>
           </div>
           <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-
             <div>
-              <p class="font-label-md text-label-md text-on-surface-variant">
-                里程數
-              </p>
-              <p id="viewMileage" class="font-body-md text-body-md text-on-surface">
-              </p>
+              <p class="font-label-md text-label-md text-on-surface-variant">里程數</p>
+              <p id="viewMileage" class="font-body-md text-body-md text-on-surface"></p>
             </div>
-
             <div>
-              <p class="font-label-md text-label-md text-on-surface-variant">
-                燃料類型
-              </p>
-              <p id="viewFuel" class="font-body-md text-body-md text-on-surface">
-              </p>
+              <p class="font-label-md text-label-md text-on-surface-variant">燃料類型</p>
+              <p id="viewFuel" class="font-body-md text-body-md text-on-surface"></p>
             </div>
-
             <div>
-              <p class="font-label-md text-label-md text-on-surface-variant">
-                排氣量
-              </p>
-              <p id="viewCC" class="font-body-md text-body-md text-on-surface">
-              </p>
+              <p class="font-label-md text-label-md text-on-surface-variant">排氣量</p>
+              <p id="viewCC" class="font-body-md text-body-md text-on-surface"></p>
             </div>
-
             <div>
-              <p class="font-label-md text-label-md text-on-surface-variant">
-                車身號碼
-              </p>
-              <p id="viewVin" class="font-body-md text-body-md text-on-surface">
-              </p>
+              <p class="font-label-md text-label-md text-on-surface-variant">車身號碼</p>
+              <p id="viewVin" class="font-body-md text-body-md text-on-surface"></p>
             </div>
           </div>
         </div>
 
-        <!-- 販售資訊 -->
         <div>
           <div class="flex items-center gap-2 mb-4 pb-2 border-b border-surface-border">
             <span class="w-1 h-5 bg-secondary rounded-full"></span>
@@ -786,35 +721,22 @@
               販售資訊
             </h4>
           </div>
-
           <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
             <div>
-              <p class="font-label-md text-label-md text-on-surface-variant">
-                收車價格（NT$）
-              </p>
-              <p id="viewPrice" class="font-body-md text-body-md text-gold-accent font-semibold">
-              </p>
-
+              <p class="font-label-md text-label-md text-on-surface-variant">收車價格（NT$）</p>
+              <p id="viewPrice" class="font-body-md text-body-md text-gold-accent font-semibold"></p>
             </div>
             <div>
-              <p class="font-label-md text-label-md text-on-surface-variant">
-                認證狀態
-              </p>
-              <span id="viewCertification" class="erp-badge is-success">
-              </span>
+              <p class="font-label-md text-label-md text-on-surface-variant">認證狀態</p>
+              <span id="viewCertification" class="erp-badge is-success"></span>
             </div>
-
             <div>
-              <p class="font-label-md text-label-md text-on-surface-variant">
-                車輛狀態
-              </p>
-              <span id="viewStatus" class="erp-badge is-success">
-              </span>
+              <p class="font-label-md text-label-md text-on-surface-variant">車輛狀態</p>
+              <span id="viewStatus" class="erp-badge is-success"></span>
             </div>
           </div>
         </div>
 
-        <!-- 備註 -->
         <div>
           <div class="flex items-center gap-2 mb-4 pb-2 border-b border-surface-border">
             <span class="w-1 h-5 bg-secondary rounded-full"></span>
@@ -822,18 +744,14 @@
               備註
             </h4>
           </div>
-          <p id="viewRemark" class="font-body-md text-body-md text-on-surface">
-          </p>
+          <p id="viewRemark" class="font-body-md text-body-md text-on-surface"></p>
         </div>
       </div>
 
-      <!-- Footer -->
       <div class="px-8 py-5 bg-surface-container-low border-t border-surface-border flex justify-end">
-
         <button type="button" id="viewModalCloseConfirmBtn" class="erp-btn-secondary is-lg">
           關閉
         </button>
-
       </div>
     </div>
   </div>
