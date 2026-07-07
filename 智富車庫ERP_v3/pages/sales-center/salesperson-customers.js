@@ -789,7 +789,7 @@ function resetForInvalidSalesperson() {
   setText("newCustomers", "0");
   setText("activeCustomers", "0");
   setText("overdueCustomers", "0");
-  document.title = "找不到指定業務 - 業務客戶管理 | 智富車庫 ERP";
+  document.title = "找不到指定業務 - 業務客戶工作台 | 智富車庫 ERP";
 }
 
 function populateStageFilterOptions(stageItems) {
@@ -827,13 +827,13 @@ function initializeSalespersonContext() {
 
   setText("breadcrumbSalespersonName", salesperson.name);
   setText("salespersonAvatar", getAvatarText(salesperson.name));
-  setText("pageTitle", `${salesperson.name}的客戶管理`);
+  setText("pageTitle", `${salesperson.name}的客戶工作台`);
   setText("salespersonId", salesperson.employeeCode || salesperson.employeeId);
   setText("salespersonPhone", getDisplayValue(salesperson.phone));
   setText("salespersonEmail", getDisplayValue(salesperson.email));
   setText("tableSalespersonName", salesperson.name);
 
-  document.title = `${salesperson.name}的客戶管理 | 智富車庫 ERP`;
+  document.title = `${salesperson.name}的客戶工作台 | 智富車庫 ERP`;
   updateKpis();
 }
 
