@@ -236,6 +236,46 @@ function getPriorityLabel(priority) {
   return labels[priority] || "一般";
 }
 
+function formatTaskTime(value) {
+  const parsed = parseDateTimeOrNull(value);
+  if (!parsed) return "—";
+  return new Intl.DateTimeFormat("zh-TW", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(parsed);
+}
+
+function formatTaskDate(value) {
+  const parsed = parseDateTimeOrNull(value);
+  if (!parsed) return "日期未定";
+  return new Intl.DateTimeFormat("zh-TW", {
+    month: "numeric",
+    day: "numeric",
+  }).format(parsed);
+}
+
+function getOverdueDayCount(value, referenceDate = new Date()) {
+  const parsed = parseDateTimeOrNull(value);
+  if (!parsed || parsed.getTime() >= referenceDate.getTime()) return 0;
+
+  const scheduledDay = new Date(
+    parsed.getFullYear(),
+    parsed.getMonth(),
+    parsed.getDate(),
+  );
+  const referenceDay = new Date(
+    referenceDate.getFullYear(),
+    referenceDate.getMonth(),
+    referenceDate.getDate(),
+  );
+
+  return Math.max(
+    1,
+    Math.floor((referenceDay.getTime() - scheduledDay.getTime()) / 86400000),
+  );
+}
+
 function toDateInputValue(value) {
   const parsed = parseDateTimeOrNull(value);
   if (!parsed) return "";
@@ -524,6 +564,7 @@ function rebuildCustomerViewModels() {
   });
 
   updateKpis();
+  renderTodayTaskList();
 }
 
 async function initializePageData() {
@@ -762,6 +803,201 @@ function updateKpis() {
     String(countCustomers("completedThisWeek")),
   );
   renderKpiFilterState();
+}
+
+function getTodayTaskCustomers() {
+  const statusRank = { overdue: 0, today: 1 };
+  const priorityRank = { urgent: 0, high: 1, normal: 2 };
+
+  return state.customers
+    .filter(
+      (customer) =>
+        customer.currentFollowUp &&
+        ["overdue", "today"].includes(customer.followUpStatusCode),
+    )
+    .sort((customerA, customerB) => {
+      const statusDifference =
+        (statusRank[customerA.followUpStatusCode] ?? 9) -
+        (statusRank[customerB.followUpStatusCode] ?? 9);
+      if (statusDifference !== 0) return statusDifference;
+
+      const priorityDifference =
+        (priorityRank[customerA.followUpPriority] ?? 9) -
+        (priorityRank[customerB.followUpPriority] ?? 9);
+      if (priorityDifference !== 0) return priorityDifference;
+
+      const timeA =
+        parseDateTimeOrNull(customerA.nextFollowUpAt)?.getTime() ||
+        Number.MAX_SAFE_INTEGER;
+      const timeB =
+        parseDateTimeOrNull(customerB.nextFollowUpAt)?.getTime() ||
+        Number.MAX_SAFE_INTEGER;
+      return timeA - timeB;
+    });
+}
+
+function createTodayTaskState({ icon, title, description = "" }) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "today-task-empty";
+
+  const iconWrap = document.createElement("span");
+  iconWrap.className = "today-task-empty-icon";
+  const iconElement = document.createElement("span");
+  iconElement.className = "material-symbols-outlined";
+  iconElement.textContent = icon;
+  iconWrap.appendChild(iconElement);
+
+  const titleElement = document.createElement("p");
+  titleElement.className = "font-semibold text-sidebar-bg";
+  titleElement.textContent = title;
+
+  wrapper.append(iconWrap, titleElement);
+
+  if (description) {
+    const descriptionElement = document.createElement("p");
+    descriptionElement.className = "font-body-sm text-body-sm";
+    descriptionElement.textContent = description;
+    wrapper.appendChild(descriptionElement);
+  }
+
+  return wrapper;
+}
+
+function createTaskChip(text, className = "") {
+  const chip = document.createElement("span");
+  chip.className = `today-task-chip ${className}`.trim();
+  chip.textContent = text;
+  return chip;
+}
+
+function renderTodayTaskList() {
+  const list = document.getElementById("todayTaskList");
+  if (!list) return;
+
+  list.replaceChildren();
+  setText("todayTaskCount", "0");
+
+  if (state.isLoading) {
+    list.appendChild(
+      createTodayTaskState({
+        icon: "hourglass_top",
+        title: "正在整理今日待辦...",
+      }),
+    );
+    return;
+  }
+
+  if (state.loadError) {
+    list.appendChild(
+      createTodayTaskState({
+        icon: "error",
+        title: "今日待辦載入失敗",
+        description: "請重新整理頁面後再試一次。",
+      }),
+    );
+    return;
+  }
+
+  if (!state.hasValidSalesperson) {
+    list.appendChild(
+      createTodayTaskState({
+        icon: "person_off",
+        title: "目前沒有可顯示的業務待辦",
+      }),
+    );
+    return;
+  }
+
+  const tasks = getTodayTaskCustomers();
+  setText("todayTaskCount", String(tasks.length));
+
+  if (tasks.length === 0) {
+    list.appendChild(
+      createTodayTaskState({
+        icon: "task_alt",
+        title: "目前沒有待處理的今日或逾期追蹤",
+        description: "可從下方客戶表格安排新的追蹤工作。",
+      }),
+    );
+    return;
+  }
+
+  tasks.forEach((customer) => {
+    const followUp = customer.currentFollowUp;
+    const isOverdue = customer.followUpStatusCode === "overdue";
+    const item = document.createElement("article");
+    item.className = `today-task-item${isOverdue ? " is-overdue" : ""}`;
+
+    const timeColumn = document.createElement("div");
+    timeColumn.className = "today-task-time";
+
+    const timeMain = document.createElement("p");
+    timeMain.className = "today-task-time-main";
+    timeMain.textContent = isOverdue
+      ? `逾期 ${getOverdueDayCount(customer.nextFollowUpAt)} 天`
+      : formatTaskTime(customer.nextFollowUpAt);
+
+    const timeSub = document.createElement("p");
+    timeSub.className = "today-task-time-sub";
+    timeSub.textContent = isOverdue
+      ? `${formatTaskDate(customer.nextFollowUpAt)} ${formatTaskTime(customer.nextFollowUpAt)}`
+      : "今日";
+    timeColumn.append(timeMain, timeSub);
+
+    const content = document.createElement("div");
+    content.className = "min-w-0";
+
+    const customerButton = document.createElement("button");
+    customerButton.type = "button";
+    customerButton.className = "today-task-customer-button";
+    customerButton.dataset.action = "open-today-task-customer";
+    customerButton.dataset.customerId = customer.customerId;
+    customerButton.textContent = `${customer.name}｜${customer.customerId}`;
+
+    const purpose = document.createElement("p");
+    purpose.className = "today-task-purpose";
+    purpose.textContent = customer.followUpPurpose || "未填寫追蹤目的";
+
+    const meta = document.createElement("div");
+    meta.className = "today-task-meta";
+    meta.append(
+      createTaskChip(customer.followUpTypeLabel || "一般追蹤"),
+      createTaskChip(buildStageText(customer.stage)),
+    );
+
+    if (isOverdue) {
+      meta.appendChild(createTaskChip("逾期追蹤", "is-overdue"));
+    }
+    if (customer.followUpPriority === "high") {
+      meta.appendChild(createTaskChip("高優先", "is-priority-high"));
+    }
+    if (customer.followUpPriority === "urgent") {
+      meta.appendChild(createTaskChip("緊急", "is-priority-urgent"));
+    }
+
+    content.append(customerButton, purpose, meta);
+
+    const actions = document.createElement("div");
+    actions.className = "today-task-actions";
+
+    const completeButton = document.createElement("button");
+    completeButton.type = "button";
+    completeButton.className = "erp-btn-primary erp-btn-sm";
+    completeButton.dataset.action = "quick-complete-follow-up";
+    completeButton.dataset.customerId = customer.customerId;
+    completeButton.textContent = "快速完成";
+
+    const rescheduleButton = document.createElement("button");
+    rescheduleButton.type = "button";
+    rescheduleButton.className = "erp-btn-secondary erp-btn-sm";
+    rescheduleButton.dataset.action = "reschedule-follow-up";
+    rescheduleButton.dataset.customerId = customer.customerId;
+    rescheduleButton.textContent = "重新安排";
+
+    actions.append(completeButton, rescheduleButton);
+    item.append(timeColumn, content, actions);
+    list.appendChild(item);
+  });
 }
 
 function getCustomerById(customerId) {
@@ -1536,7 +1772,7 @@ function getActiveFollowUpById(followUpId) {
   return state.followUps.find((item) => item.followUpId === followUpId) || null;
 }
 
-function openFollowUpModal(customerId) {
+function openFollowUpModal(customerId, { mode = "manage" } = {}) {
   const customer = getCustomerById(customerId);
   if (!customer) return;
 
@@ -1548,9 +1784,18 @@ function openFollowUpModal(customerId) {
   const defaultDate = new Date(now.getTime() + 24 * 60 * 60 * 1000);
   defaultDate.setHours(10, 0, 0, 0);
 
+  const isQuickCompleteMode = mode === "complete" && Boolean(followUp);
+  const isRescheduleMode = mode === "reschedule" && Boolean(followUp);
+
   setText(
     "followUpModalTitle",
-    followUp ? "管理追蹤" : "安排追蹤",
+    isQuickCompleteMode
+      ? "快速完成追蹤"
+      : isRescheduleMode
+        ? "重新安排追蹤"
+        : followUp
+          ? "管理追蹤"
+          : "安排追蹤",
   );
   setText(
     "followUpCustomerName",
@@ -1577,11 +1822,24 @@ function openFollowUpModal(customerId) {
     .classList.toggle("hidden", !followUp);
   document
     .getElementById("followUpCompleteButton")
-    .classList.toggle("hidden", !followUp);
+    .classList.toggle("hidden", !followUp || isRescheduleMode);
   document
     .getElementById("followUpCancelTaskButton")
-    .classList.toggle("hidden", !followUp);
-  setText("followUpSaveButton", followUp ? "儲存變更" : "儲存安排");
+    .classList.toggle(
+      "hidden",
+      !followUp || isQuickCompleteMode || isRescheduleMode,
+    );
+
+  const saveButton = document.getElementById("followUpSaveButton");
+  saveButton.classList.toggle("hidden", isQuickCompleteMode);
+  setText(
+    "followUpSaveButton",
+    isRescheduleMode
+      ? "確認重新安排"
+      : followUp
+        ? "儲存變更"
+        : "儲存安排",
+  );
 
   const modal = document.getElementById("followUpModal");
   modal.classList.add("is-open");
@@ -1590,6 +1848,15 @@ function openFollowUpModal(customerId) {
   state.followUpFormSnapshot = getFollowUpFormSnapshot();
 
   window.setTimeout(() => {
+    if (isQuickCompleteMode) {
+      const completionFields = document.getElementById(
+        "followUpCompletionFields",
+      );
+      completionFields.scrollIntoView({ behavior: "smooth", block: "center" });
+      document.getElementById("followUpResult").focus();
+      return;
+    }
+
     document.getElementById("followUpDate").focus();
   }, 0);
 }
@@ -1902,6 +2169,28 @@ function bindEvents() {
     openCustomerDetail(trigger.dataset.customerId || "");
   });
 
+  document.getElementById("todayTaskList").addEventListener("click", (event) => {
+    const actionButton = event.target.closest("button[data-action]");
+    if (!actionButton) return;
+
+    const customerId = actionButton.dataset.customerId || "";
+    if (!customerId) return;
+
+    switch (actionButton.dataset.action) {
+      case "quick-complete-follow-up":
+        openFollowUpModal(customerId, { mode: "complete" });
+        break;
+      case "reschedule-follow-up":
+        openFollowUpModal(customerId, { mode: "reschedule" });
+        break;
+      case "open-today-task-customer":
+        openCustomerDetail(customerId);
+        break;
+      default:
+        break;
+    }
+  });
+
   document
     .getElementById("followUpForm")
     .addEventListener("submit", saveFollowUpFromForm);
@@ -1947,6 +2236,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   state.loadError = null;
   showLoadingState();
   renderCustomerTable();
+  renderTodayTaskList();
 
   try {
     await initializePageData();
@@ -1954,6 +2244,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     state.loadError = null;
     bindEvents();
     applyFilters();
+    renderTodayTaskList();
 
     if (!state.hasValidSalesperson) {
       showInvalidSalespersonState();
@@ -1967,5 +2258,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     state.filteredCustomers = [];
     showDataLoadError();
     renderCustomerTable();
+    renderTodayTaskList();
   }
 });

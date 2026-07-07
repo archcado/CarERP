@@ -336,6 +336,144 @@
         font-weight: 600;
       }
 
+      .today-task-panel {
+        overflow: hidden;
+      }
+
+      .today-task-list {
+        display: grid;
+      }
+
+      .today-task-item {
+        display: grid;
+        grid-template-columns: 96px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 18px;
+        padding: 18px 20px;
+        border-top: 1px solid #ebe1d9;
+        background: #ffffff;
+      }
+
+      .today-task-item:first-child {
+        border-top: 0;
+      }
+
+      .today-task-item.is-overdue {
+        background: #fff9f8;
+      }
+
+      .today-task-time {
+        min-width: 0;
+      }
+
+      .today-task-time-main {
+        color: #271812;
+        font-size: 18px;
+        line-height: 24px;
+        font-weight: 700;
+      }
+
+      .today-task-item.is-overdue .today-task-time-main {
+        color: #93000a;
+      }
+
+      .today-task-time-sub {
+        margin-top: 3px;
+        color: #817570;
+        font-size: 12px;
+        line-height: 16px;
+      }
+
+      .today-task-customer-button {
+        color: #271812;
+        font-size: 15px;
+        line-height: 22px;
+        font-weight: 700;
+        text-align: left;
+      }
+
+      .today-task-customer-button:hover {
+        color: #775a19;
+      }
+
+      .today-task-purpose {
+        margin-top: 4px;
+        color: #4f4541;
+        font-size: 13px;
+        line-height: 20px;
+      }
+
+      .today-task-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        margin-top: 8px;
+      }
+
+      .today-task-chip {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 9999px;
+        padding: 3px 8px;
+        background: #f3ecea;
+        color: #6f625d;
+        font-size: 11px;
+        line-height: 16px;
+        font-weight: 600;
+      }
+
+      .today-task-chip.is-overdue {
+        background: #ffdad6;
+        color: #93000a;
+      }
+
+      .today-task-chip.is-priority-high {
+        background: #f5ead5;
+        color: #775a19;
+      }
+
+      .today-task-chip.is-priority-urgent {
+        background: #ffdad6;
+        color: #93000a;
+      }
+
+      .today-task-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        flex-wrap: nowrap;
+      }
+
+      .today-task-actions .erp-btn-sm {
+        min-width: 88px;
+        white-space: nowrap;
+      }
+
+      .today-task-empty {
+        min-height: 176px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 28px 20px;
+        color: #817570;
+        text-align: center;
+      }
+
+      .today-task-empty-icon {
+        width: 44px;
+        height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9999px;
+        background: #f3ecea;
+        color: #775a19;
+      }
+
       .follow-up-form-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -483,6 +621,21 @@
         .customer-detail-grid,
         .follow-up-form-grid {
           grid-template-columns: 1fr;
+        }
+
+        .today-task-item {
+          grid-template-columns: 72px minmax(0, 1fr);
+          gap: 12px;
+          padding: 16px;
+        }
+
+        .today-task-actions {
+          grid-column: 1 / -1;
+          justify-content: stretch;
+        }
+
+        .today-task-actions .erp-btn-sm {
+          flex: 1;
         }
 
         .follow-up-form-field.is-full {
@@ -722,6 +875,44 @@
                 </div>
                 <p class="customer-kpi-caption">本週至少完成一次客戶追蹤</p>
               </button>
+            </div>
+          </section>
+
+          <!-- 今日待辦清單 -->
+          <section
+            class="today-task-panel mb-8 rounded-xl border border-surface-border bg-surface-elevated shadow-sm"
+            aria-labelledby="todayTaskTitle"
+          >
+            <div
+              class="flex flex-col gap-3 border-b border-surface-border bg-surface-bright p-5 md:flex-row md:items-center md:justify-between md:p-6"
+            >
+              <div>
+                <h2
+                  id="todayTaskTitle"
+                  class="font-headline-md text-headline-md text-sidebar-bg"
+                >
+                  今日待辦清單
+                </h2>
+                <p class="mt-1 font-body-sm text-body-sm text-on-surface-variant">
+                  顯示今日排定與仍未完成的逾期追蹤，逾期與高優先級工作會優先排列。
+                </p>
+              </div>
+
+              <span
+                class="inline-flex w-fit items-center rounded-full bg-surface-container-low px-3 py-1.5 font-label-md text-label-md text-on-surface-variant"
+              >
+                <span id="todayTaskCount" class="mr-1 text-sidebar-bg">0</span>
+                項待處理
+              </span>
+            </div>
+
+            <div id="todayTaskList" class="today-task-list" aria-live="polite">
+              <div class="today-task-empty">
+                <span class="today-task-empty-icon">
+                  <span class="material-symbols-outlined">hourglass_top</span>
+                </span>
+                <p>正在整理今日待辦...</p>
+              </div>
             </div>
           </section>
 
