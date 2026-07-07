@@ -37,10 +37,42 @@ const KPI_FILTER_DEFINITIONS = Object.freeze({
 
 const KPI_FILTER_CODE_SET = new Set(Object.keys(KPI_FILTER_DEFINITIONS));
 
+const CALENDAR_LIST_FILTER_DEFINITIONS = Object.freeze({
+  pending: Object.freeze({ label: "待處理" }),
+  today: Object.freeze({ label: "今日待聯絡" }),
+  overdue: Object.freeze({ label: "逾期追蹤" }),
+  unplanned: Object.freeze({ label: "尚未安排" }),
+  completedThisWeek: Object.freeze({ label: "本週已完成" }),
+  all: Object.freeze({ label: "全部" }),
+});
+
+const CALENDAR_LIST_FILTER_CODE_SET = new Set(
+  Object.keys(CALENDAR_LIST_FILTER_DEFINITIONS),
+);
+
+const CALENDAR_VIEW_CODE_SET = new Set(["month", "week", "list"]);
+
+const CALENDAR_STATUS_DEFINITIONS = Object.freeze({
+  scheduled: Object.freeze({ label: "已安排" }),
+  today: Object.freeze({ label: "今日追蹤" }),
+  overdue: Object.freeze({ label: "逾期追蹤" }),
+  completed: Object.freeze({ label: "已完成" }),
+  cancelled: Object.freeze({ label: "已取消" }),
+  unplanned: Object.freeze({ label: "尚未安排" }),
+});
+
 const SALES_STAGE_DEFINITIONS = Object.freeze([
   Object.freeze({ code: "assignedCustomer", label: "已分配客戶", order: 1 }),
-  Object.freeze({ code: "requirementConfirmed", label: "需求已確認", order: 2 }),
-  Object.freeze({ code: "storeExperienceCompleted", label: "已到店體驗", order: 3 }),
+  Object.freeze({
+    code: "requirementConfirmed",
+    label: "需求已確認",
+    order: 2,
+  }),
+  Object.freeze({
+    code: "storeExperienceCompleted",
+    label: "已到店體驗",
+    order: 3,
+  }),
   Object.freeze({ code: "quotationSent", label: "報價已送出", order: 4 }),
   Object.freeze({ code: "contractSigned", label: "合約已簽署", order: 5 }),
   Object.freeze({ code: "dealCompleted", label: "交易已完成", order: 6 }),
@@ -73,7 +105,11 @@ const state = {
   rowsPerPage: 5,
   activeCustomerId: null,
   activeFollowUpId: null,
+  activeCalendarFollowUpId: null,
   followUpFormSnapshot: "",
+  calendarView: "month",
+  calendarListFilter: "pending",
+  calendarAnchorDate: new Date(),
   hasValidSalesperson: false,
   stageLabelMap: new Map(),
   sourceLabelMap: new Map(),
@@ -216,12 +252,12 @@ function getFollowUpStatusCode(followUp, referenceDate = new Date()) {
     return "unplanned";
   }
 
-  if (isSameLocalDate(scheduledDate, referenceDate)) {
-    return "today";
-  }
-
   if (scheduledDate.getTime() < referenceDate.getTime()) {
     return "overdue";
+  }
+
+  if (isSameLocalDate(scheduledDate, referenceDate)) {
+    return "today";
   }
 
   return "scheduled";
@@ -297,6 +333,48 @@ function combineLocalDateTime(dateValue, timeValue) {
   if (!dateValue || !timeValue) return null;
   const parsed = new Date(`${dateValue}T${timeValue}:00`);
   return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
+}
+
+function getStartOfLocalDay(value = new Date()) {
+  const parsed =
+    value instanceof Date ? new Date(value) : parseDateTimeOrNull(value);
+  if (!parsed) return null;
+  return new Date(
+    parsed.getFullYear(),
+    parsed.getMonth(),
+    parsed.getDate(),
+    0,
+    0,
+    0,
+    0,
+  );
+}
+
+function addLocalDays(value, amount) {
+  const date =
+    value instanceof Date ? new Date(value) : parseDateTimeOrNull(value);
+  if (!date) return null;
+  date.setDate(date.getDate() + amount);
+  return date;
+}
+
+function toLocalDateKey(value) {
+  const parsed = value instanceof Date ? value : parseDateTimeOrNull(value);
+  if (!parsed) return "";
+  return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, "0")}-${String(parsed.getDate()).padStart(2, "0")}`;
+}
+
+function parseLocalDateKey(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ""))) return null;
+  const [year, month, day] = value.split("-").map(Number);
+  const parsed = new Date(year, month - 1, day, 0, 0, 0, 0);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+function formatCalendarDayLabel(value, options = {}) {
+  const parsed = value instanceof Date ? value : parseDateTimeOrNull(value);
+  if (!parsed) return "—";
+  return new Intl.DateTimeFormat("zh-TW", options).format(parsed);
 }
 
 function getActivityDateValue(activity) {
@@ -376,7 +454,11 @@ function formatBudgetRange(budgetMin, budgetMax) {
 }
 
 function getAvatarText(name) {
-  return String(name ?? "客").trim().charAt(0) || "客";
+  return (
+    String(name ?? "客")
+      .trim()
+      .charAt(0) || "客"
+  );
 }
 
 function updatePageMessage(message = "", type = "info") {
@@ -443,34 +525,43 @@ function buildCustomerViewModel({
 }) {
   const primaryOpportunity = selectPrimaryOpportunity(opportunities);
 
-  const latestActivity = [...activities].sort((a, b) => {
-    const dateA = parseDateTimeOrNull(getActivityDateValue(a));
-    const dateB = parseDateTimeOrNull(getActivityDateValue(b));
-    return (dateB?.getTime() || 0) - (dateA?.getTime() || 0);
-  })[0] || null;
-
-  const activeFollowUp = [...followUps]
-    .filter((item) => item.status === "scheduled")
-    .sort((a, b) => {
-      const dateA = parseDateTimeOrNull(a.scheduledAt);
-      const dateB = parseDateTimeOrNull(b.scheduledAt);
-      return (dateA?.getTime() || Number.MAX_SAFE_INTEGER) -
-        (dateB?.getTime() || Number.MAX_SAFE_INTEGER);
+  const latestActivity =
+    [...activities].sort((a, b) => {
+      const dateA = parseDateTimeOrNull(getActivityDateValue(a));
+      const dateB = parseDateTimeOrNull(getActivityDateValue(b));
+      return (dateB?.getTime() || 0) - (dateA?.getTime() || 0);
     })[0] || null;
 
-  const latestFollowUpHistory = [...followUps].sort((a, b) => {
-    const dateA = parseDateTimeOrNull(
-      a.updatedAt || a.completedAt || a.cancelledAt || a.scheduledAt,
-    );
-    const dateB = parseDateTimeOrNull(
-      b.updatedAt || b.completedAt || b.cancelledAt || b.scheduledAt,
-    );
-    return (dateB?.getTime() || 0) - (dateA?.getTime() || 0);
-  })[0] || null;
+  const activeFollowUp =
+    [...followUps]
+      .filter((item) => item.status === "scheduled")
+      .sort((a, b) => {
+        const dateA = parseDateTimeOrNull(a.scheduledAt);
+        const dateB = parseDateTimeOrNull(b.scheduledAt);
+        return (
+          (dateA?.getTime() || Number.MAX_SAFE_INTEGER) -
+          (dateB?.getTime() || Number.MAX_SAFE_INTEGER)
+        );
+      })[0] || null;
+
+  const latestFollowUpHistory =
+    [...followUps].sort((a, b) => {
+      const dateA = parseDateTimeOrNull(
+        a.updatedAt || a.completedAt || a.cancelledAt || a.scheduledAt,
+      );
+      const dateB = parseDateTimeOrNull(
+        b.updatedAt || b.completedAt || b.cancelledAt || b.scheduledAt,
+      );
+      return (dateB?.getTime() || 0) - (dateA?.getTime() || 0);
+    })[0] || null;
 
   const stageCode = primaryOpportunity?.stage || null;
-  const stageLabel = stageCode ? state.stageLabelMap.get(stageCode) || stageCode : null;
-  const stageOrder = stageCode ? (state.stageOrderMap.get(stageCode) ?? null) : null;
+  const stageLabel = stageCode
+    ? state.stageLabelMap.get(stageCode) || stageCode
+    : null;
+  const stageOrder = stageCode
+    ? (state.stageOrderMap.get(stageCode) ?? null)
+    : null;
   const opportunityStatus = primaryOpportunity?.status || null;
   const followUpStatusCode = getFollowUpStatusCode(activeFollowUp);
   const completedThisWeekFollowUps = followUps.filter(
@@ -490,7 +581,8 @@ function buildCustomerViewModel({
     budgetMax: customer.budgetMax,
     preferredBrand: customer.preferredBrand,
     preferredModel: customer.preferredModel,
-    preferredVehicle: `${getDisplayValue(customer.preferredBrand)} ${getDisplayValue(customer.preferredModel)}`.trim(),
+    preferredVehicle:
+      `${getDisplayValue(customer.preferredBrand)} ${getDisplayValue(customer.preferredModel)}`.trim(),
     stage: stageCode,
     opportunityStageCode: stageCode,
     opportunityStageLabel: stageLabel,
@@ -564,18 +656,19 @@ function rebuildCustomerViewModels() {
   });
 
   updateKpis();
-  renderTodayTaskList();
+  renderCalendar();
 }
 
 async function initializePageData() {
   await validateSalesDataIntegrity();
 
-  const [opportunities, activities, dictionaries, followUps] = await Promise.all([
-    getSalesOpportunities(),
-    getSalesActivities(),
-    getSalesDictionaries(),
-    loadCustomerFollowUps(),
-  ]);
+  const [opportunities, activities, dictionaries, followUps] =
+    await Promise.all([
+      getSalesOpportunities(),
+      getSalesActivities(),
+      getSalesDictionaries(),
+      loadCustomerFollowUps(),
+    ]);
 
   state.opportunities = opportunities;
   state.activities = activities;
@@ -604,7 +697,10 @@ async function initializePageData() {
     (dictionaries.customerSources || []).map((item) => [item.code, item.label]),
   );
   state.opportunityStatusLabelMap = new Map(
-    (dictionaries.opportunityStatuses || []).map((item) => [item.code, item.label]),
+    (dictionaries.opportunityStatuses || []).map((item) => [
+      item.code,
+      item.label,
+    ]),
   );
   state.activityTypeLabelMap = new Map(
     (dictionaries.activityTypes || []).map((item) => [item.code, item.label]),
@@ -659,6 +755,7 @@ async function initializePageData() {
   state.stage = "";
   state.followUpStatus = "";
   state.kpiFilter = "";
+  state.calendarListFilter = "pending";
   initializeSalespersonContext();
 }
 
@@ -677,8 +774,10 @@ function resetForInvalidSalesperson() {
   state.stage = "";
   state.followUpStatus = "";
   state.kpiFilter = "";
+  state.calendarListFilter = "pending";
   state.currentPage = 1;
   state.activeCustomerId = null;
+  state.activeCalendarFollowUpId = null;
   setText("breadcrumbSalespersonName", "找不到業務");
   setText("salespersonAvatar", "—");
   setText("pageTitle", "找不到指定業務");
@@ -690,7 +789,7 @@ function resetForInvalidSalesperson() {
   setText("newCustomers", "0");
   setText("activeCustomers", "0");
   setText("overdueCustomers", "0");
-  document.title = "找不到指定業務 - 業務客戶管理 | 智富車庫 ERP";
+  document.title = "找不到指定業務 - 業務客戶工作台 | 智富車庫 ERP";
 }
 
 function populateStageFilterOptions(stageItems) {
@@ -728,13 +827,13 @@ function initializeSalespersonContext() {
 
   setText("breadcrumbSalespersonName", salesperson.name);
   setText("salespersonAvatar", getAvatarText(salesperson.name));
-  setText("pageTitle", `${salesperson.name}的客戶管理`);
+  setText("pageTitle", `${salesperson.name}的客戶工作台`);
   setText("salespersonId", salesperson.employeeCode || salesperson.employeeId);
   setText("salespersonPhone", getDisplayValue(salesperson.phone));
   setText("salespersonEmail", getDisplayValue(salesperson.email));
   setText("tableSalespersonName", salesperson.name);
 
-  document.title = `${salesperson.name}的客戶管理 | 智富車庫 ERP`;
+  document.title = `${salesperson.name}的客戶工作台 | 智富車庫 ERP`;
   updateKpis();
 }
 
@@ -836,173 +935,645 @@ function getTodayTaskCustomers() {
     });
 }
 
-function createTodayTaskState({ icon, title, description = "" }) {
-  const wrapper = document.createElement("div");
-  wrapper.className = "today-task-empty";
+function getCalendarStatusCode(followUp, referenceDate = new Date()) {
+  if (!followUp) return "scheduled";
+  if (followUp.status === "completed") return "completed";
+  if (followUp.status === "cancelled") return "cancelled";
+  return getFollowUpStatusCode(followUp, referenceDate);
+}
 
-  const iconWrap = document.createElement("span");
-  iconWrap.className = "today-task-empty-icon";
+function getCalendarStatusLabel(statusCode) {
+  return CALENDAR_STATUS_DEFINITIONS[statusCode]?.label || "已安排";
+}
+
+function getSalespersonCalendarFollowUps() {
+  return state.followUps
+    .filter(
+      (followUp) =>
+        followUp.employeeId === state.salespersonId &&
+        Boolean(parseDateTimeOrNull(followUp.scheduledAt)),
+    )
+    .sort((a, b) => {
+      const timeA = parseDateTimeOrNull(a.scheduledAt)?.getTime() || 0;
+      const timeB = parseDateTimeOrNull(b.scheduledAt)?.getTime() || 0;
+      return timeA - timeB;
+    });
+}
+
+function createCalendarLoadingState(icon, title, description = "") {
+  const wrapper = document.createElement("div");
+  wrapper.className = "calendar-loading-state";
+
   const iconElement = document.createElement("span");
-  iconElement.className = "material-symbols-outlined";
+  iconElement.className = "material-symbols-outlined text-[30px]";
   iconElement.textContent = icon;
-  iconWrap.appendChild(iconElement);
 
   const titleElement = document.createElement("p");
   titleElement.className = "font-semibold text-sidebar-bg";
   titleElement.textContent = title;
 
-  wrapper.append(iconWrap, titleElement);
-
+  wrapper.append(iconElement, titleElement);
   if (description) {
     const descriptionElement = document.createElement("p");
     descriptionElement.className = "font-body-sm text-body-sm";
     descriptionElement.textContent = description;
     wrapper.appendChild(descriptionElement);
   }
-
   return wrapper;
 }
 
-function createTaskChip(text, className = "") {
+function createCalendarEventButton(followUp, { compact = false } = {}) {
+  const customer = getCustomerById(followUp.customerId);
+  const statusCode = getCalendarStatusCode(followUp);
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = `calendar-event is-${statusCode}`;
+  button.dataset.action = "open-calendar-event";
+  button.dataset.followUpId = followUp.followUpId;
+  button.title = `${customer?.name || followUp.customerId}｜${followUp.purpose || "追蹤安排"}`;
+
+  const time = document.createElement("span");
+  time.className = "calendar-event-time";
+  time.textContent = formatTaskTime(followUp.scheduledAt);
+
+  const title = document.createElement("span");
+  title.className = "calendar-event-title";
+  title.textContent = customer?.name || followUp.customerId || "未知客戶";
+
+  button.append(time, title);
+  if (!compact) {
+    const purpose = document.createElement("span");
+    purpose.className = "calendar-event-purpose";
+    purpose.textContent = followUp.purpose || "未填寫追蹤目的";
+    button.appendChild(purpose);
+  }
+  return button;
+}
+
+function getCalendarEventsByDate() {
+  const map = new Map();
+  getSalespersonCalendarFollowUps().forEach((followUp) => {
+    const key = toLocalDateKey(followUp.scheduledAt);
+    const list = map.get(key) || [];
+    list.push(followUp);
+    map.set(key, list);
+  });
+  return map;
+}
+
+function updateCalendarHeader() {
+  const anchor = state.calendarAnchorDate;
+  const title = document.getElementById("calendarRangeTitle");
+  if (!title) return;
+
+  if (state.calendarView === "week") {
+    const weekStart = getStartOfLocalWeek(anchor);
+    const weekEnd = addLocalDays(weekStart, 6);
+    const sameMonth = weekStart.getMonth() === weekEnd.getMonth();
+    const startLabel = formatCalendarDayLabel(weekStart, {
+      month: "numeric",
+      day: "numeric",
+    });
+    const endLabel = formatCalendarDayLabel(weekEnd, {
+      month: sameMonth ? undefined : "numeric",
+      day: "numeric",
+    });
+    title.textContent = `${weekStart.getFullYear()} 年 ${startLabel}－${endLabel}`;
+  } else {
+    const monthLabel = formatCalendarDayLabel(anchor, {
+      year: "numeric",
+      month: "long",
+    });
+    if (state.calendarView === "list") {
+      const listFilter = CALENDAR_LIST_FILTER_CODE_SET.has(
+        state.calendarListFilter,
+      )
+        ? state.calendarListFilter
+        : "pending";
+      title.textContent =
+        listFilter === "all"
+          ? `${monthLabel}追蹤清單`
+          : CALENDAR_LIST_FILTER_DEFINITIONS[listFilter].label;
+    } else {
+      title.textContent = monthLabel;
+    }
+  }
+
+  document.querySelectorAll("[data-calendar-view]").forEach((button) => {
+    const isActive = button.dataset.calendarView === state.calendarView;
+    button.classList.toggle("is-active", isActive);
+    button.setAttribute("aria-pressed", String(isActive));
+  });
+}
+
+function renderMonthCalendar(container, eventsByDate) {
+  const anchor = state.calendarAnchorDate;
+  const monthStart = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
+  const gridStart = getStartOfLocalWeek(monthStart);
+  const today = new Date();
+  const weekdayLabels = [
+    "週一",
+    "週二",
+    "週三",
+    "週四",
+    "週五",
+    "週六",
+    "週日",
+  ];
+
+  const grid = document.createElement("div");
+  grid.className = "calendar-month-grid";
+
+  weekdayLabels.forEach((label) => {
+    const heading = document.createElement("div");
+    heading.className = "calendar-weekday-heading";
+    heading.textContent = label;
+    grid.appendChild(heading);
+  });
+
+  for (let index = 0; index < 42; index += 1) {
+    const date = addLocalDays(gridStart, index);
+    const dateKey = toLocalDateKey(date);
+    const dayEvents = eventsByDate.get(dateKey) || [];
+    const cell = document.createElement("div");
+    cell.className = "calendar-day-cell";
+    cell.dataset.action = "create-follow-up-on-date";
+    cell.dataset.date = dateKey;
+    cell.tabIndex = 0;
+    cell.setAttribute("role", "button");
+    cell.setAttribute(
+      "aria-label",
+      `${formatCalendarDayLabel(date, { year: "numeric", month: "long", day: "numeric" })}新增追蹤`,
+    );
+
+    if (date.getMonth() !== anchor.getMonth()) {
+      cell.classList.add("is-outside-month");
+    }
+    if (isSameLocalDate(date, today)) {
+      cell.classList.add("is-today");
+    }
+
+    const header = document.createElement("div");
+    header.className = "calendar-day-header";
+    const number = document.createElement("span");
+    number.className = "calendar-day-number";
+    number.textContent = String(date.getDate());
+    const addIcon = document.createElement("span");
+    addIcon.className = "calendar-day-add material-symbols-outlined";
+    addIcon.textContent = "add_circle";
+    header.append(number, addIcon);
+
+    const eventList = document.createElement("div");
+    eventList.className = "calendar-event-list";
+    dayEvents.slice(0, 3).forEach((followUp) => {
+      eventList.appendChild(
+        createCalendarEventButton(followUp, { compact: true }),
+      );
+    });
+    if (dayEvents.length > 3) {
+      const more = document.createElement("p");
+      more.className = "calendar-more-events";
+      more.textContent = `另有 ${dayEvents.length - 3} 筆`;
+      eventList.appendChild(more);
+    }
+
+    cell.append(header, eventList);
+    grid.appendChild(cell);
+  }
+
+  container.appendChild(grid);
+}
+
+function renderWeekCalendar(container, eventsByDate) {
+  const weekStart = getStartOfLocalWeek(state.calendarAnchorDate);
+  const today = new Date();
+  const grid = document.createElement("div");
+  grid.className = "calendar-week-grid";
+
+  for (let index = 0; index < 7; index += 1) {
+    const date = addLocalDays(weekStart, index);
+    const dateKey = toLocalDateKey(date);
+    const column = document.createElement("section");
+    column.className = "calendar-week-column";
+    if (isSameLocalDate(date, today)) column.classList.add("is-today");
+
+    const header = document.createElement("div");
+    header.className = "calendar-week-column-header";
+    const dateLabel = document.createElement("span");
+    dateLabel.className = "calendar-week-date";
+    dateLabel.textContent = formatCalendarDayLabel(date, {
+      weekday: "short",
+      month: "numeric",
+      day: "numeric",
+    });
+    const addButton = document.createElement("button");
+    addButton.type = "button";
+    addButton.className = "calendar-week-add-button";
+    addButton.dataset.action = "create-follow-up-on-date";
+    addButton.dataset.date = dateKey;
+    addButton.setAttribute("aria-label", `${dateLabel.textContent}新增追蹤`);
+    addButton.innerHTML =
+      '<span class="material-symbols-outlined text-[19px]">add</span>';
+    header.append(dateLabel, addButton);
+
+    const eventList = document.createElement("div");
+    eventList.className = "calendar-event-list";
+    const dayEvents = eventsByDate.get(dateKey) || [];
+    if (dayEvents.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "py-5 text-center text-xs text-on-surface-variant";
+      empty.textContent = "尚無排程";
+      eventList.appendChild(empty);
+    } else {
+      dayEvents.forEach((followUp) => {
+        eventList.appendChild(createCalendarEventButton(followUp));
+      });
+    }
+
+    column.append(header, eventList);
+    grid.appendChild(column);
+  }
+
+  container.appendChild(grid);
+}
+
+function getCompletedThisWeekFollowUps() {
+  return state.followUps
+    .filter(
+      (followUp) =>
+        followUp.employeeId === state.salespersonId &&
+        followUp.status === "completed" &&
+        isDateInCurrentWeek(followUp.completedAt || followUp.updatedAt),
+    )
+    .sort((a, b) => {
+      const timeA = parseDateTimeOrNull(
+        a.completedAt || a.updatedAt || a.scheduledAt,
+      )?.getTime() || 0;
+      const timeB = parseDateTimeOrNull(
+        b.completedAt || b.updatedAt || b.scheduledAt,
+      )?.getTime() || 0;
+      return timeB - timeA;
+    });
+}
+
+function getUnplannedCustomers() {
+  return state.customers
+    .filter(
+      (customer) =>
+        customer.opportunityStatus === "open" &&
+        customer.followUpStatusCode === "unplanned",
+    )
+    .sort((a, b) => {
+      const timeA = parseDateTimeOrNull(a.lastContactAt || a.createdAt)?.getTime() || 0;
+      const timeB = parseDateTimeOrNull(b.lastContactAt || b.createdAt)?.getTime() || 0;
+      return timeA - timeB;
+    });
+}
+
+function getCalendarListItems() {
+  const filterCode = CALENDAR_LIST_FILTER_CODE_SET.has(state.calendarListFilter)
+    ? state.calendarListFilter
+    : "pending";
+
+  if (filterCode === "unplanned") {
+    return getUnplannedCustomers().map((customer) => ({
+      kind: "unplanned",
+      customer,
+      dateKey: "unplanned",
+    }));
+  }
+
+  let followUps = [];
+  if (filterCode === "pending") {
+    followUps = getTodayTaskCustomers()
+      .map((customer) => customer.currentFollowUp)
+      .filter(Boolean);
+  } else if (filterCode === "today" || filterCode === "overdue") {
+    followUps = state.customers
+      .filter((customer) => customer.followUpStatusCode === filterCode)
+      .map((customer) => customer.currentFollowUp)
+      .filter(Boolean);
+  } else if (filterCode === "completedThisWeek") {
+    followUps = getCompletedThisWeekFollowUps();
+  } else {
+    const anchor = state.calendarAnchorDate;
+    followUps = getSalespersonCalendarFollowUps().filter((followUp) => {
+      const date = parseDateTimeOrNull(followUp.scheduledAt);
+      return (
+        date &&
+        date.getFullYear() === anchor.getFullYear() &&
+        date.getMonth() === anchor.getMonth()
+      );
+    });
+  }
+
+  const items = followUps.map((followUp) => ({
+    kind: "followUp",
+    followUp,
+    customer: getCustomerById(followUp.customerId),
+    dateKey: toLocalDateKey(followUp.scheduledAt),
+  }));
+
+  if (filterCode === "all") {
+    items.push(
+      ...getUnplannedCustomers().map((customer) => ({
+        kind: "unplanned",
+        customer,
+        dateKey: "unplanned",
+      })),
+    );
+  }
+
+  return items;
+}
+
+function createCalendarListChip(text, className = "") {
   const chip = document.createElement("span");
-  chip.className = `today-task-chip ${className}`.trim();
+  chip.className = `calendar-list-chip ${className}`.trim();
   chip.textContent = text;
   return chip;
 }
 
-function renderTodayTaskList() {
-  const list = document.getElementById("todayTaskList");
-  if (!list) return;
+function createCalendarListFilterBar(itemCount) {
+  const bar = document.createElement("div");
+  bar.className = "calendar-list-filter-bar";
 
-  list.replaceChildren();
-  setText("todayTaskCount", "0");
+  const summary = document.createElement("div");
+  summary.className = "calendar-list-filter-summary";
+  const summaryLabel = document.createElement("span");
+  summaryLabel.textContent = "追蹤工作清單";
+  const count = document.createElement("span");
+  count.className = "calendar-list-count";
+  count.textContent = String(itemCount);
+  summary.append(summaryLabel, count);
+
+  const actions = document.createElement("div");
+  actions.className = "calendar-list-filter-actions";
+  Object.entries(CALENDAR_LIST_FILTER_DEFINITIONS).forEach(
+    ([filterCode, definition]) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "calendar-list-filter-button";
+      button.dataset.action = "set-calendar-list-filter";
+      button.dataset.listFilter = filterCode;
+      button.textContent = definition.label;
+      const isActive = filterCode === state.calendarListFilter;
+      button.classList.toggle("is-active", isActive);
+      button.setAttribute("aria-pressed", String(isActive));
+      actions.appendChild(button);
+    },
+  );
+
+  bar.append(summary, actions);
+  return bar;
+}
+
+function createCalendarWorkRow(item) {
+  const { customer } = item;
+  const row = document.createElement("article");
+  row.className = "calendar-list-row";
+
+  const timeColumn = document.createElement("div");
+  const timeMain = document.createElement("span");
+  timeMain.className = "calendar-list-time";
+  const timeSub = document.createElement("span");
+  timeSub.className = "calendar-list-time-sub";
+
+  const content = document.createElement("div");
+  content.className = "min-w-0";
+  const customerButton = document.createElement("button");
+  customerButton.type = "button";
+  customerButton.className = "calendar-list-customer block";
+  customerButton.dataset.action = "open-list-customer";
+  customerButton.dataset.customerId = customer?.customerId || "";
+  customerButton.textContent = customer
+    ? `${customer.name}｜${customer.customerId}`
+    : "未知客戶";
+
+  const purpose = document.createElement("p");
+  purpose.className = "calendar-list-purpose";
+  const meta = document.createElement("div");
+  meta.className = "calendar-list-meta";
+  const actions = document.createElement("div");
+  actions.className = "calendar-list-actions";
+
+  if (item.kind === "unplanned") {
+    row.classList.add("is-unplanned");
+    timeMain.textContent = "未安排";
+    timeSub.textContent = customer?.lastContactAt
+      ? `上次互動 ${formatTaskDate(customer.lastContactAt)}`
+      : "尚無互動紀錄";
+    purpose.textContent = "尚未建立下一次追蹤安排";
+    meta.append(
+      createCalendarListChip(buildStageText(customer?.stage)),
+      createCalendarListChip("尚未安排"),
+    );
+
+    const scheduleButton = document.createElement("button");
+    scheduleButton.type = "button";
+    scheduleButton.className = "erp-btn-primary erp-btn-sm";
+    scheduleButton.dataset.action = "schedule-follow-up";
+    scheduleButton.dataset.customerId = customer?.customerId || "";
+    scheduleButton.textContent = "安排追蹤";
+    actions.appendChild(scheduleButton);
+  } else {
+    const { followUp } = item;
+    const statusCode = getCalendarStatusCode(followUp);
+    row.classList.add(`is-${statusCode}`);
+
+    if (statusCode === "overdue") {
+      timeMain.textContent = `逾期 ${getOverdueDayCount(followUp.scheduledAt)} 天`;
+      timeSub.textContent = `${formatTaskDate(followUp.scheduledAt)} ${formatTaskTime(followUp.scheduledAt)}`;
+    } else {
+      timeMain.textContent = formatTaskTime(followUp.scheduledAt);
+      timeSub.textContent = formatTaskDate(followUp.scheduledAt);
+    }
+
+    purpose.textContent = followUp.purpose || "未填寫追蹤目的";
+    meta.append(
+      createCalendarListChip(getActivityTypeLabel(followUp.followUpType)),
+      createCalendarListChip(buildStageText(customer?.stage)),
+      createCalendarListChip(getCalendarStatusLabel(statusCode)),
+    );
+    if (followUp.priority === "high") {
+      meta.appendChild(createCalendarListChip("高優先", "is-high"));
+    } else if (followUp.priority === "urgent") {
+      meta.appendChild(createCalendarListChip("緊急", "is-urgent"));
+    }
+    if (statusCode === "overdue") {
+      meta.appendChild(createCalendarListChip("逾期追蹤", "is-overdue"));
+    }
+
+    if (followUp.status === "scheduled") {
+      const completeButton = document.createElement("button");
+      completeButton.type = "button";
+      completeButton.className = "erp-btn-primary erp-btn-sm";
+      completeButton.dataset.action = "quick-complete-follow-up";
+      completeButton.dataset.customerId = customer?.customerId || "";
+      completeButton.textContent = "快速完成";
+
+      const rescheduleButton = document.createElement("button");
+      rescheduleButton.type = "button";
+      rescheduleButton.className = "erp-btn-secondary erp-btn-sm";
+      rescheduleButton.dataset.action = "reschedule-follow-up";
+      rescheduleButton.dataset.customerId = customer?.customerId || "";
+      rescheduleButton.textContent = "重新安排";
+      actions.append(completeButton, rescheduleButton);
+    }
+
+    const detailButton = document.createElement("button");
+    detailButton.type = "button";
+    detailButton.className = "erp-btn-secondary erp-btn-sm";
+    detailButton.dataset.action = "open-calendar-event";
+    detailButton.dataset.followUpId = followUp.followUpId;
+    detailButton.textContent = "查看";
+    actions.appendChild(detailButton);
+  }
+
+  content.append(customerButton, purpose, meta);
+  row.append(timeColumn, content, actions);
+  timeColumn.append(timeMain, timeSub);
+  return row;
+}
+
+function renderListCalendar(container) {
+  const items = getCalendarListItems();
+  const list = document.createElement("div");
+  list.className = "calendar-list-view";
+  list.appendChild(createCalendarListFilterBar(items.length));
+
+  if (items.length === 0) {
+    list.appendChild(
+      createCalendarLoadingState(
+        state.calendarListFilter === "unplanned" ? "event_available" : "task_alt",
+        "目前沒有符合條件的追蹤工作",
+        "可切換清單條件，或點擊「新增追蹤」建立工作安排。",
+      ),
+    );
+    container.appendChild(list);
+    return;
+  }
+
+  const groupedItems = new Map();
+  items.forEach((item) => {
+    const listForKey = groupedItems.get(item.dateKey) || [];
+    listForKey.push(item);
+    groupedItems.set(item.dateKey, listForKey);
+  });
+
+  const dateKeys = [...groupedItems.keys()].sort((a, b) => {
+    if (a === "unplanned") return 1;
+    if (b === "unplanned") return -1;
+    return a.localeCompare(b);
+  });
+
+  dateKeys.forEach((dateKey) => {
+    const group = document.createElement("section");
+    group.className = "calendar-list-group";
+    const header = document.createElement("div");
+    header.className = "calendar-list-date-header";
+    const label = document.createElement("span");
+
+    if (dateKey === "unplanned") {
+      label.textContent = "尚未安排追蹤";
+      const arrangeHint = document.createElement("span");
+      arrangeHint.textContent = `${groupedItems.get(dateKey).length} 位客戶`;
+      header.append(label, arrangeHint);
+    } else {
+      const date = parseLocalDateKey(dateKey);
+      label.textContent = formatCalendarDayLabel(date, {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+      });
+      const addButton = document.createElement("button");
+      addButton.type = "button";
+      addButton.className = "erp-btn-secondary erp-btn-sm";
+      addButton.dataset.action = "create-follow-up-on-date";
+      addButton.dataset.date = dateKey;
+      addButton.textContent = "新增追蹤";
+      header.append(label, addButton);
+    }
+
+    group.appendChild(header);
+    groupedItems.get(dateKey).forEach((item) => {
+      group.appendChild(createCalendarWorkRow(item));
+    });
+    list.appendChild(group);
+  });
+
+  container.appendChild(list);
+}
+
+function renderCalendar() {
+  const viewport = document.getElementById("calendarViewport");
+  if (!viewport) return;
+  updateCalendarHeader();
+  viewport.replaceChildren();
 
   if (state.isLoading) {
-    list.appendChild(
-      createTodayTaskState({
-        icon: "hourglass_top",
-        title: "正在整理今日待辦...",
-      }),
+    viewport.appendChild(
+      createCalendarLoadingState("hourglass_top", "正在整理追蹤行事曆..."),
     );
     return;
   }
-
   if (state.loadError) {
-    list.appendChild(
-      createTodayTaskState({
-        icon: "error",
-        title: "今日待辦載入失敗",
-        description: "請重新整理頁面後再試一次。",
-      }),
+    viewport.appendChild(
+      createCalendarLoadingState(
+        "error",
+        "行事曆載入失敗",
+        "請重新整理頁面後再試。",
+      ),
     );
     return;
   }
-
   if (!state.hasValidSalesperson) {
-    list.appendChild(
-      createTodayTaskState({
-        icon: "person_off",
-        title: "目前沒有可顯示的業務待辦",
-      }),
+    viewport.appendChild(
+      createCalendarLoadingState("person_off", "目前沒有可顯示的業務行事曆"),
     );
     return;
   }
 
-  const tasks = getTodayTaskCustomers();
-  setText("todayTaskCount", String(tasks.length));
-
-  if (tasks.length === 0) {
-    list.appendChild(
-      createTodayTaskState({
-        icon: "task_alt",
-        title: "目前沒有待處理的今日或逾期追蹤",
-        description: "可從下方客戶表格安排新的追蹤工作。",
-      }),
-    );
-    return;
+  const eventsByDate = getCalendarEventsByDate();
+  if (state.calendarView === "week") {
+    renderWeekCalendar(viewport, eventsByDate);
+  } else if (state.calendarView === "list") {
+    renderListCalendar(viewport);
+  } else {
+    renderMonthCalendar(viewport, eventsByDate);
   }
+}
 
-  tasks.forEach((customer) => {
-    const followUp = customer.currentFollowUp;
-    const isOverdue = customer.followUpStatusCode === "overdue";
-    const item = document.createElement("article");
-    item.className = `today-task-item${isOverdue ? " is-overdue" : ""}`;
+function navigateCalendar(direction) {
+  const anchor = new Date(state.calendarAnchorDate);
+  if (state.calendarView === "week") {
+    anchor.setDate(anchor.getDate() + direction * 7);
+  } else {
+    anchor.setMonth(anchor.getMonth() + direction, 1);
+  }
+  state.calendarAnchorDate = anchor;
+  renderCalendar();
+}
 
-    const timeColumn = document.createElement("div");
-    timeColumn.className = "today-task-time";
+function setCalendarView(viewCode) {
+  if (!CALENDAR_VIEW_CODE_SET.has(viewCode)) return;
+  state.calendarView = viewCode;
+  renderCalendar();
+}
 
-    const timeMain = document.createElement("p");
-    timeMain.className = "today-task-time-main";
-    timeMain.textContent = isOverdue
-      ? `逾期 ${getOverdueDayCount(customer.nextFollowUpAt)} 天`
-      : formatTaskTime(customer.nextFollowUpAt);
-
-    const timeSub = document.createElement("p");
-    timeSub.className = "today-task-time-sub";
-    timeSub.textContent = isOverdue
-      ? `${formatTaskDate(customer.nextFollowUpAt)} ${formatTaskTime(customer.nextFollowUpAt)}`
-      : "今日";
-    timeColumn.append(timeMain, timeSub);
-
-    const content = document.createElement("div");
-    content.className = "min-w-0";
-
-    const customerButton = document.createElement("button");
-    customerButton.type = "button";
-    customerButton.className = "today-task-customer-button";
-    customerButton.dataset.action = "open-today-task-customer";
-    customerButton.dataset.customerId = customer.customerId;
-    customerButton.textContent = `${customer.name}｜${customer.customerId}`;
-
-    const purpose = document.createElement("p");
-    purpose.className = "today-task-purpose";
-    purpose.textContent = customer.followUpPurpose || "未填寫追蹤目的";
-
-    const meta = document.createElement("div");
-    meta.className = "today-task-meta";
-    meta.append(
-      createTaskChip(customer.followUpTypeLabel || "一般追蹤"),
-      createTaskChip(buildStageText(customer.stage)),
-    );
-
-    if (isOverdue) {
-      meta.appendChild(createTaskChip("逾期追蹤", "is-overdue"));
-    }
-    if (customer.followUpPriority === "high") {
-      meta.appendChild(createTaskChip("高優先", "is-priority-high"));
-    }
-    if (customer.followUpPriority === "urgent") {
-      meta.appendChild(createTaskChip("緊急", "is-priority-urgent"));
-    }
-
-    content.append(customerButton, purpose, meta);
-
-    const actions = document.createElement("div");
-    actions.className = "today-task-actions";
-
-    const completeButton = document.createElement("button");
-    completeButton.type = "button";
-    completeButton.className = "erp-btn-primary erp-btn-sm";
-    completeButton.dataset.action = "quick-complete-follow-up";
-    completeButton.dataset.customerId = customer.customerId;
-    completeButton.textContent = "快速完成";
-
-    const rescheduleButton = document.createElement("button");
-    rescheduleButton.type = "button";
-    rescheduleButton.className = "erp-btn-secondary erp-btn-sm";
-    rescheduleButton.dataset.action = "reschedule-follow-up";
-    rescheduleButton.dataset.customerId = customer.customerId;
-    rescheduleButton.textContent = "重新安排";
-
-    actions.append(completeButton, rescheduleButton);
-    item.append(timeColumn, content, actions);
-    list.appendChild(item);
+function openCalendarDateForNewFollowUp(dateKey = "") {
+  const date = parseLocalDateKey(dateKey) || getStartOfLocalDay(new Date());
+  openFollowUpModal(null, {
+    mode: "create",
+    presetDate: date,
+    allowCustomerSelection: true,
   });
 }
 
 function getCustomerById(customerId) {
   return (
-    state.customers.find((customer) => customer.customerId === customerId) || null
+    state.customers.find((customer) => customer.customerId === customerId) ||
+    null
   );
 }
 
@@ -1023,7 +1594,9 @@ function buildOpportunityStatusText(statusCode) {
 function getAppliedFilterDescription() {
   const conditions = [];
   const keyword = state.searchKeyword.trim();
-  const selectedStage = SALES_STAGE_CODE_SET.has(state.stage) ? state.stage : "";
+  const selectedStage = SALES_STAGE_CODE_SET.has(state.stage)
+    ? state.stage
+    : "";
 
   if (keyword) {
     conditions.push(`關鍵字「${keyword}」`);
@@ -1037,7 +1610,9 @@ function getAppliedFilterDescription() {
     );
   }
   if (KPI_FILTER_CODE_SET.has(state.kpiFilter)) {
-    conditions.push(`工作摘要「${KPI_FILTER_DEFINITIONS[state.kpiFilter].label}」`);
+    conditions.push(
+      `工作摘要「${KPI_FILTER_DEFINITIONS[state.kpiFilter].label}」`,
+    );
   }
 
   return conditions.join("、");
@@ -1058,7 +1633,8 @@ function getEmptyStateConfig() {
     return {
       icon: "error",
       title: "客戶資料載入失敗",
-      description: "請重新整理頁面後再試；若問題持續發生，請檢查資料來源與瀏覽器主控台。",
+      description:
+        "請重新整理頁面後再試；若問題持續發生，請檢查資料來源與瀏覽器主控台。",
       isLoading: false,
       action: null,
     };
@@ -1302,7 +1878,8 @@ function renderCustomerRows() {
     contactCell.appendChild(email);
 
     const vehicleCell = document.createElement("td");
-    vehicleCell.className = "py-4 px-5 font-body-sm text-body-sm text-on-surface";
+    vehicleCell.className =
+      "py-4 px-5 font-body-sm text-body-sm text-on-surface";
     vehicleCell.textContent = getDisplayValue(customer.preferredVehicle, "—");
 
     const stageCell = document.createElement("td");
@@ -1399,8 +1976,7 @@ function renderPagination() {
   for (const item of getPaginationItems(totalPages, state.currentPage)) {
     if (typeof item !== "number") {
       const ellipsis = document.createElement("span");
-      ellipsis.className =
-        "px-1.5 py-1.5 text-on-surface-variant select-none";
+      ellipsis.className = "px-1.5 py-1.5 text-on-surface-variant select-none";
       ellipsis.textContent = "…";
       ellipsis.setAttribute("aria-hidden", "true");
       pagination.appendChild(ellipsis);
@@ -1499,7 +2075,9 @@ function applyFilters() {
   }
 
   const keyword = toSafeLowerCase(state.searchKeyword.trim());
-  const selectedStage = SALES_STAGE_CODE_SET.has(state.stage) ? state.stage : "";
+  const selectedStage = SALES_STAGE_CODE_SET.has(state.stage)
+    ? state.stage
+    : "";
   const selectedFollowUpStatus = FOLLOW_UP_FILTER_CODE_SET.has(
     state.followUpStatus,
   )
@@ -1563,6 +2141,7 @@ function clearCustomerFilters() {
   state.stage = "";
   state.followUpStatus = "";
   state.kpiFilter = "";
+  state.calendarListFilter = "pending";
   state.currentPage = 1;
 
   if (searchInput) {
@@ -1576,6 +2155,7 @@ function clearCustomerFilters() {
   }
 
   applyFilters();
+  renderCalendar();
   searchInput?.focus();
 }
 
@@ -1604,7 +2184,10 @@ function openCustomerDetail(customerId) {
   setText("modalCustomerId", getDisplayValue(customer.customerId));
   setText("modalCustomerPhone", getDisplayValue(customer.phone));
   setText("modalCustomerEmail", getDisplayValue(customer.email));
-  setText("modalPreferredVehicle", getDisplayValue(customer.preferredVehicle, "—"));
+  setText(
+    "modalPreferredVehicle",
+    getDisplayValue(customer.preferredVehicle, "—"),
+  );
   setText(
     "modalCustomerBudget",
     formatBudgetRange(customer.budgetMin, customer.budgetMax),
@@ -1613,7 +2196,10 @@ function openCustomerDetail(customerId) {
     "modalCustomerSource",
     getDisplayValue(state.sourceLabelMap.get(customer.customerSource), "—"),
   );
-  setText("modalSalespersonName", getDisplayValue(state.salesperson?.name, "—"));
+  setText(
+    "modalSalespersonName",
+    getDisplayValue(state.salesperson?.name, "—"),
+  );
   setText(
     "modalLastContact",
     formatDateTimeOrFallback(customer.lastContactAt, "尚無聯絡紀錄"),
@@ -1677,7 +2263,9 @@ function closeCustomerDetail() {
 }
 
 function escapeCsvValue(value) {
-  return `"${String(value ?? "").replace(/"/g, '""').replace(/\r?\n/g, " ")}"`;
+  return `"${String(value ?? "")
+    .replace(/"/g, '""')
+    .replace(/\r?\n/g, " ")}"`;
 }
 
 function exportFilteredCustomers() {
@@ -1720,7 +2308,8 @@ function exportFilteredCustomers() {
     customer.preferredModel,
     customer.budgetMin ?? "",
     customer.budgetMax ?? "",
-    state.sourceLabelMap.get(customer.customerSource) || customer.customerSource,
+    state.sourceLabelMap.get(customer.customerSource) ||
+      customer.customerSource,
     customer.opportunityId ?? "",
     buildStageText(customer.stage),
     buildOpportunityStatusText(customer.opportunityStatus),
@@ -1753,7 +2342,9 @@ function exportFilteredCustomers() {
 }
 
 function syncBodyModalState() {
-  const hasOpenModal = Boolean(document.querySelector(".erp-modal-shell.is-open"));
+  const hasOpenModal = Boolean(
+    document.querySelector(".erp-modal-shell.is-open"),
+  );
   document.body.classList.toggle("modal-open", hasOpenModal);
 }
 
@@ -1772,20 +2363,71 @@ function getActiveFollowUpById(followUpId) {
   return state.followUps.find((item) => item.followUpId === followUpId) || null;
 }
 
-function openFollowUpModal(customerId, { mode = "manage" } = {}) {
-  const customer = getCustomerById(customerId);
-  if (!customer) return;
+function populateFollowUpCustomerSelect(
+  selectedCustomerId = "",
+  allowSelection = false,
+) {
+  const select = document.getElementById("followUpCustomerSelect");
+  const help = document.getElementById("followUpCustomerHelp");
+  if (!select) return;
 
-  state.activeCustomerId = customerId;
-  state.activeFollowUpId = customer.currentFollowUp?.followUpId || null;
+  select.replaceChildren();
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "請選擇客戶";
+  select.appendChild(placeholder);
 
-  const followUp = customer.currentFollowUp;
+  [...state.customers]
+    .sort((a, b) => a.customerId.localeCompare(b.customerId, "zh-TW"))
+    .forEach((customer) => {
+      const option = document.createElement("option");
+      option.value = customer.customerId;
+      option.textContent = `${customer.name}｜${customer.customerId}｜${buildStageText(customer.stage)}`;
+      select.appendChild(option);
+    });
+
+  select.value = selectedCustomerId || "";
+  select.disabled = !allowSelection;
+  if (help) {
+    help.textContent = allowSelection
+      ? "請選擇本次要安排追蹤的客戶。"
+      : "此追蹤已綁定指定客戶；若需改變客戶，請取消後重新建立。";
+  }
+}
+
+function openFollowUpModal(
+  customerId,
+  {
+    mode = "manage",
+    presetDate = null,
+    allowCustomerSelection = false,
+    followUpId = null,
+  } = {},
+) {
+  const requestedFollowUp = followUpId
+    ? getActiveFollowUpById(followUpId)
+    : null;
+  const resolvedCustomerId =
+    customerId || requestedFollowUp?.customerId || null;
+  const customer = resolvedCustomerId
+    ? getCustomerById(resolvedCustomerId)
+    : null;
+
+  if (!customer && !allowCustomerSelection) return;
+
+  state.activeCustomerId = customer?.customerId || null;
+  const followUp = requestedFollowUp || customer?.currentFollowUp || null;
+  state.activeFollowUpId = followUp?.followUpId || null;
+
   const now = new Date();
-  const defaultDate = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+  const defaultDate = presetDate
+    ? new Date(presetDate)
+    : new Date(now.getTime() + 24 * 60 * 60 * 1000);
   defaultDate.setHours(10, 0, 0, 0);
 
   const isQuickCompleteMode = mode === "complete" && Boolean(followUp);
   const isRescheduleMode = mode === "reschedule" && Boolean(followUp);
+  const isCalendarCreateMode = allowCustomerSelection && !followUp;
 
   setText(
     "followUpModalTitle",
@@ -1799,7 +2441,14 @@ function openFollowUpModal(customerId, { mode = "manage" } = {}) {
   );
   setText(
     "followUpCustomerName",
-    `${customer.name}｜${customer.customerId}｜${buildStageText(customer.stage)}`,
+    customer
+      ? `${customer.name}｜${customer.customerId}｜${buildStageText(customer.stage)}`
+      : "請選擇本次要追蹤的客戶",
+  );
+
+  populateFollowUpCustomerSelect(
+    customer?.customerId || "",
+    isCalendarCreateMode,
   );
 
   document.getElementById("followUpDate").value = toDateInputValue(
@@ -1834,11 +2483,7 @@ function openFollowUpModal(customerId, { mode = "manage" } = {}) {
   saveButton.classList.toggle("hidden", isQuickCompleteMode);
   setText(
     "followUpSaveButton",
-    isRescheduleMode
-      ? "確認重新安排"
-      : followUp
-        ? "儲存變更"
-        : "儲存安排",
+    isRescheduleMode ? "確認重新安排" : followUp ? "儲存變更" : "儲存安排",
   );
 
   const modal = document.getElementById("followUpModal");
@@ -1857,6 +2502,10 @@ function openFollowUpModal(customerId, { mode = "manage" } = {}) {
       return;
     }
 
+    if (isCalendarCreateMode) {
+      document.getElementById("followUpCustomerSelect").focus();
+      return;
+    }
     document.getElementById("followUpDate").focus();
   }, 0);
 }
@@ -1885,6 +2534,7 @@ function closeFollowUpModal({ force = false } = {}) {
 function refreshAfterFollowUpChange() {
   rebuildCustomerViewModels();
   applyFilters();
+  renderCalendar();
 
   if (state.activeCustomerId) {
     const customer = getCustomerById(state.activeCustomerId);
@@ -1905,8 +2555,16 @@ function refreshAfterFollowUpChange() {
 
 function saveFollowUpFromForm(event) {
   event.preventDefault();
-  const customer = getCustomerById(state.activeCustomerId);
-  if (!customer) return;
+  const selectedCustomerId =
+    document.getElementById("followUpCustomerSelect").value ||
+    state.activeCustomerId;
+  const customer = getCustomerById(selectedCustomerId);
+  if (!customer) {
+    window.alert("請先選擇追蹤客戶。");
+    document.getElementById("followUpCustomerSelect").focus();
+    return;
+  }
+  state.activeCustomerId = customer.customerId;
 
   const form = document.getElementById("followUpForm");
   if (!form.reportValidity()) return;
@@ -1917,6 +2575,21 @@ function saveFollowUpFromForm(event) {
   );
   if (!scheduledAt) {
     window.alert("請輸入有效的追蹤日期與時間。");
+    return;
+  }
+
+  const existingFollowUp = getActiveFollowUpById(state.activeFollowUpId);
+  const duplicateScheduledFollowUp = state.followUps.find(
+    (item) =>
+      item.followUpId !== existingFollowUp?.followUpId &&
+      item.customerId === customer.customerId &&
+      item.employeeId === state.salespersonId &&
+      item.status === "scheduled",
+  );
+  if (!existingFollowUp && duplicateScheduledFollowUp) {
+    window.alert(
+      "此客戶已有進行中的追蹤安排，請從客戶表格或行事曆管理既有排程。",
+    );
     return;
   }
 
@@ -1934,7 +2607,6 @@ function saveFollowUpFromForm(event) {
     updatedAt: now,
   };
 
-  const existingFollowUp = getActiveFollowUpById(state.activeFollowUpId);
   if (existingFollowUp) {
     if (existingFollowUp.scheduledAt !== scheduledAt) {
       existingFollowUp.rescheduleHistory = [
@@ -2013,10 +2685,12 @@ function completeActiveFollowUp() {
   updatePageMessage("追蹤已完成，最近互動紀錄已同步更新。", "info");
 }
 
-function cancelActiveFollowUp() {
-  const followUp = getActiveFollowUpById(state.activeFollowUpId);
-  if (!followUp) return;
-  if (!window.confirm("確定要取消這筆追蹤安排嗎？")) return;
+function cancelFollowUpById(followUpId, { confirmFirst = true } = {}) {
+  const followUp = getActiveFollowUpById(followUpId);
+  if (!followUp || followUp.status !== "scheduled") return false;
+  if (confirmFirst && !window.confirm("確定要取消這筆追蹤安排嗎？")) {
+    return false;
+  }
 
   const now = new Date().toISOString();
   followUp.status = "cancelled";
@@ -2024,8 +2698,97 @@ function cancelActiveFollowUp() {
   followUp.updatedAt = now;
   saveFollowUpState();
   refreshAfterFollowUpChange();
-  closeFollowUpModal({ force: true });
   updatePageMessage("追蹤安排已取消。", "info");
+  return true;
+}
+
+function cancelActiveFollowUp() {
+  if (!state.activeFollowUpId) return;
+  if (!cancelFollowUpById(state.activeFollowUpId)) return;
+  closeFollowUpModal({ force: true });
+}
+
+function openCalendarEventModal(followUpId) {
+  const followUp = getActiveFollowUpById(followUpId);
+  if (!followUp) return;
+  const customer = getCustomerById(followUp.customerId);
+  const statusCode = getCalendarStatusCode(followUp);
+
+  state.activeCalendarFollowUpId = followUpId;
+  setText("calendarEventModalTitle", followUp.purpose || "追蹤詳情");
+  setText(
+    "calendarEventCustomer",
+    `${customer?.name || followUp.customerId}｜${followUp.customerId}`,
+  );
+  setText("calendarEventDateTime", formatDateTime(followUp.scheduledAt));
+  setText("calendarEventType", getActivityTypeLabel(followUp.followUpType));
+  setText("calendarEventPriority", getPriorityLabel(followUp.priority));
+  setText("calendarEventStage", buildStageText(customer?.stage));
+  setText("calendarEventPurpose", followUp.purpose || "未填寫追蹤目的");
+  setText("calendarEventNote", followUp.note || "—");
+
+  const status = document.getElementById("calendarEventStatus");
+  status.textContent = getCalendarStatusLabel(statusCode);
+  status.className = `calendar-status-badge is-${statusCode}`;
+
+  const completionRow = document.getElementById("calendarEventCompletionRow");
+  const hasCompletion = followUp.status === "completed";
+  completionRow.classList.toggle("hidden", !hasCompletion);
+  setText(
+    "calendarEventCompletion",
+    hasCompletion
+      ? `${followUp.result || "已完成"}｜${followUp.completionSummary || "尚無摘要"}`
+      : "—",
+  );
+
+  const isScheduled = followUp.status === "scheduled";
+  document
+    .getElementById("calendarEventCompleteButton")
+    .classList.toggle("hidden", !isScheduled);
+  document
+    .getElementById("calendarEventRescheduleButton")
+    .classList.toggle("hidden", !isScheduled);
+  document
+    .getElementById("calendarEventCancelButton")
+    .classList.toggle("hidden", !isScheduled);
+
+  const modal = document.getElementById("calendarEventModal");
+  modal.classList.add("is-open");
+  modal.setAttribute("aria-hidden", "false");
+  syncBodyModalState();
+}
+
+function closeCalendarEventModal() {
+  const modal = document.getElementById("calendarEventModal");
+  modal.classList.remove("is-open");
+  modal.setAttribute("aria-hidden", "true");
+  state.activeCalendarFollowUpId = null;
+  syncBodyModalState();
+}
+
+function openCalendarEventFollowUpMode(mode) {
+  const followUp = getActiveFollowUpById(state.activeCalendarFollowUpId);
+  if (!followUp) return;
+  closeCalendarEventModal();
+  openFollowUpModal(followUp.customerId, {
+    mode,
+    followUpId: followUp.followUpId,
+  });
+}
+
+function viewCalendarEventCustomer() {
+  const followUp = getActiveFollowUpById(state.activeCalendarFollowUpId);
+  if (!followUp) return;
+  const customerId = followUp.customerId;
+  closeCalendarEventModal();
+  openCustomerDetail(customerId);
+}
+
+function cancelCalendarEventFollowUp() {
+  const followUpId = state.activeCalendarFollowUpId;
+  if (!followUpId) return;
+  if (!cancelFollowUpById(followUpId)) return;
+  closeCalendarEventModal();
 }
 
 function goToSalesCenter() {
@@ -2071,23 +2834,28 @@ function bindEvents() {
     applyFilters();
   });
 
-  document.getElementById("followUpFilter").addEventListener("change", (event) => {
-    const selectedStatus = event.target.value;
-    state.followUpStatus = FOLLOW_UP_FILTER_CODE_SET.has(selectedStatus)
-      ? selectedStatus
-      : "";
-    state.kpiFilter = "";
-    applyFilters();
-  });
+  document
+    .getElementById("followUpFilter")
+    .addEventListener("change", (event) => {
+      const selectedStatus = event.target.value;
+      state.followUpStatus = FOLLOW_UP_FILTER_CODE_SET.has(selectedStatus)
+        ? selectedStatus
+        : "";
+      state.kpiFilter = "";
+      applyFilters();
+    });
 
   document.querySelectorAll("[data-kpi-filter]").forEach((button) => {
     button.addEventListener("click", () => {
       const requestedFilter = button.dataset.kpiFilter || "";
       if (!KPI_FILTER_CODE_SET.has(requestedFilter)) return;
 
-      state.kpiFilter =
-        state.kpiFilter === requestedFilter ? "" : requestedFilter;
+      const isClearing = state.kpiFilter === requestedFilter;
+      state.kpiFilter = isClearing ? "" : requestedFilter;
       state.followUpStatus = "";
+      state.calendarView = "list";
+      state.calendarListFilter = isClearing ? "pending" : requestedFilter;
+      state.calendarAnchorDate = new Date();
 
       const followUpFilter = document.getElementById("followUpFilter");
       if (followUpFilter) {
@@ -2095,6 +2863,7 @@ function bindEvents() {
       }
 
       applyFilters();
+      renderCalendar();
     });
   });
 
@@ -2147,49 +2916,143 @@ function bindEvents() {
     .getElementById("editSalespersonButton")
     .addEventListener("click", goToSalespersonEdit);
 
-  document.getElementById("customerTableBody").addEventListener("click", (event) => {
-    const clearButton = event.target.closest(
-      "[data-action='clear-customer-filters']",
-    );
-    if (clearButton) {
-      clearCustomerFilters();
-      return;
-    }
+  document
+    .getElementById("customerTableBody")
+    .addEventListener("click", (event) => {
+      const clearButton = event.target.closest(
+        "[data-action='clear-customer-filters']",
+      );
+      if (clearButton) {
+        clearCustomerFilters();
+        return;
+      }
 
-    const followUpTrigger = event.target.closest(
-      "[data-action='manage-follow-up']",
-    );
-    if (followUpTrigger) {
-      openFollowUpModal(followUpTrigger.dataset.customerId || "");
-      return;
-    }
+      const followUpTrigger = event.target.closest(
+        "[data-action='manage-follow-up']",
+      );
+      if (followUpTrigger) {
+        openFollowUpModal(followUpTrigger.dataset.customerId || "");
+        return;
+      }
 
-    const trigger = event.target.closest("[data-action='open-customer-detail']");
-    if (!trigger) return;
-    openCustomerDetail(trigger.dataset.customerId || "");
+      const trigger = event.target.closest(
+        "[data-action='open-customer-detail']",
+      );
+      if (!trigger) return;
+      openCustomerDetail(trigger.dataset.customerId || "");
+    });
+
+  document.querySelectorAll("[data-calendar-view]").forEach((button) => {
+    button.addEventListener("click", () => {
+      setCalendarView(button.dataset.calendarView || "month");
+    });
   });
 
-  document.getElementById("todayTaskList").addEventListener("click", (event) => {
-    const actionButton = event.target.closest("button[data-action]");
-    if (!actionButton) return;
+  document
+    .getElementById("calendarPreviousButton")
+    .addEventListener("click", () => navigateCalendar(-1));
+  document
+    .getElementById("calendarNextButton")
+    .addEventListener("click", () => navigateCalendar(1));
+  document
+    .getElementById("calendarTodayButton")
+    .addEventListener("click", () => {
+      state.calendarAnchorDate = new Date();
+      renderCalendar();
+    });
+  document
+    .getElementById("calendarAddFollowUpButton")
+    .addEventListener("click", () => {
+      openCalendarDateForNewFollowUp(toLocalDateKey(state.calendarAnchorDate));
+    });
 
-    const customerId = actionButton.dataset.customerId || "";
-    if (!customerId) return;
+  const calendarViewport = document.getElementById("calendarViewport");
+  calendarViewport.addEventListener("click", (event) => {
+    const actionTrigger = event.target.closest("[data-action]");
+    if (!actionTrigger) return;
 
-    switch (actionButton.dataset.action) {
+    switch (actionTrigger.dataset.action) {
+      case "set-calendar-list-filter": {
+        const requestedFilter = actionTrigger.dataset.listFilter || "";
+        if (!CALENDAR_LIST_FILTER_CODE_SET.has(requestedFilter)) return;
+        state.calendarListFilter = requestedFilter;
+        state.kpiFilter = KPI_FILTER_CODE_SET.has(requestedFilter)
+          ? requestedFilter
+          : "";
+        state.followUpStatus = "";
+        const followUpFilter = document.getElementById("followUpFilter");
+        if (followUpFilter) followUpFilter.value = "";
+        applyFilters();
+        renderCalendar();
+        break;
+      }
       case "quick-complete-follow-up":
-        openFollowUpModal(customerId, { mode: "complete" });
+        openFollowUpModal(actionTrigger.dataset.customerId || "", {
+          mode: "complete",
+        });
         break;
       case "reschedule-follow-up":
-        openFollowUpModal(customerId, { mode: "reschedule" });
+        openFollowUpModal(actionTrigger.dataset.customerId || "", {
+          mode: "reschedule",
+        });
         break;
-      case "open-today-task-customer":
-        openCustomerDetail(customerId);
+      case "schedule-follow-up":
+        openFollowUpModal(actionTrigger.dataset.customerId || "");
+        break;
+      case "open-list-customer":
+        openCustomerDetail(actionTrigger.dataset.customerId || "");
+        break;
+      case "open-calendar-event":
+        openCalendarEventModal(actionTrigger.dataset.followUpId || "");
+        break;
+      case "create-follow-up-on-date":
+        openCalendarDateForNewFollowUp(actionTrigger.dataset.date || "");
         break;
       default:
         break;
     }
   });
+  calendarViewport.addEventListener("keydown", (event) => {
+    if (!["Enter", " "].includes(event.key)) return;
+    if (event.target.closest("[data-action='open-calendar-event']")) return;
+    const dateTrigger = event.target.closest(".calendar-day-cell[data-date]");
+    if (!dateTrigger) return;
+    event.preventDefault();
+    openCalendarDateForNewFollowUp(dateTrigger.dataset.date || "");
+  });
+
+  document
+    .querySelectorAll("[data-calendar-event-close]")
+    .forEach((element) => {
+      element.addEventListener("click", closeCalendarEventModal);
+    });
+  document
+    .getElementById("calendarEventViewCustomerButton")
+    .addEventListener("click", viewCalendarEventCustomer);
+  document
+    .getElementById("calendarEventCompleteButton")
+    .addEventListener("click", () => openCalendarEventFollowUpMode("complete"));
+  document
+    .getElementById("calendarEventRescheduleButton")
+    .addEventListener("click", () =>
+      openCalendarEventFollowUpMode("reschedule"),
+    );
+  document
+    .getElementById("calendarEventCancelButton")
+    .addEventListener("click", cancelCalendarEventFollowUp);
+
+  document
+    .getElementById("followUpCustomerSelect")
+    .addEventListener("change", (event) => {
+      const customer = getCustomerById(event.target.value || "");
+      state.activeCustomerId = customer?.customerId || null;
+      setText(
+        "followUpCustomerName",
+        customer
+          ? `${customer.name}｜${customer.customerId}｜${buildStageText(customer.stage)}`
+          : "請選擇本次要追蹤的客戶",
+      );
+    });
 
   document
     .getElementById("followUpForm")
@@ -2200,9 +3063,11 @@ function bindEvents() {
   document
     .getElementById("followUpCancelTaskButton")
     .addEventListener("click", cancelActiveFollowUp);
-  document.querySelectorAll("[data-follow-up-modal-close]").forEach((element) => {
-    element.addEventListener("click", () => closeFollowUpModal());
-  });
+  document
+    .querySelectorAll("[data-follow-up-modal-close]")
+    .forEach((element) => {
+      element.addEventListener("click", () => closeFollowUpModal());
+    });
 
   document.getElementById("pagination").addEventListener("click", (event) => {
     const button = event.target.closest("button[data-page]");
@@ -2218,6 +3083,11 @@ function bindEvents() {
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
+      const calendarEventModal = document.getElementById("calendarEventModal");
+      if (calendarEventModal.classList.contains("is-open")) {
+        closeCalendarEventModal();
+        return;
+      }
       const followUpModal = document.getElementById("followUpModal");
       if (followUpModal.classList.contains("is-open")) {
         closeFollowUpModal();
@@ -2236,7 +3106,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   state.loadError = null;
   showLoadingState();
   renderCustomerTable();
-  renderTodayTaskList();
+  renderCalendar();
 
   try {
     await initializePageData();
@@ -2244,7 +3114,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     state.loadError = null;
     bindEvents();
     applyFilters();
-    renderTodayTaskList();
+    renderCalendar();
 
     if (!state.hasValidSalesperson) {
       showInvalidSalespersonState();
@@ -2258,6 +3128,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     state.filteredCustomers = [];
     showDataLoadError();
     renderCustomerTable();
-    renderTodayTaskList();
+    renderCalendar();
   }
 });
