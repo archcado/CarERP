@@ -3,14 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>富車庫 ERP - 客戶分配系統</title>
+    <title>智富車庫 ERP - 客戶分配系統</title>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link
       href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"
-      rel="stylesheet"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
       rel="stylesheet"
     />
     <link
@@ -268,6 +264,81 @@
               </div>
             </div>
           </div>
+          <!-- Employee Load Overview -->
+          <section
+            class="bg-surface-elevated rounded-xl ambient-shadow border border-surface-border overflow-hidden"
+            aria-labelledby="employeeLoadOverviewTitle"
+          >
+            <div
+              class="px-6 py-5 border-b border-surface-border flex flex-col md:flex-row md:items-start justify-between gap-3"
+            >
+              <div>
+                <h2
+                  id="employeeLoadOverviewTitle"
+                  class="font-headline-md text-headline-md text-primary"
+                >
+                  業務負載概覽
+                </h2>
+                <p
+                  id="employeeLoadSummaryText"
+                  class="font-body-sm text-body-sm text-on-surface-variant mt-1"
+                >
+                  載入中
+                </p>
+              </div>
+              <span class="erp-badge is-neutral">分配依據</span>
+            </div>
+            <div class="erp-table-responsive">
+              <table class="w-full text-left border-collapse erp-table">
+                <thead>
+                  <tr
+                    class="border-b border-surface-border bg-surface-container-low/50 erp-table-header"
+                  >
+                    <th
+                      scope="col"
+                      class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap"
+                    >
+                      業務人員
+                    </th>
+                    <th
+                      scope="col"
+                      class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap"
+                    >
+                      目前負載
+                    </th>
+                    <th
+                      scope="col"
+                      class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap"
+                    >
+                      占總客戶
+                    </th>
+                    <th
+                      scope="col"
+                      class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap"
+                    >
+                      距目標平均
+                    </th>
+                    <th
+                      scope="col"
+                      class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap"
+                    >
+                      分配建議
+                    </th>
+                    <th
+                      scope="col"
+                      class="py-3 px-4 font-label-md text-label-md text-primary text-right whitespace-nowrap"
+                    >
+                      展開
+                    </th>
+                  </tr>
+                </thead>
+                <tbody
+                  id="employeeLoadTableBody"
+                  class="font-body-sm text-body-sm text-on-surface erp-table-body"
+                ></tbody>
+              </table>
+            </div>
+          </section>
           <!-- Main Action Section & Table -->
           <div
             class="bg-surface-elevated rounded-xl ambient-shadow border border-surface-border overflow-hidden erp-table-card"
@@ -303,13 +374,27 @@
                 <button id="filterUnassignedButton" class="erp-btn-sm is-secondary" data-status-filter="unassigned" type="button">待分配</button>
                 <button id="filterAssignedButton" class="erp-btn-sm is-secondary" data-status-filter="assigned" type="button">已分配</button>
               </div>
-              <div class="w-full xl:w-80">
-                <input
-                  id="customerSearchInput"
-                  type="search"
-                  placeholder="搜尋客編、姓名、電話、Email、車型、目前業務"
-                  class="erp-search erp-header-search w-full"
-                />
+              <div class="flex flex-col sm:flex-row gap-3 w-full xl:w-auto xl:items-center">
+                <label class="sr-only" for="assignmentSortSelect">排序方式</label>
+                <select
+                  id="assignmentSortSelect"
+                  class="form-select w-full sm:w-48 rounded border-surface-border bg-surface focus:border-gold-accent focus:ring-gold-accent focus:ring-1 text-sm py-2"
+                >
+                  <option value="createdAtDesc">最新客戶優先</option>
+                  <option value="customerIdAsc">客戶編號小到大</option>
+                  <option value="customerIdDesc">客戶編號大到小</option>
+                  <option value="employeeAsc">依分配業務排序</option>
+                  <option value="assignedAtDesc">最新分配優先</option>
+                  <option value="assignedAtAsc">最早分配優先</option>
+                </select>
+                <div class="w-full xl:w-80">
+                  <input
+                    id="customerSearchInput"
+                    type="search"
+                    placeholder="搜尋客編、姓名、電話、Email、車型、目前業務"
+                    class="erp-search erp-header-search w-full"
+                  />
+                </div>
               </div>
             </div>
             <p id="pageStateMessage" class="hidden"></p>
