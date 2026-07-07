@@ -355,7 +355,14 @@
                   支援首次分配與重新分配，儲存前僅建立草稿預覽。
                 </p>
               </div>
-              <div class="flex items-center gap-3">
+              <div class="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  id="autoAssignmentButton"
+                  class="erp-btn-primary is-md"
+                >
+                  一鍵平均分配
+                </button>
                 <button
                   type="button"
                   id="resetAssignmentDemoButton"
@@ -518,6 +525,51 @@
         <div class="px-6 py-4 border-t border-surface-border flex justify-end gap-3">
           <button id="modalCancelButton" type="button" class="erp-btn-secondary is-md">取消</button>
           <button id="modalSaveButton" type="button" class="erp-btn-primary is-md" disabled>儲存變更</button>
+        </div>
+      </div>
+    </div>
+    <div
+      id="autoAssignmentModal"
+      class="fixed inset-0 z-[1105] hidden items-center justify-center bg-black/30 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="autoAssignmentModalTitle"
+    >
+      <div class="w-full max-w-3xl rounded border border-surface-border bg-surface-elevated shadow-xl">
+        <div class="px-6 py-4 border-b border-surface-border">
+          <h3 id="autoAssignmentModalTitle" class="font-headline-md text-headline-md text-primary">
+            一鍵平均分配確認
+          </h3>
+          <p id="autoAssignmentSummary" class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+            系統將依目前業務負載由低到高分配待分配客戶。
+          </p>
+        </div>
+        <div class="px-6 py-4 space-y-4">
+          <p class="text-body-sm text-on-surface-variant">
+            分配策略：每分配一位客戶後即更新暫時負載，下一位客戶再分給當下負載最低的業務。
+          </p>
+          <div class="erp-table-responsive rounded border border-surface-border">
+            <table class="w-full text-left border-collapse erp-table">
+              <thead>
+                <tr class="border-b border-surface-border bg-surface-container-low/50 erp-table-header">
+                  <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">業務人員</th>
+                  <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">分配前</th>
+                  <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">本次分配</th>
+                  <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">分配後</th>
+                  <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">距目標平均</th>
+                </tr>
+              </thead>
+              <tbody
+                id="autoAssignmentPreviewTableBody"
+                class="font-body-sm text-body-sm text-on-surface erp-table-body"
+              ></tbody>
+            </table>
+          </div>
+          <p id="autoAssignmentErrorMessage" class="text-body-sm text-error hidden"></p>
+        </div>
+        <div class="px-6 py-4 border-t border-surface-border flex justify-end gap-3">
+          <button id="autoAssignmentCancelButton" type="button" class="erp-btn-secondary is-md">取消</button>
+          <button id="autoAssignmentConfirmButton" type="button" class="erp-btn-primary is-md">確認分配</button>
         </div>
       </div>
     </div>
