@@ -290,157 +290,7 @@
           新增訂單資料
         </button>
 
-        <!-- 新增訂單 Modal -->
-        <div id="addOrderModal"
-          class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-tertiary/60 backdrop-blur-sm overflow-y-auto modal-backup">
-          <div
-            class="bg-surface-elevated w-full max-w-5xl rounded-xl shadow-2xl border border-surface-border flex flex-col max-h-[90vh] my-auto">
 
-            <!-- Modal Header -->
-            <div
-              class="flex items-start justify-between px-8 py-6 border-b border-surface-border bg-surface-container-low rounded-t-xl">
-              <div>
-                <h2 class="font-headline-md text-headline-md text-on-surface">新增訂單</h2>
-                <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">請填寫完整的客戶與車輛詳細資料以建立新訂單</p>
-              </div>
-              <button data-modal-close="addOrderModal" type="button"
-                class="p-2 text-on-surface-variant hover:text-primary transition-colors rounded-full hover:bg-surface-variant">
-                <span class="material-symbols-outlined text-2xl">close</span>
-              </button>
-            </div>
-
-            <!-- Modal Body -->
-            <div class="flex-1 overflow-y-auto px-8 py-8 bg-surface space-y-8">
-              <!-- Two-column layout -->
-              <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
-
-                <!-- Left: 客戶資訊 -->
-                <div class="space-y-5">
-                  <div class="flex items-center gap-2 pb-2 border-b border-surface-border">
-                    <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
-                    <h3 class="font-label-md text-label-md text-secondary uppercase tracking-wider">客戶資訊</h3>
-                  </div>
-                  <!-- 客戶姓名 -->
-                  <div class="space-y-1.5">
-                    <label class="font-label-md text-label-md text-on-surface-variant block">客戶姓名</label>
-                    <div class="flex gap-3">
-                      <input type="text" id="orderModalPlateInput" placeholder="請輸入客戶姓名"
-                        class="flex-1 bg-surface-container-lowest border-2 border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary outline-none transition-all" />
-                      <button type="button" onclick="orderModalFillVehicle()"
-                        class="erp-btn-secondary is-lg whitespace-nowrap">一鍵帶入</button>
-                    </div>
-                  </div>
-                  <!-- 客戶資訊卡 (預設顯示 demo 資料) -->
-                  <div id="orderModalCustomerCard"
-                    class="bg-surface-container-low border border-surface-border rounded-lg p-4 space-y-2">
-                    <h4 class="font-headline-md text-headline-md text-on-surface">邱大明</h4>
-                    <div class="flex flex-wrap gap-x-5 gap-y-1 font-body-sm text-body-sm text-on-surface-variant">
-                      <span class="vehicle-color">聯絡電話：0978-xxx-xxx</span>
-                      <span class="vehicle-model">電子郵件：abcd123456@gmail.com</span>
-                    </div>
-                  </div>
-
-                  <!-- 付款方式 -->
-                  <div class="grid gap-4">
-                    <div class="space-y-1.5">
-                      <label class="font-label-md text-label-md text-on-surface-variant block">付款方式</label>
-                      <div class="relative">
-                        <select
-                          class="appearance-none bg-none w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all pr-10">
-                          <option disabled selected value="">選擇付款方式</option>
-                          <option value="cash">現金匯款</option>
-                          <option value="loan">銀行貸款</option>
-                          <option value="lease">企業租賃</option>
-                        </select>
-                        <span
-                          class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[20px]">expand_more</span>
-                      </div>
-                    </div>
-                    <!-- 預計交車日期 -->
-                    <div class="space-y-1.5">
-                      <label class="font-label-md text-label-md text-on-surface-variant block">預計交車日期</label>
-                      <div class="relative">
-                        <input type="date"
-                          class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Right: 車輛與成交資訊 -->
-                <div class="space-y-5">
-                  <div class="flex items-center gap-2 pb-2 border-b border-surface-border">
-                    <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
-                    <h3 class="font-label-md text-label-md text-secondary uppercase tracking-wider">車輛與成交資訊</h3>
-                  </div>
-                  <!-- 車籍資料 -->
-                  <div class="space-y-1.5">
-                    <label class="font-label-md text-label-md text-on-surface-variant block">車籍資料</label>
-                    <div class="flex gap-3">
-                      <input type="text" id="orderModalPlateInput" placeholder="請輸入車牌號碼"
-                        class="flex-1 bg-surface-container-lowest border-2 border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary outline-none transition-all" />
-                      <button type="button" onclick="orderModalFillVehicle()"
-                        class="erp-btn-secondary is-lg whitespace-nowrap">一鍵帶入</button>
-                    </div>
-                  </div>
-                  <!-- 車輛資訊卡 (預設顯示 demo 資料) -->
-                  <div id="orderModalVehicleCard"
-                    class="bg-surface-container-low border border-surface-border rounded-lg p-4 space-y-2">
-                    <h4 class="font-headline-md text-headline-md text-on-surface">2020 Mercedes-Benz S-Class</h4>
-                    <div class="flex flex-wrap gap-x-5 gap-y-1 font-body-sm text-body-sm text-on-surface-variant">
-                      <span class="vehicle-color">車色：黑色</span>
-                      <span class="vehicle-model">年份／型號：2020 / S 580</span>
-                    </div>
-                    <div>
-                      <span
-                        class="inline-flex items-center px-2.5 py-1 rounded-full text-label-sm font-label-sm bg-secondary-fixed text-on-secondary-fixed-variant">預計在庫</span>
-                    </div>
-                  </div>
-                  <!-- 成交價格 & 已付訂金 -->
-                  <div class="grid gap-4">
-                    <div class="space-y-1.5">
-                      <label class="font-label-md text-label-md text-on-surface-variant block">成交價格</label>
-                      <div class="relative">
-                        <span
-                          class="absolute left-3 top-1/2 -translate-y-1/2 font-body-sm text-body-sm text-on-surface-variant">NT$</span>
-                        <input type="text" placeholder="0"
-                          class="w-full bg-surface-container-lowest border border-outline-variant rounded pl-11 pr-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
-                      </div>
-                    </div>
-                    <div class="space-y-1.5">
-                      <label class="font-label-md text-label-md text-on-surface-variant block">已付訂金</label>
-                      <div class="relative">
-                        <span
-                          class="absolute left-3 top-1/2 -translate-y-1/2 font-body-sm text-body-sm text-on-surface-variant">NT$</span>
-                        <input type="text" placeholder="0"
-                          class="w-full bg-surface-container-lowest border border-outline-variant rounded pl-11 pr-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- 備註與特殊要求 -->
-              <div class="space-y-2">
-                <div class="flex items-center gap-2 pb-2 border-b border-surface-border">
-                  <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
-                  <h3 class="font-label-md text-label-md text-secondary uppercase tracking-wider">備註與特殊要求</h3>
-                </div>
-                <textarea rows="4" placeholder="請輸入任何關於此訂單的額外說明事項..."
-                  class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-3 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all resize-none"></textarea>
-              </div>
-            </div>
-
-            <!-- Modal Footer -->
-            <div class="px-8 py-5 border-t border-surface-border bg-surface flex justify-end gap-4 rounded-b-xl">
-              <button type="button" data-modal-close="addOrderModal" class="erp-btn-secondary is-lg">取消</button>
-              <button type="button" data-modal-close="addOrderModal" class="erp-btn-primary is-lg">
-                <span class="material-symbols-outlined text-[18px]">save</span>
-                儲存訂單
-              </button>
-            </div>
-          </div>
-        </div>
 
       </div>
       <!-- Search & Filters Bar -->
@@ -537,7 +387,7 @@
                   2026/05/30
                 </td>
                 <td class="font-body-md text-body-md py-4 px-6 text-primary">
-                  王大明
+                  王小姐
                 </td>
                 <td class="font-body-md text-body-md py-4 px-6 text-on-surface-variant">
                   王大明
@@ -1020,6 +870,16 @@
     modal.classList.add("flex");
     };
 </script> -->
+  <div id="modal-mount"></div>
+
+  <script>
+    // 載入 Modal HTML
+    fetch('./order-create-modal.html')
+      .then(res => res.text())
+      .then(html => {
+        document.getElementById('modal-mount').innerHTML = html;
+      });
+  </script>
   <script src="./order-management.js"></script>
   <script src="../../assets/js/page-transition.js"></script>
 </body>
