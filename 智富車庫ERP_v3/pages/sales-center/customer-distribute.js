@@ -36,6 +36,9 @@ const state = {
   isSaving: false,
   isResetConfirmOpen: false,
   isResetting: false,
+  isAutoAssignModalOpen: false,
+  isAutoAssigning: false,
+  autoAssignmentDraft: null,
   isDemoMode,
 
   employeeMap: new Map(),
@@ -668,6 +671,7 @@ function applyFiltersAndRender() {
   renderRows();
   renderResultCount();
   renderPagination();
+  updateAutoAssignmentButtonState();
   updatePageStateMessage("");
 }
 
@@ -728,13 +732,13 @@ function createActionButton(row) {
   button.className = "erp-btn-sm is-secondary";
   button.dataset.action = "open-assignment-modal";
   button.dataset.customerId = row.customerId;
-  button.disabled = state.isSaving || state.isResetting;
-  button.textContent =
-    state.isSaving || state.isResetting
-      ? "處理中…"
-      : row.isAssigned
-        ? "變更業務"
-        : "指派業務";
+  const isBusy = state.isSaving || state.isResetting || state.isAutoAssigning;
+  button.disabled = isBusy;
+  button.textContent = isBusy
+    ? "處理中…"
+    : row.isAssigned
+      ? "變更業務"
+      : "指派業務";
   return button;
 }
 
@@ -977,8 +981,8 @@ function setResetControlsLoading(isLoading) {
 
 function openResetConfirmationModal() {
   if (!state.isDemoMode) return;
-  if (state.isSaving) {
-    updateAssignmentStatusMessage("目前正在儲存客戶分配，請稍後再試。", true);
+  if (state.isSaving || state.isAutoAssigning) {
+    updateAssignmentStatusMessage("目前正在處理客戶分配，請稍後再試。", true);
     return;
   }
   const modal = document.getElementById("resetConfirmModal");
@@ -1309,6 +1313,325 @@ async function refreshPageData() {
   applyFiltersAndRender();
 }
 
+function clearAutoAssignmentDraft() {
+  state.autoAssignmentDraft = null;
+}
+
+function getAutoAssignmentUnassignedRows() {
+  return state.customerRows
+    .filter((row) => !row.isAssigned)
+    .sort((a, b) => {
+      const timeA = getRowSortTime(a.createdAt);
+      const timeB = getRowSortTime(b.createdAt);
+      if (timeB !== timeA) return timeB - timeA;
+      return a.customerId.localeCompare(b.customerId, "en");
+    });
+}
+
+function buildAutoAssignmentPlan() {
+  const activeEmployees = state.activeEmployees;
+  const unassignedRows = getAutoAssignmentUnassignedRows();
+  const totalCustomerCount = state.customerRows.length;
+  const assignedCount = state.customerRows.filter((row) => row.isAssigned).length;
+  const targetAverageLoad =
+    activeEmployees.length > 0 ? totalCustomerCount / activeEmployees.length : 0;
+
+  if (activeEmployees.length === 0) {
+    return {
+      isValid: false,
+      message: "目前沒有可分配業務，無法執行一鍵平均分配。",
+      assignments: [],
+      summaries: [],
+      totalCustomerCount,
+      assignedCount,
+      unassignedCount: unassignedRows.length,
+      targetAverageLoad,
+    };
+  }
+
+  if (unassignedRows.length === 0) {
+    return {
+      isValid: false,
+      message: "目前沒有待分配客戶，不需要執行一鍵平均分配。",
+      assignments: [],
+      summaries: activeEmployees.map((employee) => {
+        const beforeLoad = getEmployeeLoad(employee.employeeId);
+        return {
+          employee,
+          beforeLoad,
+          plannedCount: 0,
+          afterLoad: beforeLoad,
+          deltaAfter: Number((beforeLoad - targetAverageLoad).toFixed(1)),
+        };
+      }),
+      totalCustomerCount,
+      assignedCount,
+      unassignedCount: 0,
+      targetAverageLoad,
+    };
+  }
+
+  const loadMap = new Map();
+  const plannedCountMap = new Map();
+
+  for (const employee of activeEmployees) {
+    loadMap.set(employee.employeeId, getEmployeeLoad(employee.employeeId));
+    plannedCountMap.set(employee.employeeId, 0);
+  }
+
+  const assignments = [];
+
+  for (const row of unassignedRows) {
+    const targetEmployee = [...activeEmployees].sort((a, b) => {
+      const loadA = loadMap.get(a.employeeId) || 0;
+      const loadB = loadMap.get(b.employeeId) || 0;
+      if (loadA !== loadB) return loadA - loadB;
+      return a.employeeId.localeCompare(b.employeeId, "en");
+    })[0];
+
+    const beforeLoad = loadMap.get(targetEmployee.employeeId) || 0;
+    const afterLoad = beforeLoad + 1;
+
+    assignments.push({
+      customerId: row.customerId,
+      customerName: row.name,
+      employeeId: targetEmployee.employeeId,
+      employeeName: targetEmployee.name,
+      beforeLoad,
+      afterLoad,
+    });
+
+    loadMap.set(targetEmployee.employeeId, afterLoad);
+    plannedCountMap.set(
+      targetEmployee.employeeId,
+      (plannedCountMap.get(targetEmployee.employeeId) || 0) + 1,
+    );
+  }
+
+  const summaries = activeEmployees
+    .map((employee) => {
+      const beforeLoad = getEmployeeLoad(employee.employeeId);
+      const plannedCount = plannedCountMap.get(employee.employeeId) || 0;
+      const afterLoad = loadMap.get(employee.employeeId) || beforeLoad;
+      return {
+        employee,
+        beforeLoad,
+        plannedCount,
+        afterLoad,
+        deltaAfter: Number((afterLoad - targetAverageLoad).toFixed(1)),
+      };
+    })
+    .sort((a, b) => {
+      if (b.plannedCount !== a.plannedCount) return b.plannedCount - a.plannedCount;
+      if (a.afterLoad !== b.afterLoad) return a.afterLoad - b.afterLoad;
+      return a.employee.employeeId.localeCompare(b.employee.employeeId, "en");
+    });
+
+  return {
+    isValid: true,
+    message: `本次預計分配 ${assignments.length} 位待分配客戶。`,
+    assignments,
+    summaries,
+    totalCustomerCount,
+    assignedCount,
+    unassignedCount: unassignedRows.length,
+    targetAverageLoad,
+  };
+}
+
+function renderAutoAssignmentPreview(plan) {
+  const summary = document.getElementById("autoAssignmentSummary");
+  const tableBody = document.getElementById("autoAssignmentPreviewTableBody");
+  const confirmButton = document.getElementById("autoAssignmentConfirmButton");
+  const errorMessage = document.getElementById("autoAssignmentErrorMessage");
+
+  if (summary) {
+    summary.textContent =
+      `待分配客戶 ${plan.unassignedCount} 位；可分配業務 ${state.activeEmployees.length} 位；` +
+      `納入待分配後目標平均約 ${formatNumber(plan.targetAverageLoad)} 位。`;
+  }
+
+  if (tableBody) {
+    tableBody.replaceChildren();
+
+    if (plan.summaries.length === 0) {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = 5;
+      td.className = "py-3 px-4 text-center text-on-surface-variant";
+      td.textContent = plan.message;
+      tr.appendChild(td);
+      tableBody.appendChild(tr);
+    }
+
+    for (const item of plan.summaries) {
+      const tr = document.createElement("tr");
+      tr.className = "border-b border-surface-border last:border-b-0";
+
+      const employeeCell = document.createElement("td");
+      employeeCell.className = "py-3 px-4 whitespace-nowrap";
+      const name = document.createElement("div");
+      name.className = "font-semibold text-primary";
+      name.textContent = item.employee.name;
+      const meta = document.createElement("div");
+      meta.className = "font-label-sm text-label-sm text-on-surface-variant";
+      meta.textContent = item.employee.employeeId;
+      employeeCell.appendChild(name);
+      employeeCell.appendChild(meta);
+
+      const beforeCell = document.createElement("td");
+      beforeCell.className = "py-3 px-4 whitespace-nowrap";
+      beforeCell.textContent = `${item.beforeLoad} 位`;
+
+      const plannedCell = document.createElement("td");
+      plannedCell.className = "py-3 px-4 whitespace-nowrap";
+      plannedCell.textContent = `+${item.plannedCount} 位`;
+
+      const afterCell = document.createElement("td");
+      afterCell.className = "py-3 px-4 whitespace-nowrap";
+      afterCell.textContent = `${item.afterLoad} 位`;
+
+      const deltaCell = document.createElement("td");
+      deltaCell.className = "py-3 px-4 whitespace-nowrap";
+      const badge = document.createElement("span");
+      const badgeConfig = getTargetLoadConfig(item.deltaAfter, 0);
+      badge.className = badgeConfig.className;
+      badge.textContent = badgeConfig.text;
+      deltaCell.appendChild(badge);
+
+      tr.appendChild(employeeCell);
+      tr.appendChild(beforeCell);
+      tr.appendChild(plannedCell);
+      tr.appendChild(afterCell);
+      tr.appendChild(deltaCell);
+      tableBody.appendChild(tr);
+    }
+  }
+
+  if (errorMessage) {
+    errorMessage.textContent = plan.isValid ? "" : plan.message;
+    errorMessage.classList.toggle("hidden", plan.isValid);
+  }
+
+  if (confirmButton) {
+    confirmButton.disabled = !plan.isValid || state.isAutoAssigning;
+  }
+}
+
+function setAutoAssignmentControlsLoading(isLoading) {
+  const openButton = document.getElementById("autoAssignmentButton");
+  const cancelButton = document.getElementById("autoAssignmentCancelButton");
+  const confirmButton = document.getElementById("autoAssignmentConfirmButton");
+
+  if (openButton) {
+    openButton.disabled = isLoading || state.isSaving || state.isResetting;
+    openButton.textContent = isLoading ? "分配中…" : "一鍵平均分配";
+  }
+  if (cancelButton) {
+    cancelButton.disabled = isLoading;
+  }
+  if (confirmButton) {
+    confirmButton.disabled = isLoading || !state.autoAssignmentDraft?.isValid;
+    confirmButton.textContent = isLoading ? "分配中…" : "確認分配";
+  }
+}
+
+function updateAutoAssignmentButtonState() {
+  const button = document.getElementById("autoAssignmentButton");
+  if (!button) return;
+
+  const unassignedCount = state.customerRows.filter((row) => !row.isAssigned).length;
+  const canAutoAssign =
+    !state.isLoading &&
+    !state.loadError &&
+    !state.isSaving &&
+    !state.isResetting &&
+    !state.isAutoAssigning &&
+    state.activeEmployees.length > 0 &&
+    unassignedCount > 0;
+
+  button.disabled = !canAutoAssign;
+  button.textContent = state.isAutoAssigning ? "分配中…" : "一鍵平均分配";
+  button.title = canAutoAssign
+    ? `依目前業務負載平均分配 ${unassignedCount} 位待分配客戶`
+    : "目前沒有可執行一鍵分配的待分配客戶或可分配業務";
+}
+
+function openAutoAssignmentModal() {
+  if (state.isSaving || state.isResetting || state.isAutoAssigning) {
+    updateAssignmentStatusMessage("目前有作業正在處理中，請稍後再試。", true);
+    return;
+  }
+
+  const modal = document.getElementById("autoAssignmentModal");
+  if (!modal) return;
+
+  const plan = buildAutoAssignmentPlan();
+  state.autoAssignmentDraft = plan;
+  state.isAutoAssignModalOpen = true;
+  renderAutoAssignmentPreview(plan);
+
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+  document.body.style.overflow = "hidden";
+}
+
+function closeAutoAssignmentModal({ force = false } = {}) {
+  const modal = document.getElementById("autoAssignmentModal");
+  if (!modal) return;
+  if (state.isAutoAssigning && !force) return;
+
+  state.isAutoAssignModalOpen = false;
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
+  clearAutoAssignmentDraft();
+
+  if (!document.getElementById("assignmentModal")?.classList.contains("flex")) {
+    document.body.style.overflow = "";
+  }
+}
+
+async function handleConfirmAutoAssignment() {
+  const plan = state.autoAssignmentDraft;
+  if (!plan?.isValid || state.isAutoAssigning) {
+    return;
+  }
+
+  state.isAutoAssigning = true;
+  setAutoAssignmentControlsLoading(true);
+  applyFiltersAndRender();
+
+  try {
+    for (const item of plan.assignments) {
+      await assignCustomerToEmployee({
+        customerId: item.customerId,
+        employeeId: item.employeeId,
+        assignmentSource: "manager",
+      });
+    }
+
+    await initializePageData();
+    updateAssignmentStatusMessage(
+      `一鍵平均分配完成，共分配 ${plan.assignments.length} 位客戶。`,
+    );
+    closeAutoAssignmentModal({ force: true });
+  } catch (error) {
+    console.error("一鍵平均分配失敗：", error);
+    const message = "一鍵平均分配失敗，請重新整理頁面後確認分配狀態。";
+    const errorMessage = document.getElementById("autoAssignmentErrorMessage");
+    if (errorMessage) {
+      errorMessage.textContent = message;
+      errorMessage.classList.remove("hidden");
+    }
+    updateAssignmentStatusMessage(message, true);
+  } finally {
+    state.isAutoAssigning = false;
+    setAutoAssignmentControlsLoading(false);
+    applyFiltersAndRender();
+  }
+}
+
+
 async function handleConfirmResetDemoData() {
   if (!state.isDemoMode || state.isResetting) {
     return;
@@ -1354,6 +1677,10 @@ function bindEvents() {
   const modalAssigneeSelect = document.getElementById("modalAssigneeSelect");
   const modalCancelButton = document.getElementById("modalCancelButton");
   const modalSaveButton = document.getElementById("modalSaveButton");
+  const autoAssignmentButton = document.getElementById("autoAssignmentButton");
+  const autoAssignmentModal = document.getElementById("autoAssignmentModal");
+  const autoAssignmentCancelButton = document.getElementById("autoAssignmentCancelButton");
+  const autoAssignmentConfirmButton = document.getElementById("autoAssignmentConfirmButton");
   const resetButton = document.getElementById("resetAssignmentDemoButton");
   const resetModal = document.getElementById("resetConfirmModal");
   const resetCancelButton = document.getElementById("resetCancelButton");
@@ -1411,6 +1738,32 @@ function bindEvents() {
       state.statusFilter = filterValue;
       state.currentPage = 1;
       applyFiltersAndRender();
+    });
+  }
+
+  if (autoAssignmentButton) {
+    autoAssignmentButton.addEventListener("click", () => {
+      openAutoAssignmentModal();
+    });
+  }
+
+  if (autoAssignmentCancelButton) {
+    autoAssignmentCancelButton.addEventListener("click", () => {
+      closeAutoAssignmentModal();
+    });
+  }
+
+  if (autoAssignmentConfirmButton) {
+    autoAssignmentConfirmButton.addEventListener("click", async () => {
+      await handleConfirmAutoAssignment();
+    });
+  }
+
+  if (autoAssignmentModal) {
+    autoAssignmentModal.addEventListener("click", (event) => {
+      if (event.target === autoAssignmentModal) {
+        closeAutoAssignmentModal();
+      }
     });
   }
 
@@ -1483,6 +1836,13 @@ function bindEvents() {
   }
 
   document.addEventListener("keydown", (event) => {
+    if (state.isAutoAssignModalOpen && state.isAutoAssigning) {
+      return;
+    }
+    if (state.isAutoAssignModalOpen && event.key === "Escape") {
+      closeAutoAssignmentModal();
+      return;
+    }
     if (state.isResetConfirmOpen && state.isResetting) {
       return;
     }
@@ -1526,6 +1886,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     renderRows();
     renderResultCount();
     renderPagination();
+    updateAutoAssignmentButtonState();
     updatePageStateMessage(
       "客戶分配資料載入失敗，請確認是否使用本機伺服器開啟頁面，並檢查 Console / Network 錯誤。",
     );
