@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html class="h-full" lang="zh-TW">
 
   <head>
@@ -503,34 +503,6 @@
                 >
               </div>
             </article>
-            <!-- 整備總額感覺先不用 -->
-            <!-- <article class="erp-kpi-card">
-              <div class="erp-kpi-head">
-                <span class="erp-kpi-title">整備總額</span>
-                <span class="erp-kpi-icon"
-                  ><span class="material-symbols-outlined">build</span></span
-                >
-              </div>
-              <div class="erp-kpi-value-row is-currency">
-                <span class="erp-kpi-value erp-kpi-value-currency"
-                  >420,000</span
-                >
-                <span class="erp-kpi-unit">萬</span>
-              </div>
-            </article> -->
-            <!-- 間接成本感覺先不用 -->
-            <!-- <article class="erp-kpi-card">
-              <div class="erp-kpi-head">
-                <span class="erp-kpi-title">間接成本</span>
-                <span class="erp-kpi-icon"
-                  ><span class="material-symbols-outlined">receipt</span></span
-                >
-              </div>
-              <div class="erp-kpi-value-row is-currency">
-                <span class="erp-kpi-value erp-kpi-value-currency">72,000</span>
-                <span class="erp-kpi-unit">萬</span>
-              </div>
-            </article> -->
             <article class="erp-kpi-card">
               <div class="erp-kpi-head">
                 <span class="erp-kpi-title">本月成交金額</span>
@@ -659,27 +631,12 @@
                         >
                           查看
                         </a>
-                        <button
-                          class="erp-btn-sm is-secondary"
-                          data-modal-open="recordModal"
-                          data-record-id="ACC-001"
-                          data-record-plate="ABC-1234"
-                          data-record-brand="Toyota"
-                          data-record-model="RAV4 2.0"
-                          data-record-year="2020"
-                          data-record-purchase="650000"
-                          data-record-prep="25000"
-                          data-record-cert="SAVE"
-                          data-record-price="780000"
-                          data-record-commission="15000"
-                          data-record-date="2023-10-12"
-                          data-record-deposit="30000"
-                          data-record-balance="750000"
-                          data-record-loan="0"
-                          type="button"
+                        <a
+                          class="erp-btn-sm is-secondary inline-flex items-center justify-center"
+                          href="accounting-detailed.html?id=ACC-001"
                         >
                           編輯
-                        </button>
+                        </a>
                         <button
                           class="erp-btn-sm is-primary"
                           data-modal-open="deleteModal"
@@ -735,27 +692,12 @@
                         >
                           查看
                         </a>
-                        <button
-                          class="erp-btn-sm is-secondary"
-                          data-modal-open="recordModal"
-                          data-record-id="ACC-002"
-                          data-record-plate="DEF-5678"
-                          data-record-brand="Honda"
-                          data-record-model="CR-V 1.5"
-                          data-record-year="2019"
-                          data-record-purchase="720000"
-                          data-record-prep="18000"
-                          data-record-cert="未認證"
-                          data-record-price=""
-                          data-record-commission=""
-                          data-record-date=""
-                          data-record-deposit=""
-                          data-record-balance=""
-                          data-record-loan=""
-                          type="button"
+                        <a
+                          class="erp-btn-sm is-secondary inline-flex items-center justify-center"
+                          href="accounting-detailed.html?id=ACC-002"
                         >
                           編輯
-                        </button>
+                        </a>
                         <button
                           class="erp-btn-sm is-primary"
                           data-modal-open="deleteModal"
@@ -843,201 +785,7 @@
               </div>
             </div>
           </section>
-
-          <!-- 目前不需要 -->
-          <!-- <section
-            class="erp-summary-card rounded-xl px-6 py-5 flex flex-col md:flex-row md:items-center justify-between gap-4 text-surface-bright ambient-shadow"
-          >
-            <div
-              class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6 text-on-primary-container font-body-sm text-body-sm"
-            >
-              <span class="flex items-center gap-2"
-                ><span class="w-2.5 h-2.5 rounded-full bg-success-muted"></span
-                >系統運作中</span
-              >
-              <span>最後更新：2023/10/24 14:30</span>
-            </div>
-            <div class="text-left md:text-right">
-              <span
-                class="block font-label-sm text-label-sm text-on-primary-container uppercase tracking-[0.1em] mb-1"
-                >今日累計收支概況</span
-              >
-              <span
-                class="font-headline-md text-headline-md text-surface-bright"
-                >+ NT$ 45 萬</span
-              >
-            </div>
-          </section> -->
         </main>
-      </div>
-    </div>
-
-    <!-- 編輯會計記錄 Modal -->
-    <div
-      class="fixed inset-0 z-50 hidden items-center justify-center p-4 erp-modal-overlay"
-      data-modal="recordModal"
-    >
-      <div
-        class="erp-modal-panel bg-surface-elevated w-full max-w-[760px] rounded-xl border border-surface-border overflow-hidden flex flex-col max-h-[90vh]"
-      >
-        <!-- Header -->
-        <div
-          class="px-8 py-6 border-b border-surface-border flex items-center justify-between bg-surface-container-low flex-shrink-0"
-        >
-          <div class="flex items-center gap-3">
-            <!-- 這是icon，先不用 -->
-            <!-- <span class="material-symbols-outlined text-gold-accent">edit_note</span> -->
-            <div>
-              <h3 class="font-headline-md text-headline-md text-primary">編輯銷售帳務</h3>
-              <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5" id="recordModalSubtitle">—</p>
-            </div>
-          </div>
-          <button
-            class="text-on-surface-variant hover:text-primary transition-colors p-1 rounded-full hover:bg-surface-container"
-            data-modal-close="recordModal"
-            type="button"
-          >
-            <span class="material-symbols-outlined">close</span>
-          </button>
-        </div>
-        <!-- Body -->
-        <div class="p-8 overflow-y-auto flex-1 space-y-8">
-          <form id="recordEditForm">
-            <!-- 車輛基本資訊 -->
-            <div class="mb-8">
-              <div class="flex items-center gap-2 mb-5 pb-2 border-b border-surface-border">
-                <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
-                <h4 class="font-label-md text-label-md text-secondary uppercase tracking-wider">車輛基本資訊</h4>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
-                <div class="space-y-2">
-                  <label class="block font-label-md text-label-md text-on-surface-variant" for="edit-record-id">管理編號</label>
-                  <input class="erp-modal-input" id="edit-record-id" readonly type="text" placeholder="—" />
-                </div>
-                <div class="space-y-2 sm:col-span-2">
-                  <label class="block font-label-md text-label-md text-on-surface-variant" for="edit-plate">車牌號碼</label>
-                  <div class="flex gap-3">
-                    <input class="erp-modal-input flex-1" id="edit-plate" placeholder="例: ABC-1234" type="text" />
-                    <button class="erp-btn-secondary is-lg shrink-0" id="edit-plate-search-btn" type="button">
-                      <span class="material-symbols-outlined text-[18px]">search</span>
-                      查詢
-                    </button>
-                  </div>
-                  <p class="font-label-sm text-label-sm text-error hidden mt-1" id="edit-plate-error">查無此車牌，請確認後重新輸入。</p>
-                </div>
-              </div>
-              <!-- 車輛資料唯讀展示區 -->
-              <div class="rounded-xl border border-surface-border bg-surface-container-low p-5 space-y-4 mt-5" id="edit-vehicle-info-block">
-                <div class="flex items-center gap-2 mb-1">
-                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant">info</span>
-                  <p class="font-label-md text-label-md text-on-surface-variant">車輛資料（由車牌查詢後自動帶入，唯讀）</p>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div class="space-y-1">
-                    <p class="font-label-md text-label-md text-on-surface-variant">廠牌</p>
-                    <p class="font-body-md text-body-md text-on-surface font-medium" id="edit-info-brand">—</p>
-                  </div>
-                  <div class="space-y-1">
-                    <p class="font-label-md text-label-md text-on-surface-variant">車種型式</p>
-                    <p class="font-body-md text-body-md text-on-surface font-medium" id="edit-info-model">—</p>
-                  </div>
-                  <div class="space-y-1">
-                    <p class="font-label-md text-label-md text-on-surface-variant">年份</p>
-                    <p class="font-body-md text-body-md text-on-surface font-medium" id="edit-info-year">—</p>
-                  </div>
-                </div>
-              </div>
-              <!-- 認證狀態 -->
-              <div class="space-y-2 mt-5">
-                <label class="block font-label-md text-label-md text-on-surface-variant" for="edit-cert">認證狀態</label>
-                <div class="relative">
-                  <select class="erp-modal-input" id="edit-cert">
-                    <option value="未認證">未認證</option>
-                    <option value="SAVE">SAVE 認證</option>
-                    <option value="HOT">HOT 認證</option>
-                  </select>
-                  <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none" style="font-size:20px">expand_more</span>
-                </div>
-              </div>
-            </div>
-            <!-- 成交資訊 -->
-            <div class="mb-8">
-              <div class="flex items-center gap-2 mb-5 pb-2 border-b border-surface-border">
-                <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
-                <h4 class="font-label-md text-label-md text-secondary uppercase tracking-wider">成交資訊</h4>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div class="space-y-2">
-                  <label class="block font-label-md text-label-md text-on-surface-variant" for="edit-purchase">收車價</label>
-                  <input class="erp-modal-input" id="edit-purchase" placeholder="0" type="number" />
-                </div>
-                <div class="space-y-2">
-                  <label class="block font-label-md text-label-md text-on-surface-variant" for="edit-prep">整備成本</label>
-                  <input class="erp-modal-input" id="edit-prep" placeholder="0" type="number" />
-                </div>
-                <div class="space-y-2">
-                  <label class="block font-label-md text-label-md text-on-surface-variant" for="edit-price">售價</label>
-                  <input class="erp-modal-input" id="edit-price" placeholder="0" type="number" />
-                </div>
-                <div class="space-y-2">
-                  <label class="block font-label-md text-label-md text-on-surface-variant" for="edit-date">成交日期</label>
-                  <input class="erp-modal-input" id="edit-date" type="date" />
-                </div>
-              </div>
-            </div>
-            <!-- 財務明細 -->
-            <div>
-              <div class="flex items-center gap-2 mb-5 pb-2 border-b border-surface-border">
-                <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
-                <h4 class="font-label-md text-label-md text-secondary uppercase tracking-wider">財務明細</h4>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div class="space-y-2">
-                  <label class="block font-label-md text-label-md text-on-surface-variant" for="edit-commission">業務抽成</label>
-                  <input class="erp-modal-input" id="edit-commission" placeholder="0" type="number" />
-                </div>
-                <div class="space-y-2">
-                  <label class="block font-label-md text-label-md text-on-surface-variant" for="edit-deposit">訂金</label>
-                  <input class="erp-modal-input" id="edit-deposit" placeholder="0" type="number" />
-                </div>
-                <div class="space-y-2">
-                  <label class="block font-label-md text-label-md text-on-surface-variant" for="edit-balance">尾款</label>
-                  <input class="erp-modal-input" id="edit-balance" placeholder="0" type="number" />
-                </div>
-                <div class="space-y-2">
-                  <label class="block font-label-md text-label-md text-on-surface-variant" for="edit-loan">貸款（期數）</label>
-                  <input class="erp-modal-input" id="edit-loan" placeholder="例: 36" type="number" />
-                </div>
-              </div>
-            </div>
-          </form>
-        </div>
-        <!-- Footer -->
-        <div
-          class="px-8 py-5 bg-surface-container-low border-t border-surface-border flex justify-between items-center gap-3 flex-shrink-0"
-        >
-          <div class="flex flex-col gap-1">
-            <button
-              class="erp-btn-secondary is-lg"
-              onclick="window.location.href='../order-management/order-management.html'"
-              type="button"
-            >
-              <span class="material-symbols-outlined text-[18px]">receipt_long</span>
-              檢視訂單
-            </button>
-            <span class="text-[11px] text-on-surface-variant/60 ml-1" id="recordModalOrderId">訂單編號：—</span>
-          </div>
-          <div class="flex gap-3">
-            <button
-              class="erp-btn-secondary is-lg"
-              data-modal-close="recordModal"
-              type="button"
-            >
-              取消
-            </button>
-            <button class="erp-btn-primary is-lg" type="button">儲存記錄</button>
-          </div>
-        </div>
       </div>
     </div>
 
@@ -1054,8 +802,6 @@
           class="px-8 py-6 border-b border-surface-border flex items-center justify-between bg-surface-container-low"
         >
           <div class="flex items-center gap-3">
-            <!-- 這是icon，先不用 -->
-            <!-- <span class="material-symbols-outlined text-gold-accent">receipt_long</span> -->
             <div>
               <h3 class="font-headline-md text-headline-md text-primary">銷售帳務詳情</h3>
               <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">ACC-2310-001</p>
@@ -1067,113 +813,6 @@
             type="button"
           >
             <span class="material-symbols-outlined">close</span>
-          </button>
-        </div>
-        <!-- Body -->
-        <div class="p-8 overflow-y-auto flex-1 space-y-6">
-          <!-- 車輛基本資訊 -->
-          <div>
-            <div class="flex items-center gap-2 mb-4 pb-2 border-b border-surface-border">
-              <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
-              <h4 class="font-label-md text-label-md text-secondary uppercase tracking-wider">車輛基本資訊</h4>
-            </div>
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-              <div class="space-y-1">
-                <p class="font-label-md text-label-md text-on-surface-variant">編號</p>
-                <p class="font-body-md text-body-md text-on-surface font-medium">ACC-2310-001</p>
-              </div>
-              <div class="space-y-1">
-                <p class="font-label-md text-label-md text-on-surface-variant">車牌號碼</p>
-                <p class="font-body-md text-body-md text-on-surface font-semibold">ABC-1234</p>
-              </div>
-              <div class="space-y-1">
-                <p class="font-label-md text-label-md text-on-surface-variant">廠牌</p>
-                <p class="font-body-md text-body-md text-on-surface">Toyota</p>
-              </div>
-              <div class="space-y-1">
-                <p class="font-label-md text-label-md text-on-surface-variant">型式</p>
-                <p class="font-body-md text-body-md text-on-surface">RAV4 2.0</p>
-              </div>
-              <div class="space-y-1">
-                <p class="font-label-md text-label-md text-on-surface-variant">年份</p>
-                <p class="font-body-md text-body-md text-on-surface">2020</p>
-              </div>
-              <div class="space-y-1">
-                <p class="font-label-md text-label-md text-on-surface-variant">認證狀態</p>
-                <span class="erp-badge is-success">SAVE 認證</span>
-              </div>
-            </div>
-          </div>
-          <!-- 成交資訊 -->
-          <div>
-            <div class="flex items-center gap-2 mb-4 pb-2 border-b border-surface-border">
-              <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
-              <h4 class="font-label-md text-label-md text-secondary uppercase tracking-wider">成交資訊</h4>
-            </div>
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-              <div class="space-y-1">
-                <p class="font-label-md text-label-md text-on-surface-variant">收車價</p>
-                <p class="font-body-md text-body-md text-on-surface font-semibold">NT$ 650,000</p>
-              </div>
-              <div class="space-y-1">
-                <p class="font-label-md text-label-md text-on-surface-variant">整備價</p>
-                <p class="font-body-md text-body-md text-on-surface font-semibold">NT$ 25,000</p>
-              </div>
-              <div class="space-y-1">
-                <p class="font-label-md text-label-md text-on-surface-variant">售價</p>
-                <p class="font-body-md text-body-md text-gold-accent font-semibold">NT$ 780,000</p>
-              </div>
-              <div class="space-y-1">
-                <p class="font-label-md text-label-md text-on-surface-variant">成交日期</p>
-                <p class="font-body-md text-body-md text-on-surface">2023/10/12</p>
-              </div>
-            </div>
-          </div>
-          <!-- 財務明細 -->
-          <div>
-            <div class="flex items-center gap-2 mb-4 pb-2 border-b border-surface-border">
-              <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
-              <h4 class="font-label-md text-label-md text-secondary uppercase tracking-wider">財務明細</h4>
-            </div>
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-              <div class="space-y-1">
-                <p class="font-label-md text-label-md text-on-surface-variant">業務抽成</p>
-                <p class="font-body-md text-body-md text-on-surface font-semibold">NT$ 15,000</p>
-              </div>
-              <div class="space-y-1">
-                <p class="font-label-md text-label-md text-on-surface-variant">訂金</p>
-                <p class="font-body-md text-body-md text-on-surface font-semibold">NT$ 30,000</p>
-              </div>
-              <div class="space-y-1">
-                <p class="font-label-md text-label-md text-on-surface-variant">尾款</p>
-                <p class="font-body-md text-body-md text-on-surface font-semibold">NT$ 750,000</p>
-              </div>
-              <div class="space-y-1">
-                <p class="font-label-md text-label-md text-on-surface-variant">貸款（期數）</p>
-                <p class="font-body-md text-body-md text-on-surface-variant">0 / 0</p>
-              </div>
-            </div>
-          </div>
-        </div>
-        <!-- Footer -->
-        <div class="px-8 py-5 bg-surface-container-low border-t border-surface-border flex justify-between items-center gap-3">
-          <div class="flex flex-col gap-1">
-            <button
-              class="erp-btn-secondary is-lg"
-              onclick="window.location.href='../order-management/order-management.html'"
-              type="button"
-            >
-              <span class="material-symbols-outlined text-[18px]">receipt_long</span>
-              檢視訂單
-            </button>
-            <span class="text-[11px] text-on-surface-variant/60 ml-1">訂單編號：ACC-2310-001</span>
-          </div>
-          <button
-            class="erp-btn-secondary is-lg"
-            data-modal-close="viewModal"
-            type="button"
-          >
-            關閉
           </button>
         </div>
       </div>
@@ -1229,8 +868,6 @@
           class="px-8 py-6 border-b border-surface-border flex items-center justify-between bg-surface-container-low flex-shrink-0"
         >
           <div class="flex items-center gap-3">
-            <!-- 這是icon，先不用 -->
-            <!-- <span class="material-symbols-outlined text-gold-accent">add_circle</span> -->
             <div>
               <h3 class="font-headline-md text-headline-md text-primary">新增銷售帳務</h3>
               <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">建立一筆新的財務明細</p>
@@ -1376,40 +1013,6 @@
           const modal = document.querySelector(`[data-modal="${name}"]`);
           if (!modal) return;
 
-          // 若是編輯會計記錄 modal，帶入該列資料
-          if (name === "recordModal" && trigger && trigger.dataset.recordId) {
-            const d = trigger.dataset;
-            // 更新 header 副標題顯示編號
-            const subtitle = modal.querySelector("#recordModalSubtitle");
-            if (subtitle) subtitle.textContent = d.recordId || "—";
-            const orderId = modal.querySelector("#recordModalOrderId");
-            if (orderId) orderId.textContent = "訂單編號：" + (d.recordId || "—");
-            // 帶入各欄位值
-            const setById = (id, val) => {
-              const el = modal.querySelector("#" + id);
-              if (el) el.value = val ?? "";
-            };
-            setById("edit-record-id", d.recordId);
-            setById("edit-plate", d.recordPlate);
-            setById("edit-cert", d.recordCert);
-            // 帶入唯讀車輛資料展示區
-            const setInfoById = (id, val) => {
-              const el = modal.querySelector("#" + id);
-              if (el) el.textContent = val || "—";
-            };
-            setInfoById("edit-info-brand", d.recordBrand);
-            setInfoById("edit-info-model", d.recordModel);
-            setInfoById("edit-info-year", d.recordYear);
-            setById("edit-purchase", d.recordPurchase);
-            setById("edit-prep", d.recordPrep);
-            setById("edit-price", d.recordPrice);
-            setById("edit-date", d.recordDate);
-            setById("edit-commission", d.recordCommission);
-            setById("edit-deposit", d.recordDeposit);
-            setById("edit-balance", d.recordBalance);
-            setById("edit-loan", d.recordLoan);
-          }
-
           // 若是刪除 modal，帶入記錄編號
           if (name === "deleteModal" && trigger && trigger.dataset.recordId) {
             const recordIdEl = modal.querySelector("#deleteModalRecordId");
@@ -1523,56 +1126,6 @@
         });
       }
 
-      // ---- 儲存記錄 ----
-      var saveBtn = document.querySelector('[data-modal="recordModal"] .erp-btn-primary.is-lg');
-      if (saveBtn) {
-        saveBtn.addEventListener('click', function () {
-          var m = document.querySelector('[data-modal="recordModal"]');
-          var id       = m.querySelector('#edit-record-id').value.trim();
-          var plate    = m.querySelector('#edit-plate').value.trim();
-          var purchase = m.querySelector('#edit-purchase').value;
-          var prep     = m.querySelector('#edit-prep').value;
-          var price    = m.querySelector('#edit-price').value;
-          var date     = m.querySelector('#edit-date').value;
-          var commission = m.querySelector('#edit-commission').value;
-          var deposit  = m.querySelector('#edit-deposit').value;
-          var balance  = m.querySelector('#edit-balance').value;
-          var loan     = m.querySelector('#edit-loan').value;
-          var cert     = m.querySelector('#edit-cert').value;
-          var brand    = m.querySelector('#edit-info-brand').textContent.trim();
-          var model    = m.querySelector('#edit-info-model').textContent.trim();
-          var year     = m.querySelector('#edit-info-year').textContent.trim();
-
-          if (!id) { showToast('找不到管理編號', true); return; }
-          var row = findRowById(id);
-          if (!row) { showToast('找不到對應記錄', true); return; }
-
-          var cells = row.querySelectorAll('td');
-          cells[1].textContent = plate;
-          cells[2].textContent = fmtNum(purchase);
-          cells[3].textContent = fmtNum(prep);
-          cells[4].textContent = fmtNum(commission);
-          cells[5].className = 'py-3 px-4 text-right font-semibold whitespace-nowrap' + (price ? ' text-gold-accent' : ' text-on-surface-variant');
-          cells[5].textContent = fmtNum(price);
-          cells[6].className = 'py-3 px-4 whitespace-nowrap' + (date ? '' : ' text-on-surface-variant');
-          cells[6].textContent = fmtDate(date);
-
-          var editBtn = row.querySelector('[data-modal-open="recordModal"]');
-          if (editBtn) {
-            Object.assign(editBtn.dataset, {
-              recordPlate: plate, recordBrand: brand, recordModel: model, recordYear: year,
-              recordPurchase: purchase, recordPrep: prep, recordCert: cert,
-              recordPrice: price, recordCommission: commission, recordDate: date,
-              recordDeposit: deposit, recordBalance: balance, recordLoan: loan
-            });
-          }
-
-          recalcTotals();
-          window.__erp.closeModal('recordModal');
-          showToast('記錄 ' + id + ' 已儲存');
-        });
-      }
-
       // ---- 確認刪除 ----
       var delBtn = document.querySelector('[data-modal="deleteModal"] .erp-btn-danger');
       if (delBtn) {
@@ -1630,15 +1183,7 @@
             '<td class="py-3 px-4 text-center">' +
               '<div class="flex items-center gap-2 justify-center">' +
                 '<a class="erp-btn-sm is-secondary inline-flex items-center justify-center" href="accounting-detailed.html?id=' + newId + '">查看</a>' +
-                '<button class="erp-btn-sm is-secondary" type="button"' +
-                  ' data-modal-open="recordModal" data-record-id="' + newId + '"' +
-                  ' data-record-plate="' + plate + '" data-record-brand="' + brand + '"' +
-                  ' data-record-model="' + model + '" data-record-year="' + year + '"' +
-                  ' data-record-purchase="' + purchase + '" data-record-prep="' + prep + '"' +
-                  ' data-record-cert="' + cert + '" data-record-price="' + price + '"' +
-                  ' data-record-commission="' + commission + '" data-record-date="' + date + '"' +
-                  ' data-record-deposit="' + deposit + '" data-record-balance="' + balance + '"' +
-                  ' data-record-loan="' + loan + '">編輯</button>' +
+                '<a class="erp-btn-sm is-secondary inline-flex items-center justify-center" href="accounting-detailed.html?id=' + newId + '">編輯</a>' +
                 '<button class="erp-btn-sm is-primary" type="button"' +
                   ' data-modal-open="deleteModal" data-record-id="' + newId + '">刪除</button>' +
               '</div>' +
