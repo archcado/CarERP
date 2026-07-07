@@ -26,6 +26,7 @@ const state = {
 
   statusFilter: "unassigned",
   searchKeyword: "",
+  sortMode: "createdAtDesc",
 
   currentPage: 1,
   pageSize: 10,
@@ -118,11 +119,11 @@ function updateAssignmentStatusMessage(message = "", isError = false) {
   element.classList.toggle("text-on-surface-variant", !isError);
 }
 
-function buildEmployeeLoadMap(assignments) {
+function buildEmployeeLoadMap(customerRows) {
   const map = new Map();
-  for (const assignment of assignments) {
-    if (!assignment.isCurrent) continue;
-    map.set(assignment.employeeId, (map.get(assignment.employeeId) || 0) + 1);
+  for (const row of customerRows) {
+    if (!row.isAssigned || !row.currentEmployeeId) continue;
+    map.set(row.currentEmployeeId, (map.get(row.currentEmployeeId) || 0) + 1);
   }
   return map;
 }
@@ -207,7 +208,8 @@ function deriveCustomerRows() {
 
 function rebuildDerivedState() {
   state.employeeMap = new Map(state.employees.map((item) => [item.employeeId, item]));
-  state.employeeLoadMap = buildEmployeeLoadMap(state.assignments);
+  state.customerRows = deriveCustomerRows();
+  state.employeeLoadMap = buildEmployeeLoadMap(state.customerRows);
   state.activeEmployees = [...state.employees]
     .filter((employee) => employee.employmentStatus === "active")
     .sort((a, b) => {
@@ -216,7 +218,6 @@ function rebuildDerivedState() {
       if (loadA !== loadB) return loadA - loadB;
       return a.employeeId.localeCompare(b.employeeId, "en");
     });
-  state.customerRows = deriveCustomerRows();
 }
 
 function renderKpis() {
@@ -229,11 +230,399 @@ function renderKpis() {
       ? Number((assignedCount / activeEmployeeCount).toFixed(1))
       : 0;
 
-  setText("totalCustomersKpi", String(state.customers.length));
+  setText("totalCustomersKpi", String(activeRows.length));
   setText("unassignedCustomersKpi", String(unassignedCount));
   setText("assignedCustomersKpi", String(assignedCount));
   setText("activeEmployeesKpi", String(activeEmployeeCount));
   setText("averageLoadKpi", String(averageLoad));
+}
+
+
+function getRowSortTime(value) {
+  return parseDateOrNull(value)?.getTime() || 0;
+}
+
+function sortCustomerRows(rows) {
+  const sortMode = state.sortMode || "createdAtDesc";
+  const sortedRows = [...rows];
+
+  const byCustomerIdAsc = (a, b) => a.customerId.localeCompare(b.customerId, "en");
+  const byCustomerIdDesc = (a, b) => b.customerId.localeCompare(a.customerId, "en");
+
+  sortedRows.sort((a, b) => {
+    if (sortMode === "customerIdAsc") {
+      return byCustomerIdAsc(a, b);
+    }
+
+    if (sortMode === "customerIdDesc") {
+      return byCustomerIdDesc(a, b);
+    }
+
+    if (sortMode === "employeeAsc") {
+      const employeeA = a.isAssigned
+        ? `${getDisplayValue(a.currentEmployeeName)} ${getDisplayValue(a.currentEmployeeId)}`
+        : "未分配";
+      const employeeB = b.isAssigned
+        ? `${getDisplayValue(b.currentEmployeeName)} ${getDisplayValue(b.currentEmployeeId)}`
+        : "未分配";
+      const employeeCompare = employeeA.localeCompare(employeeB, "zh-Hant");
+      if (employeeCompare !== 0) return employeeCompare;
+      return byCustomerIdAsc(a, b);
+    }
+
+    if (sortMode === "assignedAtDesc") {
+      const assignedTimeB = getRowSortTime(b.assignedAt);
+      const assignedTimeA = getRowSortTime(a.assignedAt);
+      if (assignedTimeB !== assignedTimeA) return assignedTimeB - assignedTimeA;
+      return byCustomerIdAsc(a, b);
+    }
+
+    if (sortMode === "assignedAtAsc") {
+      const assignedTimeA = getRowSortTime(a.assignedAt);
+      const assignedTimeB = getRowSortTime(b.assignedAt);
+      if (assignedTimeA !== assignedTimeB) return assignedTimeA - assignedTimeB;
+      return byCustomerIdAsc(a, b);
+    }
+
+    const createdTimeB = getRowSortTime(b.createdAt);
+    const createdTimeA = getRowSortTime(a.createdAt);
+    if (createdTimeB !== createdTimeA) return createdTimeB - createdTimeA;
+    return byCustomerIdAsc(a, b);
+  });
+
+  return sortedRows;
+}
+
+function formatPercent(value) {
+  if (!Number.isFinite(value)) return "0.0";
+  return Number(value.toFixed(1)).toFixed(1);
+}
+
+function formatNumber(value, digits = 1) {
+  if (!Number.isFinite(value)) return "0";
+  return Number(value.toFixed(digits)).toString();
+}
+
+function createLoadShareBar({
+  employeeName,
+  employeeShare,
+  otherAssignedShare,
+  unassignedShare,
+}) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "space-y-2";
+
+  const legend = document.createElement("div");
+  legend.className =
+    "flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 font-body-sm text-body-sm";
+
+  const createLegendItem = (label, color, className = "text-on-surface-variant") => {
+    const item = document.createElement("div");
+    item.className = `flex items-center gap-2 ${className}`;
+
+    const dot = document.createElement("span");
+    dot.className = "inline-block h-2.5 w-2.5 rounded-full border border-surface-border";
+    dot.style.backgroundColor = color;
+
+    const text = document.createElement("span");
+    text.textContent = label;
+
+    item.appendChild(dot);
+    item.appendChild(text);
+    return item;
+  };
+
+  legend.appendChild(
+    createLegendItem(
+      `${employeeName} ${formatPercent(employeeShare)}%`,
+      "#775A19",
+      "text-primary",
+    ),
+  );
+  legend.appendChild(
+    createLegendItem(
+      `其他已分配 ${formatPercent(otherAssignedShare)}%`,
+      "#D2C3BE",
+    ),
+  );
+  legend.appendChild(
+    createLegendItem(
+      `尚未分配 ${formatPercent(unassignedShare)}%`,
+      "#F3ECEA",
+    ),
+  );
+
+  const bar = document.createElement("div");
+  bar.className =
+    "h-4 w-full overflow-hidden rounded-full border border-surface-border bg-surface-container-high flex";
+  bar.setAttribute(
+    "aria-label",
+    `${employeeName} 占總客戶 ${formatPercent(employeeShare)}%，其他已分配 ${formatPercent(otherAssignedShare)}%，尚未分配 ${formatPercent(unassignedShare)}%`,
+  );
+
+  const createSegment = (share, color) => {
+    const segment = document.createElement("div");
+    segment.className = "h-full";
+    segment.style.width = `${Math.max(0, Math.min(100, share))}%`;
+    segment.style.backgroundColor = color;
+    return segment;
+  };
+
+  bar.appendChild(createSegment(employeeShare, "#775A19"));
+  bar.appendChild(createSegment(otherAssignedShare, "#D2C3BE"));
+  bar.appendChild(createSegment(unassignedShare, "#F3ECEA"));
+
+  wrapper.appendChild(legend);
+  wrapper.appendChild(bar);
+
+  return wrapper;
+}
+
+function getTargetLoadConfig(deltaFromTarget, recommendedAssignable) {
+  if (deltaFromTarget > 0.5) {
+    return {
+      className: "erp-badge is-warning",
+      text: `高於目標 +${formatNumber(deltaFromTarget)}`,
+      advice: "目前已高於目標平均，後續派案可降低優先度",
+    };
+  }
+
+  if (deltaFromTarget < -0.5) {
+    return {
+      className: "erp-badge is-success",
+      text: `低於目標 ${formatNumber(deltaFromTarget)}`,
+      advice:
+        recommendedAssignable > 0
+          ? `建議可再分配約 ${recommendedAssignable} 位`
+          : "仍低於目標，但暫無明確可分配空間",
+    };
+  }
+
+  return {
+    className: "erp-badge is-neutral",
+    text: "接近目標",
+    advice: "目前接近目標平均負載",
+  };
+}
+
+function renderEmployeeLoadOverview() {
+  const tableBody = document.getElementById("employeeLoadTableBody");
+  const summary = document.getElementById("employeeLoadSummaryText");
+  if (!tableBody) return;
+
+  tableBody.replaceChildren();
+
+  if (state.isLoading) {
+    if (summary) summary.textContent = "正在載入業務負載資料。";
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 6;
+    td.className =
+      "py-3 px-4 text-center font-body-sm text-body-sm text-on-surface-variant whitespace-nowrap";
+    td.textContent = "業務負載資料載入中…";
+    tr.appendChild(td);
+    tableBody.appendChild(tr);
+    return;
+  }
+
+  if (state.loadError) {
+    if (summary) summary.textContent = "業務負載資料載入失敗，請重新整理頁面。";
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 6;
+    td.className =
+      "py-3 px-4 text-center font-body-sm text-body-sm text-on-surface-variant whitespace-nowrap";
+    td.textContent = "業務負載資料載入失敗，請重新整理頁面後再試。";
+    tr.appendChild(td);
+    tableBody.appendChild(tr);
+    return;
+  }
+
+  if (state.activeEmployees.length === 0) {
+    if (summary) summary.textContent = "目前沒有可分配業務。";
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 6;
+    td.className =
+      "py-3 px-4 text-center font-body-sm text-body-sm text-on-surface-variant whitespace-nowrap";
+    td.textContent = "尚未建立可分配的 active 業務資料。";
+    tr.appendChild(td);
+    tableBody.appendChild(tr);
+    return;
+  }
+
+  const totalCustomerCount = state.customerRows.length;
+  const assignedCount = state.customerRows.filter((row) => row.isAssigned).length;
+  const unassignedCount = Math.max(0, totalCustomerCount - assignedCount);
+  const currentAverageLoad =
+    state.activeEmployees.length > 0
+      ? assignedCount / state.activeEmployees.length
+      : 0;
+  const targetAverageLoad =
+    state.activeEmployees.length > 0
+      ? totalCustomerCount / state.activeEmployees.length
+      : 0;
+
+  if (summary) {
+    summary.textContent =
+      `目前平均每位業務負責 ${formatNumber(currentAverageLoad)} 位已分配客戶；` +
+      `若納入 ${unassignedCount} 位待分配客戶，目標平均約 ${formatNumber(targetAverageLoad)} 位。`;
+  }
+
+  const loadItems = state.activeEmployees
+    .map((employee) => {
+      const load = getEmployeeLoad(employee.employeeId);
+      const employeeShare =
+        totalCustomerCount > 0 ? (load / totalCustomerCount) * 100 : 0;
+      const otherAssignedShare =
+        totalCustomerCount > 0
+          ? (Math.max(0, assignedCount - load) / totalCustomerCount) * 100
+          : 0;
+      const unassignedShare =
+        totalCustomerCount > 0 ? (unassignedCount / totalCustomerCount) * 100 : 0;
+      const deltaFromTarget = load - targetAverageLoad;
+      const recommendedAssignable = Math.max(
+        0,
+        Math.round(targetAverageLoad - load),
+      );
+
+      return {
+        employee,
+        load,
+        employeeShare,
+        otherAssignedShare,
+        unassignedShare,
+        deltaFromTarget: Number(deltaFromTarget.toFixed(1)),
+        recommendedAssignable,
+      };
+    })
+    .sort((a, b) => {
+      if (b.load !== a.load) return b.load - a.load;
+      return a.employee.employeeId.localeCompare(b.employee.employeeId, "en");
+    });
+
+  for (const item of loadItems) {
+    const detailId = `employee-load-detail-${item.employee.employeeId}`;
+    const badgeConfig = getTargetLoadConfig(
+      item.deltaFromTarget,
+      item.recommendedAssignable,
+    );
+
+    const tr = document.createElement("tr");
+    tr.className =
+      "border-b border-surface-border hover:bg-surface-container-low/30 transition-colors";
+
+    const employeeCell = document.createElement("td");
+    employeeCell.className = "py-3 px-4 whitespace-nowrap";
+    const name = document.createElement("div");
+    name.className = "font-semibold text-primary";
+    name.textContent = item.employee.name;
+    const meta = document.createElement("div");
+    meta.className = "font-label-sm text-label-sm text-on-surface-variant";
+    meta.textContent = item.employee.employeeId;
+    employeeCell.appendChild(name);
+    employeeCell.appendChild(meta);
+
+    const loadCell = document.createElement("td");
+    loadCell.className = "py-3 px-4 whitespace-nowrap";
+    loadCell.textContent = `${item.load} 位客戶`;
+
+    const shareCell = document.createElement("td");
+    shareCell.className = "py-3 px-4 whitespace-nowrap";
+    shareCell.textContent = `${formatPercent(item.employeeShare)}%`;
+
+    const deltaCell = document.createElement("td");
+    deltaCell.className = "py-3 px-4 whitespace-nowrap";
+    const badge = document.createElement("span");
+    badge.className = badgeConfig.className;
+    badge.textContent = badgeConfig.text;
+    deltaCell.appendChild(badge);
+
+    const adviceCell = document.createElement("td");
+    adviceCell.className = "py-3 px-4 text-on-surface-variant";
+    adviceCell.textContent = badgeConfig.advice;
+
+    const actionCell = document.createElement("td");
+    actionCell.className = "py-3 px-4 text-right whitespace-nowrap";
+    const expandButton = document.createElement("button");
+    expandButton.type = "button";
+    expandButton.className = "erp-btn-sm is-secondary";
+    expandButton.dataset.action = "toggle-employee-load-detail";
+    expandButton.dataset.targetId = detailId;
+    expandButton.setAttribute("aria-expanded", "false");
+    expandButton.setAttribute("aria-controls", detailId);
+    expandButton.textContent = "展開";
+    actionCell.appendChild(expandButton);
+
+    tr.appendChild(employeeCell);
+    tr.appendChild(loadCell);
+    tr.appendChild(shareCell);
+    tr.appendChild(deltaCell);
+    tr.appendChild(adviceCell);
+    tr.appendChild(actionCell);
+
+    const detailTr = document.createElement("tr");
+    detailTr.id = detailId;
+    detailTr.className = "hidden border-b border-surface-border bg-surface-container-low/30";
+
+    const detailTd = document.createElement("td");
+    detailTd.colSpan = 6;
+    detailTd.className = "px-4 py-4";
+
+    const detailWrap = document.createElement("div");
+    detailWrap.className =
+      "rounded-lg border border-surface-border bg-surface-elevated px-4 py-4 space-y-4";
+
+    const detailHeader = document.createElement("div");
+    detailHeader.className =
+      "flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3";
+
+    const detailTitleWrap = document.createElement("div");
+    const detailTitle = document.createElement("p");
+    detailTitle.className = "font-semibold text-primary";
+    detailTitle.textContent = `${item.employee.name} 負載占比與派案空間`;
+    const detailMeta = document.createElement("p");
+    detailMeta.className = "font-body-sm text-body-sm text-on-surface-variant mt-1";
+    detailMeta.textContent =
+      `目前負責 ${item.load} 位；總客戶 ${totalCustomerCount} 位；` +
+      `已分配 ${assignedCount} 位；待分配 ${unassignedCount} 位；` +
+      `目標平均約 ${formatNumber(targetAverageLoad)} 位。`;
+    detailTitleWrap.appendChild(detailTitle);
+    detailTitleWrap.appendChild(detailMeta);
+
+    const formula = document.createElement("p");
+    formula.className =
+      "font-body-sm text-body-sm text-on-surface-variant bg-surface-container-low rounded px-3 py-2";
+    formula.textContent =
+      totalCustomerCount > 0
+        ? `${item.load} ÷ ${totalCustomerCount} × 100 = ${formatPercent(item.employeeShare)}%`
+        : "目前沒有可納入計算的客戶。";
+
+    detailHeader.appendChild(detailTitleWrap);
+    detailHeader.appendChild(formula);
+
+    const shareBar = createLoadShareBar({
+      employeeName: item.employee.name,
+      employeeShare: item.employeeShare,
+      otherAssignedShare: item.otherAssignedShare,
+      unassignedShare: item.unassignedShare,
+    });
+
+    const explanation = document.createElement("p");
+    explanation.className = "font-body-sm text-body-sm text-on-surface-variant";
+    explanation.textContent =
+      `深色區塊代表 ${item.employee.name} 已負責客戶占總客戶比例，` +
+      "中間色塊代表其他業務已負責客戶，淺色區塊代表尚未分配客戶。";
+
+    detailWrap.appendChild(detailHeader);
+    detailWrap.appendChild(shareBar);
+    detailWrap.appendChild(explanation);
+    detailTd.appendChild(detailWrap);
+    detailTr.appendChild(detailTd);
+
+    tableBody.appendChild(tr);
+    tableBody.appendChild(detailTr);
+  }
 }
 
 function applyFiltersAndRender() {
@@ -263,6 +652,8 @@ function applyFiltersAndRender() {
     return searchable.includes(keyword);
   });
 
+  state.filteredRows = sortCustomerRows(state.filteredRows);
+
   const totalPages = getTotalPages();
   if (state.currentPage > totalPages) {
     state.currentPage = totalPages;
@@ -272,6 +663,7 @@ function applyFiltersAndRender() {
   }
 
   renderKpis();
+  renderEmployeeLoadOverview();
   renderStatusFilterButtons();
   renderRows();
   renderResultCount();
@@ -742,14 +1134,10 @@ function renderModalPreview() {
 function handleModalAssigneeChange(employeeId) {
   if (!state.assignmentDraft) return;
   state.assignmentDraft.selectedEmployeeId = employeeId;
-  state.assignmentDraft.isDirty = Boolean(employeeId);
-  if (
-    state.assignmentDraft.mode === "reassign" &&
-    employeeId &&
-    employeeId === state.assignmentDraft.currentEmployeeId
-  ) {
-    state.assignmentDraft.isDirty = true;
-  }
+  state.assignmentDraft.isDirty =
+    state.assignmentDraft.mode === "reassign"
+      ? Boolean(employeeId && employeeId !== state.assignmentDraft.currentEmployeeId)
+      : Boolean(employeeId);
 
   renderModalPreview();
   updateModalSaveButtonState();
@@ -846,6 +1234,7 @@ async function handleSaveAssignment() {
 
   state.isSaving = true;
   setModalSavingState(true);
+  applyFiltersAndRender();
 
   try {
     const draft = state.assignmentDraft;
@@ -869,7 +1258,7 @@ async function handleSaveAssignment() {
       );
     }
 
-    await refreshPageData();
+    await initializePageData();
     closeAssignmentModal({ clearDraft: true });
   } catch (error) {
     console.error("儲存客戶分配失敗：", error);
@@ -879,6 +1268,7 @@ async function handleSaveAssignment() {
   } finally {
     state.isSaving = false;
     setModalSavingState(false);
+    applyFiltersAndRender();
     updateModalSaveButtonState();
   }
 }
@@ -932,6 +1322,7 @@ async function handleConfirmResetDemoData() {
     state.isResetting = true;
     setResetControlsLoading(true);
     setResetConfirmError("");
+    applyFiltersAndRender();
 
     await resetCustomerAssignmentDemoData();
 
@@ -940,7 +1331,7 @@ async function handleConfirmResetDemoData() {
     clearAssignmentDraft();
 
     state.currentPage = 1;
-    await refreshPageData();
+    await initializePageData();
 
     updateAssignmentStatusMessage("展示資料已重置，客戶分配狀態已恢復。");
   } catch (error) {
@@ -950,12 +1341,15 @@ async function handleConfirmResetDemoData() {
   } finally {
     state.isResetting = false;
     setResetControlsLoading(false);
+    applyFiltersAndRender();
   }
 }
 
 function bindEvents() {
   const tableBody = document.getElementById("customerTableBody");
+  const employeeLoadTableBody = document.getElementById("employeeLoadTableBody");
   const searchInput = document.getElementById("customerSearchInput");
+  const sortSelect = document.getElementById("assignmentSortSelect");
   const modal = document.getElementById("assignmentModal");
   const modalAssigneeSelect = document.getElementById("modalAssigneeSelect");
   const modalCancelButton = document.getElementById("modalCancelButton");
@@ -977,9 +1371,34 @@ function bindEvents() {
     });
   }
 
+  if (employeeLoadTableBody) {
+    employeeLoadTableBody.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-action='toggle-employee-load-detail']");
+      if (!button) return;
+
+      const targetId = button.dataset.targetId || "";
+      const detailRow = targetId ? document.getElementById(targetId) : null;
+      if (!detailRow) return;
+
+      const willOpen = detailRow.classList.contains("hidden");
+      detailRow.classList.toggle("hidden", !willOpen);
+      button.setAttribute("aria-expanded", String(willOpen));
+      button.textContent = willOpen ? "收合" : "展開";
+    });
+  }
+
   if (searchInput) {
     searchInput.addEventListener("input", (event) => {
       state.searchKeyword = event.target.value || "";
+      state.currentPage = 1;
+      applyFiltersAndRender();
+    });
+  }
+
+  if (sortSelect) {
+    sortSelect.value = state.sortMode;
+    sortSelect.addEventListener("change", (event) => {
+      state.sortMode = event.target.value || "createdAtDesc";
       state.currentPage = 1;
       applyFiltersAndRender();
     });
@@ -1081,6 +1500,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   state.isLoading = true;
   state.loadError = null;
   renderRows();
+  renderEmployeeLoadOverview();
   renderResultCount();
   renderPagination();
 
@@ -1098,9 +1518,20 @@ document.addEventListener("DOMContentLoaded", async () => {
     state.loadError = error;
     state.customerRows = [];
     state.filteredRows = [];
+    state.activeEmployees = [];
+    state.employeeLoadMap = new Map();
+    renderKpis();
+    renderEmployeeLoadOverview();
+    renderStatusFilterButtons();
     renderRows();
     renderResultCount();
     renderPagination();
-    updatePageStateMessage("");
+    updatePageStateMessage(
+      "客戶分配資料載入失敗，請確認是否使用本機伺服器開啟頁面，並檢查 Console / Network 錯誤。",
+    );
+    updateAssignmentStatusMessage(
+      "客戶分配資料載入失敗，請確認是否使用本機伺服器開啟頁面，並檢查 Console / Network 錯誤。",
+      true,
+    );
   }
 });
