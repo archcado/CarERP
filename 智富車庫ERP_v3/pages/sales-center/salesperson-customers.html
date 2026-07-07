@@ -291,6 +291,51 @@
         line-height: 18px;
       }
 
+      .customer-kpi-filter-card {
+        width: 100%;
+        min-height: 154px;
+        text-align: left;
+        cursor: pointer;
+        transition:
+          border-color 160ms ease,
+          box-shadow 160ms ease,
+          transform 160ms ease,
+          background-color 160ms ease;
+      }
+
+      .customer-kpi-filter-card:hover {
+        border-color: #d8c6b7;
+        transform: translateY(-1px);
+      }
+
+      .customer-kpi-filter-card:focus-visible {
+        outline: 3px solid rgba(119, 90, 25, 0.2);
+        outline-offset: 3px;
+      }
+
+      .customer-kpi-filter-card.is-active {
+        border-color: #775a19;
+        background: #fffaf0;
+        box-shadow: 0 0 0 2px rgba(119, 90, 25, 0.12);
+      }
+
+      .customer-kpi-filter-card.is-active .erp-kpi-icon {
+        background: #eadfc7;
+        color: #5f4613;
+      }
+
+      .customer-kpi-caption {
+        margin-top: 10px;
+        color: #817570;
+        font-size: 12px;
+        line-height: 18px;
+      }
+
+      .customer-kpi-filter-card.is-active .customer-kpi-caption {
+        color: #5f4613;
+        font-weight: 600;
+      }
+
       .follow-up-form-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -576,62 +621,107 @@
             </div>
           </section>
 
-          <!-- KPI -->
-          <section
-            class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter mb-8"
-          >
-            <div class="erp-kpi-card">
-              <div class="erp-kpi-head">
-                <p class="erp-kpi-title">負責客戶總數</p>
-                <div class="erp-kpi-icon">
-                  <span class="material-symbols-outlined">group</span>
-                </div>
+          <!-- 今日工作 KPI -->
+          <section class="mb-8" aria-labelledby="workSummaryTitle">
+            <div
+              class="mb-4 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between"
+            >
+              <div>
+                <h2
+                  id="workSummaryTitle"
+                  class="font-headline-md text-headline-md text-sidebar-bg"
+                >
+                  今日工作摘要
+                </h2>
+                <p class="mt-1 font-body-sm text-body-sm text-on-surface-variant">
+                  點擊任一卡片可篩選下方客戶；再次點擊同一卡片可取消篩選。
+                </p>
               </div>
-              <div class="erp-kpi-value-row">
-                <span id="totalCustomers" class="erp-kpi-value">—</span>
-                <span class="erp-kpi-unit">人</span>
-              </div>
+              <p
+                id="activeKpiFilterHint"
+                class="hidden font-label-md text-label-md text-gold-accent"
+                aria-live="polite"
+              ></p>
             </div>
 
-            <div class="erp-kpi-card">
-              <div class="erp-kpi-head">
-                <p class="erp-kpi-title">本月新增客戶</p>
-                <div class="erp-kpi-icon">
-                  <span class="material-symbols-outlined">person_add</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter">
+              <button
+                type="button"
+                class="erp-kpi-card customer-kpi-filter-card"
+                data-kpi-filter="today"
+                aria-pressed="false"
+              >
+                <div class="erp-kpi-head">
+                  <p class="erp-kpi-title">今日待聯絡</p>
+                  <div class="erp-kpi-icon">
+                    <span class="material-symbols-outlined">today</span>
+                  </div>
                 </div>
-              </div>
-              <div class="erp-kpi-value-row">
-                <span id="newCustomers" class="erp-kpi-value">—</span>
-                <span class="erp-kpi-unit">人</span>
-              </div>
-            </div>
+                <div class="erp-kpi-value-row">
+                  <span id="todayFollowUpCustomers" class="erp-kpi-value">—</span>
+                  <span class="erp-kpi-unit">人</span>
+                </div>
+                <p class="customer-kpi-caption">今日已排定且尚未完成的追蹤</p>
+              </button>
 
-            <div class="erp-kpi-card">
-              <div class="erp-kpi-head">
-                <p class="erp-kpi-title">洽談中客戶</p>
-                <div class="erp-kpi-icon">
-                  <span class="material-symbols-outlined">pending_actions</span>
+              <button
+                type="button"
+                class="erp-kpi-card customer-kpi-filter-card"
+                data-kpi-filter="overdue"
+                aria-pressed="false"
+              >
+                <div class="erp-kpi-head">
+                  <p class="erp-kpi-title">逾期追蹤</p>
+                  <div class="erp-kpi-icon">
+                    <span class="material-symbols-outlined"
+                      >notification_important</span
+                    >
+                  </div>
                 </div>
-              </div>
-              <div class="erp-kpi-value-row">
-                <span id="activeCustomers" class="erp-kpi-value">—</span>
-                <span class="erp-kpi-unit">人</span>
-              </div>
-            </div>
+                <div class="erp-kpi-value-row">
+                  <span id="overdueFollowUpCustomers" class="erp-kpi-value">—</span>
+                  <span class="erp-kpi-unit">人</span>
+                </div>
+                <p class="customer-kpi-caption">已超過預定時間且尚未完成</p>
+              </button>
 
-            <div class="erp-kpi-card">
-              <div class="erp-kpi-head">
-                <p class="erp-kpi-title">逾期追蹤</p>
-                <div class="erp-kpi-icon">
-                  <span class="material-symbols-outlined"
-                    >notification_important</span
-                  >
+              <button
+                type="button"
+                class="erp-kpi-card customer-kpi-filter-card"
+                data-kpi-filter="unplanned"
+                aria-pressed="false"
+              >
+                <div class="erp-kpi-head">
+                  <p class="erp-kpi-title">尚未安排追蹤</p>
+                  <div class="erp-kpi-icon">
+                    <span class="material-symbols-outlined">event_busy</span>
+                  </div>
                 </div>
-              </div>
-              <div class="erp-kpi-value-row">
-                <span id="overdueCustomers" class="erp-kpi-value">—</span>
-                <span class="erp-kpi-unit">人</span>
-              </div>
+                <div class="erp-kpi-value-row">
+                  <span id="unplannedFollowUpCustomers" class="erp-kpi-value">—</span>
+                  <span class="erp-kpi-unit">人</span>
+                </div>
+                <p class="customer-kpi-caption">進行中商機尚未建立下一步</p>
+              </button>
+
+              <button
+                type="button"
+                class="erp-kpi-card customer-kpi-filter-card"
+                data-kpi-filter="completedThisWeek"
+                aria-pressed="false"
+              >
+                <div class="erp-kpi-head">
+                  <p class="erp-kpi-title">本週已完成</p>
+                  <div class="erp-kpi-icon">
+                    <span class="material-symbols-outlined">task_alt</span>
+                  </div>
+                </div>
+                <div class="erp-kpi-value-row">
+                  <span id="completedThisWeekCustomers" class="erp-kpi-value">—</span>
+                  <span class="erp-kpi-unit">人</span>
+                </div>
+                <p class="customer-kpi-caption">本週至少完成一次客戶追蹤</p>
+              </button>
             </div>
           </section>
 
