@@ -4,7 +4,7 @@
   <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>業務客戶名單 | 智富車庫 ERP</title>
+    <title>業務客戶管理 | 智富車庫 ERP</title>
 
     <link href="https://fonts.googleapis.com" rel="preconnect" />
     <link crossorigin href="https://fonts.gstatic.com" rel="preconnect" />
@@ -198,7 +198,7 @@
 
       .salesperson-customer-table {
         width: 100%;
-        min-width: 1120px;
+        min-width: 1360px;
         table-layout: fixed;
       }
 
@@ -212,23 +212,27 @@
       }
 
       .salesperson-customer-table .col-customer {
-        width: 16%;
+        width: 13%;
       }
 
       .salesperson-customer-table .col-contact {
-        width: 16%;
-      }
-
-      .salesperson-customer-table .col-vehicle {
-        width: 18%;
-      }
-
-      .salesperson-customer-table .col-stage {
         width: 14%;
       }
 
+      .salesperson-customer-table .col-vehicle {
+        width: 13%;
+      }
+
+      .salesperson-customer-table .col-stage {
+        width: 11%;
+      }
+
       .salesperson-customer-table .col-activity {
-        width: 24%;
+        width: 18%;
+      }
+
+      .salesperson-customer-table .col-follow-up {
+        width: 19%;
       }
 
       .salesperson-customer-table .col-actions {
@@ -239,12 +243,90 @@
         display: flex;
         align-items: center;
         justify-content: flex-end;
+        gap: 8px;
         flex-wrap: nowrap;
       }
 
       .salesperson-customer-table .erp-table-actions .erp-btn-sm {
-        min-width: 88px;
+        min-width: 72px;
         white-space: nowrap;
+      }
+
+      .follow-up-status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        width: fit-content;
+        border-radius: 9999px;
+        padding: 4px 9px;
+        font-size: 12px;
+        line-height: 16px;
+        font-weight: 600;
+      }
+
+      .follow-up-status-badge.is-unplanned {
+        background: #f3ecea;
+        color: #6f625d;
+      }
+
+      .follow-up-status-badge.is-scheduled {
+        background: #f5ead5;
+        color: #775a19;
+      }
+
+      .follow-up-status-badge.is-today {
+        background: #eadfc7;
+        color: #5f4613;
+      }
+
+      .follow-up-status-badge.is-overdue {
+        background: #ffdad6;
+        color: #93000a;
+      }
+
+      .follow-up-meta {
+        margin-top: 6px;
+        color: #817570;
+        font-size: 12px;
+        line-height: 18px;
+      }
+
+      .follow-up-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .follow-up-form-field label {
+        display: block;
+        margin-bottom: 7px;
+        color: #4f4541;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .follow-up-form-field input,
+      .follow-up-form-field select,
+      .follow-up-form-field textarea {
+        width: 100%;
+        border: 1px solid #ebe1d9;
+        border-radius: 8px;
+        background: #fff8f5;
+        color: #1d1b1a;
+      }
+
+      .follow-up-form-field input,
+      .follow-up-form-field select {
+        min-height: 42px;
+      }
+
+      .follow-up-form-field textarea {
+        min-height: 92px;
+        resize: vertical;
+      }
+
+      .follow-up-form-field.is-full {
+        grid-column: 1 / -1;
       }
 
       .recent-activity-summary {
@@ -271,7 +353,7 @@
 
       @media (max-width: 1279px) {
         .salesperson-customer-table {
-          min-width: 1040px;
+          min-width: 1280px;
         }
       }
 
@@ -353,8 +435,13 @@
           flex: 1;
         }
 
-        .customer-detail-grid {
+        .customer-detail-grid,
+        .follow-up-form-grid {
           grid-template-columns: 1fr;
+        }
+
+        .follow-up-form-field.is-full {
+          grid-column: auto;
         }
       }
     </style>
@@ -406,7 +493,7 @@
             <span class="material-symbols-outlined text-[16px]"
               >chevron_right</span
             >
-            <span class="text-sidebar-bg font-semibold">客戶名單</span>
+            <span class="text-sidebar-bg font-semibold">客戶管理</span>
           </nav>
 
           <!-- 負責業務資訊 -->
@@ -429,14 +516,14 @@
                     id="pageTitle"
                     class="font-headline-lg text-headline-lg text-sidebar-bg tracking-tight"
                   >
-                    業務客戶名單
+                    業務客戶管理
                   </h1>
                 </div>
 
                 <p
                   class="font-body-sm text-body-sm text-on-surface-variant mt-2"
                 >
-                  查看此業務負責管理的客戶、追蹤進度與訂單狀態。
+                  管理客戶進度、聯絡紀錄與後續追蹤安排。
                 </p>
 
                 <div
@@ -534,7 +621,7 @@
 
             <div class="erp-kpi-card">
               <div class="erp-kpi-head">
-                <p class="erp-kpi-title">逾期未追蹤</p>
+                <p class="erp-kpi-title">逾期追蹤</p>
                 <div class="erp-kpi-icon">
                   <span class="material-symbols-outlined"
                     >notification_important</span
@@ -559,7 +646,7 @@
               <div>
                 <div class="flex flex-wrap items-center gap-3">
                   <h2 class="font-headline-md text-headline-md text-sidebar-bg">
-                    客戶名單
+                    客戶追蹤管理
                   </h2>
                   <span
                     class="inline-flex items-center rounded-full bg-surface-container-low px-3 py-1 font-label-sm text-label-sm text-on-surface-variant"
@@ -574,7 +661,7 @@
                 <p
                   class="font-body-sm text-body-sm text-on-surface-variant mt-1"
                 >
-                  搜尋可搭配銷售階段篩選；最近互動取自銷售活動紀錄，未安排追蹤時會明確標示。
+                  搜尋可搭配銷售階段與追蹤狀態篩選；可直接安排、調整、完成或取消客戶追蹤。
                 </p>
               </div>
 
@@ -626,6 +713,18 @@
                     <option value="">全部階段</option>
                   </select>
 
+                  <select
+                    id="followUpFilter"
+                    class="table-toolbar-input w-full sm:w-auto min-w-[144px] rounded-lg border-surface-border bg-surface px-3 py-2 text-sm focus:border-gold-accent focus:ring-gold-accent"
+                    aria-label="依追蹤狀態篩選"
+                  >
+                    <option value="">全部追蹤狀態</option>
+                    <option value="unplanned">尚未安排</option>
+                    <option value="scheduled">已安排</option>
+                    <option value="today">今日追蹤</option>
+                    <option value="overdue">逾期追蹤</option>
+                  </select>
+
                   <button
                     id="exportButton"
                     type="button"
@@ -646,7 +745,7 @@
                 class="salesperson-customer-table text-left border-collapse erp-status-table erp-table"
               >
                 <caption class="sr-only">
-                  此業務目前負責的客戶、聯絡方式、偏好車型、銷售階段與最近互動
+                  此業務目前負責的客戶、銷售階段、最近互動與後續追蹤安排
                 </caption>
                 <thead>
                   <tr
@@ -676,6 +775,11 @@
                       class="col-activity font-label-md text-label-md text-sidebar-bg py-4 px-5 font-semibold tracking-wider"
                     >
                       最近互動
+                    </th>
+                    <th
+                      class="col-follow-up font-label-md text-label-md text-sidebar-bg py-4 px-5 font-semibold tracking-wider"
+                    >
+                      下一次追蹤
                     </th>
                     <th
                       class="col-actions font-label-md text-label-md text-sidebar-bg py-4 px-5 font-semibold tracking-wider text-right"
@@ -723,7 +827,7 @@
                 <div
                   id="pagination"
                   class="flex flex-wrap items-center gap-1 erp-pagination-pages"
-                  aria-label="客戶名單分頁"
+                  aria-label="客戶管理分頁"
                 ></div>
               </div>
             </div>
@@ -859,12 +963,192 @@
             關閉
           </button>
           <button
+            id="modalManageFollowUpButton"
+            type="button"
+            class="erp-btn-secondary is-md"
+          >
+            管理追蹤
+          </button>
+          <button
             id="modalOpenCustomerManagementButton"
             type="button"
             class="erp-btn-primary is-md"
           >
             前往客戶管理
           </button>
+        </footer>
+      </section>
+    </div>
+
+    <!-- 客戶追蹤管理 Modal -->
+    <div
+      id="followUpModal"
+      class="erp-modal-shell fixed inset-0 z-[110] flex items-center justify-center p-4"
+      aria-hidden="true"
+    >
+      <div
+        class="absolute inset-0 bg-sidebar-bg/50 backdrop-blur-sm"
+        data-follow-up-modal-close
+      ></div>
+
+      <section
+        class="erp-modal-panel relative z-10 w-full max-w-[760px] max-h-[92vh] overflow-hidden rounded-xl border border-surface-border bg-surface-elevated shadow-[0_28px_80px_rgba(20,8,4,0.28)] flex flex-col"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="followUpModalTitle"
+      >
+        <header
+          class="flex items-start justify-between gap-4 px-6 md:px-8 py-5 border-b border-surface-border bg-surface-container-lowest"
+        >
+          <div>
+            <p class="font-label-sm text-label-sm text-on-surface-variant mb-1">
+              客戶追蹤排程
+            </p>
+            <h2
+              id="followUpModalTitle"
+              class="font-headline-md text-headline-md text-sidebar-bg"
+            >
+              安排追蹤
+            </h2>
+            <p
+              id="followUpCustomerName"
+              class="mt-1 font-body-sm text-body-sm text-on-surface-variant"
+            >
+              客戶姓名
+            </p>
+          </div>
+
+          <button
+            id="followUpCloseButton"
+            type="button"
+            class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:text-sidebar-bg hover:bg-surface-container-low transition-colors"
+            aria-label="關閉追蹤管理"
+            data-follow-up-modal-close
+          >
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </header>
+
+        <form id="followUpForm" class="overflow-y-auto px-6 md:px-8 py-6">
+          <div class="follow-up-form-grid">
+            <div class="follow-up-form-field">
+              <label for="followUpDate">追蹤日期</label>
+              <input id="followUpDate" name="followUpDate" type="date" required />
+            </div>
+            <div class="follow-up-form-field">
+              <label for="followUpTime">追蹤時間</label>
+              <input id="followUpTime" name="followUpTime" type="time" required />
+            </div>
+            <div class="follow-up-form-field">
+              <label for="followUpType">聯絡方式</label>
+              <select id="followUpType" name="followUpType" required>
+                <option value="phoneCall">電話聯絡</option>
+                <option value="message">訊息聯繫</option>
+                <option value="vehicleViewing">到店看車</option>
+                <option value="testDrive">試乘</option>
+                <option value="quotation">報價</option>
+                <option value="contractDiscussion">合約討論</option>
+                <option value="followUp">一般追蹤</option>
+              </select>
+            </div>
+            <div class="follow-up-form-field">
+              <label for="followUpPriority">優先級</label>
+              <select id="followUpPriority" name="followUpPriority">
+                <option value="normal">一般</option>
+                <option value="high">高</option>
+                <option value="urgent">緊急</option>
+              </select>
+            </div>
+            <div class="follow-up-form-field is-full">
+              <label for="followUpPurpose">追蹤目的</label>
+              <input
+                id="followUpPurpose"
+                name="followUpPurpose"
+                type="text"
+                maxlength="100"
+                placeholder="例如：確認貸款方案、安排試乘或追蹤報價"
+                required
+              />
+            </div>
+            <div class="follow-up-form-field is-full">
+              <label for="followUpNote">排程備註</label>
+              <textarea
+                id="followUpNote"
+                name="followUpNote"
+                maxlength="300"
+                placeholder="補充聯絡時段、客戶偏好或注意事項"
+              ></textarea>
+            </div>
+          </div>
+
+          <section
+            id="followUpCompletionFields"
+            class="hidden mt-6 rounded-xl border border-surface-border bg-surface-container-low p-5"
+          >
+            <h3 class="font-semibold text-sidebar-bg">完成聯絡紀錄</h3>
+            <p class="mt-1 font-body-sm text-body-sm text-on-surface-variant">
+              完成追蹤時，系統會同步建立一筆最近互動紀錄。
+            </p>
+            <div class="follow-up-form-grid mt-4">
+              <div class="follow-up-form-field">
+                <label for="followUpResult">聯絡結果</label>
+                <select id="followUpResult" name="followUpResult">
+                  <option value="">請選擇結果</option>
+                  <option value="已聯絡">已聯絡</option>
+                  <option value="未接聽">未接聽</option>
+                  <option value="稍後回覆">稍後回覆</option>
+                  <option value="已安排到店">已安排到店</option>
+                  <option value="已送出報價">已送出報價</option>
+                  <option value="客戶拒絕">客戶拒絕</option>
+                </select>
+              </div>
+              <div class="follow-up-form-field is-full">
+                <label for="followUpSummary">本次聯絡摘要</label>
+                <textarea
+                  id="followUpSummary"
+                  name="followUpSummary"
+                  maxlength="300"
+                  placeholder="記錄客戶回覆、需求變化與下一步"
+                ></textarea>
+              </div>
+            </div>
+          </section>
+        </form>
+
+        <footer
+          class="flex flex-col-reverse lg:flex-row lg:items-center lg:justify-between gap-3 px-6 md:px-8 py-5 border-t border-surface-border bg-surface-container-low"
+        >
+          <button
+            id="followUpCancelTaskButton"
+            type="button"
+            class="erp-btn-secondary is-md hidden"
+          >
+            取消追蹤
+          </button>
+          <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3">
+            <button
+              type="button"
+              class="erp-btn-secondary is-md"
+              data-follow-up-modal-close
+            >
+              關閉
+            </button>
+            <button
+              id="followUpCompleteButton"
+              type="button"
+              class="erp-btn-secondary is-md hidden"
+            >
+              完成聯絡
+            </button>
+            <button
+              id="followUpSaveButton"
+              type="submit"
+              form="followUpForm"
+              class="erp-btn-primary is-md"
+            >
+              儲存安排
+            </button>
+          </div>
         </footer>
       </section>
     </div>
