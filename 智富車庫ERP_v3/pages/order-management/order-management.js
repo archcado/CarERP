@@ -95,7 +95,7 @@ document.addEventListener("DOMContentLoaded", function () {
             document.getElementById("editDeliveryDate").value = orderId.delivery;
             document.getElementById("editNotes").value = orderId.notes;
         } else {
-            
+
         }
     };
 
@@ -119,3 +119,23 @@ document.addEventListener("DOMContentLoaded", function () {
 
     };
 });
+
+
+//新增、編輯modal，一鍵帶入預覽資訊
+let customerCard = document.getElementById("orderModalCustomerCard");
+let vehicleCard = document.getElementById("orderModalVehicleCard");
+
+// 客戶預設狀態
+customerCard.innerHTML = `
+  <div class="text-center text-on-surface-variant py-4">
+    <span class="material-symbols-outlined">person_search</span>
+    <p>請輸入客戶姓名後點擊一鍵帶入</p>
+  </div>
+`;
+// 車子預設狀態
+vehicleCard.innerHTML = `
+<div class="text-center text-on-surface-variant py-4">
+    <span class="material-symbols-outlined">car_tag</span>
+    <p>請輸入車牌號碼後點擊一鍵帶入</p>
+  </div>
+`

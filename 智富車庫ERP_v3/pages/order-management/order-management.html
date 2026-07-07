@@ -331,7 +331,7 @@
                     </div>
                   </div>
                   <!-- 客戶資訊卡 (預設顯示 demo 資料) -->
-                  <div id="orderModalVehicleCard"
+                  <div id="orderModalCustomerCard"
                     class="bg-surface-container-low border border-surface-border rounded-lg p-4 space-y-2">
                     <h4 class="font-headline-md text-headline-md text-on-surface">邱大明</h4>
                     <div class="flex flex-wrap gap-x-5 gap-y-1 font-body-sm text-body-sm text-on-surface-variant">
@@ -340,38 +340,29 @@
                     </div>
                   </div>
 
-                  <!-- <div class="space-y-1.5">
-                    <label class="font-label-md text-label-md text-on-surface-variant block"><span
-                        class="text-error mr-0.5">*</span>客戶姓名</label>
-                    <input type="text" placeholder="例如：王小明"
-                      class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
-                  </div> -->
-                  <!-- 聯絡電話 -->
-                  <!-- <div class="space-y-1.5">
-                    <label class="font-label-md text-label-md text-on-surface-variant block"><span
-                        class="text-error mr-0.5">*</span>聯絡電話</label>
-                    <input type="tel" placeholder="09XX-XXX-XXX"
-                      class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
-                  </div> -->
-                  <!-- 電子郵件 -->
-                  <!-- <div class="space-y-1.5">
-                    <label class="font-label-md text-label-md text-on-surface-variant block">電子郵件</label>
-                    <input type="email" placeholder="example@email.com"
-                      class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
-                  </div> -->
                   <!-- 付款方式 -->
-                  <div class="space-y-1.5">
-                    <label class="font-label-md text-label-md text-on-surface-variant block">付款方式</label>
-                    <div class="relative">
-                      <select
-                        class="appearance-none bg-none w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all pr-10">
-                        <option disabled selected value="">選擇付款方式</option>
-                        <option value="cash">現金匯款</option>
-                        <option value="loan">銀行貸款</option>
-                        <option value="lease">企業租賃</option>
-                      </select>
-                      <span
-                        class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[20px]">expand_more</span>
+                  <div class="grid gap-4">
+                    <div class="space-y-1.5">
+                      <label class="font-label-md text-label-md text-on-surface-variant block">付款方式</label>
+                      <div class="relative">
+                        <select
+                          class="appearance-none bg-none w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all pr-10">
+                          <option disabled selected value="">選擇付款方式</option>
+                          <option value="cash">現金匯款</option>
+                          <option value="loan">銀行貸款</option>
+                          <option value="lease">企業租賃</option>
+                        </select>
+                        <span
+                          class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[20px]">expand_more</span>
+                      </div>
+                    </div>
+                    <!-- 預計交車日期 -->
+                    <div class="space-y-1.5">
+                      <label class="font-label-md text-label-md text-on-surface-variant block">預計交車日期</label>
+                      <div class="relative">
+                        <input type="date"
+                          class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -406,7 +397,7 @@
                     </div>
                   </div>
                   <!-- 成交價格 & 已付訂金 -->
-                  <div class="grid grid-cols-2 gap-4">
+                  <div class="grid gap-4">
                     <div class="space-y-1.5">
                       <label class="font-label-md text-label-md text-on-surface-variant block">成交價格</label>
                       <div class="relative">
@@ -424,14 +415,6 @@
                         <input type="text" placeholder="0"
                           class="w-full bg-surface-container-lowest border border-outline-variant rounded pl-11 pr-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
                       </div>
-                    </div>
-                  </div>
-                  <!-- 預計交車日期 -->
-                  <div class="space-y-1.5">
-                    <label class="font-label-md text-label-md text-on-surface-variant block">預計交車日期</label>
-                    <div class="relative">
-                      <input type="date"
-                        class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
                     </div>
                   </div>
                 </div>
