@@ -216,8 +216,8 @@
   <main class="erp-app-main min-w-0 flex-1 h-screen min-h-0 flex flex-col overflow-hidden bg-background">
     <div data-document-topbar="fixed"></div>
     <script src="./docunent-topbar.js"></script>
-    
-    
+
+
     <!-- Page Content Canvas -->
     <div class="erp-content-scroll scroll-pt-[86px]">
       <div class="w-full erp-page-a erp-page-container" data-page-transition>
@@ -387,12 +387,12 @@
             <!-- Search Input -->
             <div class="erp-search-wrapper erp-header-search-wrapper w-full sm:w-64">
               <span class="material-symbols-outlined erp-search-icon erp-header-search-icon">search</span>
-              <input class="erp-search erp-header-search" placeholder="搜尋文件編號、客戶姓名" type="text" />
+              <input class="erp-search erp-header-search" placeholder="搜尋採購編號、車主姓名" type="text" />
             </div>
             <!-- Sales Dropdown -->
             <div class="relative w-full sm:w-auto">
               <select class="erp-filter-control w-full sm:w-36 flex items-center justify-center py-0">
-                <option value="">全部業務</option>
+                <option value="">所有採購</option>
                 <option value="1">王大明</option>
                 <option value="2">李佳玲</option>
               </select>
@@ -421,16 +421,16 @@
               <thead class="bg-surface-container-low border-b border-surface-border erp-table-header">
                 <tr>
                   <th class="py-4 px-6 font-label-md text-label-md text-on-surface-variant font-semibold">
-                    訂單編號
+                    採購編號
                   </th>
                   <th class="py-4 px-6 font-label-md text-label-md text-on-surface-variant font-semibold">
                     建立日期
                   </th>
                   <th class="py-4 px-6 font-label-md text-label-md text-on-surface-variant font-semibold">
-                    客戶名稱
+                    車主姓名
                   </th>
                   <th class="py-4 px-6 font-label-md text-label-md text-on-surface-variant font-semibold">
-                    負責業務
+                    採購人員
                   </th>
                   <th
                     class="py-4 px-6 font-label-md text-label-md text-on-surface-variant font-semibold w-32 text-center">
@@ -441,10 +441,10 @@
               <tbody class="font-body-sm text-body-sm text-on-surface bg-surface-container-lowest erp-table-body">
                 <!-- Row 1 -->
                 <tr class="border-b border-surface-border hover:bg-surface-container/50 transition-colors">
-                  <td class="py-4 px-6">ORD-01</td>
-                  <td class="py-4 px-6 text-on-surface-variant">2026-05-30</td>
-                  <td class="py-4 px-6">王小明</td>
-                  <td class="py-4 px-6">王大明</td>
+                  <td class="py-4 px-6">PD-010</td>
+                  <td class="py-4 px-6 text-on-surface-variant">2026/06/24</td>
+                  <td class="py-4 px-6">新都汽車</td>
+                  <td class="py-4 px-6">黃冠傑</td>
                   <td class="py-4 px-6">
                     <div class="erp-table-actions">
                       <button class="erp-btn-sm is-secondary" onclick="
@@ -453,12 +453,12 @@
                         ">
                         查看
                       </button>
-                      <button class="erp-btn-sm is-secondary" onclick="
+                      <!-- <button class="erp-btn-sm is-secondary" onclick="
                           window.location.href =
                             '../order-management/order-edit-modal.html?id=ORD001'
                         ">
                         編輯
-                      </button>
+                      </button> -->
                       <button class="erp-btn-sm is-primary" onclick="
                           window.location.href =
                             '../order-management/order-detail.html?id=ORD001'
@@ -470,10 +470,10 @@
                 </tr>
                 <!-- Row 2 -->
                 <tr class="border-b border-surface-border hover:bg-surface-container/50 transition-colors">
-                  <td class="py-4 px-6">ORD-02</td>
-                  <td class="py-4 px-6 text-on-surface-variant">2026-05-25</td>
-                  <td class="py-4 px-6">王大明</td>
-                  <td class="py-4 px-6">王大明</td>
+                  <td class="py-4 px-6">PD-009</td>
+                  <td class="py-4 px-6 text-on-surface-variant">2026/06/20</td>
+                  <td class="py-4 px-6">李承恩</td>
+                  <td class="py-4 px-6">林志豪</td>
                   <td class="py-4 px-6">
                     <div class="erp-table-actions">
                       <button class="erp-btn-sm is-secondary" onclick="
@@ -482,12 +482,12 @@
                         ">
                         查看
                       </button>
-                      <button class="erp-btn-sm is-secondary" onclick="
+                      <!-- <button class="erp-btn-sm is-secondary" onclick="
                           window.location.href =
                             '../order-management/order-edit-modal.html?id=ORD002'
                         ">
                         編輯
-                      </button>
+                      </button> -->
                       <button class="erp-btn-sm is-primary" onclick="
                           window.location.href =
                             '../order-management/order-detail.html?id=ORD002'
@@ -499,10 +499,10 @@
                 </tr>
                 <!-- Row 3 -->
                 <tr class="border-b border-surface-border hover:bg-surface-container/50 transition-colors">
-                  <td class="py-4 px-6">ORD-03</td>
-                  <td class="py-4 px-6 text-on-surface-variant">2026-05-20</td>
-                  <td class="py-4 px-6">孫先生</td>
-                  <td class="py-4 px-6">李小華</td>
+                  <td class="py-4 px-6">PD-008</td>
+                  <td class="py-4 px-6 text-on-surface-variant">2026/06/13</td>
+                  <td class="py-4 px-6">吳美玲</td>
+                  <td class="py-4 px-6">陳佩珊</td>
                   <td class="py-4 px-6">
                     <div class="erp-table-actions">
                       <button class="erp-btn-sm is-secondary" onclick="
@@ -511,12 +511,12 @@
                         ">
                         查看
                       </button>
-                      <button class="erp-btn-sm is-secondary" onclick="
+                      <!-- <button class="erp-btn-sm is-secondary" onclick="
                           window.location.href =
                             '../order-management/order-edit-modal.html?id=ORD003'
                         ">
                         編輯
-                      </button>
+                      </button> -->
                       <button class="erp-btn-sm is-primary" onclick="
                           window.location.href =
                             '../order-management/order-detail.html?id=ORD003'
@@ -528,10 +528,10 @@
                 </tr>
                 <!-- Row 4 -->
                 <tr class="hover:bg-surface-container/50 transition-colors">
-                  <td class="py-4 px-6">ORD-04</td>
-                  <td class="py-4 px-6 text-on-surface-variant">2026-05-18</td>
-                  <td class="py-4 px-6">張先生</td>
-                  <td class="py-4 px-6">王大明</td>
+                  <td class="py-4 px-6">PD-007</td>
+                  <td class="py-4 px-6 text-on-surface-variant">2026/06/10</td>
+                  <td class="py-4 px-6">中區車輛拍賣場</td>
+                  <td class="py-4 px-6">黃冠傑</td>
                   <td class="py-4 px-6">
                     <div class="erp-table-actions">
                       <button class="erp-btn-sm is-secondary" onclick="
@@ -540,12 +540,12 @@
                         ">
                         查看
                       </button>
-                      <button class="erp-btn-sm is-secondary" onclick="
+                      <!-- <button class="erp-btn-sm is-secondary" onclick="
                           window.location.href =
                             '../order-management/order-edit-modal.html?id=ORD004'
                         ">
                         編輯
-                      </button>
+                      </button> -->
                       <button class="erp-btn-sm is-primary" onclick="
                           window.location.href =
                             '../order-management/order-detail.html?id=ORD004'
@@ -558,31 +558,40 @@
               </tbody>
             </table>
           </div>
-        </div>
         <!-- Pagination -->
-        <div class="mt-6 flex justify-between items-center text-sm erp-pagination">
-          <div class="font-body-sm text-outline-variant erp-pagination-info">
-            顯示第 1 至 4 筆，共 128 筆資料
-            <span class="ml-4">每頁顯示 4 筆</span>
-          </div>
-          <div class="flex items-center gap-1 font-body-sm text-on-surface-variant erp-pagination-pages">
-            <button
-              class="w-8 h-8 flex items-center justify-center rounded bg-secondary text-on-secondary font-medium erp-page is-active">
-              1
-            </button>
-            <button
-              class="w-8 h-8 flex items-center justify-center rounded hover:bg-surface-container transition-colors erp-page">
-              2
-            </button>
-            <button
-              class="w-8 h-8 flex items-center justify-center rounded hover:bg-surface-container transition-colors erp-page">
-              3
-            </button>
-            <span class="px-1 text-outline-variant">...</span>
-            <button
-              class="w-8 h-8 flex items-center justify-center rounded hover:bg-surface-container transition-colors erp-page">
-              10
-            </button>
+          <div class="px-6 py-4 border-t border-surface-border flex items-center justify-between erp-pagination">
+            <div class="font-body-sm text-body-sm text-on-surface-variant erp-pagination-info">
+              顯示第 1 至 4 筆，共128筆資料
+            </div>
+            <div class="flex items-center gap-1 erp-pagination-pages">
+              <button
+                class="w-8 h-8 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container transition-colors disabled:opacity-50 erp-page"
+                disabled="">
+                <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+              </button>
+              <button
+                class="w-8 h-8 flex items-center justify-center rounded bg-primary-container text-surface-bright font-label-sm text-label-sm erp-page is-active">
+                1
+              </button>
+              <button
+                class="w-8 h-8 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container transition-colors font-label-sm text-label-sm erp-page">
+                2
+              </button>
+              <button
+                class="w-8 h-8 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container transition-colors font-label-sm text-label-sm erp-page">
+                3
+              </button>
+              <span
+                class="w-8 h-8 flex items-center justify-center text-on-surface-variant font-label-sm text-label-sm">...</span>
+              <button
+                class="w-8 h-8 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container transition-colors font-label-sm text-label-sm erp-page">
+                10
+              </button>
+              <button
+                class="w-8 h-8 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container transition-colors erp-page">
+                <span class="material-symbols-outlined text-[20px]">chevron_right</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
