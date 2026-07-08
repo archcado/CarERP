@@ -794,8 +794,25 @@
             </div>
           </div>
 
+          <section
+            id="detail-load-state"
+            class="bg-surface-elevated rounded-xl border border-surface-border ambient-shadow px-6 py-10 text-center"
+            role="status"
+            aria-live="polite"
+          >
+            <span class="material-symbols-outlined text-gold-accent text-[30px]">
+              progress_activity
+            </span>
+            <p
+              class="font-body-md text-body-md text-on-surface mt-3"
+              id="detail-load-message"
+            >
+              正在載入銷售損益明細...
+            </p>
+          </section>
+
           <!-- 車輛摘要卡 -->
-          <section class="vehicle-summary-card bg-surface-elevated rounded-xl border border-surface-border ambient-shadow p-6">
+          <section class="vehicle-summary-card bg-surface-elevated rounded-xl border border-surface-border ambient-shadow p-6" data-detail-content hidden>
             <div class="vehicle-summary-image" id="summary-vehicle-image-wrap">
               <span class="material-symbols-outlined vehicle-summary-placeholder" aria-hidden="true">directions_car</span>
               <img id="summary-vehicle-image" alt="車輛照片" hidden />
@@ -820,7 +837,7 @@
           </section>
 
           <!-- 來源訂單、交易金額與損益改為可展開摘要 -->
-          <div class="accounting-accordion-stack">
+          <div class="accounting-accordion-stack" data-detail-content hidden>
             <details class="accounting-accordion">
               <summary>
                 <span class="accounting-accordion-icon" aria-hidden="true">
@@ -926,7 +943,7 @@
           </div>
 
           <!-- 明細與總計 -->
-          <section class="bg-surface-elevated rounded-xl ambient-shadow border border-surface-border overflow-hidden">
+          <section class="bg-surface-elevated rounded-xl ambient-shadow border border-surface-border overflow-hidden" data-detail-content hidden>
             <div class="px-6 py-5 border-b border-surface-border">
               <h2 class="font-headline-md text-headline-md text-primary">損益明細</h2>
               <p class="font-body-sm text-body-sm text-on-surface-variant">
@@ -964,225 +981,7 @@
       </div>
     </div>
 
-    <!-- 共用車輛資料 -->
-    <script src="../../assets/js/vehicle-data.js"></script>
-    <script>
-      // 第一階段前端示範資料，正式環境改由帳務 API 回傳。
-      const accountingRecords = {
-        "ACC-001": {
-          id: "ACC-001",
-          sourceOrderId: "ORD002",
-          sourceOrderDisplay: "ORD-02",
-          orderStatus: "已成交",
-          customerName: "李大媽",
-          paymentMethod: "現金匯款",
-          depositAmount: 50000,
-          vehicleId: "VH-001",
-          fallbackVehicle: {
-            plateNumber: "ABC-1234",
-            brand: "Mercedes-Benz",
-            model: "S 580",
-            year: "2020",
-            mileage: 35000,
-            status: "已成交",
-            image: ""
-          },
-          date: "2026/05/25",
-          salespersonId: "S001",
-          salespersonName: "王大明",
-          transactions: [
-            { date: "2026/05/01", item: "收車價格", type: "expense", amount: 650000, handler: "採購部 林經理", note: "車輛取得成本" },
-            { date: "2026/05/05", item: "整備－板金烤漆", type: "expense", amount: 8000, handler: "協力廠：昌盛鈑金", note: "" },
-            { date: "2026/05/06", item: "整備－美容清潔", type: "expense", amount: 5000, handler: "內部美容組", note: "" },
-            { date: "2026/05/07", item: "整備－定期保養", type: "expense", amount: 7000, handler: "特約保養廠", note: "" },
-            { date: "2026/05/08", item: "整備－驗車費用", type: "expense", amount: 5000, handler: "監理站代辦", note: "" },
-            { date: "2026/05/25", item: "業務獎金", type: "expense", amount: 15000, handler: "業務：王大明", note: "依 ORD-02 成交結果核算" },
-            { date: "2026/05/25", item: "實際售價", type: "income", amount: 850000, handler: "業務：王大明", note: "由 ORD-02 成交價格帶入" }
-          ]
-        },
-        "ACC-002": {
-          id: "ACC-002",
-          sourceOrderId: "ORD003",
-          sourceOrderDisplay: "ORD-03",
-          orderStatus: "已成交",
-          customerName: "孫先生",
-          paymentMethod: "銀行貸款",
-          depositAmount: 65000,
-          vehicleId: "VH-003",
-          fallbackVehicle: {
-            plateNumber: "SUN-5678",
-            brand: "BMW",
-            model: "X5 xDrive40i",
-            year: "2022",
-            mileage: 42000,
-            status: "已成交",
-            image: ""
-          },
-          date: "2026/05/20",
-          salespersonId: "S002",
-          salespersonName: "李佳玲",
-          transactions: [
-            { date: "2026/04/28", item: "收車價格", type: "expense", amount: 520000, handler: "採購部 林經理", note: "車輛取得成本" },
-            { date: "2026/05/02", item: "整備－美容清潔", type: "expense", amount: 6000, handler: "內部美容組", note: "" },
-            { date: "2026/05/03", item: "整備－定期保養", type: "expense", amount: 14000, handler: "特約保養廠", note: "" },
-            { date: "2026/05/04", item: "整備－輪胎更換", type: "expense", amount: 10000, handler: "協力廠：安達輪胎", note: "" },
-            { date: "2026/05/20", item: "業務獎金", type: "expense", amount: 12000, handler: "業務：李佳玲", note: "依 ORD-03 成交結果核算" },
-            { date: "2026/05/20", item: "實際售價", type: "income", amount: 650000, handler: "業務：李佳玲", note: "由 ORD-03 成交價格帶入" }
-          ]
-        }
-      };
-
-      function formatCurrency(value) {
-        const n = Number(value) || 0;
-        return "NT$ " + n.toLocaleString("zh-TW");
-      }
-
-      function getRecordIdFromUrl() {
-        return new URLSearchParams(window.location.search).get("id");
-      }
-
-      function setText(id, text) {
-        const el = document.getElementById(id);
-        if (el) el.textContent = text;
-      }
-
-      function resolveVehicle(record) {
-        const sharedVehicles = Array.isArray(window.vehicles)
-          ? window.vehicles
-          : (typeof vehicles !== "undefined" && Array.isArray(vehicles) ? vehicles : []);
-        const fallback = record.fallbackVehicle || {};
-        return sharedVehicles.find((vehicle) => String(vehicle.id) === String(record.vehicleId))
-          || sharedVehicles.find((vehicle) => vehicle.plateNumber === fallback.plateNumber)
-          || { id: record.vehicleId, ...fallback };
-      }
-
-      function renderVehicleSummary(record, vehicle) {
-        const image = document.getElementById("summary-vehicle-image");
-        const imageWrap = document.getElementById("summary-vehicle-image-wrap");
-        if (image && imageWrap) {
-          const showPlaceholder = function () {
-            image.hidden = true;
-            image.removeAttribute("src");
-            imageWrap.classList.remove("has-image");
-          };
-          if (vehicle.image) {
-            image.hidden = false;
-            image.src = vehicle.image;
-            imageWrap.classList.add("has-image");
-            image.onerror = showPlaceholder;
-          } else {
-            showPlaceholder();
-          }
-        }
-
-        const displayName = vehicle.name || [vehicle.brand, vehicle.model].filter(Boolean).join(" ") || "未命名車輛";
-        setText("summary-vehicle-name", displayName);
-        setText("summary-vehicle-meta", [vehicle.year ? vehicle.year + " 年" : "", vehicle.plateNumber || "", vehicle.mileage != null ? Number(vehicle.mileage).toLocaleString("zh-TW") + " 公里" : ""].filter(Boolean).join("｜"));
-        setText("summary-vehicle-id", "車輛編號 " + (vehicle.id || record.vehicleId || "—"));
-        setText("summary-sale-date", "成交日期 " + (record.date || "—"));
-
-        const statusEl = document.getElementById("summary-vehicle-status");
-        if (statusEl) {
-          statusEl.textContent = vehicle.status || (record.date && record.date !== "-" ? "已成交" : "販售中");
-          statusEl.className = "erp-badge " + (statusEl.textContent === "已成交" ? "is-neutral" : "is-success");
-        }
-
-        const link = document.getElementById("vehicle-detail-link");
-        if (link) {
-          const vehicleId = vehicle.id || record.vehicleId;
-          link.href = "../vehicle-management/vehicle-management-detail.html?id=" + encodeURIComponent(vehicleId || "");
-        }
-      }
-
-      function renderLedger(transactions) {
-        const body = document.getElementById("ledger-body");
-        if (!body) return null;
-        body.innerHTML = "";
-
-        let runningBalance = 0;
-        let totalExpense = 0;
-        let totalIncome = 0;
-
-        transactions.forEach((tx) => {
-          const isExpense = tx.type === "expense";
-          const amount = Number(tx.amount || 0);
-          if (isExpense) {
-            totalExpense += amount;
-            runningBalance -= amount;
-          } else {
-            totalIncome += amount;
-            runningBalance += amount;
-          }
-
-          const tr = document.createElement("tr");
-          tr.className = "ledger-row border-b border-surface-border hover:bg-surface-container-low/30 transition-colors";
-          tr.innerHTML =
-            '<td class="py-3 px-4 whitespace-nowrap">' + (tx.date || "-") + "</td>" +
-            '<td class="py-3 px-4 font-medium whitespace-nowrap">' + tx.item + "</td>" +
-            '<td class="py-3 px-4 text-right font-semibold ledger-expense whitespace-nowrap">' + (isExpense ? formatCurrency(amount) : "-") + "</td>" +
-            '<td class="py-3 px-4 text-right font-semibold ledger-income whitespace-nowrap">' + (!isExpense ? formatCurrency(amount) : "-") + "</td>" +
-            '<td class="py-3 px-4 text-right font-semibold whitespace-nowrap">' + formatCurrency(runningBalance) + "</td>" +
-            '<td class="py-3 px-4 whitespace-nowrap">' + (tx.handler || "-") + "</td>" +
-            '<td class="py-3 px-4 text-on-surface-variant">' + (tx.note || "-") + "</td>";
-          body.appendChild(tr);
-        });
-
-        return { totalExpense, totalIncome };
-      }
-
-      function renderDetail() {
-        const id = getRecordIdFromUrl();
-        const record = accountingRecords[id] || Object.values(accountingRecords)[0];
-        if (!record) return;
-
-        const vehicle = resolveVehicle(record);
-        const vehicleName = vehicle.name || [vehicle.brand, vehicle.model].filter(Boolean).join(" ") || vehicle.plateNumber || "車輛";
-        document.getElementById("detail-title").textContent = vehicleName + " 銷售帳務明細";
-        document.getElementById("detail-subtitle").textContent = "車牌 " + (vehicle.plateNumber || "—") + " · 帳務 " + record.id + " · 來源訂單 " + (record.sourceOrderDisplay || "—");
-        renderVehicleSummary(record, vehicle);
-
-        setText("source-order-id", "訂單 " + (record.sourceOrderDisplay || "—"));
-        setText("source-order-status", record.orderStatus || "—");
-        setText("source-customer", record.customerName || "—");
-        setText("source-payment", record.paymentMethod || "—");
-        setText("source-deposit", formatCurrency(record.depositAmount));
-
-        const sourceOrderLink = document.getElementById("source-order-link");
-        if (sourceOrderLink) {
-          sourceOrderLink.href = "../order-management/order-management.html?order=" + encodeURIComponent(record.sourceOrderId || "");
-        }
-
-        const totals = renderLedger(record.transactions);
-        if (!totals) return;
-
-        const findAmount = (matcher) => {
-          const tx = record.transactions.find(matcher);
-          return tx ? Number(tx.amount || 0) : 0;
-        };
-        const purchasePrice = findAmount((t) => t.item === "收車價格");
-        const prepSubtotal = record.transactions
-          .filter((t) => t.item.indexOf("整備－") === 0)
-          .reduce((sum, t) => sum + Number(t.amount || 0), 0);
-        const commission = findAmount((t) => t.item === "業務獎金" || t.item === "業務抽成");
-        const salePrice = findAmount((t) => t.item === "實際售價" || t.item === "售價");
-        const grossProfit = salePrice - purchasePrice - prepSubtotal;
-        const contributionProfit = grossProfit - commission;
-
-        setText("kpi-purchase", formatCurrency(purchasePrice));
-        setText("kpi-prep", formatCurrency(prepSubtotal));
-        setText("kpi-price", formatCurrency(salePrice));
-        setText("kpi-commission", formatCurrency(commission));
-        setText("kpi-salesperson", (record.salespersonName || "—") + "｜" + (record.salespersonId || "—"));
-        setText("summary-gross-profit", formatCurrency(grossProfit));
-        setText("summary-contribution-profit", formatCurrency(contributionProfit));
-        setText("total-expense", formatCurrency(totals.totalExpense));
-        setText("total-income", formatCurrency(totals.totalIncome));
-        setText("total-balance", formatCurrency(totals.totalIncome - totals.totalExpense));
-        setText("kpi-margin-rate", salePrice > 0 ? ((grossProfit / salePrice) * 100).toFixed(1) + "%" : "—");
-      }
-
-      document.addEventListener("DOMContentLoaded", renderDetail);
-    </script>
+    <script src="./accounting-detailed.js"></script>
     <script src="../../assets/js/page-transition.js"></script>
   </body>
 </html>

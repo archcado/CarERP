@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html class="h-full" lang="zh-TW">
 
 <head>
@@ -469,7 +469,7 @@
                 >
                 匯出資料
               </button> -->
-            <button class="erp-btn-primary is-lg" data-modal-open="procurementModal" type="button">
+            <button class="erp-btn-primary is-lg" id="addProcurementButton" data-modal-open="procurementModal" type="button">
               <span class="material-symbols-outlined text-[18px]">add</span>
               新增採購案件
             </button>
@@ -480,28 +480,29 @@
           <div class="flex flex-wrap items-center gap-3">
             <!-- Search Input -->
             <div class="erp-header-search-wrapper w-full sm:w-64">
-              <input class="erp-header-search" placeholder="搜尋廠牌、車型或車牌號碼" type="text" />
+              <input class="erp-header-search" id="procurementSearchInput" placeholder="搜尋案件編號、廠牌、車型、車牌或 VIN" type="text" />
               <span class="material-symbols-outlined erp-search-icon erp-header-search-icon">search</span>
             </div>
             <!-- Month Dropdown -->
             <div class="relative w-full sm:w-auto">
-              <select class="erp-filter-control w-full sm:w-40">
-                <option>全部採購月份</option>
-                <option>2024 年 06 月</option>
-                <option>2024 年 05 月</option>
+              <select
+                class="erp-filter-control w-full sm:w-40"
+                id="procurementMonthFilter"
+                aria-label="採購月份"
+              >
+                <option value="">全部採購月份</option>
               </select>
               <span
                 class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">expand_more</span>
             </div>
             <!-- Procurement Status Dropdown -->
             <div class="relative w-full sm:w-auto">
-              <select class="erp-filter-control w-full sm:w-40" id="procurement-status-filter">
+              <select
+                class="erp-filter-control w-full sm:w-40"
+                id="procurementStatusFilter"
+                aria-label="採購狀態"
+              >
                 <option value="">全部採購狀態</option>
-                <option value="草稿">草稿</option>
-                <option value="待審核">待審核</option>
-                <option value="已核准">已核准</option>
-                <option value="已完成">已完成</option>
-                <option value="已取消">已取消</option>
               </select>
               <span
                 class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">expand_more</span>
@@ -509,7 +510,7 @@
             <!-- Spacer -->
             <div class="flex-1"></div>
             <!-- Search Button -->
-            <button class="erp-btn-primary is-lg w-full sm:w-auto" type="button">
+            <button class="erp-btn-primary is-lg w-full sm:w-auto" id="procurementSearchButton" type="button">
               <span class="material-symbols-outlined text-[18px]">search</span>
               搜尋
             </button>
@@ -531,7 +532,7 @@
                 金額單位：NT$
               </p>
             </div>
-            <button class="erp-btn-secondary is-md" type="button">
+            <button class="erp-btn-secondary is-md" id="procurementExportButton" type="button">
               <span class="material-symbols-outlined text-[18px]">download</span>
               匯出報表
             </button>
@@ -550,47 +551,16 @@
                   <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap text-center w-px">操作</th>
                 </tr>
               </thead>
-              <tbody class="font-body-sm text-body-sm text-on-surface erp-table-body">
-                <tr class="border-b border-surface-border hover:bg-surface-container-low/30 transition-colors" data-row-id="PD-001">
-                  <td class="py-3 px-4 whitespace-nowrap">PD-001</td>
-                  <td class="py-3 px-4">
-                    <div class="procurement-vehicle-cell" data-procurement-vehicle data-vehicle-id="VH-001" data-vehicle-plate="ABC-1234" data-fallback-name="賓士 S400" data-fallback-year="2016" data-fallback-color="白色" data-procurement-status="已完成">
-                      <a class="procurement-vehicle-thumb" data-vehicle-link href="../vehicle-management/vehicle-management-detail.html?id=VH-001"><img data-vehicle-image src="" alt="賓士 S400" /></a>
-                      <div class="min-w-0">
-                        <a class="procurement-vehicle-name hover:text-gold-accent" data-vehicle-link data-vehicle-name href="../vehicle-management/vehicle-management-detail.html?id=VH-001">賓士 S400</a>
-                        <span class="procurement-vehicle-meta" data-vehicle-meta>2016｜ABC-1234｜白色</span>
-                      </div>
-                    </div>
-                  </td>
-                  <td class="py-3 px-4 text-right font-semibold whitespace-nowrap">1,000,000</td>
-                  <td class="py-3 px-4 whitespace-nowrap">2024/06/01</td>
-                  <td class="py-3 px-4 whitespace-nowrap">
-                    <div class="procurement-person-cell">
-                      <span class="procurement-person-name">林志豪</span>
-                      <span class="procurement-person-code">E003</span>
-                    </div>
-                  </td>
-                  <td class="py-3 px-4 whitespace-nowrap"><span class="erp-badge is-success" data-procurement-status-badge>已完成</span></td>
-                  <td class="py-3 px-4">
-                    <div class="flex items-center gap-2 justify-center">
-                      <button class="erp-btn-sm is-secondary inline-flex items-center justify-center"
-                        data-modal-open="viewModal" data-record-id="PD-001" data-record-vehicle-id="VH-001"
-                        data-record-plate="ABC-1234" data-record-brand="賓士" data-record-model="S400"
-                        data-record-year="2016" data-record-color="白色" data-record-displacement=""
-                        data-record-purchase-price="1000000" data-record-purchase-date="2024-06-01"
-                        data-record-cert-status="已認證" data-record-procurement-status="已完成" data-record-trade-in="否" data-record-trade-in-price=""
-                        data-record-owner-name="" data-record-owner-id="" data-record-procurement-officer="林志豪｜E003"
-                        data-record-created-by="陳雅雯｜F002" data-record-notes="" type="button">查看</button>
-                      <button class="erp-btn-sm is-secondary" data-modal-open="procurementModal"
-                        data-record-id="PD-001" data-record-vehicle-id="VH-001" data-record-plate="ABC-1234"
-                        data-record-brand="賓士" data-record-model="S400" data-record-year="2016"
-                        data-record-color="白色" data-record-displacement="" data-record-purchase-price="1000000"
-                        data-record-purchase-date="2024-06-01" data-record-owner-name="" data-record-owner-id=""
-                        data-record-trade-in="否" data-record-trade-in-price="" data-record-cert-status="已認證" data-record-procurement-status="已完成"
-                        data-record-procurement-officer="林志豪｜E003" data-record-created-by="陳雅雯｜F002"
-                        data-record-notes="" type="button">編輯</button>
-                      <button class="erp-btn-sm is-primary" data-modal-open="cancelModal" data-record-id="PD-001" data-record-plate="ABC-1234" type="button">取消案件</button>
-                    </div>
+              <tbody
+                id="procurementTableBody"
+                class="font-body-sm text-body-sm text-on-surface erp-table-body"
+              >
+                <tr>
+                  <td
+                    class="px-6 py-12 text-center text-on-surface-variant"
+                    colspan="7"
+                  >
+                    正在載入採購案件資料...
                   </td>
                 </tr>
               </tbody>
@@ -599,8 +569,8 @@
 
           <div
             class="border-t border-surface-border px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 erp-pagination">
-            <p class="font-body-sm text-body-sm text-on-surface-variant">
-              顯示 1 - 1 筆，共 1 筆記錄
+            <p class="font-body-sm text-body-sm text-on-surface-variant" id="procurementResultInfo">
+              正在載入資料...
             </p>
             <div class="flex items-center gap-1 erp-pagination-pages">
               <button
@@ -745,10 +715,7 @@
             <div class="space-y-2">
               <label class="block font-label-md text-label-md text-on-surface-variant" for="pm-source-origin">車輛來源</label>
               <select class="erp-modal-input" id="pm-source-origin">
-                <option value="個人車主">個人車主</option>
-                <option value="同業車商">同業車商</option>
-                <option value="拍賣場">拍賣場</option>
-                <option value="舊換新">舊換新</option>
+                <option value="">請選擇車輛來源</option>
               </select>
             </div>
           </div>
@@ -773,8 +740,7 @@
               <span class="text-on-surface-variant/50">（負責收車與議價）</span></label>
             <div class="relative">
               <select class="erp-modal-input" id="pm-procurement-officer">
-                <option value="林志豪｜E003">林志豪｜E003</option>
-                <option value="張育誠｜E005">張育誠｜E005</option>
+                <option value="">請選擇採購經辦人</option>
               </select>
               <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none" style="font-size:20px">expand_more</span>
             </div>
@@ -821,11 +787,7 @@
               <span class="text-on-surface-variant/50">（完成後才轉入正式庫存）</span></label>
             <div class="relative">
               <select class="erp-modal-input" id="pm-procurement-status">
-                <option value="草稿">草稿</option>
-                <option value="待審核">待審核</option>
-                <option value="已核准">已核准</option>
-                <option value="已完成">已完成</option>
-                <option value="已取消">已取消</option>
+                <option value="">請選擇採購狀態</option>
               </select>
               <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none" style="font-size:20px">expand_more</span>
             </div>
@@ -835,9 +797,7 @@
               <span class="text-on-surface-variant/50">（車況與認證紀錄）</span></label>
             <div class="relative">
               <select class="erp-modal-input" id="pm-cert-status">
-                <option>請選擇認證狀態</option>
-                <option>已認證</option>
-                <option>不可認證</option>
+                <option value="">請選擇認證狀態</option>
               </select>
               <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none" style="font-size:20px">expand_more</span>
             </div>
@@ -996,7 +956,7 @@
           <button class="erp-btn-secondary is-lg flex-1" data-modal-close="cancelModal" type="button">
             返回
           </button>
-          <button class="erp-btn-danger is-lg flex-1" type="button">
+          <button class="erp-btn-danger is-lg flex-1" id="cancelProcurementConfirmButton" type="button">
             取消案件
           </button>
         </div>
@@ -1006,783 +966,7 @@
 
   <div id="erp-action-toast" class="erp-action-toast"></div>
 
-  <script src="../../assets/js/vehicle-data.js"></script>
-  <script>
-    (function () {
-      "use strict";
-
-      const modalSelector = "[data-modal]";
-      const tableBody = document.querySelector("tbody.erp-table-body");
-
-      function escapeHtml(value) {
-        return String(value ?? "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#039;");
-      }
-
-      function showToast(message, type) {
-        const toast = document.getElementById("erp-action-toast");
-        if (!toast) return;
-        toast.textContent = message;
-        toast.className =
-          "erp-action-toast " + (type === "error" ? "is-error" : "is-success");
-        toast.classList.add("is-visible");
-        clearTimeout(toast._timer);
-        toast._timer = setTimeout(function () {
-          toast.classList.remove("is-visible");
-        }, 2800);
-      }
-
-      function formatMoney(value) {
-        const number = Number(String(value ?? "").replace(/,/g, ""));
-        if (!Number.isFinite(number)) return "—";
-        return "NT$ " + number.toLocaleString("zh-TW");
-      }
-
-      function formatNumber(value) {
-        const number = Number(String(value ?? "").replace(/,/g, ""));
-        return Number.isFinite(number) ? number.toLocaleString("zh-TW") : "-";
-      }
-
-      function formatDate(value) {
-        return value ? String(value).replace(/-/g, "/") : "-";
-      }
-
-      function getSharedVehicles() {
-        return typeof vehicles !== "undefined" && Array.isArray(vehicles)
-          ? vehicles
-          : [];
-      }
-
-      function findVehicle(identifier) {
-        const normalized = String(identifier || "").trim().toUpperCase();
-        if (!normalized) return null;
-        return (
-          getSharedVehicles().find(function (vehicle) {
-            const plate = String(vehicle.plateNumber || "").toUpperCase();
-            const vin = String(vehicle.vin || "").toUpperCase();
-            return plate === normalized || vin === normalized;
-          }) || null
-        );
-      }
-
-      function findVehicleByRecord(data) {
-        return (
-          getSharedVehicles().find(function (vehicle) {
-            return (
-              data.recordVehicleId &&
-              String(vehicle.id) === String(data.recordVehicleId)
-            );
-          }) ||
-          getSharedVehicles().find(function (vehicle) {
-            return (
-              data.recordPlate &&
-              String(vehicle.plateNumber || "").toUpperCase() ===
-                String(data.recordPlate).toUpperCase()
-            );
-          }) ||
-          null
-        );
-      }
-
-      function statusClass(status) {
-        switch (status) {
-          case "已完成":
-            return "is-success";
-          case "待審核":
-          case "已核准":
-            return "is-warning";
-          case "已取消":
-            return "is-danger";
-          default:
-            return "is-neutral";
-        }
-      }
-
-      function setStatusBadge(element, status) {
-        if (!element) return;
-        element.textContent = status || "草稿";
-        element.className = "erp-badge " + statusClass(status || "草稿");
-      }
-
-      function ensureImagePlaceholder(wrapper, image, hasImage) {
-        if (!wrapper || !image) return;
-        let placeholder = wrapper.querySelector("[data-vehicle-placeholder]");
-        if (!placeholder) {
-          placeholder = document.createElement("span");
-          placeholder.dataset.vehiclePlaceholder = "";
-          placeholder.className =
-            "material-symbols-outlined flex w-full h-full items-center justify-center text-on-surface-variant";
-          placeholder.textContent = "directions_car";
-          wrapper.appendChild(placeholder);
-        }
-        image.classList.toggle("hidden", !hasImage);
-        placeholder.classList.toggle("hidden", hasImage);
-      }
-
-      function buildVehicleCell(
-        vehicleId,
-        plate,
-        brand,
-        model,
-        year,
-        color,
-        procurementStatus,
-      ) {
-        const name = [brand, model].filter(Boolean).join(" ") || "未命名車源";
-        const meta = [year, plate || "未領牌", color, procurementStatus !== "已完成" ? "未入庫" : ""]
-          .filter(Boolean)
-          .join("｜");
-        const canOpenVehicle =
-          procurementStatus === "已完成" &&
-          vehicleId &&
-          !String(vehicleId).startsWith("SRC-");
-        const tagName = canOpenVehicle ? "a" : "div";
-        const href = canOpenVehicle
-          ? ' href="../vehicle-management/vehicle-management-detail.html?id=' +
-            encodeURIComponent(vehicleId) +
-            '"'
-          : "";
-
-        return (
-          '<div class="procurement-vehicle-cell" data-procurement-vehicle data-vehicle-id="' +
-          escapeHtml(vehicleId) +
-          '" data-vehicle-plate="' +
-          escapeHtml(plate) +
-          '" data-fallback-name="' +
-          escapeHtml(name) +
-          '" data-fallback-year="' +
-          escapeHtml(year) +
-          '" data-fallback-color="' +
-          escapeHtml(color) +
-          '" data-procurement-status="' +
-          escapeHtml(procurementStatus) +
-          '">' +
-          '<' +
-          tagName +
-          ' class="procurement-vehicle-thumb" data-vehicle-link' +
-          href +
-          '><img class="hidden" data-vehicle-image alt="' +
-          escapeHtml(name) +
-          '"><span data-vehicle-placeholder class="material-symbols-outlined flex w-full h-full items-center justify-center text-on-surface-variant">directions_car</span></' +
-          tagName +
-          '>' +
-          '<div class="min-w-0"><' +
-          tagName +
-          ' class="procurement-vehicle-name' +
-          (canOpenVehicle ? " hover:text-gold-accent" : "") +
-          '" data-vehicle-link data-vehicle-name' +
-          href +
-          '>' +
-          escapeHtml(name) +
-          '</' +
-          tagName +
-          '><span class="procurement-vehicle-meta" data-vehicle-meta>' +
-          escapeHtml(meta) +
-          "</span></div></div>"
-        );
-      }
-
-      function renderVehicleSummary(summary) {
-        if (!summary) return;
-        const id = summary.dataset.vehicleId || "";
-        const plate = summary.dataset.vehiclePlate || "";
-        const status = summary.dataset.procurementStatus || "草稿";
-        const vehicle =
-          getSharedVehicles().find(function (item) {
-            return id && String(item.id) === String(id);
-          }) ||
-          getSharedVehicles().find(function (item) {
-            return plate && item.plateNumber === plate;
-          }) ||
-          null;
-
-        const name = vehicle
-          ? vehicle.name || [vehicle.brand, vehicle.model].filter(Boolean).join(" ")
-          : summary.dataset.fallbackName;
-        const year = vehicle?.year || summary.dataset.fallbackYear;
-        const resolvedPlate = vehicle?.plateNumber || plate || "未領牌";
-        const color = vehicle?.color || summary.dataset.fallbackColor;
-        const meta = [
-          year,
-          resolvedPlate,
-          color,
-          status !== "已完成" ? "未入庫" : "",
-        ]
-          .filter(Boolean)
-          .join("｜");
-
-        const image = summary.querySelector("[data-vehicle-image]");
-        const imageWrapper = summary.querySelector(".procurement-vehicle-thumb");
-        const nameElement = summary.querySelector("[data-vehicle-name]");
-        const metaElement = summary.querySelector("[data-vehicle-meta]");
-        const hasImage = Boolean(vehicle?.image);
-        if (image && hasImage) image.src = vehicle.image;
-        ensureImagePlaceholder(imageWrapper, image, hasImage);
-        if (nameElement) nameElement.textContent = name || "未命名車源";
-        if (metaElement) metaElement.textContent = meta;
-      }
-
-      function renderAllVehicleSummaries() {
-        document
-          .querySelectorAll("[data-procurement-vehicle]")
-          .forEach(renderVehicleSummary);
-      }
-
-      function clearVehicleInfo() {
-        const vehicleId = document.getElementById("pm-vehicle-id");
-        if (vehicleId) vehicleId.value = "";
-        [
-          "pm-info-brand",
-          "pm-info-model",
-          "pm-info-year",
-          "pm-info-displacement",
-          "pm-info-color",
-        ].forEach(function (id) {
-          const element = document.getElementById(id);
-          if (element) element.textContent = "—";
-        });
-      }
-
-      function fillVehicleInfo(vehicle) {
-        const vehicleId = document.getElementById("pm-vehicle-id");
-        if (vehicleId) vehicleId.value = vehicle.id || "";
-        const values = {
-          "pm-info-brand": vehicle.brand,
-          "pm-info-model": vehicle.model,
-          "pm-info-year": vehicle.year,
-          "pm-info-displacement": vehicle.displacement,
-          "pm-info-color": vehicle.color,
-        };
-        Object.keys(values).forEach(function (id) {
-          const element = document.getElementById(id);
-          if (element) element.textContent = values[id] || "—";
-        });
-      }
-
-      function setSourceMode(mode) {
-        const modeInput = document.getElementById("pm-source-mode");
-        const readonlyBlock = document.getElementById("pm-vehicle-info-block");
-        const sourceForm = document.getElementById("pm-new-source-form");
-        if (modeInput) modeInput.value = mode;
-        if (readonlyBlock) readonlyBlock.classList.toggle("hidden", mode === "new");
-        if (sourceForm) sourceForm.classList.toggle("hidden", mode !== "new");
-      }
-
-      function resetProcurementForm() {
-        const form = document.getElementById("procurementForm");
-        if (!form) return;
-        form.reset();
-        document.getElementById("pm-edit-record-id").value = "";
-        document.getElementById("pm-vehicle-id").value = "";
-        document.getElementById("pm-source-mode").value = "existing";
-        document.getElementById("pm-procurement-officer").value = "林志豪｜E003";
-        document.getElementById("pm-created-by").value = "陳雅雯｜F002";
-        document.getElementById("pm-trade-in").value = "否";
-        document.getElementById("pm-procurement-status").value = "草稿";
-        document.getElementById("pm-cert-status").selectedIndex = 0;
-        document.getElementById("pm-source-not-found").classList.add("hidden");
-        document.getElementById("pm-new-source-form").classList.add("hidden");
-        document.getElementById("pm-vehicle-info-block").classList.remove("hidden");
-        clearVehicleInfo();
-      }
-
-      function setFormValue(id, value) {
-        const element = document.getElementById(id);
-        if (element) element.value = value || "";
-      }
-
-      function openViewModal(trigger) {
-        const modal = document.querySelector('[data-modal="viewModal"]');
-        if (!modal || !trigger) return;
-        const data = trigger.dataset;
-        const setText = function (id, value) {
-          const element = modal.querySelector("#" + id);
-          if (element) element.textContent = value || "—";
-        };
-
-        setText("viewModalSubtitle", data.recordId);
-        setText("view-purchase-price", formatMoney(data.recordPurchasePrice));
-        setText("view-purchase-date", formatDate(data.recordPurchaseDate));
-        setText("view-trade-in", data.recordTradeIn);
-        setText("view-trade-in-price", formatMoney(data.recordTradeInPrice));
-        setText("view-owner-name", data.recordOwnerName);
-        setText("view-owner-id", data.recordOwnerId);
-        setText("view-cert-status", data.recordCertStatus);
-        setText("view-procurement-officer", data.recordProcurementOfficer);
-        setText("view-created-by", data.recordCreatedBy);
-        setText("view-notes", data.recordNotes);
-
-        const status = data.recordProcurementStatus || "草稿";
-        setStatusBadge(modal.querySelector("#view-procurement-status"), status);
-
-        const vehicle = findVehicleByRecord(data);
-        const vehicleName = vehicle
-          ? vehicle.name || [vehicle.brand, vehicle.model].filter(Boolean).join(" ")
-          : [data.recordBrand, data.recordModel].filter(Boolean).join(" ");
-        const vehicleId = vehicle?.id || data.recordVehicleId || "";
-        setText("view-vehicle-name", vehicleName || "未命名車源");
-        setText(
-          "view-vehicle-meta",
-          [
-            vehicle?.year || data.recordYear,
-            vehicle?.plateNumber || data.recordPlate || "未領牌",
-            vehicle?.color || data.recordColor,
-          ]
-            .filter(Boolean)
-            .join("｜"),
-        );
-        setText(
-          "view-vehicle-id",
-          (String(vehicleId).startsWith("SRC-") ? "車源編號 " : "車輛編號 ") +
-            (vehicleId || "—"),
-        );
-        setStatusBadge(modal.querySelector("#view-vehicle-status"), status);
-
-        const image = modal.querySelector("#view-vehicle-image");
-        const imageWrapper = modal.querySelector(".procurement-view-vehicle-image");
-        if (image && vehicle?.image) image.src = vehicle.image;
-        ensureImagePlaceholder(imageWrapper, image, Boolean(vehicle?.image));
-
-        const link = modal.querySelector("#view-vehicle-link");
-        const canOpenVehicle =
-          status === "已完成" &&
-          vehicleId &&
-          !String(vehicleId).startsWith("SRC-");
-        if (link) {
-          link.classList.toggle("hidden", !canOpenVehicle);
-          if (canOpenVehicle) {
-            link.href =
-              "../vehicle-management/vehicle-management-detail.html?id=" +
-              encodeURIComponent(vehicleId);
-          }
-        }
-      }
-
-      function openProcurementModal(trigger) {
-        resetProcurementForm();
-        const title = document.getElementById("procurementModalTitle");
-        if (!trigger?.dataset.recordId) {
-          if (title) title.textContent = "新增採購案件";
-          return;
-        }
-
-        const data = trigger.dataset;
-        if (title) title.textContent = "編輯採購案件";
-        setFormValue("pm-edit-record-id", data.recordId);
-        setFormValue("pm-vehicle-id", data.recordVehicleId);
-        setFormValue("pm-plate-input", data.recordPlate || data.recordVin);
-        setFormValue("pm-purchase-price", data.recordPurchasePrice);
-        setFormValue("pm-purchase-date", data.recordPurchaseDate);
-        setFormValue("pm-owner-name", data.recordOwnerName);
-        setFormValue("pm-owner-id", data.recordOwnerId);
-        setFormValue("pm-trade-in", data.recordTradeIn || "否");
-        setFormValue("pm-trade-in-price", data.recordTradeInPrice);
-        setFormValue("pm-cert-status", data.recordCertStatus);
-        setFormValue(
-          "pm-procurement-officer",
-          data.recordProcurementOfficer || "林志豪｜E003",
-        );
-        setFormValue("pm-created-by", data.recordCreatedBy || "陳雅雯｜F002");
-        setFormValue(
-          "pm-procurement-status",
-          data.recordProcurementStatus || "草稿",
-        );
-        setFormValue("pm-notes", data.recordNotes);
-
-        const values = {
-          "pm-info-brand": data.recordBrand,
-          "pm-info-model": data.recordModel,
-          "pm-info-year": data.recordYear,
-          "pm-info-displacement": data.recordDisplacement,
-          "pm-info-color": data.recordColor,
-        };
-        Object.keys(values).forEach(function (id) {
-          const element = document.getElementById(id);
-          if (element) element.textContent = values[id] || "—";
-        });
-        setSourceMode("existing");
-      }
-
-      function openCancelModal(trigger) {
-        const modal = document.querySelector('[data-modal="cancelModal"]');
-        if (!modal || !trigger) return;
-        const recordId = trigger.dataset.recordId || "—";
-        const recordElement = modal.querySelector("#cancelModalRecordId");
-        if (recordElement) recordElement.textContent = recordId;
-      }
-
-      function openModal(name, trigger) {
-        const modal = document.querySelector('[data-modal="' + name + '"]');
-        if (!modal) return;
-        if (name === "viewModal") openViewModal(trigger);
-        if (name === "procurementModal") openProcurementModal(trigger);
-        if (name === "cancelModal") openCancelModal(trigger);
-        modal.classList.remove("hidden");
-        modal.classList.add("flex");
-        document.body.classList.add("overflow-hidden");
-      }
-
-      function closeModal(name) {
-        const modal = document.querySelector('[data-modal="' + name + '"]');
-        if (!modal) return;
-        modal.classList.add("hidden");
-        modal.classList.remove("flex");
-        if (!document.querySelector(modalSelector + ":not(.hidden)")) {
-          document.body.classList.remove("overflow-hidden");
-        }
-      }
-
-      window.__erp = { openModal: openModal, closeModal: closeModal };
-
-      document.addEventListener("click", function (event) {
-        const opener = event.target.closest("[data-modal-open]");
-        if (opener) {
-          openModal(opener.dataset.modalOpen, opener);
-          return;
-        }
-
-        const closer = event.target.closest("[data-modal-close]");
-        if (closer) {
-          closeModal(closer.dataset.modalClose);
-          return;
-        }
-
-        if (event.target.matches(modalSelector)) {
-          closeModal(event.target.dataset.modal);
-          return;
-        }
-
-        if (event.target.closest("#pm-plate-search-btn")) {
-          const input = document.getElementById("pm-plate-input");
-          const identifier = input?.value.trim() || "";
-          if (!identifier) {
-            showToast("請輸入車牌號碼或 VIN", "error");
-            return;
-          }
-          const vehicle = findVehicle(identifier);
-          const notFound = document.getElementById("pm-source-not-found");
-          if (vehicle) {
-            fillVehicleInfo(vehicle);
-            setSourceMode("existing");
-            notFound.classList.add("hidden");
-            showToast("已帶入既有車源資料", "success");
-          } else {
-            clearVehicleInfo();
-            setSourceMode("existing");
-            notFound.classList.remove("hidden");
-          }
-          return;
-        }
-
-        if (event.target.closest("#pm-create-source-btn")) {
-          const identifier = document.getElementById("pm-plate-input")?.value.trim() || "";
-          setSourceMode("new");
-          document.getElementById("pm-source-not-found").classList.add("hidden");
-          const isVin = identifier.length >= 15 && !identifier.includes("-");
-          setFormValue("pm-source-vin", isVin ? identifier.toUpperCase() : "");
-          setFormValue("pm-source-plate", isVin ? "" : identifier.toUpperCase());
-        }
-      });
-
-      document.addEventListener("keydown", function (event) {
-        if (event.key === "Escape") {
-          document.querySelectorAll(modalSelector + ".flex").forEach(function (modal) {
-            closeModal(modal.dataset.modal);
-          });
-        }
-        if (event.key === "Enter" && event.target?.id === "pm-plate-input") {
-          event.preventDefault();
-          document.getElementById("pm-plate-search-btn")?.click();
-        }
-      });
-
-      function buildPersonCell(personValue) {
-        const parts = String(personValue || "—").split("｜");
-        return (
-          '<div class="procurement-person-cell"><span class="procurement-person-name">' +
-          escapeHtml(parts[0] || "—") +
-          '</span><span class="procurement-person-code">' +
-          escapeHtml(parts[1] || "—") +
-          "</span></div>"
-        );
-      }
-
-      function buildActions(record) {
-        const attributes =
-          ' data-record-id="' +
-          escapeHtml(record.id) +
-          '" data-record-vehicle-id="' +
-          escapeHtml(record.vehicleId) +
-          '" data-record-plate="' +
-          escapeHtml(record.plate) +
-          '" data-record-vin="' +
-          escapeHtml(record.vin) +
-          '" data-record-brand="' +
-          escapeHtml(record.brand) +
-          '" data-record-model="' +
-          escapeHtml(record.model) +
-          '" data-record-year="' +
-          escapeHtml(record.year) +
-          '" data-record-color="' +
-          escapeHtml(record.color) +
-          '" data-record-displacement="' +
-          escapeHtml(record.displacement) +
-          '" data-record-purchase-price="' +
-          escapeHtml(record.purchasePrice) +
-          '" data-record-purchase-date="' +
-          escapeHtml(record.purchaseDate) +
-          '" data-record-owner-name="' +
-          escapeHtml(record.ownerName) +
-          '" data-record-owner-id="' +
-          escapeHtml(record.ownerId) +
-          '" data-record-trade-in="' +
-          escapeHtml(record.tradeIn) +
-          '" data-record-trade-in-price="' +
-          escapeHtml(record.tradeInPrice) +
-          '" data-record-cert-status="' +
-          escapeHtml(record.certStatus) +
-          '" data-record-procurement-status="' +
-          escapeHtml(record.procurementStatus) +
-          '" data-record-procurement-officer="' +
-          escapeHtml(record.procurementOfficer) +
-          '" data-record-created-by="' +
-          escapeHtml(record.createdBy) +
-          '" data-record-notes="' +
-          escapeHtml(record.notes) +
-          '"';
-
-        const cancelDisabled = record.procurementStatus === "已取消";
-        return (
-          '<div class="flex items-center gap-2 justify-center">' +
-          '<button class="erp-btn-sm is-secondary inline-flex items-center justify-center" type="button" data-modal-open="viewModal"' +
-          attributes +
-          ">查看</button>" +
-          '<button class="erp-btn-sm is-secondary" type="button" data-modal-open="procurementModal"' +
-          attributes +
-          ">編輯</button>" +
-          '<button class="erp-btn-sm is-primary' +
-          (cancelDisabled ? " opacity-50 cursor-not-allowed" : "") +
-          '" type="button" ' +
-          (cancelDisabled ? "disabled" : 'data-modal-open="cancelModal"') +
-          ' data-record-id="' +
-          escapeHtml(record.id) +
-          '">' +
-          (cancelDisabled ? "已取消" : "取消案件") +
-          "</button></div>"
-        );
-      }
-
-      function recordFromForm() {
-        const mode = document.getElementById("pm-source-mode").value;
-        const searchIdentifier = document.getElementById("pm-plate-input").value.trim();
-        let vehicleId = document.getElementById("pm-vehicle-id").value.trim();
-        let plate = searchIdentifier;
-        let vin = "";
-        let brand = document.getElementById("pm-info-brand").textContent.trim();
-        let model = document.getElementById("pm-info-model").textContent.trim();
-        let year = document.getElementById("pm-info-year").textContent.trim();
-        let color = document.getElementById("pm-info-color").textContent.trim();
-        let displacement = document
-          .getElementById("pm-info-displacement")
-          .textContent.trim();
-
-        if (mode === "new") {
-          plate = document.getElementById("pm-source-plate").value.trim();
-          vin = document.getElementById("pm-source-vin").value.trim();
-          brand = document.getElementById("pm-source-brand").value.trim();
-          model = document.getElementById("pm-source-model").value.trim();
-          year = document.getElementById("pm-source-year").value.trim();
-          color = document.getElementById("pm-source-color").value.trim();
-          displacement = "";
-          if ((!plate && !vin) || !brand || !model || !year) {
-            showToast("請填寫車牌或 VIN，以及廠牌、車型與年份", "error");
-            return null;
-          }
-          if (!vehicleId) {
-            vehicleId = "SRC-" + String(Date.now()).slice(-6);
-          }
-        } else if (!vehicleId || brand === "—") {
-          showToast("請先查詢既有車源，或建立新車源資料", "error");
-          return null;
-        }
-
-        const purchasePrice = document.getElementById("pm-purchase-price").value.trim();
-        if (!purchasePrice) {
-          showToast("請填寫採購價格", "error");
-          return null;
-        }
-
-        return {
-          id: document.getElementById("pm-edit-record-id").value.trim(),
-          vehicleId: vehicleId,
-          plate: plate,
-          vin: vin,
-          brand: brand === "—" ? "" : brand,
-          model: model === "—" ? "" : model,
-          year: year === "—" ? "" : year,
-          color: color === "—" ? "" : color,
-          displacement: displacement === "—" ? "" : displacement,
-          purchasePrice: purchasePrice,
-          purchaseDate: document.getElementById("pm-purchase-date").value.trim(),
-          ownerName: document.getElementById("pm-owner-name").value.trim(),
-          ownerId: document.getElementById("pm-owner-id").value.trim(),
-          tradeIn: document.getElementById("pm-trade-in").value,
-          tradeInPrice: document.getElementById("pm-trade-in-price").value.trim(),
-          certStatus:
-            document.getElementById("pm-cert-status").value === "請選擇認證狀態"
-              ? ""
-              : document.getElementById("pm-cert-status").value,
-          procurementStatus: document.getElementById("pm-procurement-status").value,
-          procurementOfficer: document.getElementById("pm-procurement-officer").value,
-          createdBy: document.getElementById("pm-created-by").value.trim(),
-          notes: document.getElementById("pm-notes").value.trim(),
-        };
-      }
-
-      function nextId() {
-        let maximum = 0;
-        document.querySelectorAll("tr[data-row-id]").forEach(function (row) {
-          const match = String(row.dataset.rowId || "").match(/(\d+)$/);
-          if (match) maximum = Math.max(maximum, Number(match[1]));
-        });
-        return "PD-" + String(maximum + 1).padStart(3, "0");
-      }
-
-      function findRowById(id) {
-        return document.querySelector('tr[data-row-id="' + CSS.escape(id) + '"]');
-      }
-
-      function renderRow(row, record) {
-        row.dataset.rowId = record.id;
-        row.dataset.procurementStatus = record.procurementStatus;
-        row.className =
-          "border-b border-surface-border hover:bg-surface-container-low/30 transition-colors";
-        row.innerHTML =
-          '<td class="py-3 px-4 whitespace-nowrap">' +
-          escapeHtml(record.id) +
-          "</td>" +
-          '<td class="py-3 px-4">' +
-          buildVehicleCell(
-            record.vehicleId,
-            record.plate,
-            record.brand,
-            record.model,
-            record.year,
-            record.color,
-            record.procurementStatus,
-          ) +
-          "</td>" +
-          '<td class="py-3 px-4 text-right font-semibold whitespace-nowrap tabular-nums">' +
-          escapeHtml(formatNumber(record.purchasePrice)) +
-          "</td>" +
-          '<td class="py-3 px-4 whitespace-nowrap">' +
-          escapeHtml(formatDate(record.purchaseDate)) +
-          "</td>" +
-          '<td class="py-3 px-4 whitespace-nowrap">' +
-          buildPersonCell(record.procurementOfficer) +
-          "</td>" +
-          '<td class="py-3 px-4 whitespace-nowrap"><span data-procurement-status-badge class="erp-badge ' +
-          statusClass(record.procurementStatus) +
-          '">' +
-          escapeHtml(record.procurementStatus) +
-          "</span></td>" +
-          '<td class="py-3 px-4">' +
-          buildActions(record) +
-          "</td>";
-        renderVehicleSummary(row.querySelector("[data-procurement-vehicle]"));
-      }
-
-      function updatePagination() {
-        const rows = document.querySelectorAll("tbody.erp-table-body tr[data-row-id]");
-        const info = document.querySelector(".erp-pagination p");
-        if (info) {
-          info.textContent = rows.length
-            ? "顯示 1 - " + rows.length + " 筆，共 " + rows.length + " 筆記錄"
-            : "共 0 筆記錄";
-        }
-      }
-
-      document.getElementById("pm-save-btn")?.addEventListener("click", function () {
-        const record = recordFromForm();
-        if (!record) return;
-        const isEdit = Boolean(record.id);
-        if (!record.id) record.id = nextId();
-
-        let row = findRowById(record.id);
-        if (!row) {
-          row = document.createElement("tr");
-          tableBody.appendChild(row);
-        }
-        renderRow(row, record);
-        closeModal("procurementModal");
-        updatePagination();
-
-        const message =
-          record.procurementStatus === "已完成"
-            ? "案件 " + record.id + " 已完成，可進入車輛整備流程"
-            : "案件 " + record.id + (isEdit ? " 已更新" : " 已建立");
-        showToast(message, "success");
-      });
-
-      document
-        .querySelector('[data-modal="cancelModal"] .erp-btn-danger')
-        ?.addEventListener("click", function () {
-          const recordId = document.getElementById("cancelModalRecordId")?.textContent.trim();
-          const row = recordId ? findRowById(recordId) : null;
-          if (!row) return;
-
-          row.dataset.procurementStatus = "已取消";
-          setStatusBadge(row.querySelector("[data-procurement-status-badge]"), "已取消");
-          row.querySelectorAll("[data-record-procurement-status]").forEach(function (button) {
-            button.dataset.recordProcurementStatus = "已取消";
-          });
-          const cancelButton = row.querySelector('[data-modal-open="cancelModal"]');
-          if (cancelButton) {
-            cancelButton.removeAttribute("data-modal-open");
-            cancelButton.disabled = true;
-            cancelButton.textContent = "已取消";
-            cancelButton.classList.add("opacity-50", "cursor-not-allowed");
-          }
-          const summary = row.querySelector("[data-procurement-vehicle]");
-          if (summary) {
-            summary.dataset.procurementStatus = "已取消";
-            renderVehicleSummary(summary);
-          }
-          closeModal("cancelModal");
-          showToast("案件 " + recordId + " 已取消，歷史資料已保留", "success");
-        });
-
-      function applyFilters() {
-        const keyword =
-          document.querySelector(".erp-header-search")?.value.trim().toLowerCase() || "";
-        const status = document.getElementById("procurement-status-filter")?.value || "";
-        document.querySelectorAll("tbody.erp-table-body tr[data-row-id]").forEach(function (row) {
-          const keywordMatch = !keyword || row.textContent.toLowerCase().includes(keyword);
-          const statusMatch = !status || row.dataset.procurementStatus === status;
-          row.classList.toggle("hidden", !(keywordMatch && statusMatch));
-        });
-      }
-
-      document
-        .querySelector(".erp-page-filter .erp-btn-primary")
-        ?.addEventListener("click", applyFilters);
-      document
-        .getElementById("procurement-status-filter")
-        ?.addEventListener("change", applyFilters);
-      document
-        .querySelector(".erp-header-search")
-        ?.addEventListener("input", applyFilters);
-
-      const initialRow = document.querySelector('tr[data-row-id="PD-001"]');
-      if (initialRow) initialRow.dataset.procurementStatus = "已完成";
-      renderAllVehicleSummaries();
-      updatePagination();
-    })();
-  </script>
+  <script src="./procurement-management.js"></script>
 
   <script src="../../assets/js/page-transition.js"></script>
 </body>
