@@ -1,16 +1,23 @@
 "use strict";
 
 /**
- * 銷售帳務管理頁
- * 資料來源：assets/data/accounting/sales-accounting.json
+ * 訂單帳務管理頁
  *
- * 注意：
- * 1. 請使用 Live Server 或後端伺服器開啟頁面。
- * 2. 直接使用 file:// 開啟時，瀏覽器通常會阻擋 fetch 讀取 JSON。
+ * 帳務來源：
+ * 1. 已成交訂單：系統自動建立車輛銷售帳務。
+ * 2. 其他入帳：財務確認來源與可入帳金額後建立帳務。
+ *
+ * 全額退款不列為收入。
+ * 本頁新增的其他入帳只保留於瀏覽器記憶體，重新整理後會恢復 JSON。
  */
 
 const SALES_ACCOUNTING_URL =
   "../../assets/data/accounting/sales-accounting.json";
+
+const ACCOUNTING_TYPES = {
+  VEHICLE_SALE: "已成交銷售",
+  DEPOSIT_REVENUE: "其他入帳",
+};
 
 const accountingState = {
   records: [],
@@ -28,12 +35,14 @@ function bindAccountingEvents() {
   const searchInput = getElement("accountingSearchInput");
   const searchButton = getElement("accountingSearchButton");
   const monthFilter = getElement("accountingMonthFilter");
-  const salespersonFilter = getElement("accountingSalespersonFilter");
+  const typeFilter = getElement("accountingTypeFilter");
+  const handlerFilter = getElement("accountingHandlerFilter");
   const exportButton = getElement("accountingExportButton");
 
   searchButton?.addEventListener("click", applyAccountingFilters);
   monthFilter?.addEventListener("change", applyAccountingFilters);
-  salespersonFilter?.addEventListener("change", applyAccountingFilters);
+  typeFilter?.addEventListener("change", applyAccountingFilters);
+  handlerFilter?.addEventListener("change", applyAccountingFilters);
   exportButton?.addEventListener("click", exportAccountingCsv);
 
   searchInput?.addEventListener("keydown", (event) => {
@@ -45,6 +54,56 @@ function bindAccountingEvents() {
   searchInput?.addEventListener("input", () => {
     if (!searchInput.value.trim()) {
       applyAccountingFilters();
+    }
+  });
+
+  getElement("openCancelledDepositModalButton")?.addEventListener(
+    "click",
+    openCancelledDepositModal,
+  );
+
+  getElement("cancelledOriginalDeposit")?.addEventListener(
+    "input",
+    updateRecognizedDepositAmount,
+  );
+
+  getElement("cancelledRefundedAmount")?.addEventListener(
+    "input",
+    updateRecognizedDepositAmount,
+  );
+
+  getElement("cancelledDepositForm")?.addEventListener(
+    "submit",
+    createCancelledDepositAccounting,
+  );
+
+  document.addEventListener("click", (event) => {
+    const closeButton = event.target.closest(
+      "[data-close-accounting-modal]",
+    );
+
+    if (closeButton) {
+      closeModal(closeButton.dataset.closeAccountingModal);
+      return;
+    }
+
+    const viewButton = event.target.closest(
+      "[data-view-accounting-id]",
+    );
+
+    if (viewButton) {
+      openAccountingRecordModal(
+        viewButton.dataset.viewAccountingId,
+      );
+      return;
+    }
+
+    const modal = event.target.closest(
+      "#cancelledDepositModal, #accountingRecordModal",
+    );
+
+    if (modal && event.target === modal) {
+      closeModal(modal.id);
     }
   });
 }
@@ -64,20 +123,53 @@ async function loadSalesAccountingData() {
     const payload = await response.json();
 
     if (!Array.isArray(payload)) {
-      throw new TypeError("sales-accounting.json 的根節點必須是陣列");
+      throw new TypeError(
+        "sales-accounting.json 的根節點必須是陣列",
+      );
     }
 
     accountingState.records = payload
       .filter(isValidAccountingRecord)
+      .map(normalizeAccountingRecord)
       .sort(compareTransactionDateDesc);
 
     populateMonthFilter(accountingState.records);
-    populateSalespersonFilter(accountingState.records);
+    populateHandlerFilter(accountingState.records);
+    populateCancelledHandlerOptions(accountingState.records);
     applyAccountingFilters();
   } catch (error) {
-    console.error("銷售帳務資料載入失敗：", error);
+    console.error("訂單帳務資料載入失敗：", error);
     renderLoadError(error);
   }
+}
+
+function normalizeAccountingRecord(record) {
+  const isDeposit =
+    record.accountingType === "DEPOSIT_REVENUE" ||
+    record.sourceType === "CANCELLED_ORDER_DEPOSIT";
+
+  return {
+    ...record,
+    accountingType: isDeposit
+      ? "DEPOSIT_REVENUE"
+      : "VEHICLE_SALE",
+    sourceType: isDeposit
+      ? "CANCELLED_ORDER_DEPOSIT"
+      : "COMPLETED_ORDER",
+    handledByEmployeeId:
+      record.handledByEmployeeId ??
+      record.salespersonId ??
+      "",
+    handledByEmployeeName:
+      record.handledByEmployeeName ??
+      record.salespersonName ??
+      "",
+    recognizedAmount: isDeposit
+      ? getRetainedDepositAmount(record)
+      : toAmount(
+          record.recognizedAmount ?? record.saleAmount,
+        ),
+  };
 }
 
 function isValidAccountingRecord(record) {
@@ -85,8 +177,7 @@ function isValidAccountingRecord(record) {
     record &&
       typeof record === "object" &&
       record.salesAccountingId &&
-      record.orderId &&
-      record.vehicleSnapshot,
+      record.orderId,
   );
 }
 
@@ -127,65 +218,120 @@ function populateMonthFilter(records) {
     : (months[0] ?? "");
 }
 
-function populateSalespersonFilter(records) {
-  const select = getElement("accountingSalespersonFilter");
+function populateHandlerFilter(records) {
+  const select = getElement("accountingHandlerFilter");
 
   if (!select) {
     return;
   }
 
-  const salespeople = [
-    ...new Set(
-      records
-        .map((record) => String(record.salespersonName ?? "").trim())
-        .filter(Boolean),
-    ),
-  ].sort((left, right) => left.localeCompare(right, "zh-Hant"));
+  const handlers = getHandlers(records);
 
   select.innerHTML = [
-    '<option value="">全部成交業務</option>',
-    ...salespeople.map(
-      (name) =>
-        `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`,
+    '<option value="">全部經手人員</option>',
+    ...handlers.map(
+      (handler) =>
+        `<option value="${escapeHtml(handler.id)}">${escapeHtml(
+          `${handler.name}｜${handler.id}`,
+        )}</option>`,
     ),
   ].join("");
 }
 
-function applyAccountingFilters() {
-  const keyword = getElement("accountingSearchInput")?.value
-    .trim()
-    .toLowerCase() ?? "";
-  const selectedMonth = getElement("accountingMonthFilter")?.value ?? "";
-  const selectedSalesperson =
-    getElement("accountingSalespersonFilter")?.value ?? "";
+function populateCancelledHandlerOptions(records) {
+  const select = getElement("cancelledHandler");
 
-  accountingState.filteredRecords = accountingState.records.filter((record) => {
-    const searchableText = [
-      record.salesAccountingId,
-      record.orderId,
-      record.customerName,
-      record.salespersonId,
-      record.salespersonName,
-      record.vehicleSnapshot?.plateNumber,
-      record.vehicleSnapshot?.brand,
-      record.vehicleSnapshot?.model,
-      record.vehicleSnapshot?.year,
-    ]
-      .filter((value) => value !== null && value !== undefined)
-      .join(" ")
-      .toLowerCase();
+  if (!select) {
+    return;
+  }
 
-    const matchesKeyword =
-      !keyword || searchableText.includes(keyword);
-    const matchesMonth =
-      !selectedMonth ||
-      getMonthKey(record.transactionDate) === selectedMonth;
-    const matchesSalesperson =
-      !selectedSalesperson ||
-      record.salespersonName === selectedSalesperson;
+  const handlers = getHandlers(records);
 
-    return matchesKeyword && matchesMonth && matchesSalesperson;
+  select.innerHTML = [
+    '<option value="">請選擇經手人員</option>',
+    ...handlers.map(
+      (handler) =>
+        `<option value="${escapeHtml(
+          handler.id,
+        )}" data-name="${escapeHtml(handler.name)}">${escapeHtml(
+          `${handler.name}｜${handler.id}`,
+        )}</option>`,
+    ),
+  ].join("");
+}
+
+function getHandlers(records) {
+  const handlers = new Map();
+
+  records.forEach((record) => {
+    const id = String(
+      record.handledByEmployeeId ?? "",
+    ).trim();
+    const name = String(
+      record.handledByEmployeeName ?? "",
+    ).trim();
+
+    if (id && name) {
+      handlers.set(id, name);
+    }
   });
+
+  return [...handlers.entries()]
+    .map(([id, name]) => ({ id, name }))
+    .sort((left, right) =>
+      left.name.localeCompare(right.name, "zh-Hant"),
+    );
+}
+
+function applyAccountingFilters() {
+  const keyword =
+    getElement("accountingSearchInput")?.value
+      .trim()
+      .toLowerCase() ?? "";
+
+  const selectedMonth =
+    getElement("accountingMonthFilter")?.value ?? "";
+
+  const selectedType =
+    getElement("accountingTypeFilter")?.value ?? "";
+
+  const selectedHandler =
+    getElement("accountingHandlerFilter")?.value ?? "";
+
+  accountingState.filteredRecords =
+    accountingState.records.filter((record) => {
+      const vehicle = record.vehicleSnapshot ?? {};
+
+      const searchableText = [
+        record.salesAccountingId,
+        record.orderId,
+        record.customerName,
+        record.handledByEmployeeId,
+        record.handledByEmployeeName,
+        vehicle.plateNumber,
+        vehicle.brand,
+        vehicle.model,
+        vehicle.year,
+        ACCOUNTING_TYPES[record.accountingType],
+      ]
+        .filter(
+          (value) =>
+            value !== null && value !== undefined,
+        )
+        .join(" ")
+        .toLowerCase();
+
+      return (
+        (!keyword || searchableText.includes(keyword)) &&
+        (!selectedMonth ||
+          getMonthKey(record.transactionDate) ===
+            selectedMonth) &&
+        (!selectedType ||
+          record.accountingType === selectedType) &&
+        (!selectedHandler ||
+          record.handledByEmployeeId === selectedHandler)
+      );
+    });
 
   renderAccountingTable(accountingState.filteredRecords);
   renderAccountingTotals(accountingState.filteredRecords);
@@ -193,7 +339,7 @@ function applyAccountingFilters() {
     accountingState.filteredRecords,
     selectedMonth,
   );
-  renderResultInfo(accountingState.filteredRecords.length);
+  renderResultInfo(accountingState.filteredRecords);
 }
 
 function renderAccountingTable(records) {
@@ -210,29 +356,46 @@ function renderAccountingTable(records) {
           class="px-6 py-12 text-center text-on-surface-variant"
           colspan="7"
         >
-          查無符合條件的銷售損益資料
+          查無符合條件的訂單帳務資料
         </td>
       </tr>
     `;
     return;
   }
 
-  tableBody.innerHTML = records.map(renderAccountingRow).join("");
+  tableBody.innerHTML = records
+    .map(renderAccountingRow)
+    .join("");
 }
 
 function renderAccountingRow(record) {
+  const isDeposit = isDepositRevenue(record);
   const vehicle = record.vehicleSnapshot ?? {};
   const vehicleName = [vehicle.brand, vehicle.model]
     .filter(Boolean)
     .join(" ");
   const orderQueryId = normalizeOrderQueryId(record.orderId);
-  const vehicleDetailId = record.vehicleId ?? "";
   const sourceMeta = getSourceMeta(record);
+  const recognizedAmount = getRecognizedAmount(record);
+
+  const contentCell = isDeposit
+    ? renderDepositContent(record)
+    : renderSaleContent(record);
+
+  const handlerDetail = isDeposit
+    ? `保留訂金 <strong>${formatMoney(
+        recognizedAmount,
+      )}</strong>`
+    : `業務獎金 <strong>${formatMoney(
+        record.commissionAmount,
+      )}</strong>`;
 
   return `
     <tr
       class="border-b border-surface-border hover:bg-surface-container-low/30 transition-colors"
-      data-accounting-id="${escapeHtml(record.salesAccountingId)}"
+      data-accounting-id="${escapeHtml(
+        record.salesAccountingId,
+      )}"
       data-source-order-id="${escapeHtml(record.orderId)}"
     >
       <td class="py-3 px-4 whitespace-nowrap">
@@ -241,36 +404,42 @@ function renderAccountingRow(record) {
             ${escapeHtml(record.salesAccountingId)}
           </span>
           <a
-            href="../order-management/order-management.html?order=${encodeURIComponent(orderQueryId)}"
+            href="../order-management/order-management.html?order=${encodeURIComponent(
+              orderQueryId,
+            )}"
           >
             ${escapeHtml(record.orderId)}
           </a>
-          <span class="accounting-source-meta">${escapeHtml(sourceMeta)}</span>
+          <span class="accounting-source-meta">
+            ${escapeHtml(sourceMeta)}
+          </span>
         </div>
       </td>
 
       <td class="py-3 px-4">
         <div class="accounting-vehicle-cell">
-          <a
-            class="accounting-vehicle-thumb"
-            href="../vehicle-management/vehicle-management-detail.html?id=${encodeURIComponent(vehicleDetailId)}"
-            aria-label="查看車輛資料"
-          >
+          <div class="accounting-vehicle-thumb" aria-hidden="true">
             <span
               class="material-symbols-outlined accounting-vehicle-placeholder"
-              aria-hidden="true"
-            >directions_car</span>
-          </a>
+            >${isDeposit ? "event_busy" : "directions_car"}</span>
+          </div>
+
           <div class="min-w-0">
-            <a
-              class="accounting-vehicle-name hover:text-gold-accent"
-              href="../vehicle-management/vehicle-management-detail.html?id=${encodeURIComponent(vehicleDetailId)}"
-            >
-              ${escapeHtml(vehicleName || "未命名車輛")}
-            </a>
+            <span class="accounting-vehicle-name">
+              ${escapeHtml(
+                isDeposit
+                  ? `其他入帳｜${record.customerName ?? "未命名客戶"}`
+                  : vehicleName || "未命名車輛",
+              )}
+            </span>
+
             <span class="accounting-vehicle-meta">
               ${escapeHtml(
-                [vehicle.year, vehicle.plateNumber]
+                [
+                  vehicle.year,
+                  vehicle.plateNumber,
+                  isDeposit ? record.customerName : "",
+                ]
                   .filter(Boolean)
                   .join("｜"),
               )}
@@ -280,38 +449,33 @@ function renderAccountingRow(record) {
       </td>
 
       <td class="py-3 px-4">
-        <div class="accounting-cost-cell">
-          <div class="accounting-cost-item">
-            <span class="accounting-cost-label">收車</span>
-            <span class="accounting-cost-value">
-              ${formatMoney(record.acquisitionCost)}
-            </span>
-          </div>
-          <div class="accounting-cost-item">
-            <span class="accounting-cost-label">整備</span>
-            <span class="accounting-cost-value">
-              ${formatMoney(record.preparationCost)}
-            </span>
-          </div>
-        </div>
+        ${contentCell}
       </td>
 
       <td class="py-3 px-4">
         <div class="accounting-sales-cell">
           <span class="accounting-sales-name">
-            ${escapeHtml(record.salespersonName ?? "未指派")}
+            ${escapeHtml(
+              record.handledByEmployeeName ?? "未指派",
+            )}
           </span>
+
           <span class="accounting-sales-meta">
-            ${escapeHtml(record.salespersonId ?? "—")}
+            ${escapeHtml(
+              record.handledByEmployeeId ?? "—",
+            )}
           </span>
+
           <span class="accounting-sales-bonus">
-            獎金 <strong>${formatMoney(record.commissionAmount)}</strong>
+            ${handlerDetail}
           </span>
         </div>
       </td>
 
-      <td class="py-3 px-4 font-semibold text-gold-accent accounting-money-cell">
-        ${formatMoney(record.saleAmount)}
+      <td
+        class="py-3 px-4 font-semibold text-gold-accent accounting-money-cell"
+      >
+        ${formatMoney(recognizedAmount)}
       </td>
 
       <td class="py-3 px-4 whitespace-nowrap">
@@ -319,14 +483,57 @@ function renderAccountingRow(record) {
       </td>
 
       <td class="py-3 px-4 text-center accounting-table-action">
-        <a
+        <button
           class="erp-btn-sm is-secondary inline-flex items-center justify-center"
-          href="accounting-detailed.html?id=${encodeURIComponent(record.salesAccountingId)}"
+          data-view-accounting-id="${escapeHtml(
+            record.salesAccountingId,
+          )}"
+          type="button"
         >
           查看
-        </a>
+        </button>
       </td>
     </tr>
+  `;
+}
+
+function renderSaleContent(record) {
+  return `
+    <div class="accounting-cost-cell">
+      <div class="accounting-cost-item">
+        <span class="accounting-cost-label">收車成本</span>
+        <span class="accounting-cost-value">
+          ${formatMoney(record.acquisitionCost)}
+        </span>
+      </div>
+
+      <div class="accounting-cost-item">
+        <span class="accounting-cost-label">整備成本</span>
+        <span class="accounting-cost-value">
+          ${formatMoney(record.preparationCost)}
+        </span>
+      </div>
+    </div>
+  `;
+}
+
+function renderDepositContent(record) {
+  return `
+    <div class="accounting-cost-cell">
+      <div class="accounting-cost-item">
+        <span class="accounting-cost-label">原訂金</span>
+        <span class="accounting-cost-value">
+          ${formatMoney(record.originalDepositAmount)}
+        </span>
+      </div>
+
+      <div class="accounting-cost-item">
+        <span class="accounting-cost-label">已退款</span>
+        <span class="accounting-cost-value">
+          ${formatMoney(record.refundedAmount)}
+        </span>
+      </div>
+    </div>
   `;
 }
 
@@ -337,25 +544,45 @@ function renderAccountingTotals(records) {
         return result;
       }
 
-      result.acquisitionCost += toAmount(record.acquisitionCost);
-      result.preparationCost += toAmount(record.preparationCost);
-      result.commissionAmount += toAmount(record.commissionAmount);
-      result.saleAmount += toAmount(record.saleAmount);
+      if (isVehicleSale(record)) {
+        result.acquisitionCost += toAmount(
+          record.acquisitionCost,
+        );
+        result.preparationCost += toAmount(
+          record.preparationCost,
+        );
+        result.commissionAmount += toAmount(
+          record.commissionAmount,
+        );
+      }
 
+      result.recognizedAmount += getRecognizedAmount(record);
       return result;
     },
     {
       acquisitionCost: 0,
       preparationCost: 0,
       commissionAmount: 0,
-      saleAmount: 0,
+      recognizedAmount: 0,
     },
   );
 
-  setText("totalAcquisitionCost", formatMoney(totals.acquisitionCost));
-  setText("totalPreparationCost", formatMoney(totals.preparationCost));
-  setText("totalCommissionAmount", formatMoney(totals.commissionAmount));
-  setText("totalSaleAmount", formatMoney(totals.saleAmount));
+  setText(
+    "totalAcquisitionCost",
+    formatMoney(totals.acquisitionCost),
+  );
+  setText(
+    "totalPreparationCost",
+    formatMoney(totals.preparationCost),
+  );
+  setText(
+    "totalCommissionAmount",
+    formatMoney(totals.commissionAmount),
+  );
+  setText(
+    "totalSaleAmount",
+    formatMoney(totals.recognizedAmount),
+  );
 }
 
 function renderAccountingOverview(records, selectedMonth) {
@@ -363,66 +590,562 @@ function renderAccountingOverview(records, selectedMonth) {
     (record) => record.accountingStatus !== "VOIDED",
   );
 
-  const totals = activeRecords.reduce(
-    (result, record) => {
-      result.acquisitionCost += toAmount(record.acquisitionCost);
-      result.saleAmount += toAmount(record.saleAmount);
-      result.grossProfit += getGrossProfit(record);
-      return result;
-    },
-    {
-      acquisitionCost: 0,
-      saleAmount: 0,
-      grossProfit: 0,
-    },
+  const saleRecords = activeRecords.filter(isVehicleSale);
+  const depositRecords = activeRecords.filter(isDepositRevenue);
+
+  const salesRevenue = saleRecords.reduce(
+    (total, record) =>
+      total + getRecognizedAmount(record),
+    0,
+  );
+
+  const depositRevenue = depositRecords.reduce(
+    (total, record) =>
+      total + getRecognizedAmount(record),
+    0,
+  );
+
+  const grossProfit = saleRecords.reduce(
+    (total, record) => total + getGrossProfit(record),
+    0,
   );
 
   const grossMargin =
-    totals.saleAmount > 0
-      ? (totals.grossProfit / totals.saleAmount) * 100
+    salesRevenue > 0
+      ? (grossProfit / salesRevenue) * 100
       : 0;
 
-  setText("kpi-purchased-count", String(activeRecords.length));
-  setText("kpi-sold-count", String(activeRecords.length));
+  setText(
+    "kpi-purchased-count",
+    String(activeRecords.length),
+  );
+  setText(
+    "kpi-sold-count",
+    String(depositRecords.length),
+  );
   setText(
     "kpi-purchase-total",
-    formatCompactCurrency(totals.acquisitionCost),
+    formatCompactCurrency(salesRevenue),
   );
-  setText("kpi-sales-total", formatCompactCurrency(totals.saleAmount));
+  setText(
+    "kpi-sales-total",
+    formatCompactCurrency(depositRevenue),
+  );
   setText(
     "kpi-gross-profit",
-    formatCompactCurrency(totals.grossProfit),
+    formatCompactCurrency(grossProfit),
   );
-  setText("kpi-gross-margin", `${grossMargin.toFixed(1)}%`);
+  setText(
+    "kpi-gross-margin",
+    `${grossMargin.toFixed(1)}%`,
+  );
 
   const periodLabel = selectedMonth
     ? formatMonthLabel(selectedMonth)
     : "全部期間";
 
   setText("accountingOverviewPeriod", periodLabel);
+
   setText(
     "accountingCreatedCountLabel",
     selectedMonth ? "本月建帳" : "期間建帳",
   );
+
   setText(
     "accountingSoldCountLabel",
-    selectedMonth ? "本月成交" : "期間成交",
+    selectedMonth
+      ? "其他入帳"
+      : "期間其他入帳",
   );
 }
 
-function renderResultInfo(recordCount) {
+function renderResultInfo(records) {
   const info = getElement("accountingResultInfo");
 
   if (!info) {
     return;
   }
 
-  if (recordCount === 0) {
+  if (!records.length) {
     info.textContent = "目前沒有符合條件的帳務資料";
     return;
   }
 
-  info.textContent = `顯示 1 - ${recordCount} 筆，共 ${recordCount} 筆由已成交訂單產生的帳務`;
+  const salesCount = records.filter(isVehicleSale).length;
+  const depositCount = records.filter(
+    isDepositRevenue,
+  ).length;
+
+  info.textContent =
+    `顯示 1 - ${records.length} 筆，共 ${records.length} 筆訂單帳務` +
+    `（成交 ${salesCount} 筆、其他入帳 ${depositCount} 筆）`;
+}
+
+function openCancelledDepositModal() {
+  const form = getElement("cancelledDepositForm");
+  form?.reset();
+
+  const today = new Date();
+  const localDate = new Date(
+    today.getTime() - today.getTimezoneOffset() * 60000,
+  )
+    .toISOString()
+    .slice(0, 10);
+
+  setValue("cancelledTransactionDate", localDate);
+  setText("cancelledRecognizedAmount", "NT$ 0");
+  openModal("cancelledDepositModal");
+}
+
+function updateRecognizedDepositAmount() {
+  const original = toAmount(
+    getElement("cancelledOriginalDeposit")?.value,
+  );
+  const refunded = toAmount(
+    getElement("cancelledRefundedAmount")?.value,
+  );
+  const retained = Math.max(original - refunded, 0);
+
+  setValue(
+    "cancelledRecognizedAmount",
+    `NT$ ${formatMoney(retained)}`,
+  );
+}
+
+function createCancelledDepositAccounting(event) {
+  event.preventDefault();
+
+  const orderId = normalizeOrderId(
+    getValue("cancelledOrderId"),
+  );
+  const customerName = getValue(
+    "cancelledCustomerName",
+  );
+  const originalDepositAmount = toAmount(
+    getValue("cancelledOriginalDeposit"),
+  );
+  const refundedAmount = toAmount(
+    getValue("cancelledRefundedAmount"),
+  );
+  const recognizedAmount =
+    originalDepositAmount - refundedAmount;
+  const transactionDate = getValue(
+    "cancelledTransactionDate",
+  );
+  const handlerSelect = getElement("cancelledHandler");
+  const handledByEmployeeId = handlerSelect?.value ?? "";
+  const handledByEmployeeName =
+    handlerSelect?.selectedOptions?.[0]?.dataset.name ?? "";
+  const vehiclePlate = getValue("cancelledVehiclePlate");
+  const cancellationReason = getValue("cancelledReason");
+  const notes = getValue("cancelledNotes");
+
+  if (
+    !orderId ||
+    !customerName ||
+    !transactionDate ||
+    !handledByEmployeeId ||
+    !cancellationReason
+  ) {
+    window.alert("請完成所有必填欄位。");
+    return;
+  }
+
+  if (
+    originalDepositAmount <= 0 ||
+    refundedAmount < 0 ||
+    refundedAmount > originalDepositAmount
+  ) {
+    window.alert("請確認原訂金與退款金額是否正確。");
+    return;
+  }
+
+  if (recognizedAmount <= 0) {
+    window.alert(
+      "此訂單為全額退款，不應建立訂金收入帳務。",
+    );
+    return;
+  }
+
+  const duplicate = accountingState.records.some(
+    (record) =>
+      isDepositRevenue(record) &&
+      normalizeOrderId(record.orderId) === orderId,
+  );
+
+  if (duplicate) {
+    window.alert("此來源訂單已有其他入帳紀錄。");
+    return;
+  }
+
+  const record = normalizeAccountingRecord({
+    salesAccountingId: createNextAccountingId(),
+    sourceType: "CANCELLED_ORDER_DEPOSIT",
+    accountingType: "DEPOSIT_REVENUE",
+    orderId,
+    orderStatus: "CANCELLED",
+    vehicleId: "",
+    vehicleSnapshot: {
+      plateNumber: vehiclePlate,
+      brand: "",
+      model: "",
+      year: "",
+      color: "",
+    },
+    customerId: "",
+    customerName,
+    handledByEmployeeId,
+    handledByEmployeeName,
+    originalDepositAmount,
+    refundedAmount,
+    recognizedAmount,
+    commissionAmount: 0,
+    cancellationReason,
+    accountingStatus: "CONFIRMED",
+    transactionDate,
+    createdAt: new Date().toISOString(),
+    createdBy: "FINANCE_MANUAL",
+    notes,
+  });
+
+  accountingState.records.push(record);
+  accountingState.records.sort(compareTransactionDateDesc);
+
+  populateMonthFilter(accountingState.records);
+  populateHandlerFilter(accountingState.records);
+  populateCancelledHandlerOptions(accountingState.records);
+  closeModal("cancelledDepositModal");
+  applyAccountingFilters();
+
+  window.alert(
+    `已建立其他入帳紀錄 ${record.salesAccountingId}。`,
+  );
+}
+
+function openAccountingRecordModal(accountingId) {
+  const record = accountingState.records.find(
+    (item) => item.salesAccountingId === accountingId,
+  );
+
+  if (!record) {
+    return;
+  }
+
+  const isDeposit = isDepositRevenue(record);
+  const vehicle = record.vehicleSnapshot ?? {};
+  const recognizedAmount = getRecognizedAmount(record);
+
+  setText(
+    "accountingRecordModalSubtitle",
+    `${record.salesAccountingId}｜${record.orderId}｜${
+      ACCOUNTING_TYPES[record.accountingType]
+    }`,
+  );
+
+  const content = isDeposit
+    ? `
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        ${detailItem("客戶", record.customerName)}
+        ${detailItem(
+          "經手人員",
+          `${record.handledByEmployeeName ?? "—"}｜${
+            record.handledByEmployeeId ?? "—"
+          }`,
+        )}
+        ${detailItem(
+          "原訂金",
+          `NT$ ${formatMoney(
+            record.originalDepositAmount,
+          )}`,
+        )}
+        ${detailItem(
+          "退款金額",
+          `NT$ ${formatMoney(record.refundedAmount)}`,
+        )}
+        ${detailItem(
+          "實際入帳",
+          `NT$ ${formatMoney(recognizedAmount)}`,
+          true,
+        )}
+        ${detailItem(
+          "入帳日期",
+          formatDate(record.transactionDate),
+        )}
+        <div class="md:col-span-2">
+          ${detailItem(
+            "入帳原因",
+            record.cancellationReason ?? "—",
+          )}
+        </div>
+        <div class="md:col-span-2">
+          ${detailItem("財務備註", record.notes ?? "無")}
+        </div>
+      </div>
+    `
+    : `
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        ${detailItem(
+          "車輛",
+          [vehicle.brand, vehicle.model]
+            .filter(Boolean)
+            .join(" ") || "—",
+        )}
+        ${detailItem(
+          "車牌",
+          vehicle.plateNumber ?? "—",
+        )}
+        ${detailItem(
+          "經手人員",
+          `${record.handledByEmployeeName ?? "—"}｜${
+            record.handledByEmployeeId ?? "—"
+          }`,
+        )}
+        ${detailItem(
+          "業務獎金",
+          `NT$ ${formatMoney(
+            record.commissionAmount,
+          )}`,
+        )}
+        ${detailItem(
+          "成交收入",
+          `NT$ ${formatMoney(recognizedAmount)}`,
+          true,
+        )}
+        ${detailItem(
+          "車輛毛利",
+          `NT$ ${formatMoney(getGrossProfit(record))}`,
+          true,
+        )}
+        ${detailItem(
+          "入帳日期",
+          formatDate(record.transactionDate),
+        )}
+        ${detailItem(
+          "帳務狀態",
+          record.accountingStatus ?? "—",
+        )}
+      </div>
+    `;
+
+  const modalBody = getElement("accountingRecordModalBody");
+  if (modalBody) {
+    modalBody.innerHTML = content;
+  }
+
+  const orderLink = getElement("accountingRecordOrderLink");
+  if (orderLink) {
+    orderLink.href =
+      "../order-management/order-management.html?order=" +
+      encodeURIComponent(
+        normalizeOrderQueryId(record.orderId),
+      );
+  }
+
+  openModal("accountingRecordModal");
+}
+
+function detailItem(label, value, emphasized = false) {
+  return `
+    <div class="rounded-xl border border-surface-border bg-surface-container-low p-4">
+      <p class="font-label-sm text-label-sm text-on-surface-variant">
+        ${escapeHtml(label)}
+      </p>
+      <p class="mt-2 font-body-md text-body-md ${
+        emphasized
+          ? "font-semibold text-gold-accent"
+          : "text-on-surface"
+      }">
+        ${escapeHtml(value ?? "—")}
+      </p>
+    </div>
+  `;
+}
+
+function openModal(id) {
+  const modal = getElement(id);
+
+  if (!modal) {
+    return;
+  }
+
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+  document.body.classList.add("overflow-hidden");
+}
+
+function closeModal(id) {
+  const modal = getElement(id);
+
+  if (!modal) {
+    return;
+  }
+
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
+
+  if (
+    !document.querySelector(
+      "#cancelledDepositModal.flex, #accountingRecordModal.flex",
+    )
+  ) {
+    document.body.classList.remove("overflow-hidden");
+  }
+}
+
+function exportAccountingCsv() {
+  const records = accountingState.filteredRecords;
+
+  if (!records.length) {
+    window.alert("目前沒有可匯出的訂單帳務資料。");
+    return;
+  }
+
+  const rows = [
+    [
+      "帳務編號",
+      "帳務類型",
+      "來源訂單",
+      "訂單狀態",
+      "客戶",
+      "車牌",
+      "經手人員",
+      "原訂金",
+      "退款金額",
+      "收車成本",
+      "整備成本",
+      "相關費用",
+      "入帳金額",
+      "車輛毛利",
+      "入帳日期",
+      "帳務狀態",
+    ],
+    ...records.map((record) => [
+      record.salesAccountingId,
+      ACCOUNTING_TYPES[record.accountingType] ??
+        record.accountingType,
+      record.orderId,
+      record.orderStatus,
+      record.customerName ?? "",
+      record.vehicleSnapshot?.plateNumber ?? "",
+      `${record.handledByEmployeeName ?? ""}｜${
+        record.handledByEmployeeId ?? ""
+      }`,
+      isDepositRevenue(record)
+        ? toAmount(record.originalDepositAmount)
+        : "",
+      isDepositRevenue(record)
+        ? toAmount(record.refundedAmount)
+        : "",
+      isVehicleSale(record)
+        ? toAmount(record.acquisitionCost)
+        : "",
+      isVehicleSale(record)
+        ? toAmount(record.preparationCost)
+        : "",
+      toAmount(record.commissionAmount),
+      getRecognizedAmount(record),
+      isVehicleSale(record)
+        ? getGrossProfit(record)
+        : "",
+      record.transactionDate ?? "",
+      record.accountingStatus ?? "",
+    ]),
+  ];
+
+  const csv = rows
+    .map((row) => row.map(escapeCsvCell).join(","))
+    .join("\r\n");
+
+  const blob = new Blob(["\uFEFF", csv], {
+    type: "text/csv;charset=utf-8",
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  const month =
+    getElement("accountingMonthFilter")?.value ||
+    "all-periods";
+
+  link.href = url;
+  link.download = `order-accounting-${month}.csv`;
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+function isVehicleSale(record) {
+  return record.accountingType === "VEHICLE_SALE";
+}
+
+function isDepositRevenue(record) {
+  return record.accountingType === "DEPOSIT_REVENUE";
+}
+
+function getSourceMeta(record) {
+  if (record.accountingStatus === "VOIDED") {
+    return "帳務已作廢";
+  }
+
+  return isDepositRevenue(record)
+    ? "其他入帳"
+    : "已成交訂單自動建帳";
+}
+
+function getRecognizedAmount(record) {
+  return isDepositRevenue(record)
+    ? getRetainedDepositAmount(record)
+    : toAmount(
+        record.recognizedAmount ?? record.saleAmount,
+      );
+}
+
+function getRetainedDepositAmount(record) {
+  if (
+    Number.isFinite(Number(record.recognizedAmount))
+  ) {
+    return toAmount(record.recognizedAmount);
+  }
+
+  return Math.max(
+    toAmount(record.originalDepositAmount) -
+      toAmount(record.refundedAmount),
+    0,
+  );
+}
+
+function getGrossProfit(record) {
+  if (!isVehicleSale(record)) {
+    return 0;
+  }
+
+  if (Number.isFinite(Number(record.grossProfit))) {
+    return toAmount(record.grossProfit);
+  }
+
+  return (
+    toAmount(record.saleAmount) -
+    toAmount(record.acquisitionCost) -
+    toAmount(record.preparationCost)
+  );
+}
+
+function createNextAccountingId() {
+  const maximum = accountingState.records.reduce(
+    (current, record) =>
+      Math.max(
+        current,
+        Number(
+          String(record.salesAccountingId ?? "").match(
+            /(\d+)$/,
+          )?.[1] ?? 0,
+        ),
+      ),
+    0,
+  );
+
+  return `ACC-${String(maximum + 1).padStart(3, "0")}`;
 }
 
 function renderLoadingState() {
@@ -435,7 +1158,7 @@ function renderLoadingState() {
           class="px-6 py-12 text-center text-on-surface-variant"
           colspan="7"
         >
-          正在載入銷售損益資料...
+          正在載入訂單帳務資料...
         </td>
       </tr>
     `;
@@ -445,10 +1168,11 @@ function renderLoadingState() {
 function renderLoadError(error) {
   const tableBody = getElement("salesAccountingTableBody");
   const resultInfo = getElement("accountingResultInfo");
+
   const message =
     window.location.protocol === "file:"
       ? "無法讀取 JSON。請使用 VS Code Live Server 開啟此頁面。"
-      : "銷售損益資料載入失敗，請確認 JSON 路徑與檔案格式。";
+      : "訂單帳務資料載入失敗，請確認 JSON 路徑與格式。";
 
   if (tableBody) {
     tableBody.innerHTML = `
@@ -464,115 +1188,57 @@ function renderLoadError(error) {
   }
 
   if (resultInfo) {
-    resultInfo.textContent = `載入失敗：${error.message}`;
+    resultInfo.textContent =
+      `載入失敗：${error.message}`;
   }
 
   renderAccountingTotals([]);
   renderAccountingOverview([], "");
 }
 
-function exportAccountingCsv() {
-  const records = accountingState.filteredRecords;
+function normalizeOrderId(value) {
+  const text = String(value ?? "")
+    .trim()
+    .toUpperCase()
+    .replace(/\s+/g, "");
 
-  if (!records.length) {
-    window.alert("目前沒有可匯出的銷售損益資料。");
-    return;
+  if (!text) {
+    return "";
   }
 
-  const rows = [
-    [
-      "帳務編號",
-      "來源訂單",
-      "車牌號碼",
-      "車輛",
-      "成交業務",
-      "收車成本",
-      "整備成本",
-      "業務獎金",
-      "實際售價",
-      "毛利",
-      "毛利率",
-      "成交日期",
-      "帳務狀態",
-    ],
-    ...records.map((record) => [
-      record.salesAccountingId,
-      record.orderId,
-      record.vehicleSnapshot?.plateNumber ?? "",
-      [record.vehicleSnapshot?.brand, record.vehicleSnapshot?.model]
-        .filter(Boolean)
-        .join(" "),
-      record.salespersonName ?? "",
-      toAmount(record.acquisitionCost),
-      toAmount(record.preparationCost),
-      toAmount(record.commissionAmount),
-      toAmount(record.saleAmount),
-      getGrossProfit(record),
-      record.grossMarginRate ?? "",
-      record.transactionDate ?? "",
-      record.accountingStatus ?? "",
-    ]),
-  ];
-
-  const csv = rows
-    .map((row) => row.map(escapeCsvCell).join(","))
-    .join("\r\n");
-
-  const blob = new Blob(["\uFEFF", csv], {
-    type: "text/csv;charset=utf-8",
-  });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  const month =
-    getElement("accountingMonthFilter")?.value || "all-periods";
-
-  link.href = url;
-  link.download = `sales-accounting-${month}.csv`;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
-}
-
-function getSourceMeta(record) {
-  if (record.accountingStatus === "VOIDED") {
-    return "帳務已作廢";
+  if (/^ORD-\d+$/.test(text)) {
+    return text;
   }
 
-  if (record.sourceType === "ORDER_AUTO_CREATED") {
-    return "已成交訂單自動建帳";
+  if (/^ORD\d+$/.test(text)) {
+    return text.replace(/^ORD/, "ORD-");
   }
 
-  return "帳務紀錄";
-}
-
-function getGrossProfit(record) {
-  if (Number.isFinite(Number(record.grossProfit))) {
-    return toAmount(record.grossProfit);
-  }
-
-  return (
-    toAmount(record.saleAmount) -
-    toAmount(record.acquisitionCost) -
-    toAmount(record.preparationCost)
-  );
+  return text;
 }
 
 function getMonthKey(dateValue) {
   const value = String(dateValue ?? "");
   const match = value.match(/^(\d{4})-(\d{2})/);
+
   return match ? `${match[1]}-${match[2]}` : "";
 }
 
 function getCurrentMonthKey() {
   const now = new Date();
   const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const month = String(now.getMonth() + 1).padStart(
+    2,
+    "0",
+  );
+
   return `${year}-${month}`;
 }
 
 function formatMonthLabel(monthKey) {
-  const match = String(monthKey).match(/^(\d{4})-(\d{2})$/);
+  const match = String(monthKey).match(
+    /^(\d{4})-(\d{2})$/,
+  );
 
   if (!match) {
     return monthKey;
@@ -583,7 +1249,9 @@ function formatMonthLabel(monthKey) {
 
 function formatDate(dateValue) {
   const value = String(dateValue ?? "");
-  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const match = value.match(
+    /^(\d{4})-(\d{2})-(\d{2})$/,
+  );
 
   if (!match) {
     return value || "—";
@@ -601,15 +1269,23 @@ function formatCompactCurrency(value) {
 
   if (Math.abs(amount) >= 10000) {
     const valueInTenThousands = amount / 10000;
-    const digits = Number.isInteger(valueInTenThousands) ? 0 : 1;
-    return `NT$ ${valueInTenThousands.toFixed(digits)} 萬`;
+    const digits = Number.isInteger(valueInTenThousands)
+      ? 0
+      : 1;
+
+    return `NT$ ${valueInTenThousands.toFixed(
+      digits,
+    )} 萬`;
   }
 
   return `NT$ ${amount.toLocaleString("zh-TW")}`;
 }
 
 function toAmount(value) {
-  const amount = Number(value);
+  const amount = Number(
+    String(value ?? "").replace(/[^\d.-]/g, ""),
+  );
+
   return Number.isFinite(amount) ? amount : 0;
 }
 
@@ -618,7 +1294,11 @@ function normalizeOrderQueryId(orderId) {
 }
 
 function escapeCsvCell(value) {
-  const text = String(value ?? "").replaceAll('"', '""');
+  const text = String(value ?? "").replaceAll(
+    '"',
+    '""',
+  );
+
   return `"${text}"`;
 }
 
@@ -628,6 +1308,18 @@ function setText(id, value) {
   if (element) {
     element.textContent = value;
   }
+}
+
+function setValue(id, value) {
+  const element = getElement(id);
+
+  if (element) {
+    element.value = value ?? "";
+  }
+}
+
+function getValue(id) {
+  return getElement(id)?.value.trim() ?? "";
 }
 
 function getElement(id) {
