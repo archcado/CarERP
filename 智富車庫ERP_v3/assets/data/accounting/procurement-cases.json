@@ -25,7 +25,13 @@
     "approvedBy": "U001",
     "approvedAt": "2026-04-27T15:30:00+08:00",
     "completedAt": "2026-04-28T16:00:00+08:00",
-    "notes": "完成車況檢查與過戶，已轉入整備流程。"
+    "notes": "完成車況檢查與過戶，已轉入整備流程。",
+    "sellerIdNumber": "",
+    "tradeIn": false,
+    "tradeInAmount": 0,
+    "createdByUserId": "F002",
+    "createdByName": "陳雅雯",
+    "createdAt": "2026-06-02T09:00:00+08:00"
   },
   {
     "procurementId": "PD-002",
@@ -53,7 +59,13 @@
     "approvedBy": "U001",
     "approvedAt": "2026-05-01T11:00:00+08:00",
     "completedAt": "2026-05-02T17:20:00+08:00",
-    "notes": "舊換新案件，原車折抵完成。"
+    "notes": "舊換新案件，原車折抵完成。",
+    "sellerIdNumber": "",
+    "tradeIn": true,
+    "tradeInAmount": 0,
+    "createdByUserId": "F002",
+    "createdByName": "陳雅雯",
+    "createdAt": "2026-06-03T09:00:00+08:00"
   },
   {
     "procurementId": "PD-003",
@@ -81,7 +93,13 @@
     "approvedBy": "U001",
     "approvedAt": "2026-05-17T14:00:00+08:00",
     "completedAt": "2026-05-18T15:45:00+08:00",
-    "notes": "同業調車，文件已核對。"
+    "notes": "同業調車，文件已核對。",
+    "sellerIdNumber": "",
+    "tradeIn": false,
+    "tradeInAmount": 0,
+    "createdByUserId": "F002",
+    "createdByName": "陳雅雯",
+    "createdAt": "2026-06-04T09:00:00+08:00"
   },
   {
     "procurementId": "PD-004",
@@ -109,7 +127,13 @@
     "approvedBy": "U001",
     "approvedAt": "2026-05-22T10:40:00+08:00",
     "completedAt": "2026-05-23T16:15:00+08:00",
-    "notes": "原廠保養紀錄完整。"
+    "notes": "原廠保養紀錄完整。",
+    "sellerIdNumber": "",
+    "tradeIn": false,
+    "tradeInAmount": 0,
+    "createdByUserId": "F002",
+    "createdByName": "陳雅雯",
+    "createdAt": "2026-06-05T09:00:00+08:00"
   },
   {
     "procurementId": "PD-005",
@@ -137,7 +161,13 @@
     "approvedBy": "U001",
     "approvedAt": "2026-06-01T13:25:00+08:00",
     "completedAt": null,
-    "notes": "已核准採購，等待車主辦理過戶。"
+    "notes": "已核准採購，等待車主辦理過戶。",
+    "sellerIdNumber": "",
+    "tradeIn": false,
+    "tradeInAmount": 0,
+    "createdByUserId": "F002",
+    "createdByName": "陳雅雯",
+    "createdAt": "2026-06-06T09:00:00+08:00"
   },
   {
     "procurementId": "PD-006",
@@ -165,7 +195,13 @@
     "approvedBy": null,
     "approvedAt": null,
     "completedAt": null,
-    "notes": "待主管確認議價後金額。"
+    "notes": "待主管確認議價後金額。",
+    "sellerIdNumber": "",
+    "tradeIn": false,
+    "tradeInAmount": 0,
+    "createdByUserId": "F002",
+    "createdByName": "陳雅雯",
+    "createdAt": "2026-06-07T09:00:00+08:00"
   },
   {
     "procurementId": "PD-007",
@@ -193,7 +229,13 @@
     "approvedBy": null,
     "approvedAt": null,
     "completedAt": null,
-    "notes": "尚在整理拍賣文件與車況報告。"
+    "notes": "尚在整理拍賣文件與車況報告。",
+    "sellerIdNumber": "",
+    "tradeIn": false,
+    "tradeInAmount": 0,
+    "createdByUserId": "F002",
+    "createdByName": "陳雅雯",
+    "createdAt": "2026-06-08T09:00:00+08:00"
   },
   {
     "procurementId": "PD-008",
@@ -221,7 +263,13 @@
     "approvedBy": null,
     "approvedAt": null,
     "completedAt": null,
-    "notes": "重大事故紀錄，取消採購。"
+    "notes": "重大事故紀錄，取消採購。",
+    "sellerIdNumber": "",
+    "tradeIn": true,
+    "tradeInAmount": 0,
+    "createdByUserId": "F002",
+    "createdByName": "陳雅雯",
+    "createdAt": "2026-06-09T09:00:00+08:00"
   },
   {
     "procurementId": "PD-009",
@@ -249,7 +297,13 @@
     "approvedBy": "U001",
     "approvedAt": "2026-06-20T16:10:00+08:00",
     "completedAt": null,
-    "notes": "已通過檢查，等待付款與過戶。"
+    "notes": "已通過檢查，等待付款與過戶。",
+    "sellerIdNumber": "",
+    "tradeIn": false,
+    "tradeInAmount": 0,
+    "createdByUserId": "F002",
+    "createdByName": "陳雅雯",
+    "createdAt": "2026-06-10T09:00:00+08:00"
   },
   {
     "procurementId": "PD-010",
@@ -277,6 +331,12 @@
     "approvedBy": null,
     "approvedAt": null,
     "completedAt": null,
-    "notes": "等待完整保養紀錄後送審。"
+    "notes": "等待完整保養紀錄後送審。",
+    "sellerIdNumber": "",
+    "tradeIn": false,
+    "tradeInAmount": 0,
+    "createdByUserId": "F002",
+    "createdByName": "陳雅雯",
+    "createdAt": "2026-06-11T09:00:00+08:00"
   }
 ]
