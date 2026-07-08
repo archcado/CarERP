@@ -4,25 +4,21 @@
  * 採購帳務頁
  *
  * 商業規則：
- * 1. 車輛必須先存在於 vehicle-data.js 的車籍資料。
- * 2. 本頁只新增、查看、編輯與刪除採購帳務。
- * 3. 本頁不建立車源、不處理採購審核、不變更庫存狀態。
+ * 1. 車輛必須先存在於既有 vehicle-data.js。
+ * 2. 車況由既有車籍／車輛資料來源維護，本頁只讀取並顯示。
+ * 3. 採購帳務不儲存或修改車況與認證狀態。
+ * 4. 本頁不建立車籍、不執行採購審核、不改變庫存或車況。
  *
- * 前端 Demo 的新增、編輯與刪除只會更新瀏覽器記憶體，
+ * 前端 Demo 的新增、編輯與刪除只更新瀏覽器記憶體，
  * 重新整理後會恢復 procurement-accounting.json 原始內容。
  */
 
 const PROCUREMENT_ACCOUNTING_URL =
   "../../assets/data/accounting/procurement-accounting.json";
-const ACCOUNTING_DICTIONARIES_URL =
-  "../../assets/data/accounting/accounting-dictionaries.json";
 
 const procurementAccountingState = {
   records: [],
   filteredRecords: [],
-  dictionaries: {
-    certificationStatuses: [],
-  },
   editingId: "",
   deletingId: "",
   selectedVehicle: null,
@@ -33,6 +29,25 @@ const CREATED_BY = {
   name: "陳雅雯",
 };
 
+const CONDITION_CONFIG = {
+  NORMAL: {
+    label: "車況正常",
+    badgeClass: "is-success",
+  },
+  PENDING_INSPECTION: {
+    label: "待檢查",
+    badgeClass: "is-warning",
+  },
+  PREPARING: {
+    label: "整備中",
+    badgeClass: "is-neutral",
+  },
+  UNKNOWN: {
+    label: "未設定",
+    badgeClass: "is-neutral",
+  },
+};
+
 document.addEventListener("DOMContentLoaded", initProcurementAccounting);
 
 async function initProcurementAccounting() {
@@ -40,10 +55,7 @@ async function initProcurementAccounting() {
   renderLoadingState();
 
   try {
-    const [records, dictionaries] = await Promise.all([
-      fetchJson(PROCUREMENT_ACCOUNTING_URL),
-      fetchJson(ACCOUNTING_DICTIONARIES_URL),
-    ]);
+    const records = await fetchJson(PROCUREMENT_ACCOUNTING_URL);
 
     if (!Array.isArray(records)) {
       throw new TypeError(
@@ -54,9 +66,7 @@ async function initProcurementAccounting() {
     procurementAccountingState.records = records
       .filter(isValidAccountingRecord)
       .sort(compareProcurementDateDesc);
-    procurementAccountingState.dictionaries = dictionaries ?? {};
 
-    populateCertificationControls();
     populateMonthFilter();
     populateOfficerOptions();
     applyFilters();
@@ -83,10 +93,12 @@ function bindStaticEvents() {
     "click",
     applyFilters,
   );
+
   getElement("procurementSearchInput")?.addEventListener(
     "input",
     applyFilters,
   );
+
   getElement("procurementSearchInput")?.addEventListener(
     "keydown",
     (event) => {
@@ -95,30 +107,37 @@ function bindStaticEvents() {
       }
     },
   );
+
   getElement("procurementMonthFilter")?.addEventListener(
     "change",
     applyFilters,
   );
-  getElement("procurementCertificationFilter")?.addEventListener(
+
+  getElement("procurementConditionFilter")?.addEventListener(
     "change",
     applyFilters,
   );
+
   getElement("procurementExportButton")?.addEventListener(
     "click",
     exportProcurementAccountingCsv,
   );
+
   getElement("pm-plate-search-btn")?.addEventListener(
     "click",
-    searchVehicleRegistry,
+    searchExistingVehicle,
   );
+
   getElement("pm-save-btn")?.addEventListener(
     "click",
     saveProcurementAccounting,
   );
+
   getElement("deleteProcurementConfirmButton")?.addEventListener(
     "click",
     confirmDeleteAccounting,
   );
+
   getElement("pm-trade-in")?.addEventListener(
     "change",
     syncTradeInFieldState,
@@ -162,40 +181,6 @@ function handleDocumentClick(event) {
   if (overlay && event.target === overlay) {
     closeModal(overlay.dataset.modal);
   }
-}
-
-function populateCertificationControls() {
-  const options =
-    procurementAccountingState.dictionaries.certificationStatuses ?? [];
-
-  populateSelect(
-    "procurementCertificationFilter",
-    options,
-    "全部認證狀態",
-  );
-  populateSelect(
-    "pm-cert-status",
-    options,
-    "請選擇認證狀態",
-  );
-}
-
-function populateSelect(id, options, firstLabel) {
-  const select = getElement(id);
-
-  if (!select) {
-    return;
-  }
-
-  select.innerHTML = [
-    `<option value="">${escapeHtml(firstLabel)}</option>`,
-    ...(Array.isArray(options) ? options : []).map(
-      (item) =>
-        `<option value="${escapeHtml(item.code)}">${escapeHtml(
-          item.name,
-        )}</option>`,
-    ),
-  ].join("");
 }
 
 function populateMonthFilter() {
@@ -280,20 +265,28 @@ function applyFilters() {
     getElement("procurementSearchInput")?.value
       .trim()
       .toLowerCase() ?? "";
-  const month = getElement("procurementMonthFilter")?.value ?? "";
-  const certification =
-    getElement("procurementCertificationFilter")?.value ?? "";
+
+  const month =
+    getElement("procurementMonthFilter")?.value ?? "";
+
+  const condition =
+    getElement("procurementConditionFilter")?.value ?? "";
 
   procurementAccountingState.filteredRecords =
     procurementAccountingState.records.filter((record) => {
       const vehicle = resolveVehicle(record);
+      const currentCondition = getVehicleConditionCode(vehicle);
+
       const searchable = [
         record.procurementAccountingId,
         record.vehicleId,
+        vehicle?.id,
+        vehicle?.number,
         vehicle?.plateNumber,
         vehicle?.vin,
         vehicle?.brand,
         vehicle?.model,
+        vehicle?.name,
         vehicle?.year,
         record.sellerName,
         record.procurementEmployeeName,
@@ -307,14 +300,14 @@ function applyFilters() {
         (!keyword || searchable.includes(keyword)) &&
         (!month ||
           getMonthKey(record.procurementDate) === month) &&
-        (!certification ||
-          record.certificationStatus === certification)
+        (!condition || currentCondition === condition)
       );
     });
 
   renderAccountingTable(
     procurementAccountingState.filteredRecords,
   );
+
   renderResultInfo(
     procurementAccountingState.filteredRecords.length,
   );
@@ -348,9 +341,16 @@ function renderAccountingTable(records) {
 
 function renderAccountingRow(record) {
   const vehicle = resolveVehicle(record);
+  const conditionCode = getVehicleConditionCode(vehicle);
+  const condition = getConditionConfig(conditionCode);
+
   const vehicleName =
-    [vehicle?.brand, vehicle?.model].filter(Boolean).join(" ") ||
+    [vehicle?.brand, vehicle?.model]
+      .filter(Boolean)
+      .join(" ") ||
+    vehicle?.name ||
     "未命名車輛";
+
   const vehicleMeta = [
     vehicle?.year,
     vehicle?.plateNumber,
@@ -358,6 +358,9 @@ function renderAccountingRow(record) {
   ]
     .filter(Boolean)
     .join("｜");
+
+  const vehicleDetailId =
+    vehicle?.id ?? record.vehicleId;
 
   return `
     <tr
@@ -373,30 +376,25 @@ function renderAccountingRow(record) {
           <a
             class="procurement-vehicle-thumb"
             href="../vehicle-management/vehicle-management-detail.html?id=${encodeURIComponent(
-              vehicle?.id ?? record.vehicleId,
+              vehicleDetailId,
             )}"
-            aria-label="查看車籍資料"
+            aria-label="查看車輛資料"
           >
-            ${
-              vehicle?.image
-                ? `<img
-                     src="${escapeHtml(vehicle.image)}"
-                     alt="${escapeHtml(vehicleName)}"
-                   />`
-                : `<span
-                     class="material-symbols-outlined flex w-full h-full items-center justify-center text-on-surface-variant"
-                   >directions_car</span>`
-            }
+            <span
+              class="material-symbols-outlined flex w-full h-full items-center justify-center text-on-surface-variant"
+            >directions_car</span>
           </a>
+
           <div class="min-w-0">
             <a
               class="procurement-vehicle-name hover:text-gold-accent"
               href="../vehicle-management/vehicle-management-detail.html?id=${encodeURIComponent(
-                vehicle?.id ?? record.vehicleId,
+                vehicleDetailId,
               )}"
             >
               ${escapeHtml(vehicleName)}
             </a>
+
             <span class="procurement-vehicle-meta">
               ${escapeHtml(vehicleMeta || record.vehicleId)}
             </span>
@@ -419,6 +417,7 @@ function renderAccountingRow(record) {
           <span class="procurement-person-name">
             ${escapeHtml(record.procurementEmployeeName ?? "未指派")}
           </span>
+
           <span class="procurement-person-code">
             ${escapeHtml(record.procurementEmployeeId ?? "—")}
           </span>
@@ -426,15 +425,8 @@ function renderAccountingRow(record) {
       </td>
 
       <td class="py-3 px-4 whitespace-nowrap">
-        <span class="erp-badge ${getCertificationClass(
-          record.certificationStatus,
-        )}">
-          ${escapeHtml(
-            getDictionaryLabel(
-              "certificationStatuses",
-              record.certificationStatus,
-            ),
-          )}
+        <span class="erp-badge ${condition.badgeClass}">
+          ${escapeHtml(condition.label)}
         </span>
       </td>
 
@@ -450,6 +442,7 @@ function renderAccountingRow(record) {
           >
             查看
           </button>
+
           <button
             class="erp-btn-sm is-secondary"
             data-modal-open="procurementModal"
@@ -460,6 +453,7 @@ function renderAccountingRow(record) {
           >
             編輯
           </button>
+
           <button
             class="erp-btn-sm is-primary"
             data-modal-open="deleteModal"
@@ -521,6 +515,7 @@ function resetProcurementForm() {
   getElement("pm-vehicle-search-message")?.classList.add(
     "hidden",
   );
+
   clearVehicleInfo();
   syncTradeInFieldState();
 }
@@ -534,50 +529,62 @@ function fillProcurementForm(record) {
     "pm-edit-record-id",
     record.procurementAccountingId,
   );
-  setValue("pm-vehicle-id", vehicle?.id ?? record.vehicleId);
+
+  setValue(
+    "pm-vehicle-id",
+    vehicle?.id ?? record.vehicleId,
+  );
+
   setValue(
     "pm-plate-input",
     vehicle?.plateNumber || vehicle?.vin || "",
   );
+
   setValue("pm-purchase-price", record.procurementAmount);
   setValue("pm-purchase-date", record.procurementDate);
+
   setValue(
     "pm-procurement-officer",
     record.procurementEmployeeId,
   );
+
   setValue(
     "pm-created-by",
     `${record.createdByName ?? CREATED_BY.name}｜${
       record.createdByUserId ?? CREATED_BY.userId
     }`,
   );
+
   setValue("pm-owner-name", record.sellerName ?? "");
   setValue("pm-owner-id", record.sellerIdNumber ?? "");
   setValue("pm-trade-in", record.tradeIn ? "是" : "否");
+
   setValue(
     "pm-trade-in-price",
     record.tradeInAmount || "",
   );
-  setValue("pm-cert-status", record.certificationStatus);
+
   setValue("pm-notes", record.notes ?? "");
 
   fillVehicleInfo(vehicle);
   syncTradeInFieldState();
 }
 
-function searchVehicleRegistry() {
+function searchExistingVehicle() {
   const keyword =
-    getElement("pm-plate-input")?.value.trim().toUpperCase() ??
-    "";
+    getElement("pm-plate-input")?.value
+      .trim()
+      .toUpperCase() ?? "";
 
   if (!keyword) {
-    showToast("請輸入車牌號碼或 VIN", "error");
+    showToast("請輸入車牌號碼、VIN 或車輛編號", "error");
     return;
   }
 
   const vehicle = getVehicleMasterRecords().find((item) => {
     return (
       String(item.id ?? "").toUpperCase() === keyword ||
+      String(item.number ?? "").toUpperCase() === keyword ||
       String(item.plateNumber ?? "").toUpperCase() === keyword ||
       String(item.vin ?? "").toUpperCase() === keyword
     );
@@ -587,19 +594,24 @@ function searchVehicleRegistry() {
     procurementAccountingState.selectedVehicle = null;
     setValue("pm-vehicle-id", "");
     clearVehicleInfo();
+
     getElement("pm-vehicle-search-message")?.classList.remove(
       "hidden",
     );
+
     showToast(
-      "查無車籍資料，請先至車籍資料頁建立車輛",
+      "查無既有車輛資料，請先在車籍模組完成建檔",
       "error",
     );
     return;
   }
 
+  const vehicleBusinessId =
+    vehicle.id ?? vehicle.number;
+
   const duplicate = procurementAccountingState.records.some(
     (record) =>
-      record.vehicleId === vehicle.id &&
+      String(record.vehicleId) === String(vehicleBusinessId) &&
       record.procurementAccountingId !==
         procurementAccountingState.editingId,
   );
@@ -610,23 +622,37 @@ function searchVehicleRegistry() {
   }
 
   procurementAccountingState.selectedVehicle = vehicle;
-  setValue("pm-vehicle-id", vehicle.id);
+  setValue("pm-vehicle-id", vehicleBusinessId);
   fillVehicleInfo(vehicle);
+
   getElement("pm-vehicle-search-message")?.classList.add(
     "hidden",
   );
-  showToast("已帶入既有車籍資料", "success");
+
+  showToast("已帶入既有車輛資料與目前車況", "success");
 }
 
 function fillVehicleInfo(vehicle) {
   setText("pm-info-brand", vehicle?.brand ?? "—");
+
   setText(
     "pm-info-model",
     vehicle?.model ?? vehicle?.name ?? "—",
   );
+
   setText("pm-info-year", vehicle?.year ?? "—");
-  setText("pm-info-displacement", vehicle?.displacement ?? "—");
+
+  setText(
+    "pm-info-displacement",
+    vehicle?.displacement ?? "—",
+  );
+
   setText("pm-info-color", vehicle?.color ?? "—");
+
+  renderConditionBadge(
+    "pm-info-condition",
+    getVehicleConditionCode(vehicle),
+  );
 }
 
 function clearVehicleInfo() {
@@ -637,6 +663,8 @@ function clearVehicleInfo() {
     "pm-info-displacement",
     "pm-info-color",
   ].forEach((id) => setText(id, "—"));
+
+  renderConditionBadge("pm-info-condition", "UNKNOWN");
 }
 
 function saveProcurementAccounting() {
@@ -666,6 +694,7 @@ function saveProcurementAccounting() {
   populateMonthFilter();
   populateOfficerOptions();
   applyFilters();
+
   showToast(
     `採購帳務 ${record.procurementAccountingId} 已儲存`,
     "success",
@@ -676,21 +705,22 @@ function collectFormRecord() {
   const editingRecord = procurementAccountingState.editingId
     ? findRecord(procurementAccountingState.editingId)
     : null;
+
   const vehicle =
     procurementAccountingState.selectedVehicle ??
     resolveVehicle(editingRecord);
 
   if (!vehicle || !getValue("pm-vehicle-id")) {
-    showToast("請先查詢並帶入既有車籍資料", "error");
+    showToast("請先查詢並帶入既有車輛資料", "error");
     return null;
   }
 
   const procurementAmount = Number(
     getValue("pm-purchase-price"),
   );
+
   const procurementDate = getValue("pm-purchase-date");
   const employeeId = getValue("pm-procurement-officer");
-  const certificationStatus = getValue("pm-cert-status");
 
   if (
     !Number.isFinite(procurementAmount) ||
@@ -700,13 +730,9 @@ function collectFormRecord() {
     return null;
   }
 
-  if (
-    !procurementDate ||
-    !employeeId ||
-    !certificationStatus
-  ) {
+  if (!procurementDate || !employeeId) {
     showToast(
-      "請完成採購日期、採購經辦人與認證狀態",
+      "請完成採購日期與採購經辦人",
       "error",
     );
     return null;
@@ -719,27 +745,41 @@ function collectFormRecord() {
     procurementAccountingId:
       editingRecord?.procurementAccountingId ??
       createNextAccountingId(),
-    vehicleId: vehicle.id,
+
+    vehicleId:
+      vehicle.id ??
+      vehicle.number ??
+      editingRecord?.vehicleId,
+
     vehicleSnapshot: createVehicleSnapshot(vehicle),
+
     procurementAmount,
     procurementDate,
+
     procurementEmployeeId: employeeId,
     procurementEmployeeName: officer.name,
+
     sellerName: getValue("pm-owner-name"),
     sellerIdNumber: getValue("pm-owner-id"),
+
     tradeIn,
+
     tradeInAmount: tradeIn
       ? Number(getValue("pm-trade-in-price")) || 0
       : 0,
-    certificationStatus,
+
     accountingStatus:
       editingRecord?.accountingStatus ?? "RECORDED",
+
     createdByUserId:
       editingRecord?.createdByUserId ?? CREATED_BY.userId,
+
     createdByName:
       editingRecord?.createdByName ?? CREATED_BY.name,
+
     createdAt:
       editingRecord?.createdAt ?? new Date().toISOString(),
+
     notes: getValue("pm-notes"),
   };
 }
@@ -753,8 +793,12 @@ function openViewModal(recordId) {
   }
 
   const vehicle = resolveVehicle(record);
+  const conditionCode = getVehicleConditionCode(vehicle);
+
   const vehicleName =
-    [vehicle?.brand, vehicle?.model].filter(Boolean).join(" ") ||
+    [vehicle?.brand, vehicle?.model]
+      .filter(Boolean)
+      .join(" ") ||
     vehicle?.name ||
     "未命名車輛";
 
@@ -764,34 +808,38 @@ function openViewModal(recordId) {
       vehicle?.plateNumber ?? "—"
     }`,
   );
+
   setText("view-vehicle-name", vehicleName);
+
   setText(
     "view-vehicle-meta",
     [
       vehicle?.year,
       vehicle?.plateNumber,
       vehicle?.color,
-      vehicle?.mileage
-        ? `${formatNumber(vehicle.mileage)} km`
-        : vehicle?.mileageKm
-          ? `${formatNumber(vehicle.mileageKm)} km`
-          : "",
+      getVehicleMileage(vehicle),
     ]
       .filter(Boolean)
       .join("｜"),
   );
+
   setText(
     "view-vehicle-id",
     `車輛編號 ${vehicle?.id ?? record.vehicleId}`,
   );
 
-  const status = getElement("view-vehicle-status");
-  if (status) {
-    status.textContent = "已建檔";
-    status.className = "erp-badge is-success";
-  }
+  renderConditionBadge(
+    "view-vehicle-status",
+    conditionCode,
+  );
+
+  renderConditionBadge(
+    "view-vehicle-condition",
+    conditionCode,
+  );
 
   const link = getElement("view-vehicle-link");
+
   if (link) {
     link.hidden = false;
     link.href =
@@ -803,45 +851,49 @@ function openViewModal(recordId) {
     "view-purchase-price",
     formatCurrency(record.procurementAmount),
   );
+
   setText(
     "view-purchase-date",
     formatDate(record.procurementDate),
   );
+
   setText("view-trade-in", record.tradeIn ? "是" : "否");
+
   setText(
     "view-trade-in-price",
     record.tradeIn
       ? formatCurrency(record.tradeInAmount)
       : "不適用",
   );
+
   setText("view-owner-name", record.sellerName || "—");
   setText("view-owner-id", record.sellerIdNumber || "—");
-  setText(
-    "view-cert-status",
-    getDictionaryLabel(
-      "certificationStatuses",
-      record.certificationStatus,
-    ),
-  );
+
   setText(
     "view-procurement-officer",
     `${record.procurementEmployeeName ?? "未指派"}｜${
       record.procurementEmployeeId ?? "—"
     }`,
   );
+
   setText(
     "view-created-by",
     `${record.createdByName ?? CREATED_BY.name}｜${
       record.createdByUserId ?? CREATED_BY.userId
     }`,
   );
+
   setText("view-notes", record.notes || "無");
 
   const image = getElement("view-vehicle-image");
+
   if (image) {
-    if (vehicle?.image) {
+    const imageUrl =
+      vehicle?.image ?? vehicle?.imageUrl ?? "";
+
+    if (imageUrl) {
       image.hidden = false;
-      image.src = vehicle.image;
+      image.src = imageUrl;
       image.alt = vehicleName;
     } else {
       image.hidden = true;
@@ -861,11 +913,14 @@ function openDeleteModal(recordId) {
   }
 
   procurementAccountingState.deletingId = recordId;
+
   setText("deleteModalRecordId", recordId);
+
   setText(
     "deleteModalMessage",
     `帳務 ${recordId} 將從目前前端假資料中移除。`,
   );
+
   openModal("deleteModal");
 }
 
@@ -880,6 +935,7 @@ function confirmDeleteAccounting() {
 
   closeModal("deleteModal");
   applyFilters();
+
   showToast(`採購帳務 ${recordId} 已刪除`, "success");
 }
 
@@ -899,56 +955,189 @@ function syncTradeInFieldState() {
   }
 }
 
-function resolveVehicle(record) {
-  if (!record) {
-    return null;
-  }
-
-  const master = getVehicleMasterRecords();
-  const snapshot = record.vehicleSnapshot ?? {};
-
-  return (
-    master.find((vehicle) => vehicle.id === record.vehicleId) ??
-    master.find(
-      (vehicle) =>
-        vehicle.plateNumber &&
-        snapshot.plateNumber &&
-        String(vehicle.plateNumber).toUpperCase() ===
-          String(snapshot.plateNumber).toUpperCase(),
-    ) ??
-    {
-      id: record.vehicleId,
-      ...snapshot,
-    }
-  );
-}
-
+/**
+ * 讀取專案既有 vehicle-data.js 所提供的全域陣列。
+ * 不要求修改車籍頁面，也不建立額外共用資料檔。
+ */
 function getVehicleMasterRecords() {
+  const candidates = [];
+
   try {
     if (
       typeof vehicles !== "undefined" &&
       Array.isArray(vehicles)
     ) {
-      return vehicles;
+      candidates.push(vehicles);
     }
   } catch (error) {
-    console.warn("vehicle-data.js 尚未提供 vehicles 陣列", error);
+    console.warn("無法讀取全域 vehicles", error);
   }
 
-  return [];
+  if (Array.isArray(window.vehicles)) {
+    candidates.push(window.vehicles);
+  }
+
+  if (Array.isArray(window.vehicleData)) {
+    candidates.push(window.vehicleData);
+  }
+
+  if (Array.isArray(window.VehicleData)) {
+    candidates.push(window.VehicleData);
+  }
+
+  return candidates.find((items) => items.length > 0) ?? [];
+}
+
+function resolveVehicle(record) {
+  if (!record) {
+    return null;
+  }
+
+  const snapshot = record.vehicleSnapshot ?? {};
+  const master = getVehicleMasterRecords();
+
+  const matched =
+    master.find(
+      (vehicle) =>
+        String(vehicle.id ?? "") ===
+        String(record.vehicleId ?? ""),
+    ) ??
+    master.find(
+      (vehicle) =>
+        String(vehicle.number ?? "") ===
+        String(record.vehicleId ?? ""),
+    ) ??
+    master.find(
+      (vehicle) =>
+        normalizeText(vehicle.plateNumber) &&
+        normalizeText(vehicle.plateNumber) ===
+          normalizeText(snapshot.plateNumber),
+    ) ??
+    master.find(
+      (vehicle) =>
+        normalizeText(vehicle.vin) &&
+        normalizeText(vehicle.vin) ===
+          normalizeText(snapshot.vin),
+    );
+
+  if (!matched) {
+    return {
+      id: record.vehicleId,
+      ...snapshot,
+    };
+  }
+
+  return {
+    ...snapshot,
+    ...matched,
+  };
+}
+
+/**
+ * 僅讀取車輛主資料中既有的車況欄位。
+ * 不會把販售中、已成交等銷售狀態誤當成車況。
+ */
+function getVehicleConditionCode(vehicle) {
+  if (!vehicle) {
+    return "UNKNOWN";
+  }
+
+  const candidates = [
+    vehicle.vehicleCondition,
+    vehicle.conditionStatus,
+    vehicle.condition,
+    vehicle.registryStatus,
+    vehicle.status,
+  ];
+
+  for (const value of candidates) {
+    const normalized = normalizeCondition(value);
+
+    if (normalized !== "UNKNOWN") {
+      return normalized;
+    }
+  }
+
+  return "UNKNOWN";
+}
+
+function normalizeCondition(value) {
+  const text = String(value ?? "").trim().toUpperCase();
+
+  if (
+    [
+      "NORMAL",
+      "SELLING",
+      "車況正常",
+      "正常",
+    ].includes(text)
+  ) {
+    return "NORMAL";
+  }
+
+  if (
+    [
+      "PENDING_INSPECTION",
+      "PENDING_CHECK",
+      "SOLD",
+      "待檢查",
+      "待檢驗",
+    ].includes(text)
+  ) {
+    return "PENDING_INSPECTION";
+  }
+
+  if (
+    [
+      "PREPARING",
+      "PREP",
+      "整備中",
+    ].includes(text)
+  ) {
+    return "PREPARING";
+  }
+
+  return "UNKNOWN";
+}
+
+function getConditionConfig(code) {
+  return CONDITION_CONFIG[code] ?? CONDITION_CONFIG.UNKNOWN;
+}
+
+function renderConditionBadge(id, conditionCode) {
+  const element = getElement(id);
+
+  if (!element) {
+    return;
+  }
+
+  const config = getConditionConfig(conditionCode);
+
+  element.textContent = config.label;
+  element.className = `erp-badge ${config.badgeClass}`;
 }
 
 function createVehicleSnapshot(vehicle) {
   return {
-    plateNumber: vehicle.plateNumber ?? "",
-    vin: vehicle.vin ?? "",
-    brand: vehicle.brand ?? "",
-    model: vehicle.model ?? vehicle.name ?? "",
-    year: vehicle.year ?? "",
-    color: vehicle.color ?? "",
+    plateNumber: vehicle?.plateNumber ?? "",
+    vin: vehicle?.vin ?? "",
+    brand: vehicle?.brand ?? "",
+    model: vehicle?.model ?? vehicle?.name ?? "",
+    year: vehicle?.year ?? "",
+    color: vehicle?.color ?? "",
     mileageKm:
-      Number(vehicle.mileageKm ?? vehicle.mileage) || 0,
+      Number(vehicle?.mileageKm ?? vehicle?.mileage) || 0,
   };
+}
+
+function getVehicleMileage(vehicle) {
+  const mileage = Number(
+    vehicle?.mileageKm ?? vehicle?.mileage,
+  );
+
+  return Number.isFinite(mileage) && mileage > 0
+    ? `${formatNumber(mileage)} km`
+    : "";
 }
 
 function findRecord(recordId) {
@@ -985,28 +1174,7 @@ function createNextAccountingId() {
     0,
   );
 
-  return `PD-${String(max + 1).padStart(3, "0")}`;
-}
-
-function getDictionaryLabel(group, code) {
-  const items =
-    procurementAccountingState.dictionaries[group];
-  const item = Array.isArray(items)
-    ? items.find((entry) => entry.code === code)
-    : null;
-
-  return item?.name ?? code ?? "—";
-}
-
-function getCertificationClass(status) {
-  switch (status) {
-    case "CERTIFIED":
-      return "is-success";
-    case "REJECTED":
-      return "is-danger";
-    default:
-      return "is-warning";
-  }
+  return `PA-${String(max + 1).padStart(3, "0")}`;
 }
 
 function openModal(name) {
@@ -1057,10 +1225,10 @@ function exportProcurementAccountingCsv() {
       "VIN",
       "廠牌",
       "車型",
+      "目前車況",
       "採購價格",
       "採購日期",
       "採購經辦人",
-      "認證狀態",
       "原車主",
       "備註",
     ],
@@ -1074,15 +1242,14 @@ function exportProcurementAccountingCsv() {
         vehicle?.vin ?? "",
         vehicle?.brand ?? "",
         vehicle?.model ?? vehicle?.name ?? "",
+        getConditionConfig(
+          getVehicleConditionCode(vehicle),
+        ).label,
         record.procurementAmount,
         record.procurementDate,
         `${record.procurementEmployeeName ?? ""}｜${
           record.procurementEmployeeId ?? ""
         }`,
-        getDictionaryLabel(
-          "certificationStatuses",
-          record.certificationStatus,
-        ),
         record.sellerName ?? "",
         record.notes ?? "",
       ];
@@ -1092,17 +1259,21 @@ function exportProcurementAccountingCsv() {
   const csv = rows
     .map((row) => row.map(escapeCsvCell).join(","))
     .join("\r\n");
+
   const blob = new Blob(["\uFEFF", csv], {
     type: "text/csv;charset=utf-8",
   });
+
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
 
   link.href = url;
   link.download = "procurement-accounting.csv";
+
   document.body.appendChild(link);
   link.click();
   link.remove();
+
   URL.revokeObjectURL(url);
 }
 
@@ -1125,6 +1296,7 @@ function renderLoadingState() {
 
 function renderLoadError(error) {
   const tableBody = getElement("procurementTableBody");
+
   const message =
     window.location.protocol === "file:"
       ? "無法讀取 JSON，請使用 VS Code Live Server 開啟頁面。"
@@ -1160,18 +1332,25 @@ function showToast(message, type = "success") {
   toast.className = `erp-action-toast ${
     type === "error" ? "is-error" : "is-success"
   }`;
+
   toast.classList.add("is-visible");
 
   window.clearTimeout(toast._timer);
+
   toast._timer = window.setTimeout(() => {
     toast.classList.remove("is-visible");
   }, 2800);
+}
+
+function normalizeText(value) {
+  return String(value ?? "").trim().toUpperCase();
 }
 
 function getMonthKey(value) {
   const match = String(value ?? "").match(
     /^(\d{4})-(\d{2})/,
   );
+
   return match ? `${match[1]}-${match[2]}` : "";
 }
 
@@ -1201,6 +1380,7 @@ function formatCurrency(value) {
 
 function formatNumber(value) {
   const number = Number(value);
+
   return Number.isFinite(number)
     ? number.toLocaleString("zh-TW")
     : "0";
