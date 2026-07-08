@@ -1,9 +1,9 @@
 //假資料
 const orderData = {
     'ORD001': { date: '2026/05/30', name: '王小姐', phone: '0912-111-222', sales: '王大明', status: '待處理', email: 'daming.wang@example.com', payment: 'cash', plate: 'TST-0001', vehicleTitle: 'Porsche', color: '白色', vehicleModel: '2020 / Taycan 4S', fuel: '汽油', CC: '1798 ', price: '600,000', mileage: '8,000', deposit: '60,000', delivery: '2026-07-01', notes: '' },
-    'ORD002': { date: '2026/05/25', name: '李大媽', phone: '0912-345-678', sales: '王大明', status: '已成交', email: 'dama.lee@example.com', payment: 'cash', plate: 'ABC-1234', vehicleTitle: 'Mercedes-Benz', color: '黑色', vehicleModel: '2020 / S 580', fuel: '柴油',  CC: '1798 ',  price: '850,000', mileage: '24,500', deposit: '50,000', delivery: '2026-06-01', notes: '客戶要求加裝隔熱紙（型號 3M-V50）以及全車大美容，領牌當天需陪同確認證件。' },
-    'ORD003': { date: '2026/05/20', name: '孫先生', phone: '0921-333-444', sales: '李佳玲', status: '已成交', email: 'sun@example.com', payment: 'loan', plate: 'SUN-5678', vehicleTitle: 'BMW', color: '深藍', vehicleModel: '2022 / X5 xDrive40i', fuel: '油電',  CC: '1798 ',  price: '650,000', mileage: '7,500', deposit: '65,000', delivery: '2026-05-20', notes: '' },
-    'ORD004': { date: '2026/05/18', name: '張先生', phone: '0930-555-666', sales: '王大明', status: '已取消', email: 'chang@example.com', payment: 'lease', plate: 'AUD-9999', vehicleTitle: 'Audi', color: '銀色', vehicleModel: '2023 / Q7 55 TFSI', fuel: '電動車',  CC: '1798 ',  price: '800,000', mileage: '500', deposit: '80,000', delivery: '2026-05-18', notes: '' }
+    'ORD002': { date: '2026/05/25', name: '李大媽', phone: '0912-345-678', sales: '王大明', status: '已成交', email: 'dama.lee@example.com', payment: 'cash', plate: 'ABC-1234', vehicleTitle: 'Mercedes-Benz', color: '黑色', vehicleModel: '2020 / S 580', fuel: '柴油', CC: '1798 ', price: '850,000', mileage: '24,500', deposit: '50,000', delivery: '2026-06-01', notes: '客戶要求加裝隔熱紙（型號 3M-V50）以及全車大美容，領牌當天需陪同確認證件。' },
+    'ORD003': { date: '2026/05/20', name: '孫先生', phone: '0921-333-444', sales: '李佳玲', status: '已成交', email: 'sun@example.com', payment: 'loan', plate: 'SUN-5678', vehicleTitle: 'BMW', color: '深藍', vehicleModel: '2022 / X5 xDrive40i', fuel: '油電', CC: '1798 ', price: '650,000', mileage: '7,500', deposit: '65,000', delivery: '2026-05-20', notes: '' },
+    'ORD004': { date: '2026/05/18', name: '張先生', phone: '0930-555-666', sales: '王大明', status: '已取消', email: 'chang@example.com', payment: 'lease', plate: 'AUD-9999', vehicleTitle: 'Audi', color: '銀色', vehicleModel: '2023 / Q7 55 TFSI', fuel: '電動車', CC: '1798 ', price: '800,000', mileage: '500', deposit: '80,000', delivery: '2026-05-18', notes: '' }
 };
 
 //伊婷自己整理的js文件
@@ -45,6 +45,11 @@ document.addEventListener("DOMContentLoaded", function () {
     //點擊查看按鈕後帶入資料
     function openViewModal(btn) {
         let vieworderid = btn.getAttribute("data-order-id");
+        let paymentMap = {
+            cash: '現金匯款',
+            loan: '銀行貸款',
+            lease: '企業租賃'
+        };
 
         if (vieworderid) {
             let orderId = orderData[vieworderid]
@@ -56,27 +61,26 @@ document.addEventListener("DOMContentLoaded", function () {
                 = "建立日期：" + orderId.date;
 
             // 帶入訂單資訊
-            document.getElementById("viewCustomerName").textContent = orderId.name;
-            document.getElementById("viewCustomerPhone").textContent = orderId.phone;
-            document.getElementById("viewCustomerEmail").textContent = orderId.email;
-            document.getElementById("viewCustomerSales").textContent = orderId.sales;
-            document.getElementById("viewCustomerStatus").textContent = orderId.status;
+            document.getElementById("viewOrderCustomerName").textContent = orderId.name;
+            document.getElementById("viewOrderCustomerPhone").textContent = orderId.phone;
+            document.getElementById("viewOrderCustomerEmail").textContent = orderId.email;
+            document.getElementById("viewOrderCustomerSales").textContent = orderId.sales;
+            document.getElementById("viewOrderCustomerStatus").textContent = orderId.status;
 
             // 帶入車輛資訊
-            document.getElementById("viewVehiclePlate").value = orderId.plate;
-            document.getElementById("viewVehicleModel").textContent = orderId.vehicleModel;
-            document.getElementById("viewVehicleColor").textContent = orderId.color;
-            document.getElementById("viewVehicleFuel").textContent = orderId.fuel;
-            document.getElementById("viewVehicleMileage").textContent = orderId.mileage; + "KM"
-            document.getElementById("viewVehicleCC").textContent = orderId.CC; + "CC"
+            document.getElementById("viewOrderVehiclePlate").textContent = orderId.plate;
+            document.getElementById("viewOrderVehicleModel").textContent = orderId.vehicleModel;
+            document.getElementById("viewOrderVehicleColor").textContent = orderId.color;
+            document.getElementById("viewOrderVehicleFuel").textContent = orderId.fuel;
+            document.getElementById("viewOrderVehicleMileage").textContent = orderId.mileage + "KM";
+            document.getElementById("viewOrderVehicleCC").textContent = orderId.CC + "CC";
 
             // 帶入成交資訊
-            document.getElementById("editPrice").value = orderId.price;
-            document.getElementById("editDeposit").value = orderId.deposit;
-            document.getElementById("editPayment").value = orderId.payment;
-            document.getElementById("editDeliveryDate").value = orderId.delivery;
-            document.getElementById("editNotes").value = orderId.notes;
-
+            document.getElementById("viewOrderPrice").textContent = orderId.price;
+            document.getElementById("viewOrderDeposit").textContent = orderId.deposit;
+            document.getElementById("viewOrderPayment").textContent = paymentMap[orderId.payment] || orderId.payment;
+            document.getElementById("viewOrderDeliveryDate").textContent = orderId.delivery;
+            document.getElementById("viewOrderNotes").textContent = orderId.notes;
 
         } else {
 
