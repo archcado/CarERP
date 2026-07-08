@@ -927,14 +927,14 @@
               </div>
               <div class="accounting-overview-period">
                 <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
-                <span>2026 年 5 月</span>
+                <span id="accountingOverviewPeriod">資料載入中</span>
               </div>
             </div>
 
             <div class="accounting-overview-body">
               <div class="accounting-volume-summary" aria-label="本月車輛流量">
                 <div class="accounting-volume-item">
-                  <span class="accounting-metric-label">本月建帳</span>
+                  <span class="accounting-metric-label" id="accountingCreatedCountLabel">本月建帳</span>
                   <div class="accounting-volume-value">
                     <strong id="kpi-purchased-count">2</strong>
                     <span>輛</span>
@@ -942,7 +942,7 @@
                   <p class="accounting-metric-note">本月由已成交訂單自動建立的帳務</p>
                 </div>
                 <div class="accounting-volume-item">
-                  <span class="accounting-metric-label">本月成交</span>
+                  <span class="accounting-metric-label" id="accountingSoldCountLabel">本月成交</span>
                   <div class="accounting-volume-value">
                     <strong id="kpi-sold-count">2</strong>
                     <span>輛</span>
@@ -987,6 +987,7 @@
               <div class="erp-header-search-wrapper w-full sm:w-64">
                 <input
                   class="erp-header-search"
+                  id="accountingSearchInput"
                   placeholder="搜尋帳務編號、訂單編號或車牌..."
                   type="text"
                 />
@@ -997,9 +998,12 @@
               </div>
               <!-- Date Dropdown -->
               <div class="relative w-full sm:w-auto">
-                <select class="erp-filter-control w-full sm:w-40" aria-label="明細月份">
-                  <option selected>2026 年 5 月</option>
-                  <option>2026 年 4 月</option>
+                <select
+                  class="erp-filter-control w-full sm:w-40"
+                  id="accountingMonthFilter"
+                  aria-label="明細月份"
+                >
+                  <option value="">全部月份</option>
                 </select>
                 <span
                   class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none"
@@ -1008,10 +1012,12 @@
               </div>
               <!-- Salesperson Dropdown -->
               <div class="relative w-full sm:w-auto">
-                <select class="erp-filter-control w-full sm:w-40" aria-label="成交業務">
-                  <option>全部成交業務</option>
-                  <option>王大明</option>
-                  <option>李佳玲</option>
+                <select
+                  class="erp-filter-control w-full sm:w-40"
+                  id="accountingSalespersonFilter"
+                  aria-label="成交業務"
+                >
+                  <option value="">全部成交業務</option>
                 </select>
                 <span
                   class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none"
@@ -1021,7 +1027,7 @@
               <!-- Spacer -->
               <div class="flex-1"></div>
               <!-- Search Button -->
-              <button class="erp-btn-primary is-lg w-full sm:w-auto" type="button">
+              <button class="erp-btn-primary is-lg w-full sm:w-auto" id="accountingSearchButton" type="button">
                 <span class="material-symbols-outlined text-[18px]">search</span>
                 搜尋
               </button>
@@ -1045,7 +1051,7 @@
                   金額單位：NT$
                 </p>
               </div>
-              <button class="erp-btn-secondary is-md" type="button">
+              <button class="erp-btn-secondary is-md" id="accountingExportButton" type="button">
                 <span class="material-symbols-outlined text-[18px]"
                   >download</span
                 >
@@ -1075,107 +1081,60 @@
                     <th class="py-3 px-4 font-label-md text-label-md text-primary text-center whitespace-nowrap">操作</th>
                   </tr>
                 </thead>
-                <tbody class="font-body-sm text-body-sm text-on-surface erp-table-body">
-                  <tr class="border-b border-surface-border hover:bg-surface-container-low/30 transition-colors" data-accounting-id="ACC-001" data-source-order-id="ORD002">
-                    <td class="py-3 px-4 whitespace-nowrap">
-                      <div class="accounting-source-order">
-                        <span class="font-semibold text-on-surface">ACC-001</span>
-                        <a href="../order-management/order-management.html?order=ORD002">ORD-02</a>
-                        <span class="accounting-source-meta">已成交訂單自動建帳</span>
-                      </div>
-                    </td>
-                    <td class="py-3 px-4">
-                      <div class="accounting-vehicle-cell" data-vehicle-summary data-vehicle-id="VH-001" data-vehicle-plate="ABC-1234" data-fallback-name="Mercedes-Benz S 580" data-fallback-year="2020">
-                        <a class="accounting-vehicle-thumb" data-vehicle-link href="../vehicle-management/vehicle-management-detail.html?id=VH-001">
-                          <span class="material-symbols-outlined accounting-vehicle-placeholder" aria-hidden="true">directions_car</span>
-                          <img data-vehicle-image alt="Mercedes-Benz S 580" hidden />
-                        </a>
-                        <div class="min-w-0">
-                          <a class="accounting-vehicle-name hover:text-gold-accent" data-vehicle-link data-vehicle-name href="../vehicle-management/vehicle-management-detail.html?id=VH-001">Mercedes-Benz S 580</a>
-                          <span class="accounting-vehicle-meta" data-vehicle-meta>2020｜ABC-1234</span>
-                        </div>
-                      </div>
-                    </td>
-                    <td class="py-3 px-4">
-                      <div class="accounting-cost-cell">
-                        <div class="accounting-cost-item"><span class="accounting-cost-label">收車</span><span class="accounting-cost-value">650,000</span></div>
-                        <div class="accounting-cost-item"><span class="accounting-cost-label">整備</span><span class="accounting-cost-value">25,000</span></div>
-                      </div>
-                    </td>
-                    <td class="py-3 px-4">
-                      <div class="accounting-sales-cell">
-                        <span class="accounting-sales-name">王大明</span>
-                        <span class="accounting-sales-meta">S001</span>
-                        <span class="accounting-sales-bonus">獎金 <strong>15,000</strong></span>
-                      </div>
-                    </td>
-                    <td class="py-3 px-4 font-semibold text-gold-accent accounting-money-cell">850,000</td>
-                    <td class="py-3 px-4 whitespace-nowrap">2026/05/25</td>
-                    <td class="py-3 px-4 text-center accounting-table-action">
-                      <a class="erp-btn-sm is-secondary inline-flex items-center justify-center" href="accounting-detailed.html?id=ACC-001">查看</a>
-                    </td>
-                  </tr>
-                  <tr class="border-b border-surface-border hover:bg-surface-container-low/30 transition-colors" data-accounting-id="ACC-002" data-source-order-id="ORD003">
-                    <td class="py-3 px-4 whitespace-nowrap">
-                      <div class="accounting-source-order">
-                        <span class="font-semibold text-on-surface">ACC-002</span>
-                        <a href="../order-management/order-management.html?order=ORD003">ORD-03</a>
-                        <span class="accounting-source-meta">已成交訂單自動建帳</span>
-                      </div>
-                    </td>
-                    <td class="py-3 px-4">
-                      <div class="accounting-vehicle-cell" data-vehicle-summary data-vehicle-id="VH-003" data-vehicle-plate="SUN-5678" data-fallback-name="BMW X5 xDrive40i" data-fallback-year="2022">
-                        <a class="accounting-vehicle-thumb" data-vehicle-link href="../vehicle-management/vehicle-management-detail.html?id=VH-003">
-                          <span class="material-symbols-outlined accounting-vehicle-placeholder" aria-hidden="true">directions_car</span>
-                          <img data-vehicle-image alt="BMW X5 xDrive40i" hidden />
-                        </a>
-                        <div class="min-w-0">
-                          <a class="accounting-vehicle-name hover:text-gold-accent" data-vehicle-link data-vehicle-name href="../vehicle-management/vehicle-management-detail.html?id=VH-003">BMW X5 xDrive40i</a>
-                          <span class="accounting-vehicle-meta" data-vehicle-meta>2022｜SUN-5678</span>
-                        </div>
-                      </div>
-                    </td>
-                    <td class="py-3 px-4">
-                      <div class="accounting-cost-cell">
-                        <div class="accounting-cost-item"><span class="accounting-cost-label">收車</span><span class="accounting-cost-value">520,000</span></div>
-                        <div class="accounting-cost-item"><span class="accounting-cost-label">整備</span><span class="accounting-cost-value">30,000</span></div>
-                      </div>
-                    </td>
-                    <td class="py-3 px-4">
-                      <div class="accounting-sales-cell">
-                        <span class="accounting-sales-name">李佳玲</span>
-                        <span class="accounting-sales-meta">S002</span>
-                        <span class="accounting-sales-bonus">獎金 <strong>12,000</strong></span>
-                      </div>
-                    </td>
-                    <td class="py-3 px-4 font-semibold text-gold-accent accounting-money-cell">650,000</td>
-                    <td class="py-3 px-4 whitespace-nowrap">2026/05/20</td>
-                    <td class="py-3 px-4 text-center accounting-table-action">
-                      <a class="erp-btn-sm is-secondary inline-flex items-center justify-center" href="accounting-detailed.html?id=ACC-002">查看</a>
+                <tbody
+                  id="salesAccountingTableBody"
+                  class="font-body-sm text-body-sm text-on-surface erp-table-body"
+                >
+                  <tr>
+                    <td
+                      class="px-6 py-12 text-center text-on-surface-variant"
+                      colspan="7"
+                    >
+                      正在載入銷售損益資料...
                     </td>
                   </tr>
                 </tbody>
                 <tfoot>
-                  <tr class="bg-surface-container-low border-t-2 border-primary-container font-body-sm text-body-sm text-on-surface">
+                  <tr
+                    class="bg-surface-container-low border-t-2 border-primary-container font-body-sm text-body-sm text-on-surface"
+                  >
                     <td class="px-4" colspan="2">
                       <div class="accounting-total-label">總計金額</div>
                     </td>
                     <td class="px-4">
                       <div class="accounting-cost-cell">
-                        <div class="accounting-cost-item"><span class="accounting-cost-label">收車</span><span class="accounting-cost-value">1,170,000</span></div>
-                        <div class="accounting-cost-item"><span class="accounting-cost-label">整備</span><span class="accounting-cost-value">55,000</span></div>
+                        <div class="accounting-cost-item">
+                          <span class="accounting-cost-label">收車</span>
+                          <span
+                            class="accounting-cost-value"
+                            id="totalAcquisitionCost"
+                          >0</span>
+                        </div>
+                        <div class="accounting-cost-item">
+                          <span class="accounting-cost-label">整備</span>
+                          <span
+                            class="accounting-cost-value"
+                            id="totalPreparationCost"
+                          >0</span>
+                        </div>
                       </div>
                     </td>
                     <td class="px-4">
                       <div class="accounting-total-stack">
                         <span class="accounting-total-stack-label">獎金總計</span>
-                        <strong class="accounting-total-stack-value">27,000</strong>
+                        <strong
+                          class="accounting-total-stack-value"
+                          id="totalCommissionAmount"
+                        >0</strong>
                       </div>
                     </td>
                     <td class="px-4">
                       <div class="accounting-total-stack">
                         <span class="accounting-total-stack-label">售價總計</span>
-                        <strong class="accounting-total-stack-value">1,500,000</strong>
+                        <strong
+                          class="accounting-total-stack-value"
+                          id="totalSaleAmount"
+                        >0</strong>
                       </div>
                     </td>
                     <td class="px-4" colspan="2"></td>
@@ -1185,7 +1144,7 @@
             </div>
 
             <div class="border-t border-surface-border px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 erp-pagination">
-              <p class="font-body-sm text-body-sm text-on-surface-variant">顯示 1 - 2 筆，共 2 筆由已成交訂單產生的帳務</p>
+              <p class="font-body-sm text-body-sm text-on-surface-variant" id="accountingResultInfo">正在載入資料...</p>
               <div class="flex items-center gap-1 erp-pagination-pages">
                 <button class="p-2 rounded text-on-surface-variant opacity-50 cursor-not-allowed flex items-center justify-center erp-page" disabled type="button"><span class="material-symbols-outlined text-[20px]">chevron_left</span></button>
                 <button class="w-8 h-8 rounded bg-gold-accent text-surface font-label-md text-label-md flex items-center justify-center erp-page is-active" type="button">1</button>
@@ -1197,56 +1156,7 @@
       </div>
     </div>
 
-    <script src="../../assets/js/vehicle-data.js"></script>
-    <script>
-      (function () {
-        function resolveSharedVehicle(summary) {
-          if (typeof vehicles === "undefined" || !Array.isArray(vehicles)) return null;
-          var id = summary.dataset.vehicleId;
-          var plate = summary.dataset.vehiclePlate;
-          return vehicles.find(function (v) { return id && String(v.id) === String(id); })
-            || vehicles.find(function (v) { return plate && v.plateNumber === plate; })
-            || null;
-        }
-
-        function renderVehicleSummary(summary) {
-          var vehicle = resolveSharedVehicle(summary);
-          var fallbackName = summary.dataset.fallbackName || "未命名車輛";
-          var fallbackYear = summary.dataset.fallbackYear || "";
-          var plate = summary.dataset.vehiclePlate || "";
-          var name = vehicle ? (vehicle.name || [vehicle.brand, vehicle.model].filter(Boolean).join(" ")) : fallbackName;
-          var year = vehicle && vehicle.year ? vehicle.year : fallbackYear;
-          var resolvedPlate = vehicle && vehicle.plateNumber ? vehicle.plateNumber : plate;
-          var resolvedId = vehicle && vehicle.id ? vehicle.id : summary.dataset.vehicleId;
-          var image = summary.querySelector("[data-vehicle-image]");
-          var thumb = summary.querySelector(".accounting-vehicle-thumb");
-          var nameEl = summary.querySelector("[data-vehicle-name]");
-          var metaEl = summary.querySelector("[data-vehicle-meta]");
-          if (image && thumb) {
-            var showPlaceholder = function () {
-              image.hidden = true;
-              image.removeAttribute("src");
-              thumb.classList.remove("has-image");
-            };
-            if (vehicle && vehicle.image) {
-              image.hidden = false;
-              image.src = vehicle.image;
-              thumb.classList.add("has-image");
-              image.onerror = showPlaceholder;
-            } else {
-              showPlaceholder();
-            }
-          }
-          if (nameEl) nameEl.textContent = name || "未命名車輛";
-          if (metaEl) metaEl.textContent = [year, resolvedPlate].filter(Boolean).join("｜");
-          summary.querySelectorAll("[data-vehicle-link]").forEach(function (link) {
-            link.href = "../vehicle-management/vehicle-management-detail.html?id=" + encodeURIComponent(resolvedId || "");
-          });
-        }
-
-        document.querySelectorAll("[data-vehicle-summary]").forEach(renderVehicleSummary);
-      })();
-    </script>
+    <script src="./accounting-management.js"></script>
     <script src="../../assets/js/page-transition.js"></script>
   </body>
 </html>
