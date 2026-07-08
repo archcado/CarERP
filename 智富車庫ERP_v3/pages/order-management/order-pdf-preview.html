@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <title>訂單預覽 - 智富車庫 ERP 系統</title>
+    <title>銷售合約預覽 - 智富車庫 ERP 系統</title>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"
         rel="stylesheet">
@@ -192,7 +192,7 @@
     <main class="flex-1 p-margin-desktop overflow-y-auto flex flex-col items-center">
         <!-- Action Bar -->
         <div class="no-print w-full max-w-[800px] flex justify-between items-center mb-6">
-            <h1 class="font-title-lg text-title-lg text-on-surface">訂單合約預覽</h1>
+            <h1 class="font-title-lg text-title-lg text-on-surface">銷售合約預覽</h1>
             <div class="flex gap-3">
                 <button class="erp-btn erp-btn-primary gap-2">
                     <span class="material-symbols-outlined text-[18px]">save</span>
@@ -247,6 +247,43 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Vehicle Detailed Condition Section -->
+            <div class="mb-10">
+                <div
+                    class="font-label-md text-label-md text-on-surface-variant mb-4 border-b border-outline-variant pb-1 uppercase tracking-wider">
+                    車輛詳細狀態與聲明 / Vehicle Condition & Declaration
+                </div>
+
+                <!-- 兩欄式狀態欄，讓它跟上方資訊對齊 -->
+                <div class="grid grid-cols-2 gap-x-12 gap-y-3">
+                    <div class="flex items-baseline gap-2">
+                        <span class="text-body-md text-on-surface-variant">車身號碼 (VIN):</span>
+                        <span class="text-body-md text-on-surface col-span-2">JTDBR32E000000001</span>
+                    </div>
+                    <div class="flex items-baseline gap-2">
+                        <span class="text-body-md text-on-surface-variant">儀表里程:</span>
+                        <span class="text-body-md text-on-surface col-span-2">8,000 KM</span>
+                    </div>
+                    <div class="flex items-baseline gap-2">
+                        <span class="text-body-md text-on-surface-variant">出廠年份:</span>
+                        <span class="text-body-md text-on-surface col-span-2">2024</span>
+                    </div>
+                </div>
+
+                <!-- 聲明區塊改為簡單的列表，去除底色 -->
+                <div class="text-body-md text-on-surface-variant space-y-2 pt-4">
+                    <label class="flex items-start gap-3 cursor-pointer">
+                        <input type="checkbox" class="mt-1 rounded border-outline-variant">
+                        <span>買受人已確實檢視本車輛之車身號碼 (VIN) 及里程數，並確認車況符合雙方約定。</span>
+                    </label>
+                    <label class="flex items-start gap-3 cursor-pointer">
+                        <input type="checkbox" class="mt-1 rounded border-outline-variant">
+                        <span>本車輛係依現況交車。買受人已充分了解車況，同意簽名後即視為交車完成，並同意排除後續無關重大瑕疵之擔保責任。</span>
+                    </label>
+                </div>
+            </div>
+
             <!-- Vehicle Details -->
             <div class="mb-10 flex-1">
                 <div class="font-label-md text-label-md text-on-surface-variant mb-4 uppercase tracking-wider">車輛金額明細 /
@@ -277,26 +314,16 @@
                             <td class="py-5 px-4 font-body-md text-on-surface-variant">代辦領牌及保險處理費</td>
                             <td class="py-5 px-4 font-body-md text-on-surface text-right font-semibold">15,000</td>
                         </tr>
+                        <tr>
+                            <td class="py-5 px-4 font-body-md text-on-surface font-medium"></td>
+                            <td class="py-5 px-4 font-body-md text-on-surface-variant"></td>
+                            <td class="py-5 px-4 font-body-md text-on-surface text-right font-semibold">總計 NT$ 515,000</td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
-            <!-- Financial Summary -->
-            <div class="w-1/2 self-end mb-16">
-                <div class="flex justify-between py-2.5 border-b border-outline-variant border-dashed">
-                    <span class="text-body-md text-on-surface-variant">小計 Subtotal</span>
-                    <span class="text-body-md text-on-surface font-semibold">515,000</span>
-                </div>
-                <div class="flex justify-between py-2.5 border-b border-outline-variant border-dashed">
-                    <span class="text-body-md text-on-surface-variant">折扣 Discount</span>
-                    <span class="text-body-md text-error font-semibold">- 0</span>
-                </div>
-                <div class="flex justify-between py-5 mt-4 border-b-2 border-primary-container">
-                    <span class="font-title-lg text-on-surface">總計 Total Amount</span>
-                    <span class="text-[36px] font-bold text-primary-container tracking-tight">515,000</span>
-                </div>
-            </div>
             <!-- Signature Section -->
-            <div class="mt-auto grid grid-cols-2 gap-16 pt-10 border-t border-outline-variant/30 print-no-break">
+            <div class="mt-auto grid grid-cols-2 gap-16 pt-10 print-no-break">
                 <div>
                     <div class="font-label-md text-on-surface-variant mb-10 uppercase tracking-tight">業務代表簽名 /
                         Authorized Signature</div>

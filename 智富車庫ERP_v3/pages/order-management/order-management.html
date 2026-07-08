@@ -166,6 +166,13 @@
     };
   </script>
   <style>
+    /* 覆寫訂單管理頁面中的金額欄位對齊方式 */
+    .erp-table td:nth-child(4) {
+      /* 「訂單金額」是第4個欄位 */
+      text-align: left !important;
+      padding-left: 8px !important;
+    }
+
     body {
       font-family: "Plus Jakarta Sans", sans-serif;
     }
@@ -393,13 +400,13 @@
                 <td class="font-body-md text-body-md py-4 px-6 text-primary">
                   王大明
                 </td>
-                <td class="font-body-md text-body-md py-4 px-6 text-on-surface-variant">
+                <td class="font-body-md text-body-md py-4 px-6 text-on-surface-variant text-right">
                   NT$ 600,000
                 </td>
                 <td class="font-body-md text-body-md py-4 px-6 text-primary">
                   王小姐
                 </td>
-                <td class="font-body-md text-body-md py-4 px-6 text-primary text-right tabular-nums">
+                <td class="font-body-md text-body-md py-4 px-6 text-primary tabular-nums">
                   TST-0001
                 </td>
                 <td class="py-4 px-6 text-center erp-col-status">
@@ -439,15 +446,18 @@
                 <td class="font-body-md text-body-md py-4 px-6 text-primary">
                   李大媽
                 </td>
-                <td class="font-body-md text-body-md py-4 px-6 text-primary text-right tabular-nums">
+                <td class="font-body-md text-body-md py-4 px-6 text-primary tabular-nums">
                   ABC-1234
                 </td>
                 <td class="py-4 px-6 text-center erp-col-status">
                   <span class="erp-badge is-success"> 已成交 </span>
                 </td>
-                <td class="font-body-md text-body-md py-4 px-6 text-primary">
-                  <a href="./order-pdf-preview.html" class="text-primary hover:underline flex items-center gap-1"> <span
-                      class="material-symbols-outlined text-sm">picture_as_pdf</span> 檢視合約</a>
+                <td class="font-body-md text-body-md py-4 px-6">
+                  <a href="./order-pdf-preview.html"
+                    class="erp-btn erp-btn-outline !h-8 !px-3 gap-1 no-underline">
+                    <span class="material-symbols-outlined text-[14px]">description</span>
+                    合約
+                  </a>
                 </td>
                 <td class="py-4 px-6 text-right erp-col-action">
                   <div class="erp-table-actions">
@@ -480,14 +490,18 @@
                 <td class="font-body-md text-body-md py-4 px-6 text-primary">
                   孫先生
                 </td>
-                <td class="font-body-md text-body-md py-4 px-6 text-primary text-right tabular-nums">
+                <td class="font-body-md text-body-md py-4 px-6 text-primary  tabular-nums">
                   SUN-5678
                 </td>
                 <td class="py-4 px-6 text-center erp-col-status">
                   <span class="erp-badge is-success"> 已成交 </span>
                 </td>
-                <td class="font-body-md text-body-md py-4 px-6 text-primary">
-                  <a href="">偶素合約</a>
+                <td class="font-body-md text-body-md py-4 px-6">
+                  <a href="./order-pdf-preview.html"
+                    class="erp-btn erp-btn-outline !h-8 !px-3 gap-1 no-underline">
+                    <span class="material-symbols-outlined text-[14px]">description</span>
+                    合約
+                  </a>
                 </td>
                 <td class="py-4 px-6 text-right erp-col-action">
                   <div class="erp-table-actions">
@@ -520,7 +534,7 @@
                 <td class="font-body-md text-body-md py-4 px-6 text-primary">
                   張先生
                 </td>
-                <td class="font-body-md text-body-md py-4 px-6 text-primary text-right tabular-nums">
+                <td class="font-body-md text-body-md py-4 px-6 text-primary tabular-nums">
                   AUD-9999
                 </td>
                 <td class="py-4 px-6 text-center erp-col-status">
