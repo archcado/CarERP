@@ -1,6 +1,8 @@
 <!doctype html>
 <!DOCTYPE html>
 
+<!DOCTYPE html>
+
 <html class="h-full" lang="zh-TW">
 <head>
 <meta charset="utf-8"/>
@@ -483,7 +485,7 @@
 </div>
 <!-- Procurement Status Dropdown -->
 <div class="relative w-full sm:w-auto">
-<select aria-label="認證狀態" class="erp-filter-control w-full sm:w-40" id="procurementCertificationFilter"><option value="">全部認證狀態</option></select>
+<select aria-label="目前車況" class="erp-filter-control w-full sm:w-40" id="procurementConditionFilter"><option value="">全部車況</option><option value="NORMAL">車況正常</option><option value="PENDING_INSPECTION">待檢查</option><option value="PREPARING">整備中</option></select>
 <span class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">expand_more</span>
 </div>
 <!-- Spacer -->
@@ -504,7 +506,7 @@
                 金額單位：NT$
               </p>
 </div>
-<button class="erp-btn-secondary is-md" id="procurementExportButton" type="button"> 匯出帳務報表 <span class="material-symbols-outlined text-[18px]">download</span> 匯出帳務報表 </button>
+<button class="erp-btn-secondary is-md" id="procurementExportButton" type="button"><span class="material-symbols-outlined text-[18px]">download</span> 匯出帳務報表</button>
 </div>
 <div class="erp-table-responsive erp-table-container">
 <table class="w-full text-left border-collapse erp-table" style="table-layout:auto">
@@ -515,7 +517,7 @@
 <th class="py-3 px-4 font-label-md text-label-md text-primary text-right whitespace-nowrap">採購價格</th>
 <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">採購日期</th>
 <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">採購經辦人</th>
-<th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">認證狀態</th>
+<th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">目前車況</th>
 <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap text-center w-px">操作</th>
 </tr>
 </thead>
@@ -563,14 +565,13 @@
 <form class="p-8 space-y-6 overflow-y-auto max-h-[80vh]" id="procurementForm">
 <input id="pm-edit-record-id" type="hidden" value=""/>
 <input id="pm-vehicle-id" type="hidden" value=""/>
-
 <!-- 既有車籍資料查詢 -->
 <div class="space-y-2">
 <label class="block font-label-md text-label-md text-on-surface-variant" for="pm-plate-input">車牌號碼或 VIN <span class="text-on-surface-variant/50">（從既有車籍資料查詢）</span></label>
 <div class="flex gap-3">
-<input class="erp-modal-input flex-1" id="pm-plate-input" placeholder="例如：AAA-1001 或 JTDBR32E000000001" type="text">
+<input class="erp-modal-input flex-1" id="pm-plate-input" placeholder="例如：AAA-1001 或 JTDBR32E000000001" type="text"/>
 <button class="erp-btn-secondary is-lg shrink-0" id="pm-plate-search-btn" type="button"><span class="material-symbols-outlined text-[18px]">search</span> 查詢車籍</button>
-</input></div>
+</div>
 <div class="hidden rounded-xl border border-secondary-fixed-dim bg-secondary-fixed/20 p-4" id="pm-vehicle-search-message"><p class="font-label-md text-label-md text-on-surface">查無既有車籍資料</p><p class="font-body-sm text-body-sm text-on-surface-variant mt-1">請先至車籍資料頁建立車輛，再回到採購帳務新增紀錄。</p></div>
 </div>
 <!-- 車輛自動帶入資訊 -->
@@ -602,10 +603,9 @@
 <p class="font-label-md text-label-md text-on-surface-variant">車身顏色</p>
 <p class="font-body-md text-body-md text-on-surface font-medium" id="pm-info-color">—</p>
 </div>
-</div>
+<div class="space-y-1"><p class="font-label-md text-label-md text-on-surface-variant">目前車況</p><span class="erp-badge is-neutral" id="pm-info-condition">—</span></div></div>
 </div>
 <!-- 新車源基本資料：查無既有車源時才展開 -->
-
 <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
 <div class="space-y-2">
 <label class="block font-label-md text-label-md text-on-surface-variant">採購價格
@@ -662,15 +662,6 @@
 <input class="erp-modal-input" id="pm-trade-in-price" placeholder="例如：50,000" type="text"/>
 </div>
 
-<div class="space-y-2">
-<label class="block font-label-md text-label-md text-on-surface-variant">認證狀態 <span class="text-on-surface-variant/50">（由車輛認證資料帶入或覆核）</span></label>
-<div class="relative">
-<select class="erp-modal-input" id="pm-cert-status">
-<option value="">請選擇認證狀態</option>
-</select>
-<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none" style="font-size:20px">expand_more</span>
-</div>
-</div>
 </div>
 <div class="space-y-2">
 <label class="block font-label-md text-label-md text-on-surface-variant">備註
@@ -736,7 +727,6 @@
 <p class="font-label-md text-label-md text-on-surface-variant">採購日期</p>
 <p class="font-body-md text-body-md text-on-surface" id="view-purchase-date">—</p>
 </div>
-
 <div class="space-y-1">
 <p class="font-label-md text-label-md text-on-surface-variant">是否舊換新</p>
 <p class="font-body-md text-body-md text-on-surface" id="view-trade-in">—</p>
@@ -754,8 +744,8 @@
 <p class="font-body-md text-body-md text-on-surface font-semibold" id="view-owner-id">—</p>
 </div>
 <div class="space-y-1">
-<p class="font-label-md text-label-md text-on-surface-variant">認證狀態</p>
-<p class="font-body-md text-body-md text-on-surface" id="view-cert-status">—</p>
+<p class="font-label-md text-label-md text-on-surface-variant">目前車況</p>
+<span class="erp-badge is-neutral" id="view-vehicle-condition">—</span>
 </div>
 </div>
 </div>
