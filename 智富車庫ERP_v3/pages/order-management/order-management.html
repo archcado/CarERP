@@ -225,6 +225,7 @@
         0 16px 32px -4px rgba(39, 24, 18, 0.08),
         0 4px 12px -2px rgba(39, 24, 18, 0.04);
     }
+
   </style>
   <link href="../../assets/css/layout.css" rel="stylesheet" />
   <link href="../../assets/css/components.css" rel="stylesheet" />
@@ -303,7 +304,7 @@
           </div>
           <!-- Status Dropdown -->
           <div class="relative w-full sm:w-auto">
-            <select class="erp-filter-control w-full sm:w-36">
+            <select class="erp-filter-control w-full sm:w-36 flex items-center justify-center py-0">
               <option value="">全部狀態</option>
               <option value="pending">待處理</option>
               <option value="completed">已成交</option>
@@ -314,7 +315,7 @@
           </div>
           <!-- Sales Dropdown -->
           <div class="relative w-full sm:w-auto">
-            <select class="erp-filter-control w-full sm:w-36">
+            <select class="erp-filter-control w-full sm:w-36 flex items-center justify-center py-0">
               <option value="">全部業務</option>
               <option value="1">王大明</option>
               <option value="2">李佳玲</option>
@@ -729,7 +730,7 @@
         <div
           class="flex items-start justify-between px-8 py-6 border-b border-surface-border bg-surface-container-low rounded-t-xl">
           <div>
-            <h2 class="font-headline-md text-headline-md text-on-surface">編輯銷售訂單</h2>
+            <h2 class="font-headline-md text-headline-md text-on-surface">編輯訂單</h2>
             <p id="editOrderSubtitle" class="font-body-sm text-body-sm text-on-surface-variant mt-1"></p>
             <p id="editOrderDate" class="font-body-sm text-body-sm text-on-surface-variant"></p>
           </div>
@@ -914,7 +915,7 @@
           class="px-8 py-6 border-b border-surface-border flex items-center justify-between bg-surface-container-low">
           <div>
             <h3 class="font-headline-md text-headline-md text-primary">
-              訂單資料詳情
+              查看訂單
             </h3>
             <p id="viewOrderSubtitle" class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">-</p>
             <p id="viewOrderDate" class="font-body-sm text-body-sm text-on-surface-variant"></p>
@@ -1028,7 +1029,7 @@
             <p id="viewOrderNotes" class="font-body-md text-body-md text-on-surface"></p>
           </div>
         </div>
-        
+
         <div class="px-8 py-5 bg-surface-container-low border-t border-surface-border flex justify-between">
           <button class="erp-btn-secondary is-lg " onclick="window.open('./order-pdf-preview.html', '_blank')">
             <span class="material-symbols-outlined text-[18px]">print</span>
