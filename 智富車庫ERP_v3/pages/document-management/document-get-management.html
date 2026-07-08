@@ -372,7 +372,7 @@
               <!-- Modal Footer -->
               <div class="px-8 py-5 border-t border-surface-border bg-surface flex justify-end gap-4 rounded-b-xl">
                 <button type="button" document-modal-close="documentModal" class="erp-btn-secondary is-lg">取消</button>
-                <button type="button" class="erp-btn-primary is-lg">
+                <button type="button" document-modal-close="documentModal" class="erp-btn-primary is-lg">
                   <span class="material-symbols-outlined text-[18px]">save</span>
                   儲存訂單
                 </button>
@@ -449,7 +449,7 @@
                     <div class="erp-table-actions">
                       <button class="erp-btn-sm is-secondary" onclick="
                           window.location.href =
-                            '../order-management/order-detail.html?id=ORD001'
+                            './docunent-get-vehicle-pdf-preview.html'
                         ">
                         查看
                       </button>
@@ -459,10 +459,7 @@
                         ">
                         編輯
                       </button> -->
-                      <button class="erp-btn-sm is-primary" onclick="
-                          window.location.href =
-                            '../order-management/order-detail.html?id=ORD001'
-                        ">
+                      <button class="erp-btn-sm is-primary" document-modal-open="deleteDocumentModal">
                         刪除
                       </button>
                     </div>
@@ -478,7 +475,7 @@
                     <div class="erp-table-actions">
                       <button class="erp-btn-sm is-secondary" onclick="
                           window.location.href =
-                            '../order-management/order-detail.html?id=ORD002'
+                            './docunent-get-vehicle-pdf-preview.html'
                         ">
                         查看
                       </button>
@@ -488,10 +485,7 @@
                         ">
                         編輯
                       </button> -->
-                      <button class="erp-btn-sm is-primary" onclick="
-                          window.location.href =
-                            '../order-management/order-detail.html?id=ORD002'
-                        ">
+                      <button class="erp-btn-sm is-primary" document-modal-open="deleteDocumentModal">
                         刪除
                       </button>
                     </div>
@@ -507,7 +501,7 @@
                     <div class="erp-table-actions">
                       <button class="erp-btn-sm is-secondary" onclick="
                           window.location.href =
-                            '../order-management/order-detail.html?id=ORD003'
+                            './docunent-get-vehicle-pdf-preview.html'
                         ">
                         查看
                       </button>
@@ -517,10 +511,7 @@
                         ">
                         編輯
                       </button> -->
-                      <button class="erp-btn-sm is-primary" onclick="
-                          window.location.href =
-                            '../order-management/order-detail.html?id=ORD003'
-                        ">
+                      <button class="erp-btn-sm is-primary" document-modal-open="deleteDocumentModal">
                         刪除
                       </button>
                     </div>
@@ -536,7 +527,7 @@
                     <div class="erp-table-actions">
                       <button class="erp-btn-sm is-secondary" onclick="
                           window.location.href =
-                            '../order-management/order-detail.html?id=ORD004'
+                            './docunent-get-vehicle-pdf-preview.html'
                         ">
                         查看
                       </button>
@@ -546,10 +537,7 @@
                         ">
                         編輯
                       </button> -->
-                      <button class="erp-btn-sm is-primary" onclick="
-                          window.location.href =
-                            '../order-management/order-detail.html?id=ORD004'
-                        ">
+                      <button class="erp-btn-sm is-primary" document-modal-open="deleteDocumentModal">
                         刪除
                       </button>
                     </div>
@@ -597,12 +585,41 @@
       </div>
     </div>
   </main>
+
+  <!-- 刪除訂單 Modal -->
+    <div id="deleteDocumentModal"
+      class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-tertiary/60 backdrop-blur-sm overflow-y-auto modal-backup erp-modal-overlay">
+      <div
+        class="erp-modal-panel bg-surface-elevated w-full max-w-[420px] rounded-xl border border-surface-border overflow-hidden">
+        <div class="p-8 text-center">
+          <div class="w-16 h-16 rounded-xl bg-error-container flex items-center justify-center mx-auto mb-4">
+            <span class="material-symbols-outlined text-error">warning</span>
+          </div>
+          <h3 class="font-headline-md text-headline-md text-primary mb-2">
+            確認刪除記錄？
+          </h3>
+          <p class="font-body-sm text-body-sm text-on-surface-variant mb-6">
+            記錄
+            <strong class="text-on-surface" id="deleteModalRecordId"></strong>
+            將被永久刪除且無法復原。
+          </p>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <button class="erp-btn-secondary is-lg flex-1" document-modal-close="deleteDocumentModal" type="button">
+              取消
+            </button>
+            <button class="erp-btn-danger is-lg flex-1" document-modal-close="deleteDocumentModal" type="button">
+              確認刪除
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
   <script>
     (function () {
       // 1. 抓到畫面上所有有 document-modal-open 和 document-modal-close 的按鈕
 
       let modalOpens = document.querySelectorAll("[document-modal-open]");
-      let modalCloses = document.querySelectorAll("[document-modal-close]");
 
       modalOpens.forEach(function (trigger) {
         trigger.addEventListener("click", function () {
@@ -615,6 +632,8 @@
         });
       });
 
+      let modalCloses = document.querySelectorAll("[document-modal-close]");
+      
       modalCloses.forEach(function (closeBtn) {
         closeBtn.addEventListener("click", function () {
           let targetId = closeBtn.getAttribute("document-modal-close");
