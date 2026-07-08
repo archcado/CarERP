@@ -31,26 +31,14 @@
       "name": "已作廢"
     }
   ],
-  "procurementStatuses": [
+  "procurementAccountingStatuses": [
     {
-      "code": "DRAFT",
-      "name": "草稿"
+      "code": "RECORDED",
+      "name": "已建帳"
     },
     {
-      "code": "PENDING_APPROVAL",
-      "name": "待審核"
-    },
-    {
-      "code": "APPROVED",
-      "name": "已核准"
-    },
-    {
-      "code": "COMPLETED",
-      "name": "已完成"
-    },
-    {
-      "code": "CANCELLED",
-      "name": "已取消"
+      "code": "VOIDED",
+      "name": "已作廢"
     }
   ],
   "certificationStatuses": [
@@ -65,42 +53,6 @@
     {
       "code": "REJECTED",
       "name": "未通過"
-    }
-  ],
-  "inventoryStatuses": [
-    {
-      "code": "NOT_IN_STOCK",
-      "name": "未入庫"
-    },
-    {
-      "code": "PREPARING",
-      "name": "整備中"
-    },
-    {
-      "code": "ON_SALE",
-      "name": "販售中"
-    },
-    {
-      "code": "SOLD",
-      "name": "已售出"
-    }
-  ],
-  "acquisitionSources": [
-    {
-      "code": "DIRECT_PURCHASE",
-      "name": "直接收購"
-    },
-    {
-      "code": "TRADE_IN",
-      "name": "舊換新"
-    },
-    {
-      "code": "DEALER_TRANSFER",
-      "name": "同業調車"
-    },
-    {
-      "code": "AUCTION",
-      "name": "拍賣場"
     }
   ]
 }
