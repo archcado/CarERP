@@ -154,16 +154,240 @@
         font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
       }
 
-      .detail-kpi-grid {
+      .transaction-structure-panel {
+        overflow: hidden;
+        background: #ffffff;
+        border: 1px solid #ebe1d9;
+        border-radius: 16px;
+        box-shadow: 0 14px 30px -20px rgba(39, 24, 18, 0.24);
+      }
+
+      .transaction-structure-header {
+        padding: 18px 24px;
+        border-bottom: 1px solid #ebe1d9;
+      }
+
+      .transaction-structure-title {
+        margin: 0;
+        color: #1d1b1a;
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.4;
+      }
+
+      .transaction-structure-description {
+        margin: 4px 0 0;
+        color: #6e625d;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .transaction-structure-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        background: #fbf7f4;
+      }
+
+      .transaction-structure-item {
+        min-width: 0;
+        padding: 20px 24px;
+        border-left: 1px solid #e4d8d1;
+      }
+
+      .transaction-structure-item:first-child {
+        border-left: 0;
+      }
+
+      .transaction-structure-label {
+        margin: 0;
+        color: #6e625d;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 18px;
+      }
+
+      .transaction-structure-value {
+        margin: 7px 0 0;
+        color: #271812;
+        font-size: clamp(19px, 1.8vw, 25px);
+        font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+      }
+
+      .transaction-structure-item.is-income .transaction-structure-value {
+        color: #775a19;
+      }
+
+      .transaction-structure-meta {
+        margin: 6px 0 0;
+        color: #8a7d77;
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .vehicle-summary-card {
+        display: grid;
+        grid-template-columns: 180px minmax(0, 1fr) auto;
+        align-items: center;
         gap: 24px;
       }
 
-      .detail-kpi-grid .erp-kpi-value-currency {
-        font-size: 24px;
+      .vehicle-summary-image {
+        width: 180px;
+        height: 112px;
+        border-radius: 12px;
+        overflow: hidden;
+        background: #e8e1de;
+      }
+
+      .vehicle-summary-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .profit-summary-panel {
+        overflow: hidden;
+        background: #ffffff;
+        border: 1px solid #ebe1d9;
+        border-radius: 16px;
+        box-shadow: 0 14px 30px -20px rgba(39, 24, 18, 0.28);
+      }
+
+      .profit-summary-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 20px 24px;
+        border-bottom: 1px solid #ebe1d9;
+      }
+
+      .profit-summary-eyebrow {
+        margin: 0 0 4px;
+        color: #775a19;
+        font-size: 11px;
         font-weight: 700;
-        line-height: 1.15;
+        letter-spacing: 0.12em;
+      }
+
+      .profit-summary-title {
+        margin: 0;
+        color: #1d1b1a;
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1.35;
+      }
+
+      .profit-summary-description {
+        margin: 4px 0 0;
+        color: #6e625d;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .profit-summary-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        width: 42px;
+        height: 42px;
+        border: 1px solid #e4d8d1;
+        border-radius: 12px;
+        background: #fffaf7;
+        color: #775a19;
+      }
+
+      .profit-summary-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        background: #fbf7f4;
+      }
+
+      .profit-summary-item {
+        min-width: 0;
+        padding: 24px;
+        border-left: 1px solid #e4d8d1;
+      }
+
+      .profit-summary-item:first-child {
+        border-left: 0;
+      }
+
+      .profit-summary-label {
+        color: #6e625d;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 18px;
+      }
+
+      .profit-summary-value {
+        margin-top: 8px;
+        color: #271812;
+        font-size: clamp(22px, 2.2vw, 32px);
+        font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+      }
+
+      .profit-summary-item.is-highlight .profit-summary-label,
+      .profit-summary-item.is-highlight .profit-summary-value {
+        color: #775a19;
+      }
+
+      .profit-summary-meta {
+        margin-top: 7px;
+        color: #8a7d77;
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      @media (max-width: 1100px) {
+        .transaction-structure-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .transaction-structure-item:nth-child(3) {
+          border-left: 0;
+        }
+
+        .transaction-structure-item:nth-child(n + 3) {
+          border-top: 1px solid #e4d8d1;
+        }
+      }
+
+      @media (max-width: 767px) {
+        .vehicle-summary-card {
+          grid-template-columns: 1fr;
+        }
+
+        .vehicle-summary-image {
+          width: 100%;
+          height: 180px;
+        }
+
+        .transaction-structure-grid,
+        .profit-summary-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .profit-summary-header {
+          align-items: flex-start;
+        }
+
+        .transaction-structure-item,
+        .transaction-structure-item:nth-child(3),
+        .profit-summary-item {
+          border-left: 0;
+          border-top: 1px solid #e4d8d1;
+        }
+
+        .transaction-structure-item:first-child,
+        .profit-summary-item:first-child {
+          border-top: 0;
+        }
       }
 
       .ledger-row td {
@@ -197,6 +421,329 @@
         z-index: 2;
         background: #f9f2ef;
       }
+
+
+      .source-order-panel {
+        display: grid;
+        grid-template-columns: minmax(200px, 1.1fr) repeat(4, minmax(140px, 1fr));
+        gap: 0;
+        overflow: hidden;
+        background: #ffffff;
+        border: 1px solid #ebe1d9;
+        border-radius: 16px;
+        box-shadow: 0 14px 30px -20px rgba(39, 24, 18, 0.24);
+      }
+
+      .source-order-lead,
+      .source-order-item {
+        min-width: 0;
+        padding: 18px 22px;
+      }
+
+      .source-order-lead {
+        background: #fbf7f4;
+      }
+
+      .source-order-item {
+        border-left: 1px solid #e4d8d1;
+      }
+
+      .source-order-label {
+        margin: 0;
+        color: #817570;
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      .source-order-value {
+        margin: 6px 0 0;
+        color: #271812;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.35;
+      }
+
+      .source-order-help {
+        margin: 5px 0 0;
+        color: #817570;
+        font-size: 11px;
+        line-height: 1.45;
+      }
+
+      @media (max-width: 1100px) {
+        .source-order-panel {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .source-order-lead {
+          grid-column: 1 / -1;
+        }
+        .source-order-item:nth-child(2n) {
+          border-left: 0;
+        }
+        .source-order-item {
+          border-top: 1px solid #e4d8d1;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .source-order-panel {
+          grid-template-columns: 1fr;
+        }
+        .source-order-lead,
+        .source-order-item {
+          grid-column: auto;
+          border-left: 0;
+          border-top: 1px solid #e4d8d1;
+        }
+        .source-order-lead {
+          border-top: 0;
+        }
+      }
+
+
+      /* 三段資訊改為可展開摘要，降低頁面縱向壓迫 */
+      .accounting-accordion-stack {
+        display: grid;
+        gap: 12px;
+      }
+
+      .accounting-accordion {
+        overflow: hidden;
+        background: #ffffff;
+        border: 1px solid #ebe1d9;
+        border-radius: 14px;
+        box-shadow: 0 12px 28px -22px rgba(39, 24, 18, 0.32);
+      }
+
+      .accounting-accordion > summary {
+        display: grid;
+        grid-template-columns: 42px minmax(0, 1fr) auto 24px;
+        align-items: center;
+        gap: 14px;
+        min-height: 74px;
+        padding: 14px 20px;
+        cursor: pointer;
+        list-style: none;
+        user-select: none;
+      }
+
+      .accounting-accordion > summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .accounting-accordion > summary:hover {
+        background: #fdf9f6;
+      }
+
+      .accounting-accordion-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        border-radius: 11px;
+        background: #f3ecea;
+        color: #775a19;
+      }
+
+      .accounting-accordion-heading {
+        min-width: 0;
+      }
+
+      .accounting-accordion-title {
+        margin: 0;
+        color: #271812;
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.35;
+      }
+
+      .accounting-accordion-description {
+        margin: 3px 0 0;
+        color: #817570;
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .accounting-accordion-preview {
+        min-width: 150px;
+        text-align: right;
+      }
+
+      .accounting-accordion-preview-label {
+        display: block;
+        color: #817570;
+        font-size: 11px;
+        line-height: 1.4;
+      }
+
+      .accounting-accordion-preview-value {
+        display: block;
+        margin-top: 2px;
+        color: #271812;
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.35;
+        white-space: nowrap;
+      }
+
+      .accounting-accordion.is-profit .accounting-accordion-preview-value {
+        color: #775a19;
+      }
+
+      .accounting-accordion-chevron {
+        color: #817570;
+        transition: transform 0.2s ease;
+      }
+
+      .accounting-accordion[open] .accounting-accordion-chevron {
+        transform: rotate(180deg);
+      }
+
+      .accounting-accordion-body {
+        border-top: 1px solid #ebe1d9;
+        background: #fbf7f4;
+      }
+
+      .accounting-info-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .accounting-info-grid.is-three {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .accounting-info-item {
+        min-width: 0;
+        padding: 18px 20px;
+        border-left: 1px solid #e4d8d1;
+      }
+
+      .accounting-info-item:first-child {
+        border-left: 0;
+      }
+
+      .accounting-info-label {
+        margin: 0;
+        color: #817570;
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.4;
+      }
+
+      .accounting-info-value {
+        margin: 6px 0 0;
+        color: #271812;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.4;
+      }
+
+      .accounting-info-meta {
+        margin: 5px 0 0;
+        color: #817570;
+        font-size: 11px;
+        line-height: 1.45;
+      }
+
+      .accounting-profit-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .accounting-profit-item {
+        min-width: 0;
+        padding: 20px;
+        border-left: 1px solid #e4d8d1;
+      }
+
+      .accounting-profit-item:first-child {
+        border-left: 0;
+      }
+
+      .accounting-profit-value {
+        margin: 7px 0 0;
+        color: #775a19;
+        font-size: clamp(22px, 2vw, 30px);
+        font-weight: 700;
+        line-height: 1.2;
+      }
+
+      .vehicle-summary-image {
+        position: relative;
+      }
+
+      .vehicle-summary-placeholder {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #817570;
+        font-size: 34px;
+      }
+
+      .vehicle-summary-image.has-image .vehicle-summary-placeholder {
+        display: none;
+      }
+
+      @media (max-width: 900px) {
+        .accounting-info-grid,
+        .accounting-info-grid.is-three {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .accounting-info-item:nth-child(3) {
+          border-left: 0;
+        }
+
+        .accounting-info-item:nth-child(n + 3) {
+          border-top: 1px solid #e4d8d1;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .accounting-accordion > summary {
+          grid-template-columns: 38px minmax(0, 1fr) 22px;
+          padding: 13px 15px;
+        }
+
+        .accounting-accordion-icon {
+          width: 38px;
+          height: 38px;
+        }
+
+        .accounting-accordion-preview {
+          grid-column: 2 / 3;
+          text-align: left;
+          min-width: 0;
+        }
+
+        .accounting-accordion-chevron {
+          grid-column: 3;
+          grid-row: 1;
+        }
+
+        .accounting-info-grid,
+        .accounting-info-grid.is-three,
+        .accounting-profit-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .accounting-info-item,
+        .accounting-info-item:nth-child(3),
+        .accounting-profit-item {
+          border-left: 0;
+          border-top: 1px solid #e4d8d1;
+        }
+
+        .accounting-info-item:first-child,
+        .accounting-profit-item:first-child {
+          border-top: 0;
+        }
+      }
+
     </style>
     <link href="../../assets/css/layout.css" rel="stylesheet" />
     <link href="../../assets/css/components.css" rel="stylesheet" />
@@ -236,138 +783,147 @@
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-3">
-              <button
-                class="erp-btn-secondary is-lg"
-                onclick="window.location.href='../order-management/order-management.html'"
-                type="button"
+              <a
+                class="erp-btn-primary is-lg"
+                id="source-order-link"
+                href="../order-management/order-management.html"
               >
                 <span class="material-symbols-outlined text-[18px]">receipt_long</span>
-                檢視訂單
-              </button>
-              <button class="erp-btn-primary is-lg" id="save-btn" type="button">
-                <span class="material-symbols-outlined text-[18px]">save</span>
-                儲存變更
-              </button>
+                檢視來源訂單
+              </a>
             </div>
           </div>
 
-          <!-- 車輛基本資訊 + 毛利率 -->
-          <div class="flex flex-col xl:flex-row gap-6 items-stretch">
-            <section class="bg-surface-elevated rounded-xl border border-surface-border ambient-shadow p-6 flex-1 min-w-0">
-              <div class="flex items-center gap-2 mb-5 pb-2 border-b border-surface-border">
-                <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
-                <h4 class="font-label-md text-label-md text-secondary uppercase tracking-wider">車輛基本資訊</h4>
+          <!-- 車輛摘要卡 -->
+          <section class="vehicle-summary-card bg-surface-elevated rounded-xl border border-surface-border ambient-shadow p-6">
+            <div class="vehicle-summary-image" id="summary-vehicle-image-wrap">
+              <span class="material-symbols-outlined vehicle-summary-placeholder" aria-hidden="true">directions_car</span>
+              <img id="summary-vehicle-image" alt="車輛照片" hidden />
+            </div>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-3 mb-2">
+                <h2 class="font-headline-md text-headline-md text-on-surface truncate" id="summary-vehicle-name">—</h2>
+                <span class="erp-badge is-neutral" id="summary-vehicle-status">—</span>
               </div>
-              <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
-                <div class="space-y-1">
-                  <p class="font-label-md text-label-md text-on-surface-variant">編號</p>
-                  <p class="font-body-md text-body-md text-on-surface font-medium" id="info-id">—</p>
-                </div>
-                <div class="space-y-1">
-                  <p class="font-label-md text-label-md text-on-surface-variant">車牌號碼</p>
-                  <p class="font-body-md text-body-md text-on-surface font-semibold" id="info-plate">—</p>
-                </div>
-                <div class="space-y-1">
-                  <p class="font-label-md text-label-md text-on-surface-variant">廠牌</p>
-                  <p class="font-body-md text-body-md text-on-surface" id="info-brand">—</p>
-                </div>
-                <div class="space-y-1">
-                  <p class="font-label-md text-label-md text-on-surface-variant">型式</p>
-                  <p class="font-body-md text-body-md text-on-surface" id="info-model">—</p>
-                </div>
-                <div class="space-y-1">
-                  <p class="font-label-md text-label-md text-on-surface-variant">年份</p>
-                  <p class="font-body-md text-body-md text-on-surface" id="info-year">—</p>
-                </div>
-                <div class="space-y-1">
-                  <p class="font-label-md text-label-md text-on-surface-variant">成交日期</p>
-                  <p class="font-body-md text-body-md text-on-surface" id="info-date">—</p>
-                </div>
-              </div>
-            </section>
+              <p class="font-body-sm text-body-sm text-on-surface-variant" id="summary-vehicle-meta">—</p>
+              <p class="font-body-sm text-body-sm text-on-surface-variant mt-1" id="summary-vehicle-id">車輛編號 —</p>
+              <p class="font-body-sm text-body-sm text-on-surface-variant mt-1" id="summary-sale-date">成交日期 —</p>
+            </div>
+            <a
+              class="erp-btn-secondary is-lg justify-self-start md:justify-self-end"
+              id="vehicle-detail-link"
+              href="../vehicle-management/vehicle-management-detail.html"
+            >
+              <span class="material-symbols-outlined text-[18px]">directions_car</span>
+              查看車輛完整資料
+            </a>
+          </section>
 
-            <!-- <article class="erp-kpi-card !bg-primary-container !border-primary-container xl:w-72 flex-shrink-0 flex flex-col justify-center">
-              <div class="erp-kpi-head">
-                <span class="erp-kpi-title !text-on-primary-container">毛利率</span>
-                <span class="erp-kpi-icon !bg-surface-bright/10 !text-surface-bright">
-                  <span class="material-symbols-outlined">percent</span>
+          <!-- 來源訂單、交易金額與損益改為可展開摘要 -->
+          <div class="accounting-accordion-stack">
+            <details class="accounting-accordion">
+              <summary>
+                <span class="accounting-accordion-icon" aria-hidden="true">
+                  <span class="material-symbols-outlined">receipt_long</span>
                 </span>
+                <span class="accounting-accordion-heading">
+                  <span class="accounting-accordion-title">來源訂單</span>
+                  <span class="accounting-accordion-description">訂單成交後自動建立帳務，保留來源與付款資訊</span>
+                </span>
+                <span class="accounting-accordion-preview">
+                  <span class="accounting-accordion-preview-label">帳務來源</span>
+                  <span class="accounting-accordion-preview-value" id="source-order-id">訂單 —</span>
+                </span>
+                <span class="material-symbols-outlined accounting-accordion-chevron" aria-hidden="true">expand_more</span>
+              </summary>
+              <div class="accounting-accordion-body">
+                <div class="accounting-info-grid">
+                  <div class="accounting-info-item">
+                    <p class="accounting-info-label">訂單狀態</p>
+                    <p class="accounting-info-value"><span class="erp-badge is-success" id="source-order-status">—</span></p>
+                  </div>
+                  <div class="accounting-info-item">
+                    <p class="accounting-info-label">客戶</p>
+                    <p class="accounting-info-value" id="source-customer">—</p>
+                  </div>
+                  <div class="accounting-info-item">
+                    <p class="accounting-info-label">付款方式</p>
+                    <p class="accounting-info-value" id="source-payment">—</p>
+                  </div>
+                  <div class="accounting-info-item">
+                    <p class="accounting-info-label">已付訂金</p>
+                    <p class="accounting-info-value" id="source-deposit">NT$ 0</p>
+                    <p class="accounting-info-meta">成交金額由來源訂單帶入，不在帳務頁重新輸入</p>
+                  </div>
+                </div>
               </div>
-              <div class="erp-kpi-value-row is-currency">
-                <span class="erp-kpi-value erp-kpi-value-currency !text-surface-bright" id="kpi-margin-rate">-</span>
-              </div>
-              <p class="font-label-sm text-label-sm !text-on-primary-container/70 mt-1">毛利 ÷ 售價</p>
-            </article> -->
-          </div>
+            </details>
 
-          <!-- KPI 卡片 -->
-          <section class="erp-page-kpi detail-kpi-grid">
-            <article class="erp-kpi-card">
-              <div class="erp-kpi-head">
-                <span class="erp-kpi-title">收車價格</span>
-                <span class="erp-kpi-icon">
-                  <span class="material-symbols-outlined">directions_car</span>
-                </span>
-              </div>
-              <div class="erp-kpi-value-row is-currency">
-                <span class="erp-kpi-value erp-kpi-value-currency" id="kpi-purchase">NT$ 0</span>
-              </div>
-            </article>
-            <article class="erp-kpi-card">
-              <div class="erp-kpi-head">
-                <span class="erp-kpi-title">整備成本</span>
-                <span class="erp-kpi-icon">
-                  <span class="material-symbols-outlined">build</span>
-                </span>
-              </div>
-              <div class="erp-kpi-value-row is-currency">
-                <span class="erp-kpi-value erp-kpi-value-currency" id="kpi-prep">NT$ 0</span>
-              </div>
-            </article>
-            <article class="erp-kpi-card">
-              <div class="erp-kpi-head">
-                <span class="erp-kpi-title">業務抽成</span>
-                <span class="erp-kpi-icon">
+            <details class="accounting-accordion">
+              <summary>
+                <span class="accounting-accordion-icon" aria-hidden="true">
                   <span class="material-symbols-outlined">payments</span>
                 </span>
-              </div>
-              <div class="erp-kpi-value-row is-currency">
-                <span class="erp-kpi-value erp-kpi-value-currency" id="kpi-commission">NT$ 0</span>
-              </div>
-            </article>
-            <article class="erp-kpi-card">
-              <div class="erp-kpi-head">
-                <span class="erp-kpi-title">售價</span>
-                <span class="erp-kpi-icon">
-                  <span class="material-symbols-outlined">sell</span>
+                <span class="accounting-accordion-heading">
+                  <span class="accounting-accordion-title">交易金額結構</span>
+                  <span class="accounting-accordion-description">收車、整備、獎金與實際售價的計算基礎</span>
                 </span>
-              </div>
-              <div class="erp-kpi-value-row is-currency">
-                <span class="erp-kpi-value erp-kpi-value-currency text-gold-accent" id="kpi-price">NT$ 0</span>
-              </div>
-            </article>
-            <article class="erp-kpi-card !bg-primary-container !border-primary-container">
-                <div class="erp-kpi-head">
-                    <span class="erp-kpi-title !text-on-primary-container">
-                        毛利率
-                    </span>
-
-                    <span class="erp-kpi-icon !bg-surface-bright/10 !text-surface-bright">
-                        <span class="material-symbols-outlined">
-                            percent
-                        </span>
-                    </span>
+                <span class="accounting-accordion-preview">
+                  <span class="accounting-accordion-preview-label">實際售價</span>
+                  <span class="accounting-accordion-preview-value" id="kpi-price">NT$ 0</span>
+                </span>
+                <span class="material-symbols-outlined accounting-accordion-chevron" aria-hidden="true">expand_more</span>
+              </summary>
+              <div class="accounting-accordion-body">
+                <div class="accounting-info-grid is-three">
+                  <div class="accounting-info-item">
+                    <p class="accounting-info-label">收車成本</p>
+                    <p class="accounting-info-value" id="kpi-purchase">NT$ 0</p>
+                  </div>
+                  <div class="accounting-info-item">
+                    <p class="accounting-info-label">整備成本</p>
+                    <p class="accounting-info-value" id="kpi-prep">NT$ 0</p>
+                  </div>
+                  <div class="accounting-info-item">
+                    <p class="accounting-info-label">業務獎金</p>
+                    <p class="accounting-info-value" id="kpi-commission">NT$ 0</p>
+                    <p class="accounting-info-meta" id="kpi-salesperson">—｜—</p>
+                  </div>
                 </div>
+              </div>
+            </details>
 
-                <div class="erp-kpi-value-row">
-                    <span
-                        class="erp-kpi-value erp-kpi-value-currency !text-surface-bright"
-                        id="kpi-margin-rate">
-                        0%
-                    </span>
+            <details class="accounting-accordion is-profit" open>
+              <summary>
+                <span class="accounting-accordion-icon" aria-hidden="true">
+                  <span class="material-symbols-outlined">monitoring</span>
+                </span>
+                <span class="accounting-accordion-heading">
+                  <span class="accounting-accordion-title">單車損益摘要</span>
+                  <span class="accounting-accordion-description">毛利不含業務獎金；貢獻利益為扣除獎金後結果</span>
+                </span>
+                <span class="accounting-accordion-preview">
+                  <span class="accounting-accordion-preview-label">實際毛利</span>
+                  <span class="accounting-accordion-preview-value" id="summary-gross-profit">NT$ 0</span>
+                </span>
+                <span class="material-symbols-outlined accounting-accordion-chevron" aria-hidden="true">expand_more</span>
+              </summary>
+              <div class="accounting-accordion-body">
+                <div class="accounting-profit-grid">
+                  <div class="accounting-profit-item">
+                    <p class="accounting-info-label">實際毛利率</p>
+                    <p class="accounting-profit-value" id="kpi-margin-rate">—</p>
+                    <p class="accounting-info-meta">實際毛利 ÷ 實際售價</p>
+                  </div>
+                  <div class="accounting-profit-item">
+                    <p class="accounting-info-label">單車貢獻利益</p>
+                    <p class="accounting-profit-value" id="summary-contribution-profit">NT$ 0</p>
+                    <p class="accounting-info-meta">實際毛利－業務獎金</p>
+                  </div>
                 </div>
-            </article>
-          </section>
+              </div>
+            </details>
+          </div>
 
           <!-- 明細與總計 -->
           <section class="bg-surface-elevated rounded-xl ambient-shadow border border-surface-border overflow-hidden">
@@ -408,42 +964,72 @@
       </div>
     </div>
 
+    <!-- 共用車輛資料 -->
+    <script src="../../assets/js/vehicle-data.js"></script>
     <script>
-      // 示範資料，正式環境請改為向後端 API 請求
-      // 每筆交易含日期、項目、收支類型、金額、經手人與備註
+      // 第一階段前端示範資料，正式環境改由帳務 API 回傳。
       const accountingRecords = {
         "ACC-001": {
           id: "ACC-001",
-          plate: "ABC-1234",
-          brand: "Toyota",
-          model: "RAV4 2.0",
-          year: "2020",
-          date: "2023/10/12",
+          sourceOrderId: "ORD002",
+          sourceOrderDisplay: "ORD-02",
+          orderStatus: "已成交",
+          customerName: "李大媽",
+          paymentMethod: "現金匯款",
+          depositAmount: 50000,
+          vehicleId: "VH-001",
+          fallbackVehicle: {
+            plateNumber: "ABC-1234",
+            brand: "Mercedes-Benz",
+            model: "S 580",
+            year: "2020",
+            mileage: 35000,
+            status: "已成交",
+            image: ""
+          },
+          date: "2026/05/25",
+          salespersonId: "S001",
+          salespersonName: "王大明",
           transactions: [
-            { date: "2023/10/01", item: "收車價格", type: "expense", amount: 650000, handler: "採購部 林經理", note: "收購成本" },
-            { date: "2023/10/05", item: "整備－板金烤漆", type: "expense", amount: 8000, handler: "協力廠：昌盛鈑金", note: "" },
-            { date: "2023/10/06", item: "整備－美容清潔", type: "expense", amount: 5000, handler: "內部美容組", note: "" },
-            { date: "2023/10/07", item: "整備－定期保養", type: "expense", amount: 7000, handler: "特約保養廠", note: "" },
-            { date: "2023/10/08", item: "整備－驗車費用", type: "expense", amount: 5000, handler: "監理站代辦", note: "" },
-            { date: "2023/10/10", item: "業務抽成", type: "expense", amount: 15000, handler: "業務：王小明", note: "成交獎金" },
-            { date: "2023/10/12", item: "售價", type: "income", amount: 780000, handler: "業務：王小明", note: "實際成交金額" },
-          ],
+            { date: "2026/05/01", item: "收車價格", type: "expense", amount: 650000, handler: "採購部 林經理", note: "車輛取得成本" },
+            { date: "2026/05/05", item: "整備－板金烤漆", type: "expense", amount: 8000, handler: "協力廠：昌盛鈑金", note: "" },
+            { date: "2026/05/06", item: "整備－美容清潔", type: "expense", amount: 5000, handler: "內部美容組", note: "" },
+            { date: "2026/05/07", item: "整備－定期保養", type: "expense", amount: 7000, handler: "特約保養廠", note: "" },
+            { date: "2026/05/08", item: "整備－驗車費用", type: "expense", amount: 5000, handler: "監理站代辦", note: "" },
+            { date: "2026/05/25", item: "業務獎金", type: "expense", amount: 15000, handler: "業務：王大明", note: "依 ORD-02 成交結果核算" },
+            { date: "2026/05/25", item: "實際售價", type: "income", amount: 850000, handler: "業務：王大明", note: "由 ORD-02 成交價格帶入" }
+          ]
         },
         "ACC-002": {
           id: "ACC-002",
-          plate: "DEF-5678",
-          brand: "Honda",
-          model: "CR-V 1.5",
-          year: "2019",
-          date: "-",
+          sourceOrderId: "ORD003",
+          sourceOrderDisplay: "ORD-03",
+          orderStatus: "已成交",
+          customerName: "孫先生",
+          paymentMethod: "銀行貸款",
+          depositAmount: 65000,
+          vehicleId: "VH-003",
+          fallbackVehicle: {
+            plateNumber: "SUN-5678",
+            brand: "BMW",
+            model: "X5 xDrive40i",
+            year: "2022",
+            mileage: 42000,
+            status: "已成交",
+            image: ""
+          },
+          date: "2026/05/20",
+          salespersonId: "S002",
+          salespersonName: "李佳玲",
           transactions: [
-            { date: "2023/10/03", item: "收車價格", type: "expense", amount: 720000, handler: "採購部 林經理", note: "來自採購帳務之收購成本" },
-            { date: "2023/10/09", item: "整備－板金烤漆", type: "expense", amount: 6000, handler: "協力廠：昌盛鈑金", note: "" },
-            { date: "2023/10/10", item: "整備－美容清潔", type: "expense", amount: 4000, handler: "內部美容組", note: "" },
-            { date: "2023/10/11", item: "整備－零件更換", type: "expense", amount: 8000, handler: "特約保養廠", note: "" },
-            { date: "2023/10/15", item: "業務抽成", type: "expense", amount: 10000, handler: "業務：陳美玲", note: "尚未成交，暫列預估" },
-          ],
-        },
+            { date: "2026/04/28", item: "收車價格", type: "expense", amount: 520000, handler: "採購部 林經理", note: "車輛取得成本" },
+            { date: "2026/05/02", item: "整備－美容清潔", type: "expense", amount: 6000, handler: "內部美容組", note: "" },
+            { date: "2026/05/03", item: "整備－定期保養", type: "expense", amount: 14000, handler: "特約保養廠", note: "" },
+            { date: "2026/05/04", item: "整備－輪胎更換", type: "expense", amount: 10000, handler: "協力廠：安達輪胎", note: "" },
+            { date: "2026/05/20", item: "業務獎金", type: "expense", amount: 12000, handler: "業務：李佳玲", note: "依 ORD-03 成交結果核算" },
+            { date: "2026/05/20", item: "實際售價", type: "income", amount: 650000, handler: "業務：李佳玲", note: "由 ORD-03 成交價格帶入" }
+          ]
+        }
       };
 
       function formatCurrency(value) {
@@ -452,14 +1038,60 @@
       }
 
       function getRecordIdFromUrl() {
-        const params = new URLSearchParams(window.location.search);
-        return params.get("id");
+        return new URLSearchParams(window.location.search).get("id");
       }
 
-      // 若某個元素不存在（例如卡片區塊已被移除）就安全略過，不中斷渲染
       function setText(id, text) {
         const el = document.getElementById(id);
         if (el) el.textContent = text;
+      }
+
+      function resolveVehicle(record) {
+        const sharedVehicles = Array.isArray(window.vehicles)
+          ? window.vehicles
+          : (typeof vehicles !== "undefined" && Array.isArray(vehicles) ? vehicles : []);
+        const fallback = record.fallbackVehicle || {};
+        return sharedVehicles.find((vehicle) => String(vehicle.id) === String(record.vehicleId))
+          || sharedVehicles.find((vehicle) => vehicle.plateNumber === fallback.plateNumber)
+          || { id: record.vehicleId, ...fallback };
+      }
+
+      function renderVehicleSummary(record, vehicle) {
+        const image = document.getElementById("summary-vehicle-image");
+        const imageWrap = document.getElementById("summary-vehicle-image-wrap");
+        if (image && imageWrap) {
+          const showPlaceholder = function () {
+            image.hidden = true;
+            image.removeAttribute("src");
+            imageWrap.classList.remove("has-image");
+          };
+          if (vehicle.image) {
+            image.hidden = false;
+            image.src = vehicle.image;
+            imageWrap.classList.add("has-image");
+            image.onerror = showPlaceholder;
+          } else {
+            showPlaceholder();
+          }
+        }
+
+        const displayName = vehicle.name || [vehicle.brand, vehicle.model].filter(Boolean).join(" ") || "未命名車輛";
+        setText("summary-vehicle-name", displayName);
+        setText("summary-vehicle-meta", [vehicle.year ? vehicle.year + " 年" : "", vehicle.plateNumber || "", vehicle.mileage != null ? Number(vehicle.mileage).toLocaleString("zh-TW") + " 公里" : ""].filter(Boolean).join("｜"));
+        setText("summary-vehicle-id", "車輛編號 " + (vehicle.id || record.vehicleId || "—"));
+        setText("summary-sale-date", "成交日期 " + (record.date || "—"));
+
+        const statusEl = document.getElementById("summary-vehicle-status");
+        if (statusEl) {
+          statusEl.textContent = vehicle.status || (record.date && record.date !== "-" ? "已成交" : "販售中");
+          statusEl.className = "erp-badge " + (statusEl.textContent === "已成交" ? "is-neutral" : "is-success");
+        }
+
+        const link = document.getElementById("vehicle-detail-link");
+        if (link) {
+          const vehicleId = vehicle.id || record.vehicleId;
+          link.href = "../vehicle-management/vehicle-management-detail.html?id=" + encodeURIComponent(vehicleId || "");
+        }
       }
 
       function renderLedger(transactions) {
@@ -473,12 +1105,13 @@
 
         transactions.forEach((tx) => {
           const isExpense = tx.type === "expense";
+          const amount = Number(tx.amount || 0);
           if (isExpense) {
-            totalExpense += Number(tx.amount || 0);
-            runningBalance -= Number(tx.amount || 0);
+            totalExpense += amount;
+            runningBalance -= amount;
           } else {
-            totalIncome += Number(tx.amount || 0);
-            runningBalance += Number(tx.amount || 0);
+            totalIncome += amount;
+            runningBalance += amount;
           }
 
           const tr = document.createElement("tr");
@@ -486,15 +1119,15 @@
           tr.innerHTML =
             '<td class="py-3 px-4 whitespace-nowrap">' + (tx.date || "-") + "</td>" +
             '<td class="py-3 px-4 font-medium whitespace-nowrap">' + tx.item + "</td>" +
-            '<td class="py-3 px-4 text-right font-semibold ledger-expense whitespace-nowrap">' + (isExpense ? formatCurrency(tx.amount) : "-") + "</td>" +
-            '<td class="py-3 px-4 text-right font-semibold ledger-income whitespace-nowrap">' + (!isExpense ? formatCurrency(tx.amount) : "-") + "</td>" +
+            '<td class="py-3 px-4 text-right font-semibold ledger-expense whitespace-nowrap">' + (isExpense ? formatCurrency(amount) : "-") + "</td>" +
+            '<td class="py-3 px-4 text-right font-semibold ledger-income whitespace-nowrap">' + (!isExpense ? formatCurrency(amount) : "-") + "</td>" +
             '<td class="py-3 px-4 text-right font-semibold whitespace-nowrap">' + formatCurrency(runningBalance) + "</td>" +
             '<td class="py-3 px-4 whitespace-nowrap">' + (tx.handler || "-") + "</td>" +
             '<td class="py-3 px-4 text-on-surface-variant">' + (tx.note || "-") + "</td>";
           body.appendChild(tr);
         });
 
-        return { totalExpense: totalExpense, totalIncome: totalIncome, profit: totalIncome - totalExpense };
+        return { totalExpense, totalIncome };
       }
 
       function renderDetail() {
@@ -502,22 +1135,26 @@
         const record = accountingRecords[id] || Object.values(accountingRecords)[0];
         if (!record) return;
 
-        document.getElementById("detail-title").textContent = record.plate + " 銷售帳務明細";
-        document.getElementById("detail-subtitle").textContent =
-          "車牌 " + record.plate + " · 編號 " + record.id;
+        const vehicle = resolveVehicle(record);
+        const vehicleName = vehicle.name || [vehicle.brand, vehicle.model].filter(Boolean).join(" ") || vehicle.plateNumber || "車輛";
+        document.getElementById("detail-title").textContent = vehicleName + " 銷售帳務明細";
+        document.getElementById("detail-subtitle").textContent = "車牌 " + (vehicle.plateNumber || "—") + " · 帳務 " + record.id + " · 來源訂單 " + (record.sourceOrderDisplay || "—");
+        renderVehicleSummary(record, vehicle);
 
-        setText("info-id", record.id);
-        setText("info-plate", record.plate);
-        setText("info-brand", record.brand);
-        setText("info-model", record.model);
-        setText("info-year", record.year);
-        setText("info-date", record.date);
+        setText("source-order-id", "訂單 " + (record.sourceOrderDisplay || "—"));
+        setText("source-order-status", record.orderStatus || "—");
+        setText("source-customer", record.customerName || "—");
+        setText("source-payment", record.paymentMethod || "—");
+        setText("source-deposit", formatCurrency(record.depositAmount));
 
-        // 依交易明細渲染表格並取得加總結果
+        const sourceOrderLink = document.getElementById("source-order-link");
+        if (sourceOrderLink) {
+          sourceOrderLink.href = "../order-management/order-management.html?order=" + encodeURIComponent(record.sourceOrderId || "");
+        }
+
         const totals = renderLedger(record.transactions);
         if (!totals) return;
 
-        // 依項目名稱找出各 KPI 卡片對應金額
         const findAmount = (matcher) => {
           const tx = record.transactions.find(matcher);
           return tx ? Number(tx.amount || 0) : 0;
@@ -526,38 +1163,25 @@
         const prepSubtotal = record.transactions
           .filter((t) => t.item.indexOf("整備－") === 0)
           .reduce((sum, t) => sum + Number(t.amount || 0), 0);
-        const commission = findAmount((t) => t.item === "業務抽成");
-        const price = findAmount((t) => t.item === "售價");
+        const commission = findAmount((t) => t.item === "業務獎金" || t.item === "業務抽成");
+        const salePrice = findAmount((t) => t.item === "實際售價" || t.item === "售價");
+        const grossProfit = salePrice - purchasePrice - prepSubtotal;
+        const contributionProfit = grossProfit - commission;
 
         setText("kpi-purchase", formatCurrency(purchasePrice));
         setText("kpi-prep", formatCurrency(prepSubtotal));
+        setText("kpi-price", formatCurrency(salePrice));
         setText("kpi-commission", formatCurrency(commission));
-        setText("kpi-price", formatCurrency(price));
-        setText("kpi-profit", formatCurrency(totals.profit));
-
-        // 總計列
+        setText("kpi-salesperson", (record.salespersonName || "—") + "｜" + (record.salespersonId || "—"));
+        setText("summary-gross-profit", formatCurrency(grossProfit));
+        setText("summary-contribution-profit", formatCurrency(contributionProfit));
         setText("total-expense", formatCurrency(totals.totalExpense));
         setText("total-income", formatCurrency(totals.totalIncome));
-        setText("total-balance", formatCurrency(totals.profit));
-
-        // 毛利率 = 毛利 ÷ 售價（收入）；尚未成交（收入為 0）時顯示 -
-        const marginEl = document.getElementById("kpi-margin-rate");
-        if (marginEl) {
-          if (totals.totalIncome > 0) {
-            const rate = (totals.profit / totals.totalIncome) * 100;
-            marginEl.textContent = rate.toFixed(1) + "%";
-          } else {
-            marginEl.textContent = "-";
-          }
-        }
+        setText("total-balance", formatCurrency(totals.totalIncome - totals.totalExpense));
+        setText("kpi-margin-rate", salePrice > 0 ? ((grossProfit / salePrice) * 100).toFixed(1) + "%" : "—");
       }
 
       document.addEventListener("DOMContentLoaded", renderDetail);
-
-      document.getElementById("save-btn")?.addEventListener("click", () => {
-        // TODO: 串接後端 API 儲存變更
-        alert("儲存功能待串接後端 API");
-      });
     </script>
     <script src="../../assets/js/page-transition.js"></script>
   </body>
