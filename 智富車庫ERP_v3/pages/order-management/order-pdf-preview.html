@@ -1,11 +1,17 @@
-<!DOCTYPE html><html lang="zh-TW"><head>
-<meta charset="utf-8">
-<meta content="width=device-width, initial-scale=1.0" name="viewport">
-<title>訂單預覽 - 智富車庫 ERP 系統</title>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
-<script id="tailwind-config">
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>訂單預覽 - 智富車庫 ERP 系統</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet">
+    <script id="tailwind-config">
         tailwind.config = {
             darkMode: "class",
             theme: {
@@ -95,7 +101,7 @@
             }
         }
     </script>
-<style>
+    <style>
         .erp-btn {
             display: inline-flex;
             align-items: center;
@@ -109,165 +115,224 @@
             transition: all 0.2s;
             cursor: pointer;
         }
+
         .erp-btn-primary {
             background-color: #2d1e17;
             color: #ffffff;
             border: none;
         }
+
         .erp-btn-primary:hover {
             opacity: 0.9;
         }
+
         .erp-btn-outline {
             background-color: transparent;
             color: #2d1e17;
             border: 1px solid #2d1e17;
         }
+
         .erp-btn-outline:hover {
             background-color: #f5ece8;
         }
+
         .a4-ratio {
             aspect-ratio: 1 / 1.414;
             max-width: 800px;
             margin: 0 auto;
         }
+
         @media print {
-            .no-print { display: none; }
-            body { background: white; }
-            .a4-ratio { box-shadow: none; margin: 0; padding: 0; width: 100%; aspect-ratio: auto; }
+
+            /*告訴瀏覽器列印用 A4 、設定合理邊距*/
+            @page {
+                size: A4;
+                margin: 12mm;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            html,
+            body {
+                background: white;
+                height: auto;
+                overflow: visible !important;
+            }
+
+            main {
+                margin-top: 0 !important;
+                padding: 0 !important;
+                overflow: visible !important;
+                display: block !important;
+            }
+
+            .a4-ratio {
+                box-shadow: none !important;
+                border: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                aspect-ratio: auto !important;
+                height: auto !important;
+            }
+
+            .print-no-break {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
         }
     </style>
 </head>
+
 <body class="bg-background text-on-surface font-body-md h-screen flex flex-col overflow-hidden">
-<!-- TopNavBar -->
-<header class="no-print fixed top-0 left-0 w-full h-[70px] flex items-center justify-between px-margin-desktop text-surface-bright shadow-[0_2px_10px_rgba(0,0,0,0.06)] z-50 bg-primary-container">
-<div class="flex items-center gap-4">
-<span class="text-headline-md font-headline-md text-surface-bright">智富車庫 ERP 系統</span>
-</div>
-<div class="flex items-center gap-6">
-<div class="flex items-center gap-4">
-<span class="material-symbols-outlined cursor-pointer text-surface-bright/80 hover:text-surface-bright transition-colors">notifications</span>
-<span class="material-symbols-outlined cursor-pointer text-surface-bright/80 hover:text-surface-bright transition-colors">settings</span>
-</div>
-<div class="flex items-center gap-3 border-l pl-6 border-outline-variant/30">
-<span class="font-body-md text-surface-bright/90">王小明｜管理員</span>
-<div class="w-8 h-8 rounded-full bg-surface-variant/30 flex items-center justify-center overflow-hidden">
-<span class="material-symbols-outlined text-surface-bright text-sm">person</span>
-</div>
-</div>
-</div>
-</header>
-<!-- Main Content Area -->
-<main class="flex-1 mt-[70px] p-margin-desktop overflow-y-auto flex flex-col items-center">
-<!-- Action Bar -->
-<div class="no-print w-full max-w-[800px] flex justify-between items-center mb-6">
-<h1 class="font-title-lg text-title-lg text-on-surface">訂單預覽</h1>
-<div class="flex gap-3">
-<button class="erp-btn erp-btn-outline gap-2" onclick="window.print()">
-<span class="material-symbols-outlined text-[18px]">print</span>
-                列印文件
-            </button>
-<button class="erp-btn erp-btn-primary gap-2">
-<span class="material-symbols-outlined text-[18px]">save</span>    
-                保存
-            </button>
-</div>
-</div>
-<!-- A4 Document Canvas -->
-<div class="w-full bg-surface-container-lowest shadow-xl rounded-lg a4-ratio p-16 flex flex-col relative border border-outline-variant/30">
-<!-- Document Header -->
-<div class="flex justify-between items-start border-b-2 border-primary-container pb-8 mb-10">
-<div>
-<h2 class="font-display-lg text-[32px] text-primary-container tracking-tight">智富車庫ERP</h2>
-</div>
-<div class="text-right">
-<div class="font-label-md text-label-md text-outline mb-1">訂單編號</div>
-<div class="font-headline-md text-primary-container">ORD-01</div>
-</div>
-</div>
-<!-- Document Meta -->
-<div class="grid grid-cols-2 gap-12 mb-10">
-<div>
-<div class="font-label-md text-label-md text-on-surface-variant mb-3 border-b border-outline-variant pb-1 uppercase tracking-wider">基本資訊 / Basic Info</div>
-<div class="grid grid-cols-3 gap-y-2 mt-3">
-<span class="text-body-md text-on-surface-variant">業務代表:</span>
-<span class="text-body-md text-on-surface col-span-2 font-medium">陳冠宇 (EMP-104)</span>
-<span class="text-body-md text-on-surface-variant">交易車輛:</span>
-<span class="text-body-md text-on-surface col-span-2 font-medium">ABC-1234</span>
-</div>
-</div>
-<div>
-<div class="font-label-md text-label-md text-on-surface-variant mb-3 border-b border-outline-variant pb-1 uppercase tracking-wider">客戶資料 / Customer</div>
-<div class="grid grid-cols-3 gap-y-2 mt-3">
-<span class="text-body-md text-on-surface-variant">客戶姓名:</span>
-<span class="text-body-md text-on-surface col-span-2 font-semibold">李大媽</span>
-<span class="text-body-md text-on-surface-variant">聯絡電話:</span>
-<span class="text-body-md text-on-surface col-span-2">0912-345-678</span>
-</div>
-</div>
-</div>
-<!-- Vehicle Details -->
-<div class="mb-10 flex-1">
-<div class="font-label-md text-label-md text-on-surface-variant mb-4 uppercase tracking-wider">車輛金額明細 / Itemized Details</div>
-<table class="w-full border-collapse">
-<thead class="bg-surface-container-low text-left">
-<tr>
-<th class="py-4 px-4 font-label-md text-on-primary-fixed-variant border-b border-outline-variant">項目</th>
-<th class="py-4 px-4 font-label-md text-on-primary-fixed-variant border-b border-outline-variant">規格 / 描述</th>
-<th class="py-4 px-4 font-label-md text-on-primary-fixed-variant border-b border-outline-variant text-right">單價 (NTD)</th>
-</tr>
-</thead>
-<tbody>
-<tr class="border-b border-outline-variant/40">
-<td class="py-5 px-4 font-body-md text-on-surface font-medium">車輛價格</td>
-<td class="py-5 px-4 font-body-md text-on-surface-variant">Mercedes-Benz S-Class S450 4MATIC L</td>
-<td class="py-5 px-4 font-body-md text-on-surface text-right font-semibold">500,000</td>
-</tr>
-<tr class="border-b border-outline-variant/40">
-<td class="py-5 px-4 font-body-md text-on-surface font-medium">手續費</td>
-<td class="py-5 px-4 font-body-md text-on-surface-variant">代辦領牌及保險處理費</td>
-<td class="py-5 px-4 font-body-md text-on-surface text-right font-semibold">15,000</td>
-</tr>
-</tbody>
-</table>
-</div>
-<!-- Financial Summary -->
-<div class="w-1/2 self-end mb-16">
-<div class="flex justify-between py-2.5 border-b border-outline-variant border-dashed">
-<span class="text-body-md text-on-surface-variant">小計 Subtotal</span>
-<span class="text-body-md text-on-surface font-semibold">500,000</span>
-</div>
-<div class="flex justify-between py-2.5 border-b border-outline-variant border-dashed">
-<span class="text-body-md text-on-surface-variant">折扣 Discount</span>
-<span class="text-body-md text-error font-semibold">- 15,000</span>
-</div>
-<div class="flex justify-between py-5 mt-4 border-b-2 border-primary-container">
-<span class="font-title-lg text-on-surface">總計 Total Amount</span>
-<span class="text-[36px] font-bold text-primary-container tracking-tight">500,000</span>
-</div>
-</div>
-<!-- Signature Section -->
-<div class="mt-auto grid grid-cols-2 gap-16 pt-10 border-t border-outline-variant/30">
-  <div>
-    <div class="font-label-md text-on-surface-variant mb-10 uppercase tracking-tight">業務代表簽名 / Authorized Signature</div>
-    <div class="flex items-center gap-3">
-      <button class="px-5 py-2 rounded-full bg-secondary-container text-on-surface font-label-md text-label-md hover:opacity-80 transition">確認上傳</button>
-      <span class="font-label-md text-on-surface-variant">（簽名）</span>
-    </div>
-  </div>
-  <div>
-    <div class="font-label-md text-on-surface-variant mb-10 uppercase tracking-tight">客戶確認簽名 / Customer Signature</div>
-    <div class="flex items-center gap-3">
-      <button class="px-5 py-2 rounded-full bg-secondary-container text-on-surface font-label-md text-label-md hover:opacity-80 transition">確認上傳</button>
-      <span class="font-label-md text-on-surface-variant">（簽名）</span>
-    </div>
-  </div>
-</div>
-<!-- Footer Print Note -->
-<div class="absolute bottom-6 left-16 right-16 flex justify-between items-center opacity-40">
-<div class="flex-1 text-center text-on-surface"><span class="ml-4 text-on-surface">Date: ____ / ____ / ____</span></div>
-</div>
-</div>
-</main>
+    <!-- Main Content Area -->
+    <main class="flex-1 p-margin-desktop overflow-y-auto flex flex-col items-center">
+        <!-- Action Bar -->
+        <div class="no-print w-full max-w-[800px] flex justify-between items-center mb-6">
+            <h1 class="font-title-lg text-title-lg text-on-surface">訂單合約預覽</h1>
+            <div class="flex gap-3">
+                <button class="erp-btn erp-btn-primary gap-2" onclick="window.print()">
+                    <span class="material-symbols-outlined text-[18px]">print</span>
+                    列印文件
+                </button>
+            </div>
+        </div>
+        <!-- A4 Document Canvas -->
+        <div
+            class="w-full bg-surface-container-lowest shadow-xl rounded-lg a4-ratio p-16 flex flex-col relative border border-outline-variant/30">
+            <!-- Document Header -->
+            <div class="flex justify-between items-start border-b-2 border-primary-container pb-8 mb-10">
+                <div>
+                    <p class="text-sm text-on-surface-variant">智富車庫 ERP</p>
+                    <h1 class="text-2xl font-bold text-primary">車輛銷售合約書</h1>
+                </div>
+                <div class="text-right">
+                    <div class="font-label-md text-label-md text-outline mb-1">訂單編號</div>
+                    <div class="font-headline-md text-primary-container">ORD-001</div>
+                </div>
+            </div>
+            <!-- Document Meta -->
+            <div class="grid grid-cols-2 gap-12 mb-10">
+                <div>
+                    <div
+                        class="font-label-md text-label-md text-on-surface-variant mb-3 border-b border-outline-variant pb-1 uppercase tracking-wider">
+                        基本資訊 / Basic Info</div>
+                    <div class="grid grid-cols-3 gap-y-2 mt-3">
+                        <span class="text-body-md text-on-surface-variant">業務代表:</span>
+                        <span class="text-body-md text-on-surface col-span-2 font-semibold">王大明</span>
+                        <span class="text-body-md text-on-surface-variant">交易車輛:</span>
+                        <span class="text-body-md text-on-surface col-span-2">ABC-1234</span>
+                        <span class="text-body-md text-on-surface-variant">付款方式:</span>
+                        <span class="text-body-md text-on-surface col-span-2">現金換款</span>
+                        <span class="text-body-md text-on-surface-variant">預計交車日:</span>
+                        <span class="text-body-md text-on-surface col-span-2">2026 / 06 / 01</span>
+                    </div>
+                </div>
+                <div>
+                    <div
+                        class="font-label-md text-label-md text-on-surface-variant mb-3 border-b border-outline-variant pb-1 uppercase tracking-wider">
+                        客戶資料 / Customer</div>
+                    <div class="grid grid-cols-3 gap-y-2 mt-3">
+                        <span class="text-body-md text-on-surface-variant">客戶姓名:</span>
+                        <span class="text-body-md text-on-surface col-span-2 font-semibold">李大媽</span>
+                        <span class="text-body-md text-on-surface-variant">聯絡電話:</span>
+                        <span class="text-body-md text-on-surface col-span-2">0912-345-678</span>
+                        <span class="text-body-md text-on-surface-variant">電子信箱:</span>
+                        <span class="text-body-md text-on-surface col-span-2">dama.lee@example.com</span>
+                        <span class="text-body-md text-on-surface-variant">身份證字號:</span>
+                        <span class="text-body-md text-on-surface col-span-2">A123456789</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Vehicle Details -->
+            <div class="mb-10 flex-1">
+                <div class="font-label-md text-label-md text-on-surface-variant mb-4 uppercase tracking-wider">車輛金額明細 /
+                    Itemized Details</div>
+                <table class="w-full border-collapse">
+                    <thead class="bg-surface-container-low text-left">
+                        <tr>
+                            <th
+                                class="py-4 px-4 font-label-md text-on-primary-fixed-variant border-b border-outline-variant">
+                                項目</th>
+                            <th
+                                class="py-4 px-4 font-label-md text-on-primary-fixed-variant border-b border-outline-variant">
+                                規格 / 描述</th>
+                            <th
+                                class="py-4 px-4 font-label-md text-on-primary-fixed-variant border-b border-outline-variant text-right">
+                                單價 (NTD)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b border-outline-variant/40">
+                            <td class="py-5 px-4 font-body-md text-on-surface font-medium">車輛價格</td>
+                            <td class="py-5 px-4 font-body-md text-on-surface-variant">Mercedes-Benz S-Class S450 4MATIC
+                                L</td>
+                            <td class="py-5 px-4 font-body-md text-on-surface text-right font-semibold">500,000</td>
+                        </tr>
+                        <tr class="border-b border-outline-variant/40">
+                            <td class="py-5 px-4 font-body-md text-on-surface font-medium">手續費</td>
+                            <td class="py-5 px-4 font-body-md text-on-surface-variant">代辦領牌及保險處理費</td>
+                            <td class="py-5 px-4 font-body-md text-on-surface text-right font-semibold">15,000</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <!-- Financial Summary -->
+            <div class="w-1/2 self-end mb-16">
+                <div class="flex justify-between py-2.5 border-b border-outline-variant border-dashed">
+                    <span class="text-body-md text-on-surface-variant">小計 Subtotal</span>
+                    <span class="text-body-md text-on-surface font-semibold">515,000</span>
+                </div>
+                <div class="flex justify-between py-2.5 border-b border-outline-variant border-dashed">
+                    <span class="text-body-md text-on-surface-variant">折扣 Discount</span>
+                    <span class="text-body-md text-error font-semibold">- 0</span>
+                </div>
+                <div class="flex justify-between py-5 mt-4 border-b-2 border-primary-container">
+                    <span class="font-title-lg text-on-surface">總計 Total Amount</span>
+                    <span class="text-[36px] font-bold text-primary-container tracking-tight">515,000</span>
+                </div>
+            </div>
+            <!-- Signature Section -->
+            <div class="mt-auto grid grid-cols-2 gap-16 pt-10 border-t border-outline-variant/30 print-no-break">
+                <div>
+                    <div class="font-label-md text-on-surface-variant mb-10 uppercase tracking-tight">業務代表簽名 /
+                        Authorized Signature</div>
+                    <div class="flex items-center gap-3">
+                        <button
+                            class="no-print px-5 py-2 rounded-full bg-secondary-container text-on-surface font-label-md text-label-md hover:opacity-80 transition">確認上傳</button>
+                        <span class="font-label-md text-on-surface-variant">（簽名）</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="font-label-md text-on-surface-variant mb-10 uppercase tracking-tight">客戶確認簽名 / Customer
+                        Signature</div>
+                    <div class="flex items-center gap-3">
+                        <button
+                            class="no-print px-5 py-2 rounded-full bg-secondary-container text-on-surface font-label-md text-label-md hover:opacity-80 transition">確認上傳</button>
+                        <span class="font-label-md text-on-surface-variant">（簽名）</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Footer Print Note -->
+            <div class="flex justify-between items-center w-full mt-10 text-m print-no-break">
+                <span>中華民國</span>
 
+                <span id="contractYear" class="inline-block w-12 text-center"></span>
+                <span>年</span>
 
-</body></html>
+                <span id="contractMonth" class="inline-block w-8 text-center"></span>
+                <span>月</span>
+
+                <span id="contractDay" class="inline-block w-8 text-center"></span>
+                <span>日</span>
+            </div>
+        </div>
+    </main>
+
+    <script src="./order-management.js"></script>
+</body>
+
+</html>
