@@ -453,8 +453,7 @@
                   <span class="erp-badge is-success"> 已成交 </span>
                 </td>
                 <td class="font-body-md text-body-md py-4 px-6">
-                  <a href="./order-pdf-preview.html"
-                    class="erp-btn erp-btn-outline !h-8 !px-3 gap-1 no-underline">
+                  <a href="./order-pdf-preview.html" class="erp-btn erp-btn-outline !h-8 !px-3 gap-1 no-underline">
                     <span class="material-symbols-outlined text-[14px]">description</span>
                     合約
                   </a>
@@ -497,8 +496,7 @@
                   <span class="erp-badge is-success"> 已成交 </span>
                 </td>
                 <td class="font-body-md text-body-md py-4 px-6">
-                  <a href="./order-pdf-preview.html"
-                    class="erp-btn erp-btn-outline !h-8 !px-3 gap-1 no-underline">
+                  <a href="./order-pdf-preview.html" class="erp-btn erp-btn-outline !h-8 !px-3 gap-1 no-underline">
                     <span class="material-symbols-outlined text-[14px]">description</span>
                     合約
                   </a>
@@ -704,14 +702,14 @@
                     class="inline-flex items-center px-2.5 py-1 rounded-full text-label-sm font-label-sm bg-secondary-fixed text-on-secondary-fixed-variant">預計在庫</span>
                 </div>
               </div>
-              <!-- 成交價格 & 已付訂金 -->
-              <div class="grid gap-4">
+              <!-- 成交價格 & 訂金價格 -->
+              <div class="grid grid-cols-2 gap-4">
                 <div class="space-y-1.5">
                   <label class="font-label-md text-label-md text-on-surface-variant block">成交價格</label>
                   <div class="relative">
                     <span
                       class="absolute left-3 top-1/2 -translate-y-1/2 font-body-sm text-body-sm text-on-surface-variant">NT$</span>
-                    <input type="text" placeholder="0"
+                    <input type="text" id="editPrice"
                       class="w-full bg-surface-container-lowest border border-outline-variant rounded pl-11 pr-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
                   </div>
                 </div>
@@ -720,9 +718,23 @@
                   <div class="relative">
                     <span
                       class="absolute left-3 top-1/2 -translate-y-1/2 font-body-sm text-body-sm text-on-surface-variant">NT$</span>
-                    <input type="text" placeholder="0"
+                    <input type="text" id="editDeposit"
                       class="w-full bg-surface-container-lowest border border-outline-variant rounded pl-11 pr-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
                   </div>
+                </div>
+              </div>
+              <div class="space-y-1.5 col-span-2">
+                <label class="font-label-md text-label-md text-on-surface-variant block">訂單狀態</label>
+                <div class="relative">
+                  <select id="editStatus"
+                    class="appearance-none bg-none w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all pr-10">
+                    <option disabled selected value="">選擇當前狀態</option>
+                    <option value="pending">待處理</option>
+                    <option value="sold">已成交</option>
+                    <option value="cancelled">已取消</option>
+                  </select>
+                  <span
+                    class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[20px]">expand_more</span>
                 </div>
               </div>
             </div>
@@ -859,7 +871,8 @@
                     class="inline-flex items-center px-2.5 py-1 rounded-full text-label-sm font-label-sm bg-secondary-fixed text-on-secondary-fixed-variant">預計在庫</span>
                 </div>
               </div>
-              <div class="grid gap-4">
+              <!-- 成交價格 & 訂金價格 -->
+              <div class="grid grid-cols-2 gap-4">
                 <div class="space-y-1.5">
                   <label class="font-label-md text-label-md text-on-surface-variant block">成交價格</label>
                   <div class="relative">
@@ -879,6 +892,21 @@
                   </div>
                 </div>
               </div>
+              <div class="space-y-1.5 col-span-2">
+                <label class="font-label-md text-label-md text-on-surface-variant block">訂單狀態</label>
+                <div class="relative">
+                  <select id="editStatus"
+                    class="appearance-none bg-none w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all pr-10">
+                    <option disabled selected value="">選擇當前狀態</option>
+                    <option value="pending">待處理</option>
+                    <option value="sold">已成交</option>
+                    <option value="cancelled">已取消</option>
+                  </select>
+                  <span
+                    class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[20px]">expand_more</span>
+                </div>
+              </div>
+
 
             </div>
           </div>
