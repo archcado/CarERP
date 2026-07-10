@@ -1,0 +1,987 @@
+<!doctype html>
+<html class="h-full" lang="zh-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>智富車庫 ERP - 銷售帳務明細</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "surface-container-low": "#f9f2ef",
+              tertiary: "#000000",
+              "surface-variant": "#e8e1de",
+              "tertiary-container": "#121d22",
+              "surface-container-high": "#ede7e4",
+              "sidebar-bg": "#140804",
+              outline: "#817570",
+              "on-secondary-container": "#785a19",
+              "secondary-fixed": "#ffdea3",
+              "tertiary-fixed": "#d9e4ec",
+              "on-primary-fixed": "#271812",
+              "on-secondary": "#ffffff",
+              error: "#ba1a1a",
+              "on-tertiary-fixed": "#121d22",
+              "on-error": "#ffffff",
+              "surface-elevated": "#FFFFFF",
+              "on-tertiary": "#ffffff",
+              surface: "#fff8f5",
+              "inverse-on-surface": "#f6efec",
+              "surface-container-highest": "#e8e1de",
+              "secondary-fixed-dim": "#e8c176",
+              "primary-container": "#271812",
+              secondary: "#775a19",
+              "error-muted": "#BA1A1A",
+              "on-tertiary-fixed-variant": "#3e484e",
+              "on-secondary-fixed-variant": "#5c4200",
+              "inverse-surface": "#33302e",
+              "surface-dim": "#dfd9d6",
+              "on-surface-variant": "#4f4541",
+              "gold-accent": "#775A19",
+              primary: "#000000",
+              "secondary-container": "#fdd587",
+              "surface-container": "#f3ecea",
+              "primary-fixed-dim": "#dbc1b7",
+              "surface-tint": "#6e5a52",
+              "inverse-primary": "#dbc1b7",
+              "on-surface": "#1d1b1a",
+              "on-secondary-fixed": "#261900",
+              "error-container": "#ffdad6",
+              "surface-bright": "#fff8f5",
+              "on-tertiary-container": "#7a858c",
+              "on-primary-fixed-variant": "#55433b",
+              "primary-fixed": "#f9ddd2",
+              "surface-container-lowest": "#ffffff",
+              "tertiary-fixed-dim": "#bdc8cf",
+              "on-primary": "#ffffff",
+              "success-muted": "#8DA399",
+              "on-primary-container": "#967f76",
+              "on-error-container": "#93000a",
+              "outline-variant": "#d2c3be",
+              "on-background": "#1d1b1a",
+              background: "#fff8f5",
+              "surface-border": "#EBE1D9",
+            },
+            borderRadius: {
+              DEFAULT: "0.25rem",
+              lg: "0.5rem",
+              xl: "0.75rem",
+              full: "9999px",
+            },
+            spacing: {
+              unit: "4px",
+              "container-max": "1440px",
+              gutter: "24px",
+              "margin-mobile": "16px",
+              "margin-desktop": "48px",
+            },
+            fontFamily: {
+              "label-sm": ["Plus Jakarta Sans"],
+              "body-sm": ["Plus Jakarta Sans"],
+              "body-md": ["Plus Jakarta Sans"],
+              "headline-lg": ["Plus Jakarta Sans"],
+              "headline-md": ["Plus Jakarta Sans"],
+              "label-md": ["Plus Jakarta Sans"],
+              "headline-xl": ["Plus Jakarta Sans"],
+              "headline-lg-mobile": ["Plus Jakarta Sans"],
+              "body-lg": ["Plus Jakarta Sans"],
+            },
+            fontSize: {
+              "label-sm": [
+                "11px",
+                { lineHeight: "14px", letterSpacing: "0.02em", fontWeight: "500" },
+              ],
+              "body-sm": [
+                "14px",
+                { lineHeight: "20px", letterSpacing: "0em", fontWeight: "400" },
+              ],
+              "body-md": [
+                "16px",
+                { lineHeight: "24px", letterSpacing: "0em", fontWeight: "400" },
+              ],
+              "headline-lg": [
+                "32px",
+                { lineHeight: "40px", letterSpacing: "-0.01em", fontWeight: "600" },
+              ],
+              "headline-md": [
+                "24px",
+                { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "600" },
+              ],
+              "label-md": [
+                "13px",
+                { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "600" },
+              ],
+              "headline-xl": [
+                "40px",
+                { lineHeight: "48px", letterSpacing: "-0.02em", fontWeight: "700" },
+              ],
+              "headline-lg-mobile": [
+                "28px",
+                { lineHeight: "34px", letterSpacing: "-0.01em", fontWeight: "600" },
+              ],
+              "body-lg": [
+                "18px",
+                { lineHeight: "28px", letterSpacing: "0em", fontWeight: "400" },
+              ],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        background-color: #fff8f5;
+        color: #1d1b1a;
+      }
+
+      .ambient-shadow {
+        box-shadow: 0 16px 32px -12px rgba(20, 8, 4, 0.08);
+      }
+
+      .material-symbols-outlined {
+        font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+      }
+
+      .transaction-structure-panel {
+        overflow: hidden;
+        background: #ffffff;
+        border: 1px solid #ebe1d9;
+        border-radius: 16px;
+        box-shadow: 0 14px 30px -20px rgba(39, 24, 18, 0.24);
+      }
+
+      .transaction-structure-header {
+        padding: 18px 24px;
+        border-bottom: 1px solid #ebe1d9;
+      }
+
+      .transaction-structure-title {
+        margin: 0;
+        color: #1d1b1a;
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.4;
+      }
+
+      .transaction-structure-description {
+        margin: 4px 0 0;
+        color: #6e625d;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .transaction-structure-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        background: #fbf7f4;
+      }
+
+      .transaction-structure-item {
+        min-width: 0;
+        padding: 20px 24px;
+        border-left: 1px solid #e4d8d1;
+      }
+
+      .transaction-structure-item:first-child {
+        border-left: 0;
+      }
+
+      .transaction-structure-label {
+        margin: 0;
+        color: #6e625d;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 18px;
+      }
+
+      .transaction-structure-value {
+        margin: 7px 0 0;
+        color: #271812;
+        font-size: clamp(19px, 1.8vw, 25px);
+        font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+      }
+
+      .transaction-structure-item.is-income .transaction-structure-value {
+        color: #775a19;
+      }
+
+      .transaction-structure-meta {
+        margin: 6px 0 0;
+        color: #8a7d77;
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .vehicle-summary-card {
+        display: grid;
+        grid-template-columns: 180px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 24px;
+      }
+
+      .vehicle-summary-image {
+        width: 180px;
+        height: 112px;
+        border-radius: 12px;
+        overflow: hidden;
+        background: #e8e1de;
+      }
+
+      .vehicle-summary-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .profit-summary-panel {
+        overflow: hidden;
+        background: #ffffff;
+        border: 1px solid #ebe1d9;
+        border-radius: 16px;
+        box-shadow: 0 14px 30px -20px rgba(39, 24, 18, 0.28);
+      }
+
+      .profit-summary-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 20px 24px;
+        border-bottom: 1px solid #ebe1d9;
+      }
+
+      .profit-summary-eyebrow {
+        margin: 0 0 4px;
+        color: #775a19;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+      }
+
+      .profit-summary-title {
+        margin: 0;
+        color: #1d1b1a;
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1.35;
+      }
+
+      .profit-summary-description {
+        margin: 4px 0 0;
+        color: #6e625d;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .profit-summary-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        width: 42px;
+        height: 42px;
+        border: 1px solid #e4d8d1;
+        border-radius: 12px;
+        background: #fffaf7;
+        color: #775a19;
+      }
+
+      .profit-summary-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        background: #fbf7f4;
+      }
+
+      .profit-summary-item {
+        min-width: 0;
+        padding: 24px;
+        border-left: 1px solid #e4d8d1;
+      }
+
+      .profit-summary-item:first-child {
+        border-left: 0;
+      }
+
+      .profit-summary-label {
+        color: #6e625d;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 18px;
+      }
+
+      .profit-summary-value {
+        margin-top: 8px;
+        color: #271812;
+        font-size: clamp(22px, 2.2vw, 32px);
+        font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+      }
+
+      .profit-summary-item.is-highlight .profit-summary-label,
+      .profit-summary-item.is-highlight .profit-summary-value {
+        color: #775a19;
+      }
+
+      .profit-summary-meta {
+        margin-top: 7px;
+        color: #8a7d77;
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      @media (max-width: 1100px) {
+        .transaction-structure-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .transaction-structure-item:nth-child(3) {
+          border-left: 0;
+        }
+
+        .transaction-structure-item:nth-child(n + 3) {
+          border-top: 1px solid #e4d8d1;
+        }
+      }
+
+      @media (max-width: 767px) {
+        .vehicle-summary-card {
+          grid-template-columns: 1fr;
+        }
+
+        .vehicle-summary-image {
+          width: 100%;
+          height: 180px;
+        }
+
+        .transaction-structure-grid,
+        .profit-summary-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .profit-summary-header {
+          align-items: flex-start;
+        }
+
+        .transaction-structure-item,
+        .transaction-structure-item:nth-child(3),
+        .profit-summary-item {
+          border-left: 0;
+          border-top: 1px solid #e4d8d1;
+        }
+
+        .transaction-structure-item:first-child,
+        .profit-summary-item:first-child {
+          border-top: 0;
+        }
+      }
+
+      .ledger-row td {
+        vertical-align: middle;
+      }
+
+      .ledger-expense {
+        color: #ba1a1a;
+      }
+
+      .ledger-income {
+        color: #1a7d3a;
+      }
+
+      /* 表格捲動區：表頭與總計列固定，僅內容列可捲動 */
+      .ledger-table-scroll {
+        max-height: 480px;
+        overflow-y: auto;
+      }
+
+      .ledger-table-scroll thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: #f3ecea;
+      }
+
+      .ledger-table-scroll tfoot td {
+        position: sticky;
+        bottom: 0;
+        z-index: 2;
+        background: #f9f2ef;
+      }
+
+
+      .source-order-panel {
+        display: grid;
+        grid-template-columns: minmax(200px, 1.1fr) repeat(4, minmax(140px, 1fr));
+        gap: 0;
+        overflow: hidden;
+        background: #ffffff;
+        border: 1px solid #ebe1d9;
+        border-radius: 16px;
+        box-shadow: 0 14px 30px -20px rgba(39, 24, 18, 0.24);
+      }
+
+      .source-order-lead,
+      .source-order-item {
+        min-width: 0;
+        padding: 18px 22px;
+      }
+
+      .source-order-lead {
+        background: #fbf7f4;
+      }
+
+      .source-order-item {
+        border-left: 1px solid #e4d8d1;
+      }
+
+      .source-order-label {
+        margin: 0;
+        color: #817570;
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      .source-order-value {
+        margin: 6px 0 0;
+        color: #271812;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.35;
+      }
+
+      .source-order-help {
+        margin: 5px 0 0;
+        color: #817570;
+        font-size: 11px;
+        line-height: 1.45;
+      }
+
+      @media (max-width: 1100px) {
+        .source-order-panel {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .source-order-lead {
+          grid-column: 1 / -1;
+        }
+        .source-order-item:nth-child(2n) {
+          border-left: 0;
+        }
+        .source-order-item {
+          border-top: 1px solid #e4d8d1;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .source-order-panel {
+          grid-template-columns: 1fr;
+        }
+        .source-order-lead,
+        .source-order-item {
+          grid-column: auto;
+          border-left: 0;
+          border-top: 1px solid #e4d8d1;
+        }
+        .source-order-lead {
+          border-top: 0;
+        }
+      }
+
+
+      /* 三段資訊改為可展開摘要，降低頁面縱向壓迫 */
+      .accounting-accordion-stack {
+        display: grid;
+        gap: 12px;
+      }
+
+      .accounting-accordion {
+        overflow: hidden;
+        background: #ffffff;
+        border: 1px solid #ebe1d9;
+        border-radius: 14px;
+        box-shadow: 0 12px 28px -22px rgba(39, 24, 18, 0.32);
+      }
+
+      .accounting-accordion > summary {
+        display: grid;
+        grid-template-columns: 42px minmax(0, 1fr) auto 24px;
+        align-items: center;
+        gap: 14px;
+        min-height: 74px;
+        padding: 14px 20px;
+        cursor: pointer;
+        list-style: none;
+        user-select: none;
+      }
+
+      .accounting-accordion > summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .accounting-accordion > summary:hover {
+        background: #fdf9f6;
+      }
+
+      .accounting-accordion-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        border-radius: 11px;
+        background: #f3ecea;
+        color: #775a19;
+      }
+
+      .accounting-accordion-heading {
+        min-width: 0;
+      }
+
+      .accounting-accordion-title {
+        margin: 0;
+        color: #271812;
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.35;
+      }
+
+      .accounting-accordion-description {
+        margin: 3px 0 0;
+        color: #817570;
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .accounting-accordion-preview {
+        min-width: 150px;
+        text-align: right;
+      }
+
+      .accounting-accordion-preview-label {
+        display: block;
+        color: #817570;
+        font-size: 11px;
+        line-height: 1.4;
+      }
+
+      .accounting-accordion-preview-value {
+        display: block;
+        margin-top: 2px;
+        color: #271812;
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.35;
+        white-space: nowrap;
+      }
+
+      .accounting-accordion.is-profit .accounting-accordion-preview-value {
+        color: #775a19;
+      }
+
+      .accounting-accordion-chevron {
+        color: #817570;
+        transition: transform 0.2s ease;
+      }
+
+      .accounting-accordion[open] .accounting-accordion-chevron {
+        transform: rotate(180deg);
+      }
+
+      .accounting-accordion-body {
+        border-top: 1px solid #ebe1d9;
+        background: #fbf7f4;
+      }
+
+      .accounting-info-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .accounting-info-grid.is-three {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .accounting-info-item {
+        min-width: 0;
+        padding: 18px 20px;
+        border-left: 1px solid #e4d8d1;
+      }
+
+      .accounting-info-item:first-child {
+        border-left: 0;
+      }
+
+      .accounting-info-label {
+        margin: 0;
+        color: #817570;
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.4;
+      }
+
+      .accounting-info-value {
+        margin: 6px 0 0;
+        color: #271812;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.4;
+      }
+
+      .accounting-info-meta {
+        margin: 5px 0 0;
+        color: #817570;
+        font-size: 11px;
+        line-height: 1.45;
+      }
+
+      .accounting-profit-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .accounting-profit-item {
+        min-width: 0;
+        padding: 20px;
+        border-left: 1px solid #e4d8d1;
+      }
+
+      .accounting-profit-item:first-child {
+        border-left: 0;
+      }
+
+      .accounting-profit-value {
+        margin: 7px 0 0;
+        color: #775a19;
+        font-size: clamp(22px, 2vw, 30px);
+        font-weight: 700;
+        line-height: 1.2;
+      }
+
+      .vehicle-summary-image {
+        position: relative;
+      }
+
+      .vehicle-summary-placeholder {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #817570;
+        font-size: 34px;
+      }
+
+      .vehicle-summary-image.has-image .vehicle-summary-placeholder {
+        display: none;
+      }
+
+      @media (max-width: 900px) {
+        .accounting-info-grid,
+        .accounting-info-grid.is-three {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .accounting-info-item:nth-child(3) {
+          border-left: 0;
+        }
+
+        .accounting-info-item:nth-child(n + 3) {
+          border-top: 1px solid #e4d8d1;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .accounting-accordion > summary {
+          grid-template-columns: 38px minmax(0, 1fr) 22px;
+          padding: 13px 15px;
+        }
+
+        .accounting-accordion-icon {
+          width: 38px;
+          height: 38px;
+        }
+
+        .accounting-accordion-preview {
+          grid-column: 2 / 3;
+          text-align: left;
+          min-width: 0;
+        }
+
+        .accounting-accordion-chevron {
+          grid-column: 3;
+          grid-row: 1;
+        }
+
+        .accounting-info-grid,
+        .accounting-info-grid.is-three,
+        .accounting-profit-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .accounting-info-item,
+        .accounting-info-item:nth-child(3),
+        .accounting-profit-item {
+          border-left: 0;
+          border-top: 1px solid #e4d8d1;
+        }
+
+        .accounting-info-item:first-child,
+        .accounting-profit-item:first-child {
+          border-top: 0;
+        }
+      }
+
+    </style>
+    <link href="../../assets/css/layout.css" rel="stylesheet" />
+    <link href="../../assets/css/components.css" rel="stylesheet" />
+  </head>
+  <body class="antialiased h-screen overflow-hidden flex bg-surface">
+    <script>
+      window.currentPage = "accounting";
+    </script>
+    <script src="../../assets/js/current-user.js"></script>
+    <div data-sidebar></div>
+    <script src="../../assets/layouts/sidebar.js"></script>
+
+    <div class="erp-app-main flex-1 min-w-0 flex flex-col h-screen min-h-0 overflow-hidden">
+      <div
+        data-sales-center-topbar="fixed"
+        data-topbar-module="accounting"
+        data-topbar-role="財務主管"
+      ></div>
+      <script src="../../assets/layouts/sales-center-topbar.js"></script>
+
+      <div class="erp-content-scroll">
+        <main class="erp-page-c erp-page-container" data-page-transition>
+          <!-- Header -->
+          <div class="erp-main-page-header flex flex-col xl:flex-row xl:items-end justify-between gap-6">
+            <div>
+              <button
+                class="erp-btn-secondary is-sm mb-3"
+                onclick="window.location.href='accounting-management.html'"
+                type="button"
+              >
+                <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+                返回銷售帳務列表
+              </button>
+              <h1 class="erp-main-page-title" id="detail-title">銷售帳務明細</h1>
+              <p class="erp-main-page-desc" id="detail-subtitle">
+                車牌 — · 編號 —
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <a
+                class="erp-btn-primary is-lg"
+                id="source-order-link"
+                href="../order-management/order-management.html"
+              >
+                <span class="material-symbols-outlined text-[18px]">receipt_long</span>
+                檢視來源訂單
+              </a>
+            </div>
+          </div>
+
+          <section
+            id="detail-load-state"
+            class="bg-surface-elevated rounded-xl border border-surface-border ambient-shadow px-6 py-10 text-center"
+            role="status"
+            aria-live="polite"
+          >
+            <span class="material-symbols-outlined text-gold-accent text-[30px]">
+              progress_activity
+            </span>
+            <p
+              class="font-body-md text-body-md text-on-surface mt-3"
+              id="detail-load-message"
+            >
+              正在載入銷售損益明細...
+            </p>
+          </section>
+
+          <!-- 車輛摘要卡 -->
+          <section class="vehicle-summary-card bg-surface-elevated rounded-xl border border-surface-border ambient-shadow p-6" data-detail-content hidden>
+            <div class="vehicle-summary-image" id="summary-vehicle-image-wrap">
+              <span class="material-symbols-outlined vehicle-summary-placeholder" aria-hidden="true">directions_car</span>
+              <img id="summary-vehicle-image" alt="車輛照片" hidden />
+            </div>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-3 mb-2">
+                <h2 class="font-headline-md text-headline-md text-on-surface truncate" id="summary-vehicle-name">—</h2>
+                <span class="erp-badge is-neutral" id="summary-vehicle-status">—</span>
+              </div>
+              <p class="font-body-sm text-body-sm text-on-surface-variant" id="summary-vehicle-meta">—</p>
+              <p class="font-body-sm text-body-sm text-on-surface-variant mt-1" id="summary-vehicle-id">車輛編號 —</p>
+              <p class="font-body-sm text-body-sm text-on-surface-variant mt-1" id="summary-sale-date">成交日期 —</p>
+            </div>
+            <a
+              class="erp-btn-secondary is-lg justify-self-start md:justify-self-end"
+              id="vehicle-detail-link"
+              href="../vehicle-management/vehicle-management-detail.html"
+            >
+              <span class="material-symbols-outlined text-[18px]">directions_car</span>
+              查看車輛完整資料
+            </a>
+          </section>
+
+          <!-- 來源訂單、交易金額與損益改為可展開摘要 -->
+          <div class="accounting-accordion-stack" data-detail-content hidden>
+            <details class="accounting-accordion">
+              <summary>
+                <span class="accounting-accordion-icon" aria-hidden="true">
+                  <span class="material-symbols-outlined">receipt_long</span>
+                </span>
+                <span class="accounting-accordion-heading">
+                  <span class="accounting-accordion-title">來源訂單</span>
+                  <span class="accounting-accordion-description">訂單成交後自動建立帳務，保留來源與付款資訊</span>
+                </span>
+                <span class="accounting-accordion-preview">
+                  <span class="accounting-accordion-preview-label">帳務來源</span>
+                  <span class="accounting-accordion-preview-value" id="source-order-id">訂單 —</span>
+                </span>
+                <span class="material-symbols-outlined accounting-accordion-chevron" aria-hidden="true">expand_more</span>
+              </summary>
+              <div class="accounting-accordion-body">
+                <div class="accounting-info-grid">
+                  <div class="accounting-info-item">
+                    <p class="accounting-info-label">訂單狀態</p>
+                    <p class="accounting-info-value"><span class="erp-badge is-success" id="source-order-status">—</span></p>
+                  </div>
+                  <div class="accounting-info-item">
+                    <p class="accounting-info-label">客戶</p>
+                    <p class="accounting-info-value" id="source-customer">—</p>
+                  </div>
+                  <div class="accounting-info-item">
+                    <p class="accounting-info-label">付款方式</p>
+                    <p class="accounting-info-value" id="source-payment">—</p>
+                  </div>
+                  <div class="accounting-info-item">
+                    <p class="accounting-info-label">已付訂金</p>
+                    <p class="accounting-info-value" id="source-deposit">NT$ 0</p>
+                    <p class="accounting-info-meta">成交金額由來源訂單帶入，不在帳務頁重新輸入</p>
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <details class="accounting-accordion">
+              <summary>
+                <span class="accounting-accordion-icon" aria-hidden="true">
+                  <span class="material-symbols-outlined">payments</span>
+                </span>
+                <span class="accounting-accordion-heading">
+                  <span class="accounting-accordion-title">交易金額結構</span>
+                  <span class="accounting-accordion-description">收車、整備、獎金與實際售價的計算基礎</span>
+                </span>
+                <span class="accounting-accordion-preview">
+                  <span class="accounting-accordion-preview-label">實際售價</span>
+                  <span class="accounting-accordion-preview-value" id="kpi-price">NT$ 0</span>
+                </span>
+                <span class="material-symbols-outlined accounting-accordion-chevron" aria-hidden="true">expand_more</span>
+              </summary>
+              <div class="accounting-accordion-body">
+                <div class="accounting-info-grid is-three">
+                  <div class="accounting-info-item">
+                    <p class="accounting-info-label">收車成本</p>
+                    <p class="accounting-info-value" id="kpi-purchase">NT$ 0</p>
+                  </div>
+                  <div class="accounting-info-item">
+                    <p class="accounting-info-label">整備成本</p>
+                    <p class="accounting-info-value" id="kpi-prep">NT$ 0</p>
+                  </div>
+                  <div class="accounting-info-item">
+                    <p class="accounting-info-label">業務獎金</p>
+                    <p class="accounting-info-value" id="kpi-commission">NT$ 0</p>
+                    <p class="accounting-info-meta" id="kpi-salesperson">—｜—</p>
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <details class="accounting-accordion is-profit" open>
+              <summary>
+                <span class="accounting-accordion-icon" aria-hidden="true">
+                  <span class="material-symbols-outlined">monitoring</span>
+                </span>
+                <span class="accounting-accordion-heading">
+                  <span class="accounting-accordion-title">單車損益摘要</span>
+                  <span class="accounting-accordion-description">毛利不含業務獎金；貢獻利益為扣除獎金後結果</span>
+                </span>
+                <span class="accounting-accordion-preview">
+                  <span class="accounting-accordion-preview-label">實際毛利</span>
+                  <span class="accounting-accordion-preview-value" id="summary-gross-profit">NT$ 0</span>
+                </span>
+                <span class="material-symbols-outlined accounting-accordion-chevron" aria-hidden="true">expand_more</span>
+              </summary>
+              <div class="accounting-accordion-body">
+                <div class="accounting-profit-grid">
+                  <div class="accounting-profit-item">
+                    <p class="accounting-info-label">實際毛利率</p>
+                    <p class="accounting-profit-value" id="kpi-margin-rate">—</p>
+                    <p class="accounting-info-meta">實際毛利 ÷ 實際售價</p>
+                  </div>
+                  <div class="accounting-profit-item">
+                    <p class="accounting-info-label">單車貢獻利益</p>
+                    <p class="accounting-profit-value" id="summary-contribution-profit">NT$ 0</p>
+                    <p class="accounting-info-meta">實際毛利－業務獎金</p>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <!-- 明細與總計 -->
+          <section class="bg-surface-elevated rounded-xl ambient-shadow border border-surface-border overflow-hidden" data-detail-content hidden>
+            <div class="px-6 py-5 border-b border-surface-border">
+              <h2 class="font-headline-md text-headline-md text-primary">損益明細</h2>
+              <p class="font-body-sm text-body-sm text-on-surface-variant">
+                依時間序列出收車、整備、抽成與成交等每一筆收支記錄，金額單位：NT$
+              </p>
+            </div>
+            <div class="erp-table-responsive erp-table-container ledger-table-scroll">
+              <table class="w-full text-left border-collapse erp-table">
+                <thead>
+                  <tr class="border-b border-surface-border erp-table-header">
+                    <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">日期</th>
+                    <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">項目</th>
+                    <th class="py-3 px-4 font-label-md text-label-md text-primary text-right whitespace-nowrap">支出</th>
+                    <th class="py-3 px-4 font-label-md text-label-md text-primary text-right whitespace-nowrap">收入</th>
+                    <th class="py-3 px-4 font-label-md text-label-md text-primary text-right whitespace-nowrap">金額</th>
+                    <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">經手人</th>
+                    <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">備註</th>
+                  </tr>
+                </thead>
+                <!-- 交易明細列：由 JS 動態插入 -->
+                <tbody id="ledger-body" class="font-body-sm text-body-sm text-on-surface erp-table-body"></tbody>
+                <tfoot>
+                  <tr class="border-t-2 border-primary-container font-body-sm text-body-sm text-on-surface">
+                    <td class="py-3 px-4 font-semibold" colspan="2">總計</td>
+                    <td class="py-3 px-4 text-right font-semibold ledger-expense whitespace-nowrap" id="total-expense">NT$ 0</td>
+                    <td class="py-3 px-4 text-right font-semibold ledger-income whitespace-nowrap" id="total-income">NT$ 0</td>
+                    <td class="py-3 px-4 text-right font-semibold text-gold-accent whitespace-nowrap" id="total-balance">NT$ 0</td>
+                    <td class="py-3 px-4" colspan="2"></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script src="./accounting-detailed.js"></script>
+    <script src="../../assets/js/page-transition.js"></script>
+  </body>
+</html>

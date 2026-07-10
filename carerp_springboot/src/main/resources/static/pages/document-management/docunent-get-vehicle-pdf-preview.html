@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>收購合約預覽 - 智富車庫 ERP 系統</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet">
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface": "#fff8f5",
+                        "inverse-primary": "#dbc1b6",
+                        "on-primary-fixed-variant": "#55433a",
+                        "error": "#ba1a1a",
+                        "on-tertiary-fixed-variant": "#494644",
+                        "tertiary-container": "#23211f",
+                        "surface-tint": "#6e5a51",
+                        "primary-fixed-dim": "#dbc1b6",
+                        "on-surface-variant": "#4f4540",
+                        "on-tertiary-fixed": "#1d1b1a",
+                        "on-secondary-fixed-variant": "#5d4201",
+                        "on-error": "#ffffff",
+                        "surface-container": "#f5ece8",
+                        "primary-fixed": "#f9ddd1",
+                        "tertiary-fixed-dim": "#cbc5c3",
+                        "on-primary": "#ffffff",
+                        "background": "#fff8f5",
+                        "outline": "#817570",
+                        "outline-variant": "#d2c3be",
+                        "on-secondary-container": "#785a1a",
+                        "inverse-surface": "#342f2d",
+                        "tertiary-fixed": "#e8e1de",
+                        "error-container": "#ffdad6",
+                        "surface-container-low": "#fbf2ee",
+                        "secondary-fixed": "#ffdea5",
+                        "surface-dim": "#e1d8d4",
+                        "secondary-container": "#fed488",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary-container": "#9b847a",
+                        "secondary-fixed-dim": "#e9c176",
+                        "surface-variant": "#eae1dd",
+                        "on-surface": "#1f1b19",
+                        "on-background": "#1f1b19",
+                        "surface-container-highest": "#eae1dd",
+                        "secondary": "#775a19",
+                        "on-error-container": "#93000a",
+                        "primary": "#140804",
+                        "surface-container-high": "#efe6e2",
+                        "on-secondary": "#ffffff",
+                        "surface-bright": "#fff8f5",
+                        "tertiary": "#0c0a09",
+                        "inverse-on-surface": "#f8efeb",
+                        "on-tertiary": "#ffffff",
+                        "on-secondary-fixed": "#261900",
+                        "primary-container": "#2d1e17",
+                        "on-primary-fixed": "#271811",
+                        "on-tertiary-container": "#8c8885"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-mobile": "16px",
+                        "base-unit": "8px",
+                        "gutter": "24px",
+                        "container-max-width": "1440px",
+                        "margin-desktop": "32px",
+                        "topbar-height": "70px"
+                    },
+                    "fontFamily": {
+                        "label-md": ["Plus Jakarta Sans"],
+                        "body-lg": ["Plus Jakarta Sans"],
+                        "headline-md": ["Plus Jakarta Sans"],
+                        "headline-lg": ["Plus Jakarta Sans"],
+                        "display-lg": ["Plus Jakarta Sans"],
+                        "title-lg": ["Plus Jakarta Sans"],
+                        "body-md": ["Plus Jakarta Sans"]
+                    },
+                    "fontSize": {
+                        "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "600" }],
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .erp-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 40px;
+            padding: 0 1.25rem;
+            border-radius: 0.5rem;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .erp-btn-primary {
+            background-color: #2d1e17;
+            color: #ffffff;
+            border: none;
+        }
+
+        .erp-btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        .erp-btn-outline {
+            background-color: transparent;
+            color: #2d1e17;
+            border: 1px solid #2d1e17;
+        }
+
+        .erp-btn-outline:hover {
+            background-color: #f5ece8;
+        }
+
+        .a4-ratio {
+            aspect-ratio: 1 / 1.414;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        @media print {
+
+            /*告訴瀏覽器列印用 A4 、設定合理邊距*/
+            @page {
+                size: A4;
+                margin: 12mm;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            html,
+            body {
+                background: white;
+                height: auto;
+                overflow: visible !important;
+            }
+
+            main {
+                margin-top: 0 !important;
+                padding: 0 !important;
+                overflow: visible !important;
+                display: block !important;
+            }
+
+            .a4-ratio {
+                box-shadow: none !important;
+                border: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                aspect-ratio: auto !important;
+                height: auto !important;
+            }
+
+            .print-no-break {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-background text-on-surface font-body-md h-screen flex flex-col overflow-hidden">
+    <!-- Main Content Area -->
+    <main class="flex-1 p-margin-desktop overflow-y-auto flex flex-col items-center">
+        <!-- Action Bar -->
+        <div class="no-print w-full max-w-[800px] flex justify-between items-center mb-6">
+            <h1 class="font-title-lg text-title-lg text-on-surface">收購合約預覽</h1>
+            <div class="flex gap-3">
+                <button class="erp-btn erp-btn-primary gap-2">
+                    <span class="material-symbols-outlined text-[18px]">save</span>
+                    保存
+                </button>
+            </div>
+        </div>
+        <!-- A4 Document Canvas -->
+        <div
+            class="w-full bg-surface-container-lowest shadow-xl rounded-lg a4-ratio p-16 flex flex-col relative border border-outline-variant/30">
+            <!-- Document Header -->
+            <div class="flex justify-between items-start border-b-2 border-primary-container pb-8 mb-10">
+                <div>
+                    <p class="text-sm text-on-surface-variant">智富車庫 ERP</p>
+                    <h1 class="text-2xl font-bold text-primary">車輛收購合約書</h1>
+                </div>
+                <div class="text-right">
+                    <div class="font-label-md text-label-md text-outline mb-1">採購編號</div>
+                    <div class="font-headline-md text-primary-container">PD-010</div>
+                </div>
+            </div>
+            <!-- Document Meta -->
+            <div class="grid grid-cols-2 gap-12 mb-10">
+                <div>
+                    <div
+                        class="font-label-md text-label-md text-on-surface-variant mb-3 border-b border-outline-variant pb-1 uppercase tracking-wider">
+                        基本資訊 / Basic Info</div>
+                    <div class="grid grid-cols-3 gap-y-2 mt-3">
+                        <span class="text-body-md text-on-surface-variant">採購代表:</span>
+                        <span class="text-body-md text-on-surface col-span-2 font-semibold">黃冠傑</span>
+                        <span class="text-body-md text-on-surface-variant">交易車輛:</span>
+                        <span class="text-body-md text-on-surface col-span-2">AAA-1001</span>
+                        <!-- <span class="text-body-md text-on-surface-variant">付款方式:</span>
+                        <span class="text-body-md text-on-surface col-span-2">現金匯款</span> -->
+                        <span class="text-body-md text-on-surface-variant">採購日期:</span>
+                        <span class="text-body-md text-on-surface col-span-2">2026 / 06 / 24</span>
+                    </div>
+                </div>
+                <div>
+                    <div
+                        class="font-label-md text-label-md text-on-surface-variant mb-3 border-b border-outline-variant pb-1 uppercase tracking-wider">
+                        原車主資料 / Customer</div>
+                    <div class="grid grid-cols-3 gap-y-2 mt-3">
+                        <span class="text-body-md text-on-surface-variant">原車主姓名:</span>
+                        <span class="text-body-md text-on-surface col-span-2 font-semibold">新都汽車</span>
+                        <span class="text-body-md text-on-surface-variant">聯絡電話:</span>
+                        <span class="text-body-md text-on-surface col-span-2">0912-345-678</span>
+                        <!-- <span class="text-body-md text-on-surface-variant">電子信箱:</span>
+                        <span class="text-body-md text-on-surface col-span-2">dama.lee@example.com</span> -->
+                        <span class="text-body-md text-on-surface-variant">身份證字號:</span>
+                        <span class="text-body-md text-on-surface col-span-2">A123456789</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vehicle Detailed Condition Section -->
+            <div class="mb-10">
+                <div
+                    class="font-label-md text-label-md text-on-surface-variant mb-4 border-b border-outline-variant pb-1 uppercase tracking-wider">
+                    車輛詳細狀態與聲明 / Vehicle Condition & Declaration
+                </div>
+
+                <!-- 兩欄式狀態欄，讓它跟上方資訊對齊 -->
+                <div class="grid grid-cols-2 gap-x-12 gap-y-3">
+                    <div class="flex items-baseline gap-2">
+                        <span class="text-body-md text-on-surface-variant">車身號碼 (VIN):</span>
+                        <span class="text-body-md text-on-surface col-span-2">JTDBR32E000000001</span>
+                    </div>
+                    <div class="flex items-baseline gap-2">
+                        <span class="text-body-md text-on-surface-variant">儀表里程:</span>
+                        <span class="text-body-md text-on-surface col-span-2">8,000 KM</span>
+                    </div>
+                    <div class="flex items-baseline gap-2">
+                        <span class="text-body-md text-on-surface-variant">出廠年份:</span>
+                        <span class="text-body-md text-on-surface col-span-2">2024</span>
+                    </div>
+                </div>
+
+                <!-- 聲明區塊改為簡單的列表，去除底色 -->
+                <div class="text-body-md text-on-surface-variant space-y-2 pt-4">
+                    <label class="flex items-start gap-3 cursor-pointer">
+                        <input type="checkbox" class="mt-1 rounded border-outline-variant">
+                        <span>雙方確認車輛 VIN 及引擎號碼無誤，並依現場實際車況進行交易。</span>
+                    </label>
+                    <label class="flex items-start gap-3 cursor-pointer">
+                        <input type="checkbox" class="mt-1 rounded border-outline-variant">
+                        <span>賣方保證產權清楚，買受人同意現況交車，簽名後即視為交車完成。</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Vehicle Details -->
+            <div class="mb-10 flex-1">
+                <div class="font-label-md text-label-md text-on-surface-variant mb-4 uppercase tracking-wider">車輛金額明細 /
+                    Itemized Details</div>
+                <table class="w-full border-collapse">
+                    <thead class="bg-surface-container-low text-left">
+                        <tr>
+                            <th
+                                class="py-4 px-4 font-label-md text-on-primary-fixed-variant border-b border-outline-variant">
+                                項目</th>
+                            <th
+                                class="py-4 px-4 font-label-md text-on-primary-fixed-variant border-b border-outline-variant">
+                                規格 / 描述</th>
+                            <th
+                                class="py-4 px-4 font-label-md text-on-primary-fixed-variant border-b border-outline-variant text-right">
+                                單價 (NTD)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b border-outline-variant/40">
+                            <td class="py-5 px-4 font-body-md text-on-surface font-medium">車輛價格</td>
+                            <td class="py-5 px-4 font-body-md text-on-surface-variant">Mazda CX-5 Signature</td>
+                            <td class="py-5 px-4 font-body-md text-on-surface text-right font-semibold">500,000</td>
+                        </tr>
+                        <tr>
+                            <td class="py-5 px-4 font-body-md text-on-surface font-medium"></td>
+                            <td class="py-5 px-4 font-body-md text-on-surface-variant"></td>
+                            <td class="py-5 px-4 font-body-md text-on-surface text-right font-semibold">總計 NT$ 500,000</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <!-- Signature Section -->
+            <div class="mt-10 grid grid-cols-2 gap-16 pt-10 print-no-break">
+                <div>
+                    <div class="font-label-md text-on-surface-variant mb-10 uppercase tracking-tight">採購代表簽名 /
+                        Authorized Signature</div>
+                    <div class="flex items-center gap-3">
+                        <button
+                            class="no-print px-5 py-2 rounded-full bg-secondary-container text-on-surface font-label-md text-label-md hover:opacity-80 transition">確認上傳</button>
+                        <span class="font-label-md text-on-surface-variant">（簽名）</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="font-label-md text-on-surface-variant mb-10 uppercase tracking-tight">原車主確認簽名 / Customer
+                        Signature</div>
+                    <div class="flex items-center gap-3">
+                        <button
+                            class="no-print px-5 py-2 rounded-full bg-secondary-container text-on-surface font-label-md text-label-md hover:opacity-80 transition">確認上傳</button>
+                        <span class="font-label-md text-on-surface-variant">（簽名）</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Footer Print Note -->
+            <div class="flex justify-between items-center w-full mt-10 text-m print-no-break">
+                <span>中華民國</span>
+
+                <span id="contractYear" class="inline-block w-12 text-center"></span>
+                <span>年</span>
+
+                <span id="contractMonth" class="inline-block w-8 text-center"></span>
+                <span>月</span>
+
+                <span id="contractDay" class="inline-block w-8 text-center"></span>
+                <span>日</span>
+            </div>
+        </div>
+    </main>
+
+    <script src="../order-management/order-management.js"></script>
+</body>
+
+</html>

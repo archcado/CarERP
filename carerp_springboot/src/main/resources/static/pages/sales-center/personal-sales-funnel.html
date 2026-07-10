@@ -1,0 +1,748 @@
+<!doctype html>
+<html class="light h-full" lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>智富車庫 ERP - 個人銷售漏斗分析</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "surface-dim": "#dfd9d6",
+              "tertiary-fixed-dim": "#bdc8cf",
+              "inverse-surface": "#33302e",
+              "tertiary-container": "#121d22",
+              "error-container": "#ffdad6",
+              "sidebar-bg": "#140804",
+              "primary-fixed": "#f9ddd2",
+              "on-primary-container": "#967f76",
+              outline: "#817570",
+              "on-primary-fixed": "#271812",
+              "surface-container-low": "#f9f2ef",
+              "on-surface": "#1d1b1a",
+              "on-primary-fixed-variant": "#55433b",
+              "on-tertiary-container": "#7a858c",
+              "inverse-on-surface": "#f6efec",
+              "on-secondary-container": "#785a19",
+              error: "#ba1a1a",
+              "primary-container": "#271812",
+              secondary: "#775a19",
+              "on-secondary-fixed-variant": "#5c4200",
+              "secondary-fixed": "#ffdea3",
+              "on-secondary-fixed": "#261900",
+              "surface-container-high": "#ede7e4",
+              primary: "#000000",
+              surface: "#fff8f5",
+              "secondary-container": "#fdd587",
+              "on-surface-variant": "#4f4541",
+              tertiary: "#000000",
+              "on-background": "#1d1b1a",
+              "on-tertiary-fixed": "#121d22",
+              "on-tertiary-fixed-variant": "#3e484e",
+              "success-muted": "#8DA399",
+              "on-primary": "#ffffff",
+              "surface-tint": "#6e5a52",
+              "surface-container-lowest": "#ffffff",
+              "surface-bright": "#fff8f5",
+              "on-error-container": "#93000a",
+              "surface-container-highest": "#e8e1de",
+              "surface-border": "#EBE1D9",
+              "on-tertiary": "#ffffff",
+              "surface-container": "#f3ecea",
+              "gold-accent": "#775A19",
+              "surface-variant": "#e8e1de",
+              "on-error": "#ffffff",
+              "secondary-fixed-dim": "#e8c176",
+              background: "#fff8f5",
+              "inverse-primary": "#dbc1b7",
+              "tertiary-fixed": "#d9e4ec",
+              "surface-elevated": "#FFFFFF",
+              "outline-variant": "#d2c3be",
+              "primary-fixed-dim": "#dbc1b7",
+              "error-muted": "#BA1A1A",
+              "on-secondary": "#ffffff",
+            },
+            borderRadius: {
+              DEFAULT: "0.25rem",
+              lg: "0.5rem",
+              xl: "0.75rem",
+              full: "9999px",
+            },
+            spacing: {
+              gutter: "24px",
+              "margin-mobile": "16px",
+              "container-max": "1440px",
+              unit: "4px",
+              "margin-desktop": "48px",
+            },
+            fontFamily: {
+              "body-sm": ["Plus Jakarta Sans"],
+              "headline-lg-mobile": ["Plus Jakarta Sans"],
+              "label-md": ["Plus Jakarta Sans"],
+              "body-lg": ["Plus Jakarta Sans"],
+              "headline-xl": ["Plus Jakarta Sans"],
+              "label-sm": ["Plus Jakarta Sans"],
+              "headline-lg": ["Plus Jakarta Sans"],
+              "headline-md": ["Plus Jakarta Sans"],
+              "body-md": ["Plus Jakarta Sans"],
+            },
+            fontSize: {
+              "body-sm": [
+                "14px",
+                { lineHeight: "20px", letterSpacing: "0em", fontWeight: "400" },
+              ],
+              "headline-lg-mobile": [
+                "28px",
+                {
+                  lineHeight: "34px",
+                  letterSpacing: "-0.01em",
+                  fontWeight: "600",
+                },
+              ],
+              "label-md": [
+                "13px",
+                {
+                  lineHeight: "16px",
+                  letterSpacing: "0.05em",
+                  fontWeight: "600",
+                },
+              ],
+              "body-lg": [
+                "18px",
+                { lineHeight: "28px", letterSpacing: "0em", fontWeight: "400" },
+              ],
+              "headline-xl": [
+                "40px",
+                {
+                  lineHeight: "48px",
+                  letterSpacing: "-0.02em",
+                  fontWeight: "700",
+                },
+              ],
+              "label-sm": [
+                "11px",
+                {
+                  lineHeight: "14px",
+                  letterSpacing: "0.02em",
+                  fontWeight: "500",
+                },
+              ],
+              "headline-lg": [
+                "32px",
+                {
+                  lineHeight: "40px",
+                  letterSpacing: "-0.01em",
+                  fontWeight: "600",
+                },
+              ],
+              "headline-md": [
+                "24px",
+                {
+                  lineHeight: "32px",
+                  letterSpacing: "-0.01em",
+                  fontWeight: "600",
+                },
+              ],
+              "body-md": [
+                "16px",
+                { lineHeight: "24px", letterSpacing: "0em", fontWeight: "400" },
+              ],
+            },
+          },
+        },
+      };
+    </script>
+    <link href="../../assets/css/layout.css" rel="stylesheet" />
+    <link href="../../assets/css/components.css" rel="stylesheet" />
+    <style>
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+      }
+      .material-symbols-outlined {
+        font-variation-settings:
+          "FILL" 0,
+          "wght" 400,
+          "GRAD" 0,
+          "opsz" 24;
+      }
+
+      .funnel-state-message {
+        margin-bottom: 16px;
+        border: 1px solid #e4d8d1;
+        border-radius: 12px;
+        background: #ffffff;
+        padding: 10px 14px;
+        font-size: 14px;
+        line-height: 20px;
+        color: #4f4541;
+      }
+      .funnel-state-message.is-hidden {
+        display: none;
+      }
+      .funnel-state-message.is-error {
+        border-color: #ffb4ab;
+        background: #fff1ef;
+        color: #ba1a1a;
+      }
+
+      .funnel-kpi-grid {
+        align-items: stretch;
+      }
+      .funnel-kpi-card {
+        display: flex;
+        flex-direction: column;
+        min-height: 158px;
+        height: 100%;
+      }
+      .funnel-kpi-card .erp-kpi-head {
+        flex: 0 0 auto;
+      }
+      .funnel-kpi-content {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        justify-content: flex-end;
+        min-width: 0;
+        margin-top: 8px;
+      }
+      .funnel-kpi-card .erp-kpi-value-row {
+        display: flex;
+        align-items: baseline;
+        min-height: 52px;
+        margin: 0;
+        gap: 8px;
+      }
+      .funnel-kpi-meta {
+        min-height: 20px;
+        margin: 4px 0 0;
+        font-size: 13px;
+        line-height: 18px;
+        color: #4f4541;
+      }
+      #detailedFunnelSection {
+        scroll-margin-top: 82px;
+      }
+      .funnel-kpi-value-row--stage {
+        align-items: flex-start;
+        min-height: 52px;
+      }
+      .funnel-kpi-stage,
+      .funnel-kpi-text-value {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
+        font-size: 26px;
+        line-height: 1.2;
+        font-weight: 700;
+        color: #2b140a;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        word-break: keep-all;
+      }
+      .funnel-kpi-text-value {
+        display: block;
+      }
+      .funnel-kpi-stage__from,
+      .funnel-kpi-stage__to {
+        min-width: 0;
+      }
+      .funnel-kpi-stage__arrow {
+        flex-shrink: 0;
+      }
+      .funnel-kpi-stage--pending {
+        font-size: 26px;
+      }
+
+      .funnel-main-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr);
+        gap: 24px;
+        align-items: stretch;
+      }
+      .funnel-main-card {
+        border: 1px solid #e4d8d1;
+        border-radius: 16px;
+        background: #ffffff;
+        padding: 24px;
+      }
+      .funnel-main-card--visual {
+        background: #f9f2ef;
+      }
+      .funnel-steps {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .funnel-visual {
+        width: 100%;
+        max-width: 580px;
+        margin-inline: auto;
+      }
+      .funnel-step {
+        height: 76px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        text-align: center;
+        padding: 0 14px;
+        margin-inline: auto;
+        transition: background-color 300ms ease;
+      }
+      .funnel-step__content {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 4px;
+        min-width: 0;
+      }
+      .funnel-step__label {
+        font-size: 13px;
+        line-height: 16px;
+        color: #1d1b1a;
+        word-break: keep-all;
+        white-space: nowrap;
+      }
+      .funnel-step__count {
+        font-size: 34px;
+        line-height: 1;
+        font-weight: 700;
+        color: #1d1b1a;
+      }
+      .funnel-step--1 {
+        width: 100%;
+        background-color: rgba(189, 200, 207, 0.4);
+      }
+      .funnel-step--2 {
+        width: 90%;
+        background-color: rgba(141, 163, 153, 0.3);
+      }
+      .funnel-step--3 {
+        width: 80%;
+        background-color: rgba(219, 193, 183, 0.4);
+        border: 1px solid #ebe1d9;
+      }
+      .funnel-step--4 {
+        width: 70%;
+        background-color: rgba(253, 213, 135, 0.5);
+      }
+      .funnel-step--5 {
+        width: 60%;
+        background-color: rgba(232, 193, 118, 0.6);
+      }
+      .funnel-step--6 {
+        width: 50%;
+        background-color: #775a19;
+        box-shadow: 0 4px 12px rgba(20, 8, 4, 0.2);
+      }
+      .funnel-step--1:hover {
+        background-color: rgba(189, 200, 207, 0.6);
+      }
+      .funnel-step--2:hover {
+        background-color: rgba(141, 163, 153, 0.5);
+      }
+      .funnel-step--3:hover {
+        background-color: rgba(219, 193, 183, 0.6);
+      }
+      .funnel-step--4:hover {
+        background-color: rgba(253, 213, 135, 0.7);
+      }
+      .funnel-step--5:hover {
+        background-color: rgba(232, 193, 118, 0.8);
+      }
+      .funnel-step--6 .funnel-step__label,
+      .funnel-step--6 .funnel-step__count {
+        color: #ffffff;
+      }
+
+      .funnel-analysis-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .funnel-analysis-label {
+        font-size: 14px;
+        line-height: 20px;
+        color: #4f4541;
+      }
+      .funnel-analysis-value {
+        font-size: 28px;
+        line-height: 1.1;
+        font-weight: 700;
+        color: #2b140a;
+        text-align: right;
+      }
+      .funnel-analysis-value--text {
+        font-size: 16px;
+        line-height: 22px;
+        font-weight: 600;
+      }
+      #conversionAnalysisList.is-hidden {
+        display: none;
+      }
+
+      @media (max-width: 1023px) {
+        .funnel-main-layout {
+          grid-template-columns: 1fr;
+        }
+        .funnel-visual {
+          max-width: 560px;
+        }
+      }
+      @media (max-width: 767px) {
+        .funnel-kpi-card {
+          min-height: 150px;
+        }
+        .funnel-step {
+          height: 66px;
+          padding: 0 10px;
+        }
+        .funnel-step__count {
+          font-size: 28px;
+        }
+        .funnel-step__label {
+          font-size: 12px;
+        }
+        .funnel-step--1 {
+          width: 100%;
+        }
+        .funnel-step--2 {
+          width: 90%;
+        }
+        .funnel-step--3 {
+          width: 80%;
+        }
+        .funnel-step--4 {
+          width: 70%;
+        }
+        .funnel-step--5 {
+          width: 60%;
+        }
+        .funnel-step--6 {
+          width: 50%;
+        }
+        .funnel-kpi-stage {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 2px;
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-surface text-on-surface flex h-screen overflow-hidden">
+    <!-- SideNavBar -->
+    <script>
+      window.currentPage = "sales";
+    </script>
+    <div data-sidebar></div>
+    <script src="../../assets/js/current-user.js"></script>
+    <script src="../../assets/layouts/sidebar.js"></script>
+    <!-- Main Content Area -->
+    <div
+      class="erp-app-main flex-1 min-w-0 h-screen min-h-0 flex flex-col overflow-hidden"
+    >
+      <div data-sales-center-topbar></div>
+      <script src="../../assets/layouts/sales-center-topbar.js"></script>
+      <!-- Page Content -->
+      <main class="erp-content-scroll bg-surface">
+        <div class="erp-page-container erp-page-b" data-page-transition>
+          <div class="erp-main-page-header">
+            <h3 class="erp-main-page-title">銷售漏斗分析</h3>
+            <p class="erp-main-page-desc">依商機已到達的銷售階段累積呈現</p>
+          </div>
+          <div
+            id="funnelStateMessage"
+            class="funnel-state-message is-hidden"
+            role="status"
+            aria-live="polite"
+          ></div>
+
+          <div class="funnel-kpi-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="erp-kpi-card funnel-kpi-card">
+              <div class="erp-kpi-head">
+                <p class="erp-kpi-title">業務人數</p>
+                <div class="erp-kpi-icon">
+                  <span class="material-symbols-outlined">badge</span>
+                </div>
+              </div>
+              <div class="funnel-kpi-content">
+                <div class="erp-kpi-value-row">
+                  <span id="funnelSalespersonCount" class="erp-kpi-value">—</span
+                  ><span class="erp-kpi-unit">人</span>
+                </div>
+                <p class="funnel-kpi-meta" aria-hidden="true">&nbsp;</p>
+              </div>
+            </div>
+
+            <div class="erp-kpi-card funnel-kpi-card">
+              <div class="erp-kpi-head">
+                <p class="erp-kpi-title">統計期間成交數</p>
+                <div class="erp-kpi-icon">
+                  <span class="material-symbols-outlined">directions_car</span>
+                </div>
+              </div>
+              <div class="funnel-kpi-content">
+                <div class="erp-kpi-value-row">
+                  <span id="funnelMonthlyWonCount" class="erp-kpi-value">—</span
+                  ><span class="erp-kpi-unit">輛</span>
+                </div>
+                <p class="funnel-kpi-meta">待接入訂單資料</p>
+              </div>
+            </div>
+
+            <div class="erp-kpi-card funnel-kpi-card">
+              <div class="erp-kpi-head">
+                <p class="erp-kpi-title">整體成交轉換率</p>
+                <div class="erp-kpi-icon">
+                  <span class="material-symbols-outlined">monitoring</span>
+                </div>
+              </div>
+              <div class="funnel-kpi-content">
+                <div class="erp-kpi-value-row">
+                  <span id="funnelDealConversionRate" class="erp-kpi-value">—</span
+                  ><span class="erp-kpi-unit">%</span>
+                </div>
+                <p class="funnel-kpi-meta">待接入階段歷程</p>
+              </div>
+            </div>
+
+            <div class="erp-kpi-card funnel-kpi-card">
+              <div class="erp-kpi-head">
+                <p class="erp-kpi-title">流失最多階段</p>
+                <div class="erp-kpi-icon">
+                  <span class="material-symbols-outlined">trending_down</span>
+                </div>
+              </div>
+              <div class="funnel-kpi-content">
+                <div class="erp-kpi-value-row funnel-kpi-value-row--stage">
+                  <div
+                    id="funnelLargestDropStageKpi"
+                    class="funnel-kpi-stage funnel-kpi-text-value funnel-kpi-stage--pending"
+                  >
+                    尚待統計
+                  </div>
+                </div>
+                <p class="funnel-kpi-meta">接入階段歷程後計算</p>
+              </div>
+            </div>
+          </div>
+
+          <section
+            class="bg-surface-elevated rounded-xl ambient-shadow border border-surface-border overflow-hidden erp-table-card mb-8"
+          >
+            <div
+              class="px-6 py-5 border-b border-surface-border flex flex-col md:flex-row md:items-center justify-between gap-4"
+            >
+              <div>
+                <h2 class="font-headline-md text-headline-md text-primary">
+                  業務銷售漏斗清單
+                </h2>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">
+                  選擇業務人員，可檢視個人銷售階段分布與後續轉換分析。
+                </p>
+              </div>
+              <button
+                type="button"
+                id="viewAllFunnelButton"
+                class="erp-btn-secondary is-md"
+              >
+                查看全體漏斗
+              </button>
+            </div>
+
+            <div class="erp-table-responsive erp-table-container">
+              <table
+                class="w-full text-left border-collapse erp-table min-w-[760px]"
+                style="table-layout: auto"
+              >
+                <thead>
+                  <tr
+                    class="border-b border-surface-border bg-surface-container-low/50 erp-table-header"
+                  >
+                    <th
+                      scope="col"
+                      class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap"
+                    >
+                      業務編號
+                    </th>
+                    <th
+                      scope="col"
+                      class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap"
+                    >
+                      姓名
+                    </th>
+                    <th
+                      scope="col"
+                      class="hidden md:table-cell py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap"
+                    >
+                      已分配客戶
+                    </th>
+                    <th
+                      scope="col"
+                      class="hidden md:table-cell py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap"
+                    >
+                      統計期間成交數
+                    </th>
+                    <th
+                      scope="col"
+                      class="hidden md:table-cell py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap"
+                    >
+                      成交轉換率
+                    </th>
+                    <th
+                      scope="col"
+                      class="py-3 px-4 font-label-md text-label-md text-primary text-center whitespace-nowrap"
+                    >
+                      操作
+                    </th>
+                  </tr>
+                </thead>
+                <tbody
+                  id="employeeFunnelTableBody"
+                  class="font-body-sm text-body-sm text-on-surface erp-table-body"
+                ></tbody>
+              </table>
+            </div>
+            <div
+              id="employeeFunnelTableState"
+              class="px-6 py-4 font-body-sm text-body-sm text-on-surface-variant is-hidden"
+              role="status"
+              aria-live="polite"
+            ></div>
+            <div
+              class="border-t border-surface-border px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 erp-pagination"
+            >
+              <p
+                id="employeeFunnelFooterCount"
+                class="font-body-sm text-body-sm text-on-surface-variant"
+              >
+                共 0 位業務人員
+              </p>
+              <div class="flex items-center gap-1 erp-pagination-pages hidden"></div>
+            </div>
+          </section>
+
+          <section id="detailedFunnelSection" class="funnel-main-layout mb-8">
+            <div class="funnel-main-card funnel-main-card--visual">
+              <h4
+                id="funnelScopeTitle"
+                class="font-headline-sm text-headline-md text-primary mb-1 text-center"
+              >
+                全體業務－銷售漏斗
+              </h4>
+              <p
+                id="funnelScopeMeta"
+                class="font-body-sm text-body-sm text-on-surface-variant mb-1 text-center"
+              >
+                所有業務人員
+              </p>
+              <p
+                id="funnelStatsScope"
+                class="font-body-sm text-body-sm text-on-surface-variant mb-6 text-center"
+              >
+                2026/06 建立之有效商機各階段累積到達數
+              </p>
+              <div class="funnel-visual">
+                <div class="funnel-steps">
+                  <div class="funnel-step funnel-step--1">
+                    <div class="funnel-step__content">
+                      <p id="funnelStageLabel1" class="funnel-step__label">已分配客戶</p>
+                      <p id="funnelStageCount1" class="funnel-step__count">—</p>
+                    </div>
+                  </div>
+                  <div class="funnel-step funnel-step--2">
+                    <div class="funnel-step__content">
+                      <p id="funnelStageLabel2" class="funnel-step__label">需求已確認</p>
+                      <p id="funnelStageCount2" class="funnel-step__count">—</p>
+                    </div>
+                  </div>
+                  <div class="funnel-step funnel-step--3">
+                    <div class="funnel-step__content">
+                      <p id="funnelStageLabel3" class="funnel-step__label">已到店體驗</p>
+                      <p id="funnelStageCount3" class="funnel-step__count">—</p>
+                    </div>
+                  </div>
+                  <div class="funnel-step funnel-step--4">
+                    <div class="funnel-step__content">
+                      <p id="funnelStageLabel4" class="funnel-step__label">報價已送出</p>
+                      <p id="funnelStageCount4" class="funnel-step__count">—</p>
+                    </div>
+                  </div>
+                  <div class="funnel-step funnel-step--5">
+                    <div class="funnel-step__content">
+                      <p id="funnelStageLabel5" class="funnel-step__label">合約已簽署</p>
+                      <p id="funnelStageCount5" class="funnel-step__count">—</p>
+                    </div>
+                  </div>
+                  <div class="funnel-step funnel-step--6">
+                    <div class="funnel-step__content">
+                      <p id="funnelStageLabel6" class="funnel-step__label">交易已完成</p>
+                      <p id="funnelStageCount6" class="funnel-step__count">—</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <aside class="funnel-main-card">
+              <h5
+                id="funnelAnalysisTitle"
+                class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider mb-4 border-b border-surface-border pb-2"
+              >
+                全體漏斗轉換分析
+              </h5>
+
+              <div class="space-y-4">
+                <div class="funnel-analysis-row">
+                  <span class="funnel-analysis-label">整體成交率</span>
+                  <span id="overallConversionRate" class="funnel-analysis-value">—</span>
+                </div>
+
+                <div class="funnel-analysis-row">
+                  <span class="funnel-analysis-label">流失最多階段</span>
+                  <span
+                    id="largestDropStage"
+                    class="funnel-analysis-value funnel-analysis-value--text"
+                    >尚待統計</span
+                  >
+                </div>
+              </div>
+
+              <div
+                id="conversionAnalysisList"
+                class="is-hidden mt-6 p-4 bg-warning-container/20 rounded border border-warning-container"
+              ></div>
+
+              <div
+                class="mt-6 p-4 bg-surface-container-low rounded border border-surface-border"
+              >
+                <p class="font-body-sm text-body-sm text-on-surface">
+                  接入商機階段歷程後，將提供逐階段轉換率與流失分析。
+                </p>
+              </div>
+            </aside>
+          </section>
+        </div>
+      </main>
+    </div>
+    <script type="module" src="./personal-sales-funnel.js"></script>
+    <script src="../../assets/js/page-transition.js"></script>
+  </body>
+</html>
