@@ -1,0 +1,1156 @@
+<!doctype html>
+<!DOCTYPE html>
+
+<html class="h-full" lang="zh-TW">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>智富車庫 ERP - 訂單帳務管理</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "surface-container-low": "#f9f2ef",
+              tertiary: "#000000",
+              "surface-variant": "#e8e1de",
+              "tertiary-container": "#121d22",
+              "surface-container-high": "#ede7e4",
+              "sidebar-bg": "#140804",
+              outline: "#817570",
+              "on-secondary-container": "#785a19",
+              "secondary-fixed": "#ffdea3",
+              "tertiary-fixed": "#d9e4ec",
+              "on-primary-fixed": "#271812",
+              "on-secondary": "#ffffff",
+              error: "#ba1a1a",
+              "on-tertiary-fixed": "#121d22",
+              "on-error": "#ffffff",
+              "surface-elevated": "#FFFFFF",
+              "on-tertiary": "#ffffff",
+              surface: "#fff8f5",
+              "inverse-on-surface": "#f6efec",
+              "surface-container-highest": "#e8e1de",
+              "secondary-fixed-dim": "#e8c176",
+              "primary-container": "#271812",
+              secondary: "#775a19",
+              "error-muted": "#BA1A1A",
+              "on-tertiary-fixed-variant": "#3e484e",
+              "on-secondary-fixed-variant": "#5c4200",
+              "inverse-surface": "#33302e",
+              "surface-dim": "#dfd9d6",
+              "on-surface-variant": "#4f4541",
+              "gold-accent": "#775A19",
+              primary: "#000000",
+              "secondary-container": "#fdd587",
+              "surface-container": "#f3ecea",
+              "primary-fixed-dim": "#dbc1b7",
+              "surface-tint": "#6e5a52",
+              "inverse-primary": "#dbc1b7",
+              "on-surface": "#1d1b1a",
+              "on-secondary-fixed": "#261900",
+              "error-container": "#ffdad6",
+              "surface-bright": "#fff8f5",
+              "on-tertiary-container": "#7a858c",
+              "on-primary-fixed-variant": "#55433b",
+              "primary-fixed": "#f9ddd2",
+              "surface-container-lowest": "#ffffff",
+              "tertiary-fixed-dim": "#bdc8cf",
+              "on-primary": "#ffffff",
+              "success-muted": "#8DA399",
+              "on-primary-container": "#967f76",
+              "on-error-container": "#93000a",
+              "outline-variant": "#d2c3be",
+              "on-background": "#1d1b1a",
+              background: "#fff8f5",
+              "surface-border": "#EBE1D9",
+            },
+            borderRadius: {
+              DEFAULT: "0.25rem",
+              lg: "0.5rem",
+              xl: "0.75rem",
+              full: "9999px",
+            },
+            spacing: {
+              unit: "4px",
+              "container-max": "1440px",
+              gutter: "24px",
+              "margin-mobile": "16px",
+              "margin-desktop": "48px",
+            },
+            fontFamily: {
+              "label-sm": ["Plus Jakarta Sans"],
+              "body-sm": ["Plus Jakarta Sans"],
+              "body-md": ["Plus Jakarta Sans"],
+              "headline-lg": ["Plus Jakarta Sans"],
+              "headline-md": ["Plus Jakarta Sans"],
+              "label-md": ["Plus Jakarta Sans"],
+              "headline-xl": ["Plus Jakarta Sans"],
+              "headline-lg-mobile": ["Plus Jakarta Sans"],
+              "body-lg": ["Plus Jakarta Sans"],
+            },
+            fontSize: {
+              "label-sm": [
+                "11px",
+                {
+                  lineHeight: "14px",
+                  letterSpacing: "0.02em",
+                  fontWeight: "500",
+                },
+              ],
+              "body-sm": [
+                "14px",
+                { lineHeight: "20px", letterSpacing: "0em", fontWeight: "400" },
+              ],
+              "body-md": [
+                "16px",
+                { lineHeight: "24px", letterSpacing: "0em", fontWeight: "400" },
+              ],
+              "headline-lg": [
+                "32px",
+                {
+                  lineHeight: "40px",
+                  letterSpacing: "-0.01em",
+                  fontWeight: "600",
+                },
+              ],
+              "headline-md": [
+                "24px",
+                {
+                  lineHeight: "32px",
+                  letterSpacing: "-0.01em",
+                  fontWeight: "600",
+                },
+              ],
+              "label-md": [
+                "13px",
+                {
+                  lineHeight: "16px",
+                  letterSpacing: "0.05em",
+                  fontWeight: "600",
+                },
+              ],
+              "headline-xl": [
+                "40px",
+                {
+                  lineHeight: "48px",
+                  letterSpacing: "-0.02em",
+                  fontWeight: "700",
+                },
+              ],
+              "headline-lg-mobile": [
+                "28px",
+                {
+                  lineHeight: "34px",
+                  letterSpacing: "-0.01em",
+                  fontWeight: "600",
+                },
+              ],
+              "body-lg": [
+                "18px",
+                { lineHeight: "28px", letterSpacing: "0em", fontWeight: "400" },
+              ],
+            },
+          },
+        },
+      };
+    </script>
+<style>
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        background-color: #fff8f5;
+        color: #1d1b1a;
+      }
+
+      .ambient-shadow {
+        box-shadow: 0 16px 32px -12px rgba(20, 8, 4, 0.08);
+      }
+
+      .material-symbols-outlined {
+        font-variation-settings:
+          "FILL" 0,
+          "wght" 400,
+          "GRAD" 0,
+          "opsz" 24;
+      }
+
+      .erp-table-responsive {
+        overflow-x: auto;
+      }
+
+      .erp-table-responsive::-webkit-scrollbar {
+        height: 6px;
+      }
+
+      .erp-table-responsive::-webkit-scrollbar-track {
+        background: #f9f2ef;
+      }
+
+      .erp-table-responsive::-webkit-scrollbar-thumb {
+        background: #6e5a52;
+        border-radius: 9999px;
+      }
+
+      .erp-table-wide {
+        min-width: unset;
+      }
+
+      .erp-modal-overlay {
+        background: rgba(20, 8, 4, 0.45);
+        backdrop-filter: blur(4px);
+      }
+
+      .erp-modal-panel {
+        box-shadow: 0 24px 48px rgba(20, 8, 4, 0.18);
+      }
+
+      .erp-modal-input,
+      input.erp-modal-input,
+      select.erp-modal-input {
+        width: 100%;
+        height: 48px;
+        border-radius: 12px;
+        border: 1px solid #e4d8d1;
+        background: #ffffff;
+        padding: 0 16px;
+        font-size: 14px;
+        color: #2b140a;
+        outline: none;
+        box-shadow: none;
+        -webkit-appearance: none;
+        appearance: none;
+        transition:
+          border-color 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      select.erp-modal-input {
+        padding-right: 40px;
+        cursor: pointer;
+      }
+
+      input.erp-modal-input[type="number"]::-webkit-outer-spin-button,
+      input.erp-modal-input[type="number"]::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+
+      .erp-modal-input:focus,
+      input.erp-modal-input:focus,
+      select.erp-modal-input:focus {
+        outline: none;
+        border-color: #d8c6ba;
+        box-shadow: none;
+      }
+
+      .erp-modal-input[readonly],
+      input.erp-modal-input[readonly] {
+        background: #f9f2ef;
+        color: #5d514a;
+      }
+
+      .erp-summary-card {
+        background: #271812;
+        border: 1px solid #271812;
+      }
+
+      .accounting-scroll-shell {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+
+      .accounting-scroll-shell::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+      }
+
+      .accounting-scroll-shell::-webkit-scrollbar-track {
+        background: #f3ecea;
+      }
+
+      .accounting-scroll-shell::-webkit-scrollbar-thumb {
+        background: #d2c3be;
+        border-radius: 9999px;
+        border: 2px solid #f3ecea;
+      }
+
+      .accounting-scroll-shell::-webkit-scrollbar-thumb:hover {
+        background: #817570;
+      }
+
+      /* 本月帳務摘要：改用單一資訊面板，避免五張 KPI 卡片造成割裂感 */
+      .accounting-overview {
+        display: block !important;
+        width: 100%;
+        min-width: 0;
+        overflow: hidden;
+        background: #ffffff;
+        border: 1px solid #ebe1d9;
+        border-radius: 16px;
+        box-shadow: 0 14px 30px -20px rgba(39, 24, 18, 0.32);
+      }
+
+      .accounting-overview-header {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 20px 24px;
+        border-bottom: 1px solid #ebe1d9;
+      }
+
+      .accounting-overview-eyebrow {
+        margin: 0 0 4px;
+        color: #775a19;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+      }
+
+      .accounting-overview-title {
+        margin: 0;
+        color: #1d1b1a;
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1.35;
+      }
+
+      .accounting-overview-desc {
+        margin: 4px 0 0;
+        color: #6e625d;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .accounting-overview-period {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+        min-height: 38px;
+        padding: 0 12px;
+        border: 1px solid #e4d8d1;
+        border-radius: 10px;
+        background: #fffaf7;
+        color: #4f4541;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .accounting-overview-period .material-symbols-outlined {
+        color: #775a19;
+        font-size: 18px;
+      }
+
+      .accounting-overview-body {
+        display: grid;
+        width: 100%;
+        min-width: 0;
+        grid-template-columns: minmax(360px, 0.9fr) minmax(640px, 1.6fr);
+        min-height: 172px;
+      }
+
+      .accounting-volume-summary {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: stretch;
+        padding: 24px;
+        background: #fbf7f4;
+        border-right: 1px solid #ebe1d9;
+      }
+
+      .accounting-volume-item {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-width: 0;
+        padding: 0 20px;
+      }
+
+      .accounting-volume-item:first-child {
+        padding-left: 0;
+        border-right: 1px solid #ddd1c9;
+      }
+
+      .accounting-volume-item:last-child {
+        padding-right: 0;
+      }
+
+      .accounting-metric-label {
+        color: #6e625d;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.4;
+      }
+
+      .accounting-volume-value {
+        display: flex;
+        align-items: baseline;
+        gap: 7px;
+        margin-top: 8px;
+      }
+
+      .accounting-volume-value strong {
+        color: #271812;
+        font-size: clamp(34px, 3vw, 44px);
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: -0.035em;
+      }
+
+      .accounting-volume-value span {
+        color: #817570;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .accounting-metric-note {
+        margin: 9px 0 0;
+        color: #8a7d77;
+        font-size: 11px;
+        line-height: 1.45;
+      }
+
+      .accounting-finance-summary {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 22px;
+        min-width: 0;
+        padding: 24px 28px;
+      }
+
+      .accounting-finance-grid {
+        display: grid;
+        width: 100%;
+        min-width: 0;
+        grid-template-columns: repeat(3, minmax(180px, 1fr));
+        gap: 0;
+      }
+
+      .accounting-finance-item {
+        min-width: 0;
+        padding: 0 24px;
+        border-left: 1px solid #e4d8d1;
+      }
+
+      .accounting-finance-item:first-child {
+        padding-left: 0;
+        border-left: 0;
+      }
+
+      .accounting-finance-item:last-child {
+        padding-right: 0;
+      }
+
+      .accounting-finance-value {
+        display: block;
+        max-width: 100%;
+        margin-top: 8px;
+        color: #271812;
+        font-size: clamp(24px, 2.1vw, 32px);
+        font-weight: 700;
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+        white-space: nowrap;
+      }
+
+      .accounting-finance-item.is-profit .accounting-metric-label,
+      .accounting-finance-item.is-profit .accounting-finance-value {
+        color: #775a19;
+      }
+
+      .accounting-profit-context {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-top: 16px;
+        border-top: 1px dashed #ddd1c9;
+        color: #6e625d;
+        font-size: 12px;
+      }
+
+      .accounting-profit-rate {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+        color: #775a19;
+        font-weight: 700;
+      }
+
+      .accounting-profit-rate .material-symbols-outlined {
+        font-size: 17px;
+      }
+
+
+      @media (max-width: 1480px) and (min-width: 1281px) {
+        .accounting-finance-summary {
+          padding-left: 22px;
+          padding-right: 22px;
+        }
+
+        .accounting-finance-item {
+          padding-left: 18px;
+          padding-right: 18px;
+        }
+
+        .accounting-finance-value {
+          font-size: 27px;
+        }
+      }
+
+      @media (max-width: 1280px) {
+        .accounting-overview-body {
+          grid-template-columns: 1fr;
+        }
+
+        .accounting-volume-summary {
+          border-right: 0;
+          border-bottom: 1px solid #ebe1d9;
+        }
+      }
+
+      @media (max-width: 720px) {
+        .accounting-overview-header {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .accounting-volume-summary {
+          padding: 20px;
+        }
+
+        .accounting-finance-summary {
+          padding: 22px 20px;
+        }
+
+        .accounting-finance-grid {
+          grid-template-columns: 1fr;
+          gap: 18px;
+        }
+
+        .accounting-finance-item,
+        .accounting-finance-item:first-child,
+        .accounting-finance-item:last-child {
+          padding: 0 0 18px;
+          border-left: 0;
+          border-bottom: 1px solid #ebe1d9;
+        }
+
+        .accounting-finance-item:last-child {
+          padding-bottom: 0;
+          border-bottom: 0;
+        }
+
+        .accounting-profit-context {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+      }
+
+      .accounting-vehicle-cell {
+        display: grid;
+        grid-template-columns: 68px minmax(150px, 1fr);
+        align-items: center;
+        gap: 12px;
+        min-width: 250px;
+      }
+
+      .accounting-vehicle-thumb {
+        width: 68px;
+        height: 46px;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #e8e1de;
+        border: 1px solid #ebe1d9;
+      }
+
+      .accounting-vehicle-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .accounting-vehicle-name {
+        display: block;
+        color: #1d1b1a;
+        font-weight: 600;
+        line-height: 20px;
+      }
+
+      .accounting-vehicle-meta {
+        display: block;
+        color: #817570;
+        font-size: 12px;
+        line-height: 18px;
+      }
+
+      .erp-action-toast {
+        position: fixed;
+        bottom: 28px;
+        left: 50%;
+        transform: translateX(-50%) translateY(16px);
+        background: #2b140a;
+        color: #fff;
+        padding: 12px 24px;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 500;
+        opacity: 0;
+        transition: opacity 0.25s, transform 0.25s;
+        z-index: 9999;
+        pointer-events: none;
+        white-space: nowrap;
+      }
+      .erp-action-toast.is-visible {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+      .erp-action-toast.is-error { background: #ba1a1a; }
+
+
+      /* 訂單自動建帳提示 */
+      .accounting-order-flow-note {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 16px 20px;
+        background: #fbf7f4;
+        border: 1px solid #ebe1d9;
+        border-radius: 14px;
+      }
+
+      .accounting-order-flow-note-main {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .accounting-order-flow-note-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        flex: 0 0 38px;
+        border-radius: 10px;
+        background: #f3ecea;
+        color: #775a19;
+      }
+
+      .accounting-order-flow-note-title {
+        margin: 0;
+        color: #271812;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .accounting-order-flow-note-desc {
+        margin: 3px 0 0;
+        color: #6e625d;
+        font-size: 12px;
+        line-height: 1.55;
+      }
+
+      .accounting-source-order {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 104px;
+      }
+
+      .accounting-source-order a {
+        color: #271812;
+        font-weight: 700;
+      }
+
+      .accounting-source-order a:hover {
+        color: #775a19;
+      }
+
+      .accounting-source-meta {
+        color: #817570;
+        font-size: 11px;
+      }
+
+      @media (max-width: 767px) {
+        .accounting-order-flow-note {
+          align-items: stretch;
+          flex-direction: column;
+        }
+      }
+
+
+      /* 銷售損益列表：固定欄位節奏，窄螢幕改由表格區水平捲動 */
+      .accounting-ledger-table {
+        width: 100%;
+        min-width: 1080px;
+        table-layout: fixed;
+      }
+
+      .accounting-ledger-table th,
+      .accounting-ledger-table td {
+        vertical-align: middle;
+      }
+
+      .accounting-cost-cell {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .accounting-cost-item {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        text-align: right;
+      }
+
+      .accounting-cost-label {
+        display: block;
+        width: 100%;
+        color: #817570;
+        font-size: 11px;
+        line-height: 1.35;
+        text-align: right;
+      }
+
+      .accounting-cost-value {
+        display: block;
+        width: 100%;
+        margin-top: 3px;
+        color: #271812;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.35;
+        text-align: right;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .accounting-sales-cell {
+        min-width: 0;
+      }
+
+      .accounting-sales-name {
+        display: block;
+        color: #271812;
+        font-weight: 700;
+        line-height: 1.35;
+      }
+
+      .accounting-sales-meta,
+      .accounting-sales-bonus {
+        display: block;
+        margin-top: 3px;
+        color: #817570;
+        font-size: 11px;
+        line-height: 1.4;
+      }
+
+      .accounting-sales-bonus strong {
+        color: #775a19;
+        font-size: 12px;
+      }
+
+      .accounting-vehicle-thumb {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #817570;
+      }
+
+      .accounting-vehicle-placeholder {
+        font-size: 24px;
+      }
+
+      .accounting-vehicle-thumb.has-image .accounting-vehicle-placeholder {
+        display: none;
+      }
+
+      .accounting-vehicle-thumb img[hidden] {
+        display: none;
+      }
+
+      .accounting-table-action {
+        white-space: nowrap;
+      }
+
+      .accounting-money-cell {
+        text-align: right;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .accounting-ledger-table tfoot td {
+        height: 72px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+        vertical-align: middle;
+      }
+
+      /* 總計列沿用資料列的欄位節奏，所有金額落在同一條水平基準線 */
+      .accounting-ledger-table tfoot .accounting-cost-cell {
+        min-height: 46px;
+        align-items: stretch;
+      }
+
+      .accounting-ledger-table tfoot .accounting-cost-item {
+        min-height: 46px;
+        justify-content: flex-end;
+      }
+
+      .accounting-total-label {
+        display: flex;
+        align-items: flex-end;
+        justify-content: flex-end;
+        min-height: 46px;
+        color: #271812;
+        font-weight: 700;
+        line-height: 1.35;
+        white-space: nowrap;
+      }
+
+      .accounting-total-stack {
+        display: flex;
+        min-height: 46px;
+        flex-direction: column;
+        align-items: flex-end;
+        justify-content: flex-end;
+        text-align: right;
+        white-space: nowrap;
+      }
+
+      .accounting-total-stack-label {
+        display: block;
+        width: 100%;
+        color: #817570;
+        font-size: 11px;
+        line-height: 1.35;
+        text-align: right;
+      }
+
+      .accounting-total-stack-value {
+        display: block;
+        width: 100%;
+        margin-top: 3px;
+        color: #775a19;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.35;
+        text-align: right;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+
+    </style>
+<link href="../../assets/css/layout.css" rel="stylesheet"/>
+<link href="../../assets/css/components.css" rel="stylesheet"/>
+</head>
+<body class="antialiased h-screen overflow-hidden flex bg-surface">
+<script>
+      window.currentPage = "accounting";
+    </script>
+<script src="../../assets/js/current-user.js"></script>
+<div data-sidebar=""></div>
+<script src="../../assets/layouts/sidebar.js"></script>
+<div class="erp-app-main flex-1 min-w-0 flex flex-col h-screen min-h-0 overflow-hidden">
+<div data-sales-center-topbar="fixed" data-topbar-module="accounting" data-topbar-role="財務主管"></div>
+<script src="../../assets/layouts/sales-center-topbar.js"></script>
+<div class="erp-content-scroll">
+<main class="erp-page-c erp-page-container" data-page-transition="">
+<div class="erp-main-page-header flex flex-col xl:flex-row xl:items-end justify-between gap-6">
+<div>
+<h1 class="erp-main-page-title">訂單帳務管理</h1>
+<p class="erp-main-page-desc">彙整已成交訂單與其他可入帳款項，供財務核對銷售損益、其他入帳與相關費用</p>
+</div>
+<div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3"><button class="erp-btn-primary is-lg" id="openCancelledDepositModalButton" type="button"><span class="material-symbols-outlined text-[18px]">add</span> 新增其他入帳</button><a class="erp-btn-secondary is-lg" href="../order-management/order-management.html"><span class="material-symbols-outlined text-[18px]">receipt_long</span> 前往訂單管理</a></div>
+</div>
+<section aria-label="銷售帳務建立規則" class="accounting-order-flow-note">
+<div class="accounting-order-flow-note-main">
+<span aria-hidden="true" class="accounting-order-flow-note-icon">
+<span class="material-symbols-outlined">sync_alt</span>
+</span>
+<div>
+<p class="accounting-order-flow-note-title">帳務由可入帳事件觸發，不在本頁任意建立無來源收入</p>
+<p class="accounting-order-flow-note-desc">訂單完成成交後，系統自動建立銷售帳務；其他符合條件的款項，僅在財務確認可入帳金額後建立帳務。全額退款不列為收入。</p>
+</div>
+</div>
+<span class="erp-badge is-success">成交或訂金確認後建帳</span>
+</section>
+<section aria-labelledby="monthlyOverviewTitle" class="erp-page-kpi accounting-overview">
+<div class="accounting-overview-header">
+<div>
+<p class="accounting-overview-eyebrow">MONTHLY OVERVIEW</p>
+<h2 class="accounting-overview-title" id="monthlyOverviewTitle">本月帳務概覽</h2>
+<p class="accounting-overview-desc">集中呈現已成交銷售帳務與其他入帳</p>
+</div>
+<div class="accounting-overview-period">
+<span aria-hidden="true" class="material-symbols-outlined">calendar_month</span>
+<span id="accountingOverviewPeriod">資料載入中</span>
+</div>
+</div>
+<div class="accounting-overview-body">
+<div aria-label="本月車輛流量" class="accounting-volume-summary">
+<div class="accounting-volume-item">
+<span class="accounting-metric-label" id="accountingCreatedCountLabel">本月建帳</span>
+<div class="accounting-volume-value">
+<strong id="kpi-purchased-count">2</strong>
+<span>輛</span>
+</div>
+<p class="accounting-metric-note">包含成交帳務與其他入帳</p>
+</div>
+<div class="accounting-volume-item">
+<span class="accounting-metric-label" id="accountingSoldCountLabel">其他入帳</span>
+<div class="accounting-volume-value">
+<strong id="kpi-sold-count">2</strong>
+<span>輛</span>
+</div>
+<p class="accounting-metric-note">本月經財務確認的其他入帳筆數</p>
+</div>
+</div>
+<div aria-label="本月財務摘要" class="accounting-finance-summary">
+<div class="accounting-finance-grid">
+<div class="accounting-finance-item">
+<span class="accounting-metric-label">成交收入</span>
+<strong class="accounting-finance-value" id="kpi-purchase-total">NT$ 117 萬</strong>
+</div>
+<div class="accounting-finance-item">
+<span class="accounting-metric-label">其他入帳</span>
+<strong class="accounting-finance-value" id="kpi-sales-total">NT$ 150 萬</strong>
+</div>
+<div class="accounting-finance-item is-profit">
+<span class="accounting-metric-label">已售車輛毛利</span>
+<strong class="accounting-finance-value" id="kpi-gross-profit">NT$ 27.5 萬</strong>
+</div>
+</div>
+<div class="accounting-profit-context">
+<span>車輛毛利只計算已成交訂單；其他入帳獨立列示，不併入成交金額與車輛毛利。</span>
+<span class="accounting-profit-rate">
+<span aria-hidden="true" class="material-symbols-outlined">trending_up</span>
+                    毛利率 <strong id="kpi-gross-margin">18.3%</strong>
+</span>
+</div>
+</div>
+</div>
+</section>
+<section class="erp-page-filter bg-surface-elevated rounded-xl border border-surface-border ambient-shadow">
+<div class="flex flex-wrap items-center gap-3">
+<!-- Search Input -->
+<div class="erp-header-search-wrapper w-full sm:w-64">
+<input class="erp-header-search" id="accountingSearchInput" placeholder="搜尋帳務、訂單、客戶、車牌或經手人員..." type="text"/>
+<span class="material-symbols-outlined erp-search-icon erp-header-search-icon">search</span>
+</div>
+<!-- Date Dropdown -->
+<div class="relative w-full sm:w-auto">
+<select aria-label="明細月份" class="erp-filter-control w-full sm:w-40" id="accountingMonthFilter">
+<option value="">全部月份</option>
+</select>
+<span class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">expand_more</span>
+</div><div class="relative w-full sm:w-auto"><select aria-label="帳務類型" class="erp-filter-control w-full sm:w-40" id="accountingTypeFilter"><option value="">全部帳務類型</option><option value="VEHICLE_SALE">已成交銷售</option><option value="DEPOSIT_REVENUE">其他入帳</option></select><span class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">expand_more</span></div>
+<!-- Salesperson Dropdown -->
+<div class="relative w-full sm:w-auto">
+<select aria-label="經手人員" class="erp-filter-control w-full sm:w-40" id="accountingHandlerFilter"><option value="">全部經手人員</option></select>
+<span class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">expand_more</span>
+</div>
+<!-- Spacer -->
+<div class="flex-1"></div>
+<!-- Search Button -->
+<button class="erp-btn-primary is-lg w-full sm:w-auto" id="accountingSearchButton" type="button">
+<span class="material-symbols-outlined text-[18px]">search</span>
+                搜尋
+              </button>
+</div>
+</section>
+<section class="bg-surface-elevated rounded-xl ambient-shadow border border-surface-border overflow-hidden erp-table-card">
+<div class="px-6 py-5 border-b border-surface-border flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div>
+<h2 class="font-headline-md text-headline-md text-primary">訂單帳務明細</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">彙整已成交訂單損益與其他入帳</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                  金額單位：NT$
+                </p>
+</div>
+<button class="erp-btn-secondary is-md" id="accountingExportButton" type="button">
+<span class="material-symbols-outlined text-[18px]">download</span>
+                匯出報表
+              </button>
+</div>
+<div class="erp-table-responsive erp-table-container">
+<table class="accounting-ledger-table text-left border-collapse erp-table">
+<colgroup>
+<col style="width: 150px"/>
+<col style="width: 270px"/>
+<col style="width: 190px"/>
+<col style="width: 160px"/>
+<col style="width: 130px"/>
+<col style="width: 125px"/>
+<col style="width: 110px"/>
+</colgroup>
+<thead>
+<tr class="border-b border-surface-border bg-surface-container-low/50 erp-table-header">
+<th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">帳務來源</th>
+<th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">車輛／訂單</th>
+<th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">帳務內容</th>
+<th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">經手人員／相關費用</th>
+<th class="py-3 px-4 font-label-md text-label-md text-primary text-right whitespace-nowrap">入帳金額</th>
+<th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">入帳日期</th>
+<th class="py-3 px-4 font-label-md text-label-md text-primary text-center whitespace-nowrap">操作</th>
+</tr>
+</thead>
+<tbody class="font-body-sm text-body-sm text-on-surface erp-table-body" id="salesAccountingTableBody">
+<tr>
+<td class="px-6 py-12 text-center text-on-surface-variant" colspan="7">
+                      正在載入銷售損益資料...
+                    </td>
+</tr>
+</tbody>
+<tfoot>
+<tr class="bg-surface-container-low border-t-2 border-primary-container font-body-sm text-body-sm text-on-surface">
+<td class="px-4" colspan="2">
+<div class="accounting-total-label">總計金額</div>
+</td>
+<td class="px-4">
+<div class="accounting-cost-cell">
+<div class="accounting-cost-item">
+<span class="accounting-cost-label">收車成本</span>
+<span class="accounting-cost-value" id="totalAcquisitionCost">0</span>
+</div>
+<div class="accounting-cost-item">
+<span class="accounting-cost-label">整備成本</span>
+<span class="accounting-cost-value" id="totalPreparationCost">0</span>
+</div>
+</div>
+</td>
+<td class="px-4">
+<div class="accounting-total-stack">
+<span class="accounting-total-stack-label">獎金總計</span>
+<strong class="accounting-total-stack-value" id="totalCommissionAmount">0</strong>
+</div>
+</td>
+<td class="px-4">
+<div class="accounting-total-stack">
+<span class="accounting-total-stack-label">入帳總計</span>
+<strong class="accounting-total-stack-value" id="totalSaleAmount">0</strong>
+</div>
+</td>
+<td class="px-4" colspan="2"></td>
+</tr>
+</tfoot>
+</table>
+</div>
+<div class="border-t border-surface-border px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 erp-pagination">
+<p class="font-body-sm text-body-sm text-on-surface-variant" id="accountingResultInfo">正在載入資料...</p>
+<div class="flex items-center gap-1 erp-pagination-pages">
+<button class="p-2 rounded text-on-surface-variant opacity-50 cursor-not-allowed flex items-center justify-center erp-page" disabled="" type="button"><span class="material-symbols-outlined text-[20px]">chevron_left</span></button>
+<button class="w-8 h-8 rounded bg-gold-accent text-surface font-label-md text-label-md flex items-center justify-center erp-page is-active" type="button">1</button>
+<button class="p-2 rounded text-on-surface-variant opacity-50 cursor-not-allowed flex items-center justify-center erp-page" disabled="" type="button"><span class="material-symbols-outlined text-[20px]">chevron_right</span></button>
+</div>
+</div>
+</section>
+</main>
+</div>
+</div>
+<div class="fixed inset-0 z-50 hidden items-center justify-center p-4 erp-modal-overlay" id="cancelledDepositModal">
+<div class="erp-modal-panel bg-surface-elevated w-full max-w-[820px] rounded-xl border border-surface-border overflow-hidden">
+<div class="px-6 py-5 border-b border-surface-border bg-surface-container-low flex items-center justify-between">
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface">新增其他入帳</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+          僅限具備來源訂單，且財務已確認可入帳金額
+        </p>
+</div>
+<button class="text-on-surface-variant hover:text-on-surface" data-close-accounting-modal="cancelledDepositModal" type="button">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<form id="cancelledDepositForm">
+<div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-5 max-h-[65vh] overflow-y-auto">
+<label class="space-y-2">
+<span class="font-label-md text-label-md text-on-surface">來源訂單編號</span>
+<select class="erp-modal-input" id="cancelledOrderId" required="">
+<option value="">請選擇來源訂單</option>
+</select>
+</label>
+<label class="space-y-2">
+<span class="font-label-md text-label-md text-on-surface">客戶姓名</span>
+<input class="erp-modal-input" id="cancelledCustomerName" placeholder="選擇訂單後自動帶入" readonly="" required="" type="text"/>
+</label>
+<label class="space-y-2">
+<span class="font-label-md text-label-md text-on-surface">原訂金金額</span>
+<input class="erp-modal-input" id="cancelledOriginalDeposit" placeholder="選擇訂單後自動帶入" readonly="" required="" type="text"/>
+</label>
+<label class="space-y-2">
+<span class="font-label-md text-label-md text-on-surface">實際退款金額</span>
+<input class="erp-modal-input" id="cancelledRefundedAmount" min="0" placeholder="0" required="" type="number"/>
+</label>
+<label class="space-y-2">
+<span class="font-label-md text-label-md text-on-surface">實際保留／入帳金額</span>
+<input class="erp-modal-input" id="cancelledRecognizedAmount" readonly="" type="text" value="NT$ 0"/>
+</label>
+<label class="space-y-2">
+<span class="font-label-md text-label-md text-on-surface">入帳日期</span>
+<input class="erp-modal-input" id="cancelledTransactionDate" required="" type="date"/>
+</label>
+<label class="space-y-2">
+<span class="font-label-md text-label-md text-on-surface">經手人員</span>
+<select class="erp-modal-input" id="cancelledHandler" required="">
+<option value="">請選擇經手人員</option>
+</select>
+</label>
+<label class="space-y-2">
+<span class="font-label-md text-label-md text-on-surface">車牌號碼</span>
+<input class="erp-modal-input" id="cancelledVehiclePlate" placeholder="選擇訂單後自動帶入" readonly="" type="text"/>
+</label>
+<label class="space-y-2 md:col-span-2">
+<span class="font-label-md text-label-md text-on-surface">入帳原因</span>
+<input class="erp-modal-input" id="cancelledReason" placeholder="請輸入入帳原因" required="" type="text"/>
+</label>
+<label class="space-y-2 md:col-span-2">
+<span class="font-label-md text-label-md text-on-surface">財務備註</span>
+<textarea class="w-full min-h-[96px] rounded-xl border border-[#e4d8d1] bg-white px-4 py-3 text-sm text-on-surface focus:border-[#d8c6ba] focus:outline-none resize-y" id="cancelledNotes" placeholder="記錄退款、合約依據或覆核內容"></textarea>
+</label>
+</div>
+<div class="px-6 py-4 border-t border-surface-border bg-surface-container-low flex justify-end gap-3">
+<button class="erp-btn-secondary is-md" data-close-accounting-modal="cancelledDepositModal" type="button">取消</button>
+<button class="erp-btn-primary is-md" type="submit">確認建立帳務</button>
+</div>
+</form>
+</div>
+</div><div class="fixed inset-0 z-50 hidden items-center justify-center p-4 erp-modal-overlay" id="accountingRecordModal">
+<div class="erp-modal-panel bg-surface-elevated w-full max-w-[760px] rounded-xl border border-surface-border overflow-hidden">
+<div class="px-6 py-5 border-b border-surface-border bg-surface-container-low flex items-center justify-between">
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface">帳務紀錄詳情</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1" id="accountingRecordModalSubtitle">—</p>
+</div>
+<button class="text-on-surface-variant hover:text-on-surface" data-close-accounting-modal="accountingRecordModal" type="button">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<div class="p-6" id="accountingRecordModalBody"></div>
+<div class="px-6 py-4 border-t border-surface-border bg-surface-container-low flex justify-end gap-3">
+<a class="erp-btn-primary is-md" href="../order-management/order-management.html" id="accountingRecordOrderLink">
+        前往來源訂單
+      </a>
+<button class="erp-btn-secondary is-md" data-close-accounting-modal="accountingRecordModal" type="button">關閉</button>
+</div>
+</div>
+</div><script src="./accounting-management.js"></script>
+<script src="../../assets/js/page-transition.js"></script>
+</body>
+</html>

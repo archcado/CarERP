@@ -1,0 +1,533 @@
+<!-- 業務中心 -->
+<!doctype html>
+<html class="h-full" lang="zh-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>智富車庫 ERP - 業務中心</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "surface-container-low": "#f9f2ef",
+              "on-tertiary-fixed-variant": "#3e484e",
+              "surface-container-highest": "#e8e1de",
+              "on-primary-fixed-variant": "#55433b",
+              "surface-tint": "#6e5a52",
+              surface: "#fff8f5",
+              "on-tertiary-container": "#7a858c",
+              "inverse-primary": "#dbc1b7",
+              outline: "#817570",
+              tertiary: "#000000",
+              "on-primary-container": "#967f76",
+              "inverse-surface": "#33302e",
+              "surface-variant": "#e8e1de",
+              "surface-container-high": "#ede7e4",
+              "on-error": "#ffffff",
+              "on-secondary-fixed-variant": "#5c4200",
+              "on-primary-fixed": "#271812",
+              "error-muted": "#BA1A1A",
+              background: "#fff8f5",
+              "inverse-on-surface": "#f6efec",
+              "secondary-fixed-dim": "#e8c176",
+              "on-secondary": "#ffffff",
+              "error-container": "#ffdad6",
+              "on-surface-variant": "#4f4541",
+              primary: "#000000",
+              "on-tertiary-fixed": "#121d22",
+              "surface-container": "#f3ecea",
+              "on-tertiary": "#ffffff",
+              "sidebar-bg": "#140804",
+              "surface-bright": "#fff8f5",
+              "primary-fixed": "#f9ddd2",
+              "gold-accent": "#775A19",
+              "on-secondary-container": "#785a19",
+              "on-primary": "#ffffff",
+              secondary: "#775a19",
+              "tertiary-fixed-dim": "#bdc8cf",
+              "tertiary-container": "#121d22",
+              "surface-border": "#EBE1D9",
+              "outline-variant": "#d2c3be",
+              "secondary-fixed": "#ffdea3",
+              "primary-fixed-dim": "#dbc1b7",
+              "secondary-container": "#fdd587",
+              "surface-elevated": "#FFFFFF",
+              "primary-container": "#271812",
+              "surface-container-lowest": "#ffffff",
+              error: "#ba1a1a",
+              "success-muted": "#8DA399",
+              "on-background": "#1d1b1a",
+              "on-surface": "#1d1b1a",
+              "on-secondary-fixed": "#261900",
+              "tertiary-fixed": "#d9e4ec",
+              "surface-dim": "#dfd9d6",
+              "on-error-container": "#93000a",
+            },
+            borderRadius: {
+              DEFAULT: "0.25rem",
+              lg: "0.5rem",
+              xl: "0.75rem",
+              full: "9999px",
+            },
+            spacing: {
+              "margin-desktop": "48px",
+              gutter: "24px",
+              "margin-mobile": "16px",
+              "container-max": "1440px",
+              unit: "4px",
+            },
+            fontFamily: {
+              "headline-md": ["Plus Jakarta Sans"],
+              "headline-lg": ["Plus Jakarta Sans"],
+              "label-sm": ["Plus Jakarta Sans"],
+              "label-md": ["Plus Jakarta Sans"],
+              "body-sm": ["Plus Jakarta Sans"],
+              "body-md": ["Plus Jakarta Sans"],
+              "headline-xl": ["Plus Jakarta Sans"],
+              "body-lg": ["Plus Jakarta Sans"],
+              "headline-lg-mobile": ["Plus Jakarta Sans"],
+            },
+            fontSize: {
+              "headline-md": [
+                "24px",
+                {
+                  lineHeight: "32px",
+                  letterSpacing: "-0.01em",
+                  fontWeight: "600",
+                },
+              ],
+              "headline-lg": [
+                "32px",
+                {
+                  lineHeight: "40px",
+                  letterSpacing: "-0.01em",
+                  fontWeight: "600",
+                },
+              ],
+              "label-sm": [
+                "11px",
+                {
+                  lineHeight: "14px",
+                  letterSpacing: "0.02em",
+                  fontWeight: "500",
+                },
+              ],
+              "label-md": [
+                "13px",
+                {
+                  lineHeight: "16px",
+                  letterSpacing: "0.05em",
+                  fontWeight: "600",
+                },
+              ],
+              "body-sm": [
+                "14px",
+                { lineHeight: "20px", letterSpacing: "0em", fontWeight: "400" },
+              ],
+              "body-md": [
+                "16px",
+                { lineHeight: "24px", letterSpacing: "0em", fontWeight: "400" },
+              ],
+              "headline-xl": [
+                "40px",
+                {
+                  lineHeight: "48px",
+                  letterSpacing: "-0.02em",
+                  fontWeight: "700",
+                },
+              ],
+              "body-lg": [
+                "18px",
+                { lineHeight: "28px", letterSpacing: "0em", fontWeight: "400" },
+              ],
+              "headline-lg-mobile": [
+                "28px",
+                {
+                  lineHeight: "34px",
+                  letterSpacing: "-0.01em",
+                  fontWeight: "600",
+                },
+              ],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        background-color: #fff8f5;
+      }
+      .material-symbols-outlined {
+        font-variation-settings:
+          "FILL" 0,
+          "wght" 400,
+          "GRAD" 0,
+          "opsz" 24;
+      }
+      .material-symbols-outlined.filled {
+        font-variation-settings: "FILL" 1;
+      }
+
+      .ambient-shadow {
+        box-shadow:
+          0 16px 32px -4px rgba(20, 8, 4, 0.08),
+          0 8px 16px -8px rgba(20, 8, 4, 0.04);
+      }
+
+      .custom-scrollbar::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .custom-scrollbar::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .custom-scrollbar::-webkit-scrollbar-thumb {
+        background-color: #ebe1d9;
+        border-radius: 20px;
+      }
+    </style>
+    <link href="../../assets/css/layout.css" rel="stylesheet" />
+    <link href="../../assets/css/components.css" rel="stylesheet" />
+  </head>
+  <body
+    class="bg-surface text-on-surface antialiased overflow-hidden flex h-screen"
+  >
+    <!-- SideNavBar -->
+    <script>
+      window.currentPage = "sales";
+    </script>
+    <script src="../../assets/js/current-user.js"></script>
+    <div data-sidebar></div>
+    <script src="../../assets/layouts/sidebar.js"></script>
+    <!-- Main Content Area -->
+    <main
+      class="erp-app-main min-w-0 flex-1 h-screen min-h-0 flex flex-col overflow-hidden bg-surface relative"
+    >
+      <div data-sales-center-topbar="fixed"></div>
+      <script src="../../assets/layouts/sales-center-topbar.js"></script>
+      <!-- Scrollable Content Canvas -->
+      <div class="erp-content-scroll">
+        <div
+          class="erp-page-container flex flex-col gap-8 erp-page-b"
+          data-page-transition
+        >
+          <!-- Page Header -->
+          <div
+            class="erp-main-page-header flex flex-col md:flex-row md:items-end justify-between gap-6"
+          >
+            <div>
+              <h3 class="erp-main-page-title">業務中心</h3>
+              <p class="erp-main-page-desc">管理業務人員與銷售績效</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <button
+                id="openCreateSalespersonButton"
+                class="erp-btn-primary is-lg"
+                type="button"
+                aria-haspopup="dialog"
+                aria-controls="salespersonModal"
+              >
+                <span
+                  class="material-symbols-outlined text-[18px]"
+                  data-icon="add"
+                  >add</span
+                >
+                新增業務
+              </button>
+            </div>
+          </div>
+          <!-- KPI Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="erp-kpi-card">
+              <div class="erp-kpi-head">
+                <p class="erp-kpi-title">總業務人數</p>
+                <div class="erp-kpi-icon">
+                  <span class="material-symbols-outlined">badge</span>
+                </div>
+              </div>
+              <div class="erp-kpi-value-row">
+                <span id="totalSalespersonsKpi" class="erp-kpi-value">—</span>
+                <span class="erp-kpi-unit">人</span>
+              </div>
+            </div>
+            <div class="erp-kpi-card">
+              <div class="erp-kpi-head">
+                <p class="erp-kpi-title">本月成交車輛</p>
+                <div class="erp-kpi-icon">
+                  <span class="material-symbols-outlined">directions_car</span>
+                </div>
+              </div>
+              <div class="erp-kpi-value-row">
+                <span id="monthlyWonVehiclesKpi" class="erp-kpi-value">—</span>
+                <span class="erp-kpi-unit">輛</span>
+              </div>
+            </div>
+            <div class="erp-kpi-card">
+              <div class="erp-kpi-head">
+                <p class="erp-kpi-title">本月成交金額</p>
+                <div class="erp-kpi-icon">
+                  <span class="material-symbols-outlined">payments</span>
+                </div>
+              </div>
+              <div class="erp-kpi-value-row">
+                <span id="monthlyWonAmountKpi" class="erp-kpi-value">—</span>
+              </div>
+            </div>
+            <div class="erp-kpi-card">
+              <div class="erp-kpi-head">
+                <p class="erp-kpi-title">本月總獎金</p>
+                <div class="erp-kpi-icon">
+                  <span class="material-symbols-outlined">military_tech</span>
+                </div>
+              </div>
+              <div class="erp-kpi-value-row">
+                <span id="monthlyCommissionKpi" class="erp-kpi-value">—</span>
+              </div>
+            </div>
+          </div>
+          <!-- Data Table Section -->
+          <div
+            class="bg-surface-elevated rounded-xl shadow-[0_8px_32px_rgba(20,8,4,0.08)] border border-surface-border overflow-hidden flex flex-col erp-table-card"
+          >
+            <!-- Table Header Area -->
+            <div
+              class="px-6 py-5 border-b border-surface-border flex justify-between items-center bg-surface-container-low"
+            >
+              <h3 class="font-headline-md text-headline-md text-sidebar-bg">
+                業務清單
+              </h3>
+            </div>
+            <!-- Table -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse erp-ranking-table">
+                <thead>
+                  <tr
+                    class="border-b border-surface-border bg-surface/50 erp-table-header"
+                  >
+                    <th
+                      class="py-4 px-6 font-label-md text-label-md text-on-primary-fixed-variant whitespace-nowrap"
+                    >
+                      業務編號
+                    </th>
+                    <th
+                      class="py-4 px-6 font-label-md text-label-md text-on-primary-fixed-variant whitespace-nowrap"
+                    >
+                      姓名
+                    </th>
+                    <th
+                      class="py-4 px-6 font-label-md text-label-md text-on-primary-fixed-variant whitespace-nowrap"
+                    >
+                      客戶數
+                    </th>
+                    <th
+                      class="py-4 px-6 font-label-md text-label-md text-on-primary-fixed-variant whitespace-nowrap"
+                    >
+                      本月成交訂單
+                    </th>
+                    <th
+                      class="py-4 px-6 font-label-md text-label-md text-on-primary-fixed-variant whitespace-nowrap"
+                    >
+                      本月成交金額
+                    </th>
+                    <th
+                      class="py-4 px-6 font-label-md text-label-md text-on-primary-fixed-variant whitespace-nowrap text-center"
+                    >
+                      操作
+                    </th>
+                  </tr>
+                </thead>
+                <tbody
+                  id="salespersonTableBody"
+                  class="divide-y divide-surface-border/50 erp-table-body"
+                ></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 新增／編輯業務人員彈窗 -->
+    <div
+      id="salespersonModal"
+      class="hidden fixed inset-0 z-[100] bg-sidebar-bg/40 backdrop-blur-md items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="salespersonModalTitle"
+      aria-hidden="true"
+    >
+      <div
+        class="bg-surface-elevated w-full max-w-[600px] max-h-[calc(100vh-32px)] rounded-xl ambient-shadow border border-surface-border flex flex-col overflow-hidden"
+      >
+        <!-- Modal Header -->
+        <div
+          class="flex items-center justify-between px-8 py-6 border-b border-surface-border bg-surface-container-lowest"
+        >
+          <h2
+            id="salespersonModalTitle"
+            class="font-headline-md text-headline-md text-primary"
+          >
+            新增業務人員
+          </h2>
+          <button
+            type="button"
+            class="text-on-surface-variant hover:text-primary transition-colors focus:outline-none rounded-full p-1 hover:bg-surface-container-low"
+            data-close-salesperson-modal
+            aria-label="關閉業務人員表單"
+          >
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+
+        <!-- Modal Body -->
+        <div
+          class="px-8 py-6 overflow-y-auto custom-scrollbar flex-1 bg-surface-container-lowest"
+        >
+          <form class="space-y-5" id="salespersonForm">
+            <div class="flex flex-col space-y-1.5">
+              <label
+                class="font-label-md text-label-md text-on-surface-variant"
+                for="businessId"
+                >業務編號</label
+              >
+              <input
+                class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 font-body-md text-body-md text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-colors shadow-sm placeholder:text-on-surface-variant/40"
+                id="businessId"
+                name="businessId"
+                placeholder="請輸入業務編號"
+                type="text"
+                required
+              />
+            </div>
+
+            <div class="flex flex-col space-y-1.5">
+              <label
+                class="font-label-md text-label-md text-on-surface-variant"
+                for="businessName"
+                >姓名</label
+              >
+              <input
+                class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 font-body-md text-body-md text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-colors shadow-sm placeholder:text-on-surface-variant/40"
+                id="businessName"
+                name="name"
+                placeholder="請輸入姓名"
+                type="text"
+                required
+              />
+            </div>
+
+            <div class="flex flex-col space-y-1.5">
+              <label
+                class="font-label-md text-label-md text-on-surface-variant"
+                for="birthday"
+                >生日</label
+              >
+              <input
+                class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 font-body-md text-body-md text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-colors shadow-sm"
+                id="birthday"
+                name="birthday"
+                type="date"
+              />
+            </div>
+
+            <div class="flex flex-col space-y-1.5">
+              <label
+                class="font-label-md text-label-md text-on-surface-variant"
+                for="idNumber"
+                >身分證字號</label
+              >
+              <input
+                class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 font-body-md text-body-md text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-colors shadow-sm placeholder:text-on-surface-variant/40"
+                id="idNumber"
+                name="idNumber"
+                placeholder="請輸入身分證字號"
+                type="text"
+              />
+            </div>
+
+            <div class="flex flex-col space-y-1.5">
+              <label
+                class="font-label-md text-label-md text-on-surface-variant"
+                for="mobilePhone"
+                >手機號碼</label
+              >
+              <input
+                class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 font-body-md text-body-md text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-colors shadow-sm placeholder:text-on-surface-variant/40"
+                id="mobilePhone"
+                name="mobilePhone"
+                placeholder="請輸入手機號碼"
+                type="tel"
+              />
+            </div>
+
+            <div class="flex flex-col space-y-1.5">
+              <label
+                class="font-label-md text-label-md text-on-surface-variant"
+                for="email"
+                >電子郵件</label
+              >
+              <input
+                class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2.5 font-body-md text-body-md text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-colors shadow-sm placeholder:text-on-surface-variant/40"
+                id="email"
+                name="email"
+                placeholder="請輸入電子郵件"
+                type="email"
+              />
+            </div>
+
+            <div class="flex flex-col space-y-1.5 pb-2">
+              <label
+                class="font-label-md text-label-md text-on-surface-variant"
+                for="remarks"
+                >備註</label
+              >
+              <textarea
+                class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-3 font-body-md text-body-md text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-colors shadow-sm resize-none custom-scrollbar placeholder:text-on-surface-variant/40"
+                id="remarks"
+                name="remarks"
+                placeholder="請輸入備註內容"
+                rows="3"
+              ></textarea>
+            </div>
+          </form>
+        </div>
+
+        <!-- Modal Footer -->
+        <div
+          class="flex items-center justify-end px-8 py-5 border-t border-surface-border bg-surface-container-low gap-4"
+        >
+          <button
+            class="erp-btn-secondary is-md"
+            type="button"
+            data-close-salesperson-modal
+          >
+            取消
+          </button>
+          <button
+            id="salespersonSubmitButton"
+            class="erp-btn-primary is-md"
+            form="salespersonForm"
+            type="submit"
+          >
+            新增
+          </button>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="./sales-center.js"></script>
+    <script src="../../assets/js/page-transition.js"></script>
+  </body>
+</html>

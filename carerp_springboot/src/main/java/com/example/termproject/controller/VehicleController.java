@@ -1,0 +1,107 @@
+package com.example.termproject.controller;
+
+import com.example.termproject.dto.*;
+import com.example.termproject.entity.VehicleStatus;
+import com.example.termproject.service.VehicleService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/vehicles")
+@CrossOrigin(origins = "*") // 允許前端跨網域(CORS)呼叫 API
+public class VehicleController {
+
+    @Autowired
+    private VehicleService vehicleService;
+
+    /**
+     * 1. 取得所有車輛清單
+     * GET http://localhost:8080/api/vehicles
+     */
+    @GetMapping
+    public ResponseEntity<List<VehicleListItemDTO>> getAllVehicles() {
+        return ResponseEntity.ok(vehicleService.getAll());
+    }
+
+    /**
+     * 2. 取得「販售中」車輛清單 (狀態不為 SOLD)
+     * GET http://localhost:8080/api/vehicles/for-sale
+     */
+    @GetMapping("/for-sale")
+    public ResponseEntity<List<VehicleListItemDTO>> getForSaleList() {
+        return ResponseEntity.ok(vehicleService.getForSaleList());
+    }
+
+    /**
+     * 3. 取得「已成交」車輛清單 (狀態為 SOLD)
+     * GET http://localhost:8080/api/vehicles/sold
+     */
+    @GetMapping("/sold")
+    public ResponseEntity<List<VehicleListItemDTO>> getSoldList() {
+        return ResponseEntity.ok(vehicleService.getSoldList());
+    }
+
+    /**
+     * 4. 依據特定狀態篩選車輛 (例如: /api/vehicles/status?status=STOCK)
+     * GET http://localhost:8080/api/vehicles/status
+     */
+    @GetMapping("/status")
+    public ResponseEntity<List<VehicleListItemDTO>> getByStatus(@RequestParam VehicleStatus status) {
+        return ResponseEntity.ok(vehicleService.getByStatus(status));
+    }
+
+    /**
+     * 5. 透過車輛編號 (vehicleId) 取得單一台車的詳細資料
+     * GET http://localhost:8080/api/vehicles/VEH001
+     */
+    @GetMapping("/{vehicleId}")
+    public ResponseEntity<VehicleDetailDTO> getByVehicleId(@PathVariable String vehicleId) {
+        return ResponseEntity.ok(vehicleService.getByVehicleId(vehicleId));
+    }
+
+    /**
+     * 6. 新增車輛資料
+     * POST http://localhost:8080/api/vehicles
+     */
+    @PostMapping
+    public ResponseEntity<VehicleDetailDTO> createVehicle(@RequestBody VehicleCreateRequestDTO request) {
+        VehicleDetailDTO newVehicle = vehicleService.create(request);
+        return ResponseEntity.ok(newVehicle);
+    }
+
+    /**
+     * 7. 修改車輛資料
+     * PUT http://localhost:8080/api/vehicles/VEH001
+     */
+    @PutMapping("/{vehicleId}")
+    public ResponseEntity<VehicleDetailDTO> updateVehicle(
+            @PathVariable String vehicleId, 
+            @RequestBody VehicleUpdateRequestDTO request) {
+        VehicleDetailDTO updatedVehicle = vehicleService.update(vehicleId, request);
+        return ResponseEntity.ok(updatedVehicle);
+    }
+
+    /**
+     * 8. 單獨修改車輛狀態 (例如: 整備完成改 STOCK、交車改 SOLD)
+     * PATCH http://localhost:8080/api/vehicles/VEH001/status
+     */
+    @PatchMapping("/{vehicleId}/status")
+    public ResponseEntity<VehicleDetailDTO> updateStatus(
+            @PathVariable String vehicleId, 
+            @RequestBody VehicleStatusUpdateRequestDTO request) {
+        VehicleDetailDTO updatedVehicle = vehicleService.updateStatus(vehicleId, request);
+        return ResponseEntity.ok(updatedVehicle);
+    }
+
+    /**
+     * 9. 刪除車輛資料
+     * DELETE http://localhost:8080/api/vehicles/VEH001
+     */
+    @DeleteMapping("/{vehicleId}")
+    public ResponseEntity<Void> deleteVehicle(@PathVariable String vehicleId) {
+        vehicleService.delete(vehicleId);
+        return ResponseEntity.noContent().build(); // 回傳 204 No Content 代表刪除成功
+    }
+}

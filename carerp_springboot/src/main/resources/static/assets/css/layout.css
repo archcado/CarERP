@@ -1,0 +1,53 @@
+:root {
+  --erp-topbar-height: 70px;
+  --erp-sidebar-width: 250px;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+}
+
+.erp-app-main {
+  width: 100%;
+  min-width: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.erp-content-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+}
+
+.erp-topbar {
+  height: var(--erp-topbar-height);
+  min-height: var(--erp-topbar-height);
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+@media (min-width: 1024px) {
+  .erp-app-main {
+    width: calc(100% - var(--erp-sidebar-width));
+    margin-left: var(--erp-sidebar-width);
+  }
+}
+
+@media (max-width: 1023px) {
+  .erp-app-main {
+    width: 100%;
+    margin-left: 0;
+  }
+}

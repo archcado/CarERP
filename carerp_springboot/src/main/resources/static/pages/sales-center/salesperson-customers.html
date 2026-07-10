@@ -1,0 +1,2305 @@
+<!-- 這一頁業務中心沒有，是由客戶管理跳轉出的頁面，可考慮刪除 -->
+<!doctype html>
+<html class="light h-full" lang="zh-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>業務客戶工作台 | 智富車庫 ERP</title>
+
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "surface-container-low": "#f9f2ef",
+              "surface-bright": "#fff8f5",
+              "surface-container-high": "#ede7e4",
+              "secondary-fixed-dim": "#e8c176",
+              "surface-dim": "#dfd9d6",
+              "surface-tint": "#6e5a52",
+              primary: "#000000",
+              tertiary: "#000000",
+              "on-tertiary-fixed": "#121d22",
+              "on-primary-container": "#967f76",
+              "primary-fixed-dim": "#dbc1b7",
+              "surface-border": "#EBE1D9",
+              "inverse-surface": "#33302e",
+              "surface-container-lowest": "#ffffff",
+              "on-error-container": "#93000a",
+              "outline-variant": "#d2c3be",
+              outline: "#817570",
+              "on-error": "#ffffff",
+              "on-secondary-fixed": "#261900",
+              "surface-variant": "#e8e1de",
+              "gold-accent": "#775A19",
+              "tertiary-fixed-dim": "#bdc8cf",
+              "tertiary-fixed": "#d9e4ec",
+              "secondary-container": "#fdd587",
+              error: "#ba1a1a",
+              "secondary-fixed": "#ffdea3",
+              "on-tertiary-fixed-variant": "#3e484e",
+              "on-surface-variant": "#4f4541",
+              surface: "#fff8f5",
+              "success-muted": "#8DA399",
+              "on-secondary-container": "#785a19",
+              "on-tertiary": "#ffffff",
+              "on-tertiary-container": "#7a858c",
+              "on-primary-fixed-variant": "#55433b",
+              "error-muted": "#BA1A1A",
+              "on-secondary": "#ffffff",
+              "inverse-primary": "#dbc1b7",
+              "primary-container": "#271812",
+              "surface-elevated": "#FFFFFF",
+              secondary: "#775a19",
+              "primary-fixed": "#f9ddd2",
+              "sidebar-bg": "#140804",
+              "on-primary-fixed": "#271812",
+              "inverse-on-surface": "#f6efec",
+              "tertiary-container": "#121d22",
+              "on-background": "#1d1b1a",
+              background: "#fff8f5",
+              "surface-container-highest": "#e8e1de",
+              "on-primary": "#ffffff",
+              "on-surface": "#1d1b1a",
+              "on-secondary-fixed-variant": "#5c4200",
+              "surface-container": "#f3ecea",
+              "error-container": "#ffdad6",
+            },
+            borderRadius: {
+              DEFAULT: "0.25rem",
+              lg: "0.5rem",
+              xl: "0.75rem",
+              full: "9999px",
+            },
+            spacing: {
+              "margin-mobile": "16px",
+              "margin-desktop": "48px",
+              "container-max": "1440px",
+              unit: "4px",
+              gutter: "24px",
+            },
+            fontFamily: {
+              "body-sm": ["Plus Jakarta Sans"],
+              "headline-md": ["Plus Jakarta Sans"],
+              "headline-xl": ["Plus Jakarta Sans"],
+              "body-md": ["Plus Jakarta Sans"],
+              "label-sm": ["Plus Jakarta Sans"],
+              "label-md": ["Plus Jakarta Sans"],
+              "body-lg": ["Plus Jakarta Sans"],
+              "headline-lg-mobile": ["Plus Jakarta Sans"],
+              "headline-lg": ["Plus Jakarta Sans"],
+            },
+            fontSize: {
+              "body-sm": [
+                "14px",
+                { lineHeight: "20px", letterSpacing: "0em", fontWeight: "400" },
+              ],
+              "headline-md": [
+                "24px",
+                {
+                  lineHeight: "32px",
+                  letterSpacing: "-0.01em",
+                  fontWeight: "600",
+                },
+              ],
+              "headline-xl": [
+                "40px",
+                {
+                  lineHeight: "48px",
+                  letterSpacing: "-0.02em",
+                  fontWeight: "700",
+                },
+              ],
+              "body-md": [
+                "16px",
+                { lineHeight: "24px", letterSpacing: "0em", fontWeight: "400" },
+              ],
+              "label-sm": [
+                "11px",
+                {
+                  lineHeight: "14px",
+                  letterSpacing: "0.02em",
+                  fontWeight: "500",
+                },
+              ],
+              "label-md": [
+                "13px",
+                {
+                  lineHeight: "16px",
+                  letterSpacing: "0.05em",
+                  fontWeight: "600",
+                },
+              ],
+              "body-lg": [
+                "18px",
+                { lineHeight: "28px", letterSpacing: "0em", fontWeight: "400" },
+              ],
+              "headline-lg-mobile": [
+                "28px",
+                {
+                  lineHeight: "34px",
+                  letterSpacing: "-0.01em",
+                  fontWeight: "600",
+                },
+              ],
+              "headline-lg": [
+                "32px",
+                {
+                  lineHeight: "40px",
+                  letterSpacing: "-0.01em",
+                  fontWeight: "600",
+                },
+              ],
+            },
+          },
+        },
+      };
+    </script>
+
+    <!-- 此檔案位於 pages/sales-center/，所以 assets 使用 ../../ -->
+    <link href="../../assets/css/layout.css" rel="stylesheet" />
+    <link href="../../assets/css/components.css" rel="stylesheet" />
+
+    <style>
+      html,
+      body {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+      }
+
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+      }
+
+      .salesperson-page-shell {
+        min-width: 0;
+      }
+
+      .salesperson-page-main,
+      .salesperson-page-container,
+      .salesperson-table-card {
+        min-width: 0;
+        max-width: 100%;
+      }
+
+      .salesperson-customer-table {
+        width: 100%;
+        min-width: 1360px;
+        table-layout: fixed;
+      }
+
+      .salesperson-customer-table th,
+      .salesperson-customer-table td {
+        padding-left: 12px;
+        padding-right: 12px;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        vertical-align: middle;
+      }
+
+      .salesperson-customer-table .col-customer {
+        width: 13%;
+      }
+
+      .salesperson-customer-table .col-contact {
+        width: 14%;
+      }
+
+      .salesperson-customer-table .col-vehicle {
+        width: 13%;
+      }
+
+      .salesperson-customer-table .col-stage {
+        width: 11%;
+      }
+
+      .salesperson-customer-table .col-activity {
+        width: 18%;
+      }
+
+      .salesperson-customer-table .col-follow-up {
+        width: 19%;
+      }
+
+      .salesperson-customer-table .col-actions {
+        width: 12%;
+      }
+
+      .salesperson-customer-table .erp-table-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        flex-wrap: nowrap;
+      }
+
+      .salesperson-customer-table .erp-table-actions .erp-btn-sm {
+        min-width: 72px;
+        white-space: nowrap;
+      }
+
+      .follow-up-status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        width: fit-content;
+        border-radius: 9999px;
+        padding: 4px 9px;
+        font-size: 12px;
+        line-height: 16px;
+        font-weight: 600;
+      }
+
+      .follow-up-status-badge.is-unplanned {
+        background: #f3ecea;
+        color: #6f625d;
+      }
+
+      .follow-up-status-badge.is-scheduled {
+        background: #f5ead5;
+        color: #775a19;
+      }
+
+      .follow-up-status-badge.is-today {
+        background: #eadfc7;
+        color: #5f4613;
+      }
+
+      .follow-up-status-badge.is-overdue {
+        background: #ffdad6;
+        color: #93000a;
+      }
+
+      .follow-up-meta {
+        margin-top: 6px;
+        color: #817570;
+        font-size: 12px;
+        line-height: 18px;
+      }
+
+      .customer-kpi-filter-card {
+        width: 100%;
+        min-height: 154px;
+        text-align: left;
+        cursor: pointer;
+        transition:
+          border-color 160ms ease,
+          box-shadow 160ms ease,
+          transform 160ms ease,
+          background-color 160ms ease;
+      }
+
+      .customer-kpi-filter-card:hover {
+        border-color: #d8c6b7;
+        transform: translateY(-1px);
+      }
+
+      .customer-kpi-filter-card:focus-visible {
+        outline: 3px solid rgba(119, 90, 25, 0.2);
+        outline-offset: 3px;
+      }
+
+      .customer-kpi-filter-card.is-active {
+        border-color: #775a19;
+        background: #fffaf0;
+        box-shadow: 0 0 0 2px rgba(119, 90, 25, 0.12);
+      }
+
+      .customer-kpi-filter-card.is-active .erp-kpi-icon {
+        background: #eadfc7;
+        color: #5f4613;
+      }
+
+      .customer-kpi-caption {
+        margin-top: 10px;
+        color: #817570;
+        font-size: 12px;
+        line-height: 18px;
+      }
+
+      .customer-kpi-filter-card.is-active .customer-kpi-caption {
+        color: #5f4613;
+        font-weight: 600;
+      }
+
+      .today-task-panel {
+        overflow: hidden;
+      }
+
+      .today-task-list {
+        display: grid;
+      }
+
+      .today-task-item {
+        display: grid;
+        grid-template-columns: 96px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 18px;
+        padding: 18px 20px;
+        border-top: 1px solid #ebe1d9;
+        background: #ffffff;
+      }
+
+      .today-task-item:first-child {
+        border-top: 0;
+      }
+
+      .today-task-item.is-overdue {
+        background: #fff9f8;
+      }
+
+      .today-task-time {
+        min-width: 0;
+      }
+
+      .today-task-time-main {
+        color: #271812;
+        font-size: 18px;
+        line-height: 24px;
+        font-weight: 700;
+      }
+
+      .today-task-item.is-overdue .today-task-time-main {
+        color: #93000a;
+      }
+
+      .today-task-time-sub {
+        margin-top: 3px;
+        color: #817570;
+        font-size: 12px;
+        line-height: 16px;
+      }
+
+      .today-task-customer-button {
+        color: #271812;
+        font-size: 15px;
+        line-height: 22px;
+        font-weight: 700;
+        text-align: left;
+      }
+
+      .today-task-customer-button:hover {
+        color: #775a19;
+      }
+
+      .today-task-purpose {
+        margin-top: 4px;
+        color: #4f4541;
+        font-size: 13px;
+        line-height: 20px;
+      }
+
+      .today-task-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        margin-top: 8px;
+      }
+
+      .today-task-chip {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 9999px;
+        padding: 3px 8px;
+        background: #f3ecea;
+        color: #6f625d;
+        font-size: 11px;
+        line-height: 16px;
+        font-weight: 600;
+      }
+
+      .today-task-chip.is-overdue {
+        background: #ffdad6;
+        color: #93000a;
+      }
+
+      .today-task-chip.is-priority-high {
+        background: #f5ead5;
+        color: #775a19;
+      }
+
+      .today-task-chip.is-priority-urgent {
+        background: #ffdad6;
+        color: #93000a;
+      }
+
+      .today-task-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        flex-wrap: nowrap;
+      }
+
+      .today-task-actions .erp-btn-sm {
+        min-width: 88px;
+        white-space: nowrap;
+      }
+
+      .today-task-empty {
+        min-height: 176px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 28px 20px;
+        color: #817570;
+        text-align: center;
+      }
+
+      .today-task-empty-icon {
+        width: 44px;
+        height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9999px;
+        background: #f3ecea;
+        color: #775a19;
+      }
+
+      .follow-up-calendar-panel {
+        overflow: hidden;
+      }
+
+      .calendar-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .calendar-navigation,
+      .calendar-view-switcher {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .calendar-view-button {
+        min-height: 38px;
+        border: 1px solid #ebe1d9;
+        border-radius: 8px;
+        padding: 8px 13px;
+        background: #ffffff;
+        color: #4f4541;
+        font-size: 13px;
+        font-weight: 600;
+        transition:
+          border-color 150ms ease,
+          background-color 150ms ease,
+          color 150ms ease;
+      }
+
+      .calendar-view-button:hover,
+      .calendar-view-button.is-active {
+        border-color: #775a19;
+        background: #fffaf0;
+        color: #5f4613;
+      }
+
+      .calendar-range-title {
+        min-width: 190px;
+        color: #271812;
+        font-size: 18px;
+        line-height: 24px;
+        font-weight: 700;
+        text-align: center;
+      }
+
+      .calendar-status-legend {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 14px;
+        padding: 14px 20px;
+        border-top: 1px solid #ebe1d9;
+        border-bottom: 1px solid #ebe1d9;
+        background: #fffdfb;
+      }
+
+      .calendar-legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: #6f625d;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .calendar-legend-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 9999px;
+        background: #d2c3be;
+      }
+
+      .calendar-legend-dot.is-scheduled,
+      .calendar-event.is-scheduled,
+      .calendar-event.is-today {
+        border-color: #d8b66d;
+        background: #fff7e6;
+        color: #5f4613;
+      }
+
+      .calendar-legend-dot.is-overdue,
+      .calendar-event.is-overdue {
+        border-color: #e6a49f;
+        background: #fff1ef;
+        color: #93000a;
+      }
+
+      .calendar-legend-dot.is-completed,
+      .calendar-event.is-completed {
+        border-color: #9fb6aa;
+        background: #eff6f2;
+        color: #3f5e50;
+      }
+
+      .calendar-legend-dot.is-cancelled,
+      .calendar-event.is-cancelled {
+        border-color: #d2c3be;
+        background: #f3ecea;
+        color: #817570;
+      }
+
+      .calendar-viewport {
+        width: 100%;
+        overflow-x: auto;
+        background: #ffffff;
+      }
+
+      .calendar-loading-state {
+        min-height: 260px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 32px;
+        color: #817570;
+        text-align: center;
+      }
+
+      .calendar-month-grid {
+        min-width: 980px;
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+      }
+
+      .calendar-weekday-heading {
+        padding: 11px 10px;
+        border-right: 1px solid #ebe1d9;
+        border-bottom: 1px solid #ebe1d9;
+        background: #f9f2ef;
+        color: #6f625d;
+        font-size: 12px;
+        font-weight: 700;
+        text-align: center;
+      }
+
+      .calendar-weekday-heading:nth-child(7n) {
+        border-right: 0;
+      }
+
+      .calendar-day-cell {
+        min-height: 142px;
+        padding: 9px;
+        border-right: 1px solid #ebe1d9;
+        border-bottom: 1px solid #ebe1d9;
+        background: #ffffff;
+        cursor: pointer;
+        transition: background-color 140ms ease;
+      }
+
+      .calendar-day-cell:nth-child(7n) {
+        border-right: 0;
+      }
+
+      .calendar-day-cell:hover {
+        background: #fffaf7;
+      }
+
+      .calendar-day-cell.is-outside-month {
+        background: #fcf8f6;
+      }
+
+      .calendar-day-cell.is-outside-month .calendar-day-number {
+        color: #b5a7a1;
+      }
+
+      .calendar-day-cell.is-today {
+        box-shadow: inset 0 0 0 2px rgba(119, 90, 25, 0.42);
+      }
+
+      .calendar-day-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+
+      .calendar-day-number {
+        width: 28px;
+        height: 28px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9999px;
+        color: #4f4541;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .calendar-day-cell.is-today .calendar-day-number {
+        background: #775a19;
+        color: #ffffff;
+      }
+
+      .calendar-day-add {
+        color: #967f76;
+        font-size: 18px;
+        opacity: 0;
+        transition: opacity 140ms ease;
+      }
+
+      .calendar-day-cell:hover .calendar-day-add,
+      .calendar-day-cell:focus-within .calendar-day-add {
+        opacity: 1;
+      }
+
+      .calendar-event-list {
+        display: grid;
+        gap: 6px;
+      }
+
+      .calendar-event {
+        width: 100%;
+        display: block;
+        overflow: hidden;
+        border: 1px solid #ebe1d9;
+        border-radius: 7px;
+        padding: 6px 8px;
+        text-align: left;
+        transition:
+          transform 140ms ease,
+          box-shadow 140ms ease;
+      }
+
+      .calendar-event:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 5px 14px rgba(20, 8, 4, 0.08);
+      }
+
+      .calendar-event-time {
+        font-size: 11px;
+        line-height: 15px;
+        font-weight: 700;
+      }
+
+      .calendar-event-title {
+        overflow: hidden;
+        margin-top: 2px;
+        font-size: 12px;
+        line-height: 16px;
+        font-weight: 700;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .calendar-event-purpose {
+        display: -webkit-box;
+        overflow: hidden;
+        margin-top: 2px;
+        font-size: 11px;
+        line-height: 15px;
+        opacity: 0.82;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+      }
+
+      .calendar-more-events {
+        padding: 3px 4px;
+        color: #775a19;
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .calendar-week-grid {
+        min-width: 1040px;
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+      }
+
+      .calendar-week-column {
+        min-height: 420px;
+        padding: 12px;
+        border-right: 1px solid #ebe1d9;
+        background: #ffffff;
+      }
+
+      .calendar-week-column:last-child {
+        border-right: 0;
+      }
+
+      .calendar-week-column.is-today {
+        background: #fffaf0;
+      }
+
+      .calendar-week-column-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 12px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #ebe1d9;
+      }
+
+      .calendar-week-date {
+        color: #271812;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .calendar-week-add-button {
+        width: 30px;
+        height: 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9999px;
+        color: #775a19;
+      }
+
+      .calendar-week-add-button:hover {
+        background: #f5ead5;
+      }
+
+      .calendar-list-view {
+        min-width: 860px;
+      }
+
+      .calendar-list-filter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 14px 20px;
+        border-bottom: 1px solid #ebe1d9;
+        background: #fffdfb;
+      }
+
+      .calendar-list-filter-summary {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #4f4541;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .calendar-list-count {
+        display: inline-flex;
+        min-width: 28px;
+        height: 24px;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9999px;
+        padding: 0 8px;
+        background: #f3ecea;
+        color: #271812;
+        font-size: 12px;
+      }
+
+      .calendar-list-filter-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .calendar-list-filter-button {
+        min-height: 34px;
+        border: 1px solid #ebe1d9;
+        border-radius: 9999px;
+        padding: 6px 11px;
+        background: #ffffff;
+        color: #6f625d;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .calendar-list-filter-button:hover,
+      .calendar-list-filter-button.is-active {
+        border-color: #775a19;
+        background: #fff1ce;
+        color: #5f4613;
+      }
+
+      .calendar-list-group {
+        border-bottom: 1px solid #ebe1d9;
+      }
+
+      .calendar-list-date-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 13px 20px;
+        background: #f9f2ef;
+        color: #4f4541;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .calendar-list-row {
+        display: grid;
+        grid-template-columns: 108px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 18px;
+        width: 100%;
+        padding: 16px 20px;
+        border-top: 1px solid #f1e8e3;
+        background: #ffffff;
+        text-align: left;
+      }
+
+      .calendar-list-row.is-overdue {
+        background: #fff9f8;
+      }
+
+      .calendar-list-row.is-unplanned {
+        background: #fcfaf8;
+      }
+
+      .calendar-list-row:hover {
+        background: #fffaf7;
+      }
+
+      .calendar-list-time {
+        color: #271812;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .calendar-list-time-sub {
+        display: block;
+        margin-top: 3px;
+        color: #817570;
+        font-size: 11px;
+        font-weight: 500;
+      }
+
+      .calendar-list-row.is-overdue .calendar-list-time {
+        color: #93000a;
+      }
+
+      .calendar-list-customer {
+        color: #271812;
+        font-size: 14px;
+        font-weight: 700;
+        text-align: left;
+      }
+
+      .calendar-list-customer:hover {
+        color: #775a19;
+      }
+
+      .calendar-list-purpose {
+        margin-top: 3px;
+        color: #6f625d;
+        font-size: 12px;
+      }
+
+      .calendar-list-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        margin-top: 7px;
+      }
+
+      .calendar-list-chip {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 9999px;
+        padding: 3px 8px;
+        background: #f3ecea;
+        color: #6f625d;
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      .calendar-list-chip.is-overdue,
+      .calendar-list-chip.is-urgent {
+        background: #ffdad6;
+        color: #93000a;
+      }
+
+      .calendar-list-chip.is-high {
+        background: #f5ead5;
+        color: #775a19;
+      }
+
+      .calendar-list-actions {
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+
+      .calendar-list-actions .erp-btn-sm {
+        min-width: 82px;
+        white-space: nowrap;
+      }
+
+      .calendar-status-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9999px;
+        padding: 4px 9px;
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .calendar-status-badge.is-scheduled,
+      .calendar-status-badge.is-today {
+        background: #fff1ce;
+        color: #5f4613;
+      }
+
+      .calendar-status-badge.is-overdue {
+        background: #ffdad6;
+        color: #93000a;
+      }
+
+      .calendar-status-badge.is-completed {
+        background: #e5f0e9;
+        color: #3f5e50;
+      }
+
+      .calendar-status-badge.is-cancelled,
+      .calendar-status-badge.is-unplanned {
+        background: #eee7e3;
+        color: #817570;
+      }
+
+      .calendar-event-detail-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px 24px;
+      }
+
+      .calendar-event-detail-item dt {
+        margin-bottom: 5px;
+        color: #817570;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .calendar-event-detail-item dd {
+        color: #271812;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      @media (max-width: 767px) {
+        .calendar-toolbar {
+          align-items: stretch;
+        }
+
+        .calendar-navigation,
+        .calendar-view-switcher {
+          width: 100%;
+          justify-content: center;
+        }
+
+        .calendar-range-title {
+          min-width: 0;
+          flex: 1;
+          font-size: 16px;
+        }
+
+        .calendar-view-button {
+          flex: 1;
+        }
+
+        .calendar-event-detail-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .calendar-list-filter-bar {
+          align-items: stretch;
+        }
+
+        .calendar-list-filter-actions {
+          width: 100%;
+        }
+
+        .calendar-list-filter-button {
+          flex: 1 1 auto;
+        }
+
+        .calendar-list-row {
+          grid-template-columns: 76px minmax(0, 1fr);
+          align-items: start;
+        }
+
+        .calendar-list-actions {
+          grid-column: 1 / -1;
+          justify-content: flex-end;
+        }
+      }
+
+      .follow-up-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .follow-up-form-field label {
+        display: block;
+        margin-bottom: 7px;
+        color: #4f4541;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .follow-up-form-field input,
+      .follow-up-form-field select,
+      .follow-up-form-field textarea {
+        width: 100%;
+        border: 1px solid #ebe1d9;
+        border-radius: 8px;
+        background: #fff8f5;
+        color: #1d1b1a;
+      }
+
+      .follow-up-form-field input,
+      .follow-up-form-field select {
+        min-height: 42px;
+      }
+
+      .follow-up-form-field textarea {
+        min-height: 92px;
+        resize: vertical;
+      }
+
+      .follow-up-form-field.is-full {
+        grid-column: 1 / -1;
+      }
+
+      .recent-activity-summary {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+      }
+
+      .customer-empty-state {
+        min-height: 260px;
+      }
+
+      .customer-empty-state-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 9999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #f3ecea;
+        color: #775a19;
+      }
+
+      @media (max-width: 1279px) {
+        .salesperson-customer-table {
+          min-width: 1280px;
+        }
+      }
+
+      body.modal-open {
+        overflow: hidden;
+      }
+
+      .material-symbols-outlined {
+        font-variation-settings:
+          "FILL" 0,
+          "wght" 400,
+          "GRAD" 0,
+          "opsz" 24;
+      }
+
+      .salesperson-profile-card {
+        box-shadow: 0 12px 32px rgba(20, 8, 4, 0.06);
+      }
+
+      .table-toolbar-input {
+        min-height: 40px;
+      }
+
+      .customer-detail-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px 24px;
+      }
+
+      .customer-detail-item dt {
+        margin-bottom: 6px;
+        color: #817570;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+      }
+
+      .customer-detail-item dd {
+        color: #1d1b1a;
+        font-size: 15px;
+        line-height: 1.6;
+      }
+
+      .erp-modal-shell {
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          opacity 180ms ease,
+          visibility 180ms ease;
+      }
+
+      .erp-modal-shell.is-open {
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .erp-modal-panel {
+        transform: translateY(12px) scale(0.985);
+        transition: transform 180ms ease;
+      }
+
+      .erp-modal-shell.is-open .erp-modal-panel {
+        transform: translateY(0) scale(1);
+      }
+
+      @media (max-width: 767px) {
+        .salesperson-page-shell {
+          width: 100%;
+          margin-left: 0;
+        }
+
+        .mobile-stack-actions {
+          width: 100%;
+        }
+
+        .mobile-stack-actions > button {
+          flex: 1;
+        }
+
+        .customer-detail-grid,
+        .follow-up-form-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .today-task-item {
+          grid-template-columns: 72px minmax(0, 1fr);
+          gap: 12px;
+          padding: 16px;
+        }
+
+        .today-task-actions {
+          grid-column: 1 / -1;
+          justify-content: stretch;
+        }
+
+        .today-task-actions .erp-btn-sm {
+          flex: 1;
+        }
+
+        .follow-up-form-field.is-full {
+          grid-column: auto;
+        }
+      }
+    </style>
+  </head>
+
+  <body class="bg-surface-bright h-screen overflow-hidden text-on-surface flex">
+    <!-- 共用側邊欄 -->
+    <script>
+      window.currentPage = "sales";
+    </script>
+    <div data-sidebar></div>
+    <script src="../../assets/js/current-user.js"></script>
+    <script src="../../assets/layouts/sidebar.js"></script>
+
+    <!-- 主內容 -->
+    <div
+      class="salesperson-page-shell erp-app-main flex flex-col h-screen min-h-0 min-w-0 overflow-hidden"
+    >
+      <div data-sales-center-topbar></div>
+      <script src="../../assets/layouts/sales-center-topbar.js"></script>
+
+      <main
+        class="salesperson-page-main erp-content-scroll bg-surface-bright p-4 md:p-8 xl:p-margin-desktop"
+        data-page-transition
+      >
+        <div
+          class="salesperson-page-container w-full max-w-container-max mx-auto"
+        >
+          <!-- 麵包屑 -->
+          <nav
+            class="flex flex-wrap items-center gap-2 mb-5 font-body-sm text-body-sm text-on-surface-variant"
+            aria-label="麵包屑導覽"
+          >
+            <button
+              type="button"
+              id="breadcrumbSalesCenterButton"
+              class="hover:text-sidebar-bg transition-colors"
+            >
+              業務中心
+            </button>
+            <span class="material-symbols-outlined text-[16px]"
+              >chevron_right</span
+            >
+            <span>業務人員管理</span>
+            <span class="material-symbols-outlined text-[16px]"
+              >chevron_right</span
+            >
+            <span id="breadcrumbSalespersonName" class="text-sidebar-bg"
+              >—</span
+            >
+            <span class="material-symbols-outlined text-[16px]"
+              >chevron_right</span
+            >
+            <span class="text-sidebar-bg font-semibold">客戶管理</span>
+          </nav>
+
+          <!-- 負責業務資訊 -->
+          <section
+            class="salesperson-profile-card bg-surface-elevated border border-surface-border rounded-xl p-5 md:p-6 mb-8 flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-6"
+            aria-labelledby="pageTitle"
+          >
+            <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+              <div
+                id="salespersonAvatar"
+                class="w-16 h-16 shrink-0 rounded-full bg-surface-variant flex items-center justify-center text-sidebar-bg text-2xl font-semibold"
+                aria-hidden="true"
+              >
+                —
+              </div>
+
+              <div>
+                <div class="flex flex-wrap items-center gap-3">
+                  <h1
+                    id="pageTitle"
+                    class="font-headline-lg text-headline-lg text-sidebar-bg tracking-tight"
+                  >
+                    業務客戶工作台
+                  </h1>
+                </div>
+
+                <p
+                  class="font-body-sm text-body-sm text-on-surface-variant mt-2"
+                >
+                  管理客戶進度、聯絡紀錄與後續追蹤安排。
+                </p>
+
+                <div
+                  class="flex flex-wrap gap-x-5 gap-y-2 mt-4 font-body-sm text-body-sm text-on-surface-variant"
+                >
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[18px]"
+                      >badge</span
+                    >
+                    業務編號：<strong id="salespersonId" class="text-sidebar-bg"
+                      >—</strong
+                    >
+                  </span>
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[18px]"
+                      >call</span
+                    >
+                    <span id="salespersonPhone">—</span>
+                  </span>
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[18px]"
+                      >mail</span
+                    >
+                    <span id="salespersonEmail">—</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mobile-stack-actions flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                id="backToSalesListButton"
+                class="erp-btn-secondary is-lg"
+              >
+                <span class="material-symbols-outlined text-[18px]"
+                  >arrow_back</span
+                >
+                返回業務清單
+              </button>
+
+              <button
+                type="button"
+                id="editSalespersonButton"
+                class="erp-btn-secondary is-lg"
+              >
+                <span class="material-symbols-outlined text-[18px]">edit</span>
+                編輯業務
+              </button>
+            </div>
+          </section>
+
+          <!-- 今日工作 KPI -->
+          <section class="mb-8" aria-labelledby="workSummaryTitle">
+            <div
+              class="mb-4 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between"
+            >
+              <div>
+                <h2
+                  id="workSummaryTitle"
+                  class="font-headline-md text-headline-md text-sidebar-bg"
+                >
+                  今日工作摘要
+                </h2>
+                <p
+                  class="mt-1 font-body-sm text-body-sm text-on-surface-variant"
+                >
+                  點擊任一卡片會切換至行事曆清單並套用條件；再次點擊可取消篩選。
+                </p>
+              </div>
+              <p
+                id="activeKpiFilterHint"
+                class="hidden font-label-md text-label-md text-gold-accent"
+                aria-live="polite"
+              ></p>
+            </div>
+
+            <div
+              class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter"
+            >
+              <button
+                type="button"
+                class="erp-kpi-card customer-kpi-filter-card"
+                data-kpi-filter="today"
+                aria-pressed="false"
+              >
+                <div class="erp-kpi-head">
+                  <p class="erp-kpi-title">今日待聯絡</p>
+                  <div class="erp-kpi-icon">
+                    <span class="material-symbols-outlined">today</span>
+                  </div>
+                </div>
+                <div class="erp-kpi-value-row">
+                  <span id="todayFollowUpCustomers" class="erp-kpi-value"
+                    >—</span
+                  >
+                  <span class="erp-kpi-unit">人</span>
+                </div>
+                <p class="customer-kpi-caption">今日已排定且尚未完成的追蹤</p>
+              </button>
+
+              <button
+                type="button"
+                class="erp-kpi-card customer-kpi-filter-card"
+                data-kpi-filter="overdue"
+                aria-pressed="false"
+              >
+                <div class="erp-kpi-head">
+                  <p class="erp-kpi-title">逾期追蹤</p>
+                  <div class="erp-kpi-icon">
+                    <span class="material-symbols-outlined"
+                      >notification_important</span
+                    >
+                  </div>
+                </div>
+                <div class="erp-kpi-value-row">
+                  <span id="overdueFollowUpCustomers" class="erp-kpi-value"
+                    >—</span
+                  >
+                  <span class="erp-kpi-unit">人</span>
+                </div>
+                <p class="customer-kpi-caption">已超過預定時間且尚未完成</p>
+              </button>
+
+              <button
+                type="button"
+                class="erp-kpi-card customer-kpi-filter-card"
+                data-kpi-filter="unplanned"
+                aria-pressed="false"
+              >
+                <div class="erp-kpi-head">
+                  <p class="erp-kpi-title">尚未安排追蹤</p>
+                  <div class="erp-kpi-icon">
+                    <span class="material-symbols-outlined">event_busy</span>
+                  </div>
+                </div>
+                <div class="erp-kpi-value-row">
+                  <span id="unplannedFollowUpCustomers" class="erp-kpi-value"
+                    >—</span
+                  >
+                  <span class="erp-kpi-unit">人</span>
+                </div>
+                <p class="customer-kpi-caption">進行中商機尚未建立下一步</p>
+              </button>
+
+              <button
+                type="button"
+                class="erp-kpi-card customer-kpi-filter-card"
+                data-kpi-filter="completedThisWeek"
+                aria-pressed="false"
+              >
+                <div class="erp-kpi-head">
+                  <p class="erp-kpi-title">本週已完成</p>
+                  <div class="erp-kpi-icon">
+                    <span class="material-symbols-outlined">task_alt</span>
+                  </div>
+                </div>
+                <div class="erp-kpi-value-row">
+                  <span id="completedThisWeekCustomers" class="erp-kpi-value"
+                    >—</span
+                  >
+                  <span class="erp-kpi-unit">人</span>
+                </div>
+                <p class="customer-kpi-caption">本週至少完成一次客戶追蹤</p>
+              </button>
+            </div>
+          </section>
+
+          <!-- 業務專屬追蹤行事曆 -->
+          <section
+            class="follow-up-calendar-panel mb-8 rounded-xl border border-surface-border bg-surface-elevated shadow-sm"
+            aria-labelledby="followUpCalendarTitle"
+          >
+            <div class="p-5 md:p-6 bg-surface-bright">
+              <div class="calendar-toolbar">
+                <div>
+                  <h2
+                    id="followUpCalendarTitle"
+                    class="font-headline-md text-headline-md text-sidebar-bg"
+                  >
+                    追蹤行事曆
+                  </h2>
+                  <p
+                    class="mt-1 font-body-sm text-body-sm text-on-surface-variant"
+                  >
+                    集中管理個人追蹤排程、今日工作與逾期任務；清單檢視可直接完成或重新安排。
+                  </p>
+                </div>
+
+                <div class="calendar-view-switcher" aria-label="切換行事曆檢視">
+                  <button
+                    type="button"
+                    class="calendar-view-button is-active"
+                    data-calendar-view="month"
+                    aria-pressed="true"
+                  >
+                    月曆
+                  </button>
+                  <button
+                    type="button"
+                    class="calendar-view-button"
+                    data-calendar-view="week"
+                    aria-pressed="false"
+                  >
+                    週曆
+                  </button>
+                  <button
+                    type="button"
+                    class="calendar-view-button"
+                    data-calendar-view="list"
+                    aria-pressed="false"
+                  >
+                    清單
+                  </button>
+                </div>
+              </div>
+
+              <div class="calendar-toolbar mt-5">
+                <div class="calendar-navigation">
+                  <button
+                    id="calendarPreviousButton"
+                    type="button"
+                    class="erp-btn-secondary erp-btn-sm"
+                    aria-label="上一個期間"
+                  >
+                    <span class="material-symbols-outlined text-[18px]"
+                      >chevron_left</span
+                    >
+                  </button>
+                  <button
+                    id="calendarTodayButton"
+                    type="button"
+                    class="erp-btn-secondary erp-btn-sm"
+                  >
+                    今天
+                  </button>
+                  <button
+                    id="calendarNextButton"
+                    type="button"
+                    class="erp-btn-secondary erp-btn-sm"
+                    aria-label="下一個期間"
+                  >
+                    <span class="material-symbols-outlined text-[18px]"
+                      >chevron_right</span
+                    >
+                  </button>
+                </div>
+                <h3 id="calendarRangeTitle" class="calendar-range-title">—</h3>
+                <button
+                  id="calendarAddFollowUpButton"
+                  type="button"
+                  class="erp-btn-primary is-md"
+                >
+                  <span class="material-symbols-outlined text-[18px]">add</span>
+                  新增追蹤
+                </button>
+              </div>
+            </div>
+
+            <div class="calendar-status-legend" aria-label="追蹤狀態圖例">
+              <span class="calendar-legend-item"
+                ><span class="calendar-legend-dot is-scheduled"></span
+                >已安排／今日</span
+              >
+              <span class="calendar-legend-item"
+                ><span class="calendar-legend-dot is-overdue"></span>逾期</span
+              >
+              <span class="calendar-legend-item"
+                ><span class="calendar-legend-dot is-completed"></span
+                >已完成</span
+              >
+              <span class="calendar-legend-item"
+                ><span class="calendar-legend-dot is-cancelled"></span
+                >已取消</span
+              >
+              <span class="calendar-legend-item"
+                ><span class="calendar-legend-dot is-unplanned"></span
+                >尚未安排</span
+              >
+            </div>
+
+            <div
+              id="calendarViewport"
+              class="calendar-viewport"
+              aria-live="polite"
+            >
+              <div class="calendar-loading-state">
+                <span class="material-symbols-outlined text-[30px]"
+                  >hourglass_top</span
+                >
+                <p>正在整理追蹤行事曆...</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 客戶資料表 -->
+          <section
+            class="salesperson-table-card bg-surface-elevated rounded-xl shadow-sm border border-surface-border overflow-hidden erp-table-card"
+          >
+            <p id="pageStateMessage" class="hidden" aria-live="polite"></p>
+            <div
+              class="p-5 md:p-6 border-b border-surface-border bg-surface-bright flex flex-col xl:flex-row xl:items-center justify-between gap-4"
+            >
+              <div>
+                <div class="flex flex-wrap items-center gap-3">
+                  <h2 class="font-headline-md text-headline-md text-sidebar-bg">
+                    客戶追蹤管理
+                  </h2>
+                  <span
+                    class="inline-flex items-center rounded-full bg-surface-container-low px-3 py-1 font-label-sm text-label-sm text-on-surface-variant"
+                  >
+                    負責業務：<strong
+                      id="tableSalespersonName"
+                      class="ml-1 text-sidebar-bg"
+                      >—</strong
+                    >
+                  </span>
+                </div>
+                <p
+                  class="font-body-sm text-body-sm text-on-surface-variant mt-1"
+                >
+                  搜尋可搭配銷售階段與追蹤狀態篩選；可直接安排、調整、完成或取消客戶追蹤。
+                </p>
+              </div>
+
+              <div
+                class="flex flex-col lg:flex-row lg:items-center gap-3 w-full xl:w-auto"
+              >
+                <form
+                  id="customerSearchForm"
+                  class="flex flex-col sm:flex-row gap-2 w-full lg:w-auto"
+                  role="search"
+                >
+                  <label
+                    class="relative flex-1 lg:w-[280px]"
+                    for="customerSearch"
+                  >
+                    <span
+                      class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]"
+                      >search</span
+                    >
+                    <input
+                      id="customerSearch"
+                      class="table-toolbar-input w-full rounded-lg border-surface-border bg-surface pl-10 pr-4 py-2 text-sm focus:border-gold-accent focus:ring-gold-accent"
+                      type="search"
+                      placeholder="搜尋客戶、電話、車型或銷售階段"
+                      autocomplete="off"
+                    />
+                  </label>
+
+                  <button
+                    id="customerSearchButton"
+                    type="submit"
+                    class="erp-btn-primary is-md w-full sm:w-auto justify-center shrink-0"
+                  >
+                    <span class="material-symbols-outlined text-[18px]"
+                      >search</span
+                    >
+                    搜尋
+                  </button>
+                </form>
+
+                <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+                  <select
+                    id="stageFilter"
+                    class="table-toolbar-input w-full sm:w-auto min-w-[136px] rounded-lg border-surface-border bg-surface px-3 py-2 text-sm focus:border-gold-accent focus:ring-gold-accent"
+                    aria-label="依六個正式銷售階段篩選"
+                  >
+                    <option value="">全部階段</option>
+                  </select>
+
+                  <select
+                    id="followUpFilter"
+                    class="table-toolbar-input w-full sm:w-auto min-w-[144px] rounded-lg border-surface-border bg-surface px-3 py-2 text-sm focus:border-gold-accent focus:ring-gold-accent"
+                    aria-label="依追蹤狀態篩選"
+                  >
+                    <option value="">全部追蹤狀態</option>
+                    <option value="unplanned">尚未安排</option>
+                    <option value="scheduled">已安排</option>
+                    <option value="today">今日追蹤</option>
+                    <option value="overdue">逾期追蹤</option>
+                  </select>
+
+                  <button
+                    id="exportButton"
+                    type="button"
+                    class="erp-btn-secondary is-md w-full sm:w-auto justify-center"
+                    title="匯出符合目前篩選條件的客戶資料"
+                  >
+                    <span class="material-symbols-outlined text-[18px]"
+                      >download</span
+                    >
+                    匯出
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="w-full erp-table-responsive">
+              <table
+                class="salesperson-customer-table text-left border-collapse erp-status-table erp-table"
+              >
+                <caption class="sr-only">
+                  此業務目前負責的客戶、銷售階段、最近互動與後續追蹤安排
+                </caption>
+                <thead>
+                  <tr
+                    class="bg-surface-container-low border-b border-surface-border erp-table-header"
+                  >
+                    <th
+                      class="col-customer font-label-md text-label-md text-sidebar-bg py-4 px-5 font-semibold tracking-wider"
+                    >
+                      客戶姓名
+                    </th>
+                    <th
+                      class="col-contact font-label-md text-label-md text-sidebar-bg py-4 px-5 font-semibold tracking-wider"
+                    >
+                      聯絡方式
+                    </th>
+                    <th
+                      class="col-vehicle font-label-md text-label-md text-sidebar-bg py-4 px-5 font-semibold tracking-wider"
+                    >
+                      偏好車型
+                    </th>
+                    <th
+                      class="col-stage font-label-md text-label-md text-sidebar-bg py-4 px-5 font-semibold tracking-wider text-center"
+                    >
+                      銷售階段
+                    </th>
+                    <th
+                      class="col-activity font-label-md text-label-md text-sidebar-bg py-4 px-5 font-semibold tracking-wider"
+                    >
+                      最近互動
+                    </th>
+                    <th
+                      class="col-follow-up font-label-md text-label-md text-sidebar-bg py-4 px-5 font-semibold tracking-wider"
+                    >
+                      下一次追蹤
+                    </th>
+                    <th
+                      class="col-actions font-label-md text-label-md text-sidebar-bg py-4 px-5 font-semibold tracking-wider text-right"
+                    >
+                      操作
+                    </th>
+                  </tr>
+                </thead>
+
+                <tbody
+                  id="customerTableBody"
+                  class="divide-y divide-surface-border erp-table-body"
+                ></tbody>
+              </table>
+            </div>
+
+            <!-- 分頁 -->
+            <div
+              class="p-4 border-t border-surface-border bg-surface-bright flex flex-col lg:flex-row lg:items-center justify-between gap-4 erp-pagination"
+            >
+              <span
+                id="resultCount"
+                class="font-body-sm text-body-sm text-on-surface-variant erp-pagination-info"
+                aria-live="polite"
+              >
+                載入中
+              </span>
+
+              <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                <label
+                  for="rowsPerPageSelect"
+                  class="flex items-center gap-2 font-body-sm text-body-sm text-on-surface-variant"
+                >
+                  每頁顯示
+                  <select
+                    id="rowsPerPageSelect"
+                    class="rounded-lg border-surface-border bg-surface px-2.5 py-1.5 text-sm focus:border-gold-accent focus:ring-gold-accent"
+                  >
+                    <option value="5">5 筆</option>
+                    <option value="10">10 筆</option>
+                    <option value="20">20 筆</option>
+                  </select>
+                </label>
+
+                <div
+                  id="pagination"
+                  class="flex flex-wrap items-center gap-1 erp-pagination-pages"
+                  aria-label="客戶管理分頁"
+                ></div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- 客戶詳情 Modal -->
+    <div
+      id="customerDetailModal"
+      class="erp-modal-shell fixed inset-0 z-[100] flex items-center justify-center p-4"
+      aria-hidden="true"
+    >
+      <div
+        class="absolute inset-0 bg-sidebar-bg/50 backdrop-blur-sm"
+        data-modal-close
+      ></div>
+
+      <section
+        class="erp-modal-panel relative z-10 w-full max-w-[760px] max-h-[90vh] overflow-hidden rounded-xl border border-surface-border bg-surface-elevated shadow-[0_28px_80px_rgba(20,8,4,0.28)] flex flex-col"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="customerModalTitle"
+      >
+        <header
+          class="flex items-start justify-between gap-4 px-6 md:px-8 py-5 border-b border-surface-border bg-surface-container-lowest"
+        >
+          <div>
+            <p class="font-label-sm text-label-sm text-on-surface-variant mb-1">
+              客戶快速檢視
+            </p>
+            <h2
+              id="customerModalTitle"
+              class="font-headline-md text-headline-md text-sidebar-bg"
+            >
+              客戶資料
+            </h2>
+          </div>
+
+          <button
+            id="modalCloseButton"
+            type="button"
+            class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:text-sidebar-bg hover:bg-surface-container-low transition-colors"
+            aria-label="關閉客戶詳情"
+            data-modal-close
+          >
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </header>
+
+        <div class="overflow-y-auto px-6 md:px-8 py-6">
+          <div class="flex items-center gap-4 mb-6">
+            <div
+              id="modalCustomerAvatar"
+              class="w-12 h-12 rounded-full bg-surface-variant flex items-center justify-center text-sidebar-bg text-lg font-semibold"
+            >
+              客
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3
+                  id="modalCustomerName"
+                  class="text-xl font-semibold text-sidebar-bg"
+                >
+                  客戶姓名
+                </h3>
+                <span id="modalCustomerStage" class="erp-badge is-neutral"
+                  >需求已確認</span
+                >
+              </div>
+              <p
+                id="modalCustomerId"
+                class="text-sm text-on-surface-variant mt-1"
+              >
+                C001
+              </p>
+            </div>
+          </div>
+
+          <dl class="customer-detail-grid">
+            <div class="customer-detail-item">
+              <dt>聯絡電話</dt>
+              <dd id="modalCustomerPhone">-</dd>
+            </div>
+            <div class="customer-detail-item">
+              <dt>電子郵件</dt>
+              <dd id="modalCustomerEmail">-</dd>
+            </div>
+            <div class="customer-detail-item">
+              <dt>偏好車型</dt>
+              <dd id="modalPreferredVehicle">-</dd>
+            </div>
+            <div class="customer-detail-item">
+              <dt>購車預算</dt>
+              <dd id="modalCustomerBudget">-</dd>
+            </div>
+            <div class="customer-detail-item">
+              <dt>客戶來源</dt>
+              <dd id="modalCustomerSource">-</dd>
+            </div>
+            <div class="customer-detail-item">
+              <dt>負責業務</dt>
+              <dd id="modalSalespersonName">-</dd>
+            </div>
+            <div class="customer-detail-item">
+              <dt>最後聯絡</dt>
+              <dd id="modalLastContact">-</dd>
+            </div>
+            <div class="customer-detail-item">
+              <dt>下次追蹤</dt>
+              <dd id="modalNextFollowUp">-</dd>
+            </div>
+            <div class="customer-detail-item md:col-span-2">
+              <dt>訂單資訊</dt>
+              <dd id="modalOrderStatus">-</dd>
+            </div>
+            <div class="customer-detail-item md:col-span-2">
+              <dt>業務備註</dt>
+              <dd id="modalCustomerNote">-</dd>
+            </div>
+          </dl>
+        </div>
+
+        <footer
+          class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 px-6 md:px-8 py-5 border-t border-surface-border bg-surface-container-low"
+        >
+          <button
+            type="button"
+            class="erp-btn-secondary is-md"
+            data-modal-close
+          >
+            關閉
+          </button>
+          <button
+            id="modalManageFollowUpButton"
+            type="button"
+            class="erp-btn-secondary is-md"
+          >
+            管理追蹤
+          </button>
+          <button
+            id="modalOpenCustomerManagementButton"
+            type="button"
+            class="erp-btn-primary is-md"
+          >
+            前往客戶管理
+          </button>
+        </footer>
+      </section>
+    </div>
+
+    <!-- 行事曆事件詳情 Modal -->
+    <div
+      id="calendarEventModal"
+      class="erp-modal-shell fixed inset-0 z-[108] flex items-center justify-center p-4"
+      aria-hidden="true"
+    >
+      <div
+        class="absolute inset-0 bg-sidebar-bg/50 backdrop-blur-sm"
+        data-calendar-event-close
+      ></div>
+      <section
+        class="erp-modal-panel relative z-10 w-full max-w-[680px] max-h-[90vh] overflow-hidden rounded-xl border border-surface-border bg-surface-elevated shadow-[0_28px_80px_rgba(20,8,4,0.28)] flex flex-col"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="calendarEventModalTitle"
+      >
+        <header
+          class="flex items-start justify-between gap-4 px-6 md:px-8 py-5 border-b border-surface-border bg-surface-container-lowest"
+        >
+          <div>
+            <p class="font-label-sm text-label-sm text-on-surface-variant mb-1">
+              追蹤事件
+            </p>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2
+                id="calendarEventModalTitle"
+                class="font-headline-md text-headline-md text-sidebar-bg"
+              >
+                追蹤詳情
+              </h2>
+              <span
+                id="calendarEventStatus"
+                class="calendar-status-badge is-scheduled"
+                >已安排</span
+              >
+            </div>
+            <p
+              id="calendarEventCustomer"
+              class="mt-1 font-body-sm text-body-sm text-on-surface-variant"
+            >
+              客戶姓名
+            </p>
+          </div>
+          <button
+            type="button"
+            class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:text-sidebar-bg hover:bg-surface-container-low transition-colors"
+            aria-label="關閉追蹤事件"
+            data-calendar-event-close
+          >
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </header>
+
+        <div class="overflow-y-auto px-6 md:px-8 py-6">
+          <dl class="calendar-event-detail-grid">
+            <div class="calendar-event-detail-item">
+              <dt>追蹤時間</dt>
+              <dd id="calendarEventDateTime">—</dd>
+            </div>
+            <div class="calendar-event-detail-item">
+              <dt>聯絡方式</dt>
+              <dd id="calendarEventType">—</dd>
+            </div>
+            <div class="calendar-event-detail-item">
+              <dt>優先級</dt>
+              <dd id="calendarEventPriority">—</dd>
+            </div>
+            <div class="calendar-event-detail-item">
+              <dt>銷售階段</dt>
+              <dd id="calendarEventStage">—</dd>
+            </div>
+            <div class="calendar-event-detail-item md:col-span-2">
+              <dt>追蹤目的</dt>
+              <dd id="calendarEventPurpose">—</dd>
+            </div>
+            <div class="calendar-event-detail-item md:col-span-2">
+              <dt>排程備註</dt>
+              <dd id="calendarEventNote">—</dd>
+            </div>
+            <div
+              id="calendarEventCompletionRow"
+              class="calendar-event-detail-item md:col-span-2 hidden"
+            >
+              <dt>完成結果</dt>
+              <dd id="calendarEventCompletion">—</dd>
+            </div>
+          </dl>
+        </div>
+
+        <footer
+          class="flex flex-col-reverse lg:flex-row lg:items-center lg:justify-between gap-3 px-6 md:px-8 py-5 border-t border-surface-border bg-surface-container-low"
+        >
+          <button
+            id="calendarEventCancelButton"
+            type="button"
+            class="erp-btn-secondary is-md"
+          >
+            取消追蹤
+          </button>
+          <div
+            class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3"
+          >
+            <button
+              type="button"
+              class="erp-btn-secondary is-md"
+              data-calendar-event-close
+            >
+              關閉
+            </button>
+            <button
+              id="calendarEventViewCustomerButton"
+              type="button"
+              class="erp-btn-secondary is-md"
+            >
+              查看客戶
+            </button>
+            <button
+              id="calendarEventRescheduleButton"
+              type="button"
+              class="erp-btn-secondary is-md"
+            >
+              延期／重新安排
+            </button>
+            <button
+              id="calendarEventCompleteButton"
+              type="button"
+              class="erp-btn-primary is-md"
+            >
+              完成聯絡
+            </button>
+          </div>
+        </footer>
+      </section>
+    </div>
+
+    <!-- 客戶追蹤管理 Modal -->
+    <div
+      id="followUpModal"
+      class="erp-modal-shell fixed inset-0 z-[110] flex items-center justify-center p-4"
+      aria-hidden="true"
+    >
+      <div
+        class="absolute inset-0 bg-sidebar-bg/50 backdrop-blur-sm"
+        data-follow-up-modal-close
+      ></div>
+
+      <section
+        class="erp-modal-panel relative z-10 w-full max-w-[760px] max-h-[92vh] overflow-hidden rounded-xl border border-surface-border bg-surface-elevated shadow-[0_28px_80px_rgba(20,8,4,0.28)] flex flex-col"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="followUpModalTitle"
+      >
+        <header
+          class="flex items-start justify-between gap-4 px-6 md:px-8 py-5 border-b border-surface-border bg-surface-container-lowest"
+        >
+          <div>
+            <p class="font-label-sm text-label-sm text-on-surface-variant mb-1">
+              客戶追蹤排程
+            </p>
+            <h2
+              id="followUpModalTitle"
+              class="font-headline-md text-headline-md text-sidebar-bg"
+            >
+              安排追蹤
+            </h2>
+            <p
+              id="followUpCustomerName"
+              class="mt-1 font-body-sm text-body-sm text-on-surface-variant"
+            >
+              客戶姓名
+            </p>
+          </div>
+
+          <button
+            id="followUpCloseButton"
+            type="button"
+            class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:text-sidebar-bg hover:bg-surface-container-low transition-colors"
+            aria-label="關閉追蹤管理"
+            data-follow-up-modal-close
+          >
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </header>
+
+        <form id="followUpForm" class="overflow-y-auto px-6 md:px-8 py-6">
+          <div class="follow-up-form-grid">
+            <div
+              id="followUpCustomerField"
+              class="follow-up-form-field is-full"
+            >
+              <label for="followUpCustomerSelect">追蹤客戶</label>
+              <select
+                id="followUpCustomerSelect"
+                name="followUpCustomerId"
+                required
+              >
+                <option value="">請選擇客戶</option>
+              </select>
+              <p
+                id="followUpCustomerHelp"
+                class="mt-1 text-xs text-on-surface-variant"
+              >
+                從行事曆新增時，請先選擇本次要追蹤的客戶。
+              </p>
+            </div>
+            <div class="follow-up-form-field">
+              <label for="followUpDate">追蹤日期</label>
+              <input
+                id="followUpDate"
+                name="followUpDate"
+                type="date"
+                required
+              />
+            </div>
+            <div class="follow-up-form-field">
+              <label for="followUpTime">追蹤時間</label>
+              <input
+                id="followUpTime"
+                name="followUpTime"
+                type="time"
+                required
+              />
+            </div>
+            <div class="follow-up-form-field">
+              <label for="followUpType">聯絡方式</label>
+              <select id="followUpType" name="followUpType" required>
+                <option value="phoneCall">電話聯絡</option>
+                <option value="message">訊息聯繫</option>
+                <option value="vehicleViewing">到店看車</option>
+                <option value="testDrive">試乘</option>
+                <option value="quotation">報價</option>
+                <option value="contractDiscussion">合約討論</option>
+                <option value="followUp">一般追蹤</option>
+              </select>
+            </div>
+            <div class="follow-up-form-field">
+              <label for="followUpPriority">優先級</label>
+              <select id="followUpPriority" name="followUpPriority">
+                <option value="normal">一般</option>
+                <option value="high">高</option>
+                <option value="urgent">緊急</option>
+              </select>
+            </div>
+            <div class="follow-up-form-field is-full">
+              <label for="followUpPurpose">追蹤目的</label>
+              <input
+                id="followUpPurpose"
+                name="followUpPurpose"
+                type="text"
+                maxlength="100"
+                placeholder="例如：確認貸款方案、安排試乘或追蹤報價"
+                required
+              />
+            </div>
+            <div class="follow-up-form-field is-full">
+              <label for="followUpNote">排程備註</label>
+              <textarea
+                id="followUpNote"
+                name="followUpNote"
+                maxlength="300"
+                placeholder="補充聯絡時段、客戶偏好或注意事項"
+              ></textarea>
+            </div>
+          </div>
+
+          <section
+            id="followUpCompletionFields"
+            class="hidden mt-6 rounded-xl border border-surface-border bg-surface-container-low p-5"
+          >
+            <h3 class="font-semibold text-sidebar-bg">完成聯絡紀錄</h3>
+            <p class="mt-1 font-body-sm text-body-sm text-on-surface-variant">
+              完成追蹤時，系統會同步建立一筆最近互動紀錄。
+            </p>
+            <div class="follow-up-form-grid mt-4">
+              <div class="follow-up-form-field">
+                <label for="followUpResult">聯絡結果</label>
+                <select id="followUpResult" name="followUpResult">
+                  <option value="">請選擇結果</option>
+                  <option value="已聯絡">已聯絡</option>
+                  <option value="未接聽">未接聽</option>
+                  <option value="稍後回覆">稍後回覆</option>
+                  <option value="已安排到店">已安排到店</option>
+                  <option value="已送出報價">已送出報價</option>
+                  <option value="客戶拒絕">客戶拒絕</option>
+                </select>
+              </div>
+              <div class="follow-up-form-field is-full">
+                <label for="followUpSummary">本次聯絡摘要</label>
+                <textarea
+                  id="followUpSummary"
+                  name="followUpSummary"
+                  maxlength="300"
+                  placeholder="記錄客戶回覆、需求變化與下一步"
+                ></textarea>
+              </div>
+            </div>
+          </section>
+        </form>
+
+        <footer
+          class="flex flex-col-reverse lg:flex-row lg:items-center lg:justify-between gap-3 px-6 md:px-8 py-5 border-t border-surface-border bg-surface-container-low"
+        >
+          <button
+            id="followUpCancelTaskButton"
+            type="button"
+            class="erp-btn-secondary is-md hidden"
+          >
+            取消追蹤
+          </button>
+          <div
+            class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3"
+          >
+            <button
+              type="button"
+              class="erp-btn-secondary is-md"
+              data-follow-up-modal-close
+            >
+              關閉
+            </button>
+            <button
+              id="followUpCompleteButton"
+              type="button"
+              class="erp-btn-secondary is-md hidden"
+            >
+              完成聯絡
+            </button>
+            <button
+              id="followUpSaveButton"
+              type="submit"
+              form="followUpForm"
+              class="erp-btn-primary is-md"
+            >
+              儲存安排
+            </button>
+          </div>
+        </footer>
+      </section>
+    </div>
+
+    <script type="module" src="./salesperson-customers.js"></script>
+    <script src="../../assets/js/page-transition.js"></script>
+  </body>
+</html>

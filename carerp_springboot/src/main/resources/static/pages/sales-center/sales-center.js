@@ -1,0 +1,874 @@
+import {
+  getEmployees,
+  getEmployeeSalesSummary,
+  getSalesCenterSummary,
+} from "../../assets/js/services/sales-data-service.js";
+
+const SALESPERSON_API_URL =
+  "http://localhost:8080/api/sales/salespersons";
+
+const state = {
+  salespersons: [],
+  rowViewModels: [],
+  salespersonMap: new Map(),
+  salespersonFormMode: "create",
+  editingSalespersonId: null,
+  lastTriggerButton: null,
+};
+
+let legacyEmployeeIdSetPromise = null;
+
+const currencyFormatter = new Intl.NumberFormat("zh-TW", {
+  style: "currency",
+  currency: "TWD",
+  maximumFractionDigits: 0,
+});
+
+function setText(id, value) {
+  const element = document.getElementById(id);
+  if (!element) return;
+  element.textContent = value;
+}
+
+function formatCurrency(value) {
+  if (typeof value !== "number" || Number.isNaN(value)) {
+    return "—";
+  }
+
+  return currencyFormatter.format(value);
+}
+
+function normalizeDateForInput(value) {
+  if (!value) return "";
+
+  const dateValue = new Date(value);
+  if (Number.isNaN(dateValue.getTime())) return "";
+
+  return dateValue.toISOString().slice(0, 10);
+}
+
+function normalizeString(value) {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function buildCustomersPageUrl(salespersonId) {
+  return `./salesperson-customers.html?salespersonId=${encodeURIComponent(
+    salespersonId,
+  )}`;
+}
+
+async function requestJson(url, options = {}) {
+  const headers = new Headers(options.headers || {});
+  headers.set("Accept", "application/json");
+
+  if (options.body && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  const response = await fetch(url, {
+    ...options,
+    headers,
+  });
+
+  const responseText = await response.text();
+  let responseBody = null;
+
+  if (responseText) {
+    try {
+      responseBody = JSON.parse(responseText);
+    } catch {
+      responseBody = responseText;
+    }
+  }
+
+  if (!response.ok) {
+    const message =
+      responseBody?.message ||
+      responseBody?.detail ||
+      responseBody?.error ||
+      (typeof responseBody === "string" ? responseBody : null) ||
+      `HTTP ${response.status}`;
+
+    throw new Error(message);
+  }
+
+  return responseBody;
+}
+
+function normalizeSalespersonListItem(item) {
+  return {
+    salespersonId: item.salespersonId ?? "",
+    employeeId: item.employeeId ?? "",
+    employeeCode: item.salespersonId ?? item.employeeId ?? "",
+    name: item.employeeName ?? "未命名",
+    employmentStatus: item.employmentStatus ?? "",
+    phone: item.employeePhone ?? "",
+    email: item.employeeEmail ?? "",
+    maxActiveOpportunities: item.maxActiveOpportunities ?? 0,
+    acceptingAssignments: Boolean(item.acceptingAssignments),
+  };
+}
+
+function normalizeSalespersonDetail(item) {
+  return {
+    ...normalizeSalespersonListItem(item),
+    positionId: item.positionId ?? null,
+    hireDate: item.hireDate ?? null,
+    birthDate: item.birthDate ?? null,
+    avatarUrl: item.avatarUrl ?? "",
+    note: item.note ?? "",
+    createdAt: item.createdAt ?? null,
+    updatedAt: item.updatedAt ?? null,
+  };
+}
+
+async function getSalespersonsFromApi() {
+  const data = await requestJson(SALESPERSON_API_URL, {
+    method: "GET",
+  });
+
+  if (!Array.isArray(data)) {
+    throw new Error("業務人員 API 回傳格式不正確");
+  }
+
+  return data.map(normalizeSalespersonListItem);
+}
+
+async function getSalespersonDetailFromApi(salespersonId) {
+  if (!salespersonId) {
+    throw new Error("缺少業務編號");
+  }
+
+  const data = await requestJson(
+    `${SALESPERSON_API_URL}/${encodeURIComponent(salespersonId)}`,
+    {
+      method: "GET",
+    },
+  );
+
+  return normalizeSalespersonDetail(data);
+}
+
+async function createSalesperson(payload) {
+  const data = await requestJson(SALESPERSON_API_URL, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+
+  return normalizeSalespersonDetail(data);
+}
+
+async function updateSalesperson(salespersonId, payload) {
+  const data = await requestJson(
+    `${SALESPERSON_API_URL}/${encodeURIComponent(salespersonId)}`,
+    {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    },
+  );
+
+  return normalizeSalespersonDetail(data);
+}
+
+async function updateAssignmentStatus(
+  salespersonId,
+  acceptingAssignments,
+) {
+  const data = await requestJson(
+    `${SALESPERSON_API_URL}/${encodeURIComponent(
+      salespersonId,
+    )}/assignment-status`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({
+        acceptingAssignments,
+      }),
+    },
+  );
+
+  return normalizeSalespersonDetail(data);
+}
+
+function buildEmployeeRowViewModel(salesperson, summary) {
+  return {
+    salespersonId: salesperson.salespersonId,
+    employeeId: salesperson.employeeId,
+    employeeCode: salesperson.employeeCode,
+    name: salesperson.name,
+    employmentStatus: salesperson.employmentStatus,
+    maxActiveOpportunities: salesperson.maxActiveOpportunities,
+    acceptingAssignments: salesperson.acceptingAssignments,
+    currentCustomerCount: summary?.currentAssignedCustomerCount ?? 0,
+    monthlyClosedDealCount: summary?.monthlyWonOpportunityCount ?? 0,
+    monthlyClosedAmount: summary?.monthlyWonAmount ?? 0,
+  };
+}
+
+async function getSalesSummarySafely(employeeId) {
+  if (!legacyEmployeeIdSetPromise) {
+    legacyEmployeeIdSetPromise = getEmployees()
+      .then((employees) => {
+        return new Set(
+          (Array.isArray(employees) ? employees : [])
+            .map((employee) => employee?.employeeId)
+            .filter((id) => typeof id === "string" && id.trim() !== ""),
+        );
+      })
+      .catch(() => new Set());
+  }
+
+  const legacyEmployeeIds = await legacyEmployeeIdSetPromise;
+  if (!legacyEmployeeIds.has(employeeId)) {
+    return null;
+  }
+
+  try {
+    return await getEmployeeSalesSummary(employeeId);
+  } catch (error) {
+    console.warn(`無法取得員工 ${employeeId} 的業績摘要：`, error);
+    return null;
+  }
+}
+
+async function buildEmployeeRowViewModels(salespersons) {
+  const summaries = await Promise.all(
+    salespersons.map((salesperson) =>
+      getSalesSummarySafely(salesperson.employeeId),
+    ),
+  );
+
+  const summaryMap = new Map(
+    summaries
+      .filter(Boolean)
+      .map((summary) => [summary.employeeId, summary]),
+  );
+
+  return salespersons.map((salesperson) =>
+    buildEmployeeRowViewModel(
+      salesperson,
+      summaryMap.get(salesperson.employeeId),
+    ),
+  );
+}
+
+async function getSalesCenterSummarySafely() {
+  try {
+    return await getSalesCenterSummary();
+  } catch (error) {
+    console.warn("無法取得業務中心 KPI 摘要：", error);
+
+    return {
+      monthlyWonVehicleCount: 0,
+      monthlyWonAmount: 0,
+    };
+  }
+}
+
+function updateSalesCenterKpis(summary, totalSalespersonCount) {
+  setText("totalSalespersonsKpi", String(totalSalespersonCount));
+  setText(
+    "monthlyWonVehiclesKpi",
+    String(summary?.monthlyWonVehicleCount ?? 0),
+  );
+  setText(
+    "monthlyWonAmountKpi",
+    formatCurrency(summary?.monthlyWonAmount ?? 0),
+  );
+  setText("monthlyCommissionKpi", "—");
+}
+
+function renderTableMessage(message) {
+  const tableBody = document.getElementById("salespersonTableBody");
+  if (!tableBody) return;
+
+  tableBody.replaceChildren();
+
+  const row = document.createElement("tr");
+  const cell = document.createElement("td");
+
+  cell.colSpan = 6;
+  cell.className =
+    "py-10 px-6 text-center font-body-sm text-body-sm text-on-surface-variant";
+  cell.textContent = message;
+
+  row.appendChild(cell);
+  tableBody.appendChild(row);
+}
+
+function createActionButton({
+  text,
+  action,
+  salespersonId,
+  className,
+  acceptingAssignments,
+}) {
+  const button = document.createElement("button");
+
+  button.type = "button";
+  button.className = className;
+  button.dataset.action = action;
+  button.dataset.salespersonId = salespersonId;
+  button.textContent = text;
+
+  if (typeof acceptingAssignments === "boolean") {
+    button.dataset.acceptingAssignments = String(acceptingAssignments);
+  }
+
+  return button;
+}
+
+function renderSalespersonRows() {
+  const tableBody = document.getElementById("salespersonTableBody");
+  if (!tableBody) return;
+
+  tableBody.replaceChildren();
+
+  if (state.rowViewModels.length === 0) {
+    renderTableMessage("目前尚無業務人員資料");
+    return;
+  }
+
+  for (const row of state.rowViewModels) {
+    const tr = document.createElement("tr");
+    tr.className = "hover:bg-surface-container-low/50 transition-colors";
+
+    const idCell = document.createElement("td");
+    idCell.className =
+      "font-body-md text-body-md py-4 px-6 text-primary font-medium";
+    idCell.textContent =
+      row.salespersonId || row.employeeCode || row.employeeId;
+
+    const nameCell = document.createElement("td");
+    nameCell.className = "py-4 px-6";
+
+    const nameSpan = document.createElement("span");
+    nameSpan.className =
+      "font-label-md text-label-md text-sidebar-bg";
+    nameSpan.textContent = row.name;
+    nameCell.appendChild(nameSpan);
+
+    const customerCountCell = document.createElement("td");
+    customerCountCell.className =
+      "py-4 px-6 font-body-sm text-body-sm text-on-surface";
+    customerCountCell.textContent = `${row.currentCustomerCount} 人`;
+
+    const wonCountCell = document.createElement("td");
+    wonCountCell.className =
+      "py-4 px-6 font-body-sm text-body-sm text-on-surface";
+    wonCountCell.textContent = `${row.monthlyClosedDealCount} 輛`;
+
+    const amountCell = document.createElement("td");
+    amountCell.className =
+      "py-4 px-6 font-body-sm text-body-sm text-on-surface";
+    amountCell.textContent = formatCurrency(row.monthlyClosedAmount);
+
+    const actionCell = document.createElement("td");
+    actionCell.className = "py-4 px-6 text-right";
+
+    const actionWrapper = document.createElement("div");
+    actionWrapper.className = "erp-table-actions";
+
+    const viewButton = createActionButton({
+      text: "查看客戶",
+      action: "view-customers",
+      salespersonId: row.salespersonId,
+      className: "erp-btn-sm is-secondary",
+    });
+
+    const editButton = createActionButton({
+      text: "編輯",
+      action: "edit-salesperson",
+      salespersonId: row.salespersonId,
+      className: "erp-btn-sm is-secondary",
+    });
+
+    const assignmentButton = createActionButton({
+      text: row.acceptingAssignments ? "停用分配" : "啟用分配",
+      action: "toggle-assignment-status",
+      salespersonId: row.salespersonId,
+      acceptingAssignments: row.acceptingAssignments,
+      className: row.acceptingAssignments
+        ? "erp-btn-sm is-primary"
+        : "erp-btn-sm is-secondary",
+    });
+
+    assignmentButton.title = row.acceptingAssignments
+      ? "停止將新客戶分配給此業務"
+      : "允許將新客戶分配給此業務";
+
+    actionWrapper.appendChild(viewButton);
+    actionWrapper.appendChild(editButton);
+    actionWrapper.appendChild(assignmentButton);
+    actionCell.appendChild(actionWrapper);
+
+    tr.appendChild(idCell);
+    tr.appendChild(nameCell);
+    tr.appendChild(customerCountCell);
+    tr.appendChild(wonCountCell);
+    tr.appendChild(amountCell);
+    tr.appendChild(actionCell);
+
+    tableBody.appendChild(tr);
+  }
+}
+
+function rememberInputState(input) {
+  if (!input) return;
+
+  if (input.dataset.originalRequired === undefined) {
+    input.dataset.originalRequired = String(input.required);
+  }
+
+  if (input.dataset.originalPlaceholder === undefined) {
+    input.dataset.originalPlaceholder = input.placeholder || "";
+  }
+}
+
+function restoreInputState(input) {
+  if (!input) return;
+
+  input.required = input.dataset.originalRequired === "true";
+  input.placeholder = input.dataset.originalPlaceholder || "";
+}
+
+function setCreateModeDefaults() {
+  const form = document.getElementById("salespersonForm");
+  const modalTitle = document.getElementById("salespersonModalTitle");
+  const submitButton = document.getElementById(
+    "salespersonSubmitButton",
+  );
+  const businessIdInput = document.getElementById("businessId");
+  const idNumberInput = document.getElementById("idNumber");
+
+  if (!form || !modalTitle || !submitButton || !businessIdInput) {
+    return;
+  }
+
+  rememberInputState(idNumberInput);
+
+  state.salespersonFormMode = "create";
+  state.editingSalespersonId = null;
+
+  form.reset();
+  modalTitle.textContent = "新增業務人員";
+  submitButton.textContent = "新增";
+  submitButton.disabled = false;
+
+  businessIdInput.value = "系統自動產生";
+  businessIdInput.readOnly = true;
+
+  restoreInputState(idNumberInput);
+}
+
+function showSalespersonModal() {
+  const modal = document.getElementById("salespersonModal");
+  const businessNameInput = document.getElementById("businessName");
+
+  if (!modal) return;
+
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+  modal.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+
+  requestAnimationFrame(() => {
+    businessNameInput?.focus();
+  });
+}
+
+function closeSalespersonModal() {
+  const modal = document.getElementById("salespersonModal");
+  if (!modal) return;
+
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
+  modal.setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+
+  setCreateModeDefaults();
+
+  if (state.lastTriggerButton?.isConnected) {
+    state.lastTriggerButton.focus();
+  }
+}
+
+function openCreateSalespersonModal(triggerButton = null) {
+  state.lastTriggerButton =
+    triggerButton ||
+    document.getElementById("openCreateSalespersonButton");
+
+  setCreateModeDefaults();
+  showSalespersonModal();
+}
+
+async function openEditSalespersonModal(
+  salespersonId,
+  triggerButton = null,
+) {
+  let salesperson = state.salespersonMap.get(salespersonId);
+
+  try {
+    salesperson = await getSalespersonDetailFromApi(salespersonId);
+  } catch (error) {
+    console.error("找不到業務資料：", salespersonId, error);
+
+    if (!salesperson) {
+      window.alert(`目前無法取得業務人員明細：${error.message}`);
+      return;
+    }
+  }
+
+  state.lastTriggerButton = triggerButton;
+  state.salespersonFormMode = "edit";
+  state.editingSalespersonId = salespersonId;
+
+  const modalTitle = document.getElementById(
+    "salespersonModalTitle",
+  );
+  const submitButton = document.getElementById(
+    "salespersonSubmitButton",
+  );
+  const businessIdInput = document.getElementById("businessId");
+  const businessNameInput =
+    document.getElementById("businessName");
+  const birthdayInput = document.getElementById("birthday");
+  const idNumberInput = document.getElementById("idNumber");
+  const mobilePhoneInput =
+    document.getElementById("mobilePhone");
+  const emailInput = document.getElementById("email");
+  const remarksInput = document.getElementById("remarks");
+
+  if (
+    !modalTitle ||
+    !submitButton ||
+    !businessIdInput ||
+    !businessNameInput ||
+    !birthdayInput ||
+    !idNumberInput ||
+    !mobilePhoneInput ||
+    !emailInput ||
+    !remarksInput
+  ) {
+    return;
+  }
+
+  rememberInputState(idNumberInput);
+
+  modalTitle.textContent = "編輯業務人員";
+  submitButton.textContent = "儲存修改";
+  submitButton.disabled = false;
+
+  businessIdInput.value =
+    salesperson.salespersonId || salesperson.employeeId;
+  businessIdInput.readOnly = true;
+  businessNameInput.value = salesperson.name || "";
+  birthdayInput.value = normalizeDateForInput(
+    salesperson.birthDate,
+  );
+
+  /*
+   * 目前明細 API 未回傳 nationalId。
+   * 編輯時留空並從 PUT payload 省略，後端會保留原值。
+   */
+  idNumberInput.value = "";
+  idNumberInput.required = false;
+  idNumberInput.placeholder = "留空代表不修改";
+
+  mobilePhoneInput.value = salesperson.phone || "";
+  emailInput.value = salesperson.email || "";
+  remarksInput.value = salesperson.note || "";
+
+  showSalespersonModal();
+}
+
+function buildCreateRequest(formData) {
+  return {
+    employeeName: normalizeString(formData.businessName),
+    nationalId: normalizeString(formData.idNumber) || null,
+    employeePhone: normalizeString(formData.mobilePhone) || null,
+    employeeEmail: normalizeString(formData.email) || null,
+    birthDate: normalizeString(formData.birthday) || null,
+    note: normalizeString(formData.remarks) || null,
+    maxActiveOpportunities: 20,
+    acceptingAssignments: true,
+  };
+}
+
+function readSalespersonFormValues() {
+  const getValue = (id) => {
+    const element = document.getElementById(id);
+    if (!element) return "";
+    return typeof element.value === "string" ? element.value : "";
+  };
+
+  return {
+    businessName: getValue("businessName"),
+    idNumber: getValue("idNumber"),
+    mobilePhone: getValue("mobilePhone"),
+    email: getValue("email"),
+    birthday: getValue("birthday"),
+    remarks: getValue("remarks"),
+  };
+}
+
+function buildUpdateRequest(formData) {
+  const payload = {
+    employeeName: normalizeString(formData.businessName),
+    employeePhone: normalizeString(formData.mobilePhone),
+    employeeEmail: normalizeString(formData.email),
+    birthDate: normalizeString(formData.birthday) || null,
+    note: normalizeString(formData.remarks),
+  };
+
+  const nationalId = normalizeString(formData.idNumber);
+
+  if (nationalId) {
+    payload.nationalId = nationalId;
+  }
+
+  return payload;
+}
+
+function setSubmitButtonState(button, isSubmitting, mode) {
+  if (!button) return;
+
+  button.disabled = isSubmitting;
+
+  if (isSubmitting) {
+    button.textContent = mode === "create" ? "新增中……" : "儲存中……";
+    return;
+  }
+
+  button.textContent = mode === "create" ? "新增" : "儲存修改";
+}
+
+async function handleSalespersonFormSubmit(event) {
+  event.preventDefault();
+
+  const form = event.currentTarget;
+  const submitButton = document.getElementById(
+    "salespersonSubmitButton",
+  );
+  const mode = state.salespersonFormMode;
+
+  if (!form.reportValidity()) {
+    return;
+  }
+
+  const formData = readSalespersonFormValues();
+
+  setSubmitButtonState(submitButton, true, mode);
+
+  try {
+    if (mode === "create") {
+      const payload = buildCreateRequest(formData);
+      console.log("POST salesperson payload:", payload);
+      const created = await createSalesperson(payload);
+
+      await initializeSalesCenterPage();
+      setSubmitButtonState(submitButton, false, mode);
+      closeSalespersonModal();
+
+      window.alert(
+        `業務人員已新增，系統編號：${created.salespersonId}`,
+      );
+      return;
+    }
+
+    if (!state.editingSalespersonId) {
+      throw new Error("缺少要編輯的業務編號");
+    }
+
+    const payload = buildUpdateRequest(formData);
+    const updated = await updateSalesperson(
+      state.editingSalespersonId,
+      payload,
+    );
+
+    await initializeSalesCenterPage();
+    setSubmitButtonState(submitButton, false, mode);
+    closeSalespersonModal();
+
+    window.alert(`業務人員 ${updated.salespersonId} 已更新`);
+  } catch (error) {
+    console.error("業務人員儲存失敗：", error);
+    window.alert(`儲存失敗：${error.message}`);
+    setSubmitButtonState(submitButton, false, mode);
+  }
+}
+
+function bindModalEvents() {
+  const openCreateSalespersonButton = document.getElementById(
+    "openCreateSalespersonButton",
+  );
+  const modal = document.getElementById("salespersonModal");
+  const form = document.getElementById("salespersonForm");
+
+  if (openCreateSalespersonButton) {
+    openCreateSalespersonButton.addEventListener("click", () => {
+      openCreateSalespersonModal(openCreateSalespersonButton);
+    });
+  }
+
+  if (!modal) return;
+
+  const closeButtons = modal.querySelectorAll(
+    "[data-close-salesperson-modal]",
+  );
+
+  closeButtons.forEach((button) => {
+    button.addEventListener("click", closeSalespersonModal);
+  });
+
+  modal.addEventListener("click", (event) => {
+    if (event.target === modal) {
+      closeSalespersonModal();
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (
+      event.key === "Escape" &&
+      !modal.classList.contains("hidden")
+    ) {
+      closeSalespersonModal();
+    }
+  });
+
+  form?.addEventListener("submit", handleSalespersonFormSubmit);
+}
+
+async function handleAssignmentStatusToggle(button, salespersonId) {
+  const currentStatus =
+    button.dataset.acceptingAssignments === "true";
+  const nextStatus = !currentStatus;
+
+  const actionText = nextStatus ? "啟用分配" : "停用分配";
+
+  const confirmed = window.confirm(
+    `確定要${actionText}業務 ${salespersonId} 嗎？`,
+  );
+
+  if (!confirmed) {
+    return;
+  }
+
+  button.disabled = true;
+  const originalText = button.textContent;
+  button.textContent = "處理中……";
+
+  try {
+    await updateAssignmentStatus(salespersonId, nextStatus);
+    await initializeSalesCenterPage();
+  } catch (error) {
+    console.error("業務分配狀態更新失敗：", error);
+    window.alert(`狀態更新失敗：${error.message}`);
+
+    if (button.isConnected) {
+      button.disabled = false;
+      button.textContent = originalText;
+    }
+  }
+}
+
+function bindTableEvents() {
+  const tableBody = document.getElementById(
+    "salespersonTableBody",
+  );
+
+  if (!tableBody) return;
+
+  tableBody.addEventListener("click", async (event) => {
+    const button = event.target.closest("button[data-action]");
+    if (!button) return;
+
+    const salespersonId = button.dataset.salespersonId || "";
+    if (!salespersonId) return;
+
+    if (button.dataset.action === "view-customers") {
+      window.location.href = buildCustomersPageUrl(salespersonId);
+      return;
+    }
+
+    if (button.dataset.action === "edit-salesperson") {
+      await openEditSalespersonModal(salespersonId, button);
+      return;
+    }
+
+    if (button.dataset.action === "toggle-assignment-status") {
+      await handleAssignmentStatusToggle(button, salespersonId);
+    }
+  });
+}
+
+function bindEvents() {
+  bindModalEvents();
+  bindTableEvents();
+}
+
+async function applyQueryMode() {
+  const params = new URLSearchParams(window.location.search);
+  const mode = params.get("mode");
+  const salespersonId = params.get("id");
+
+  if (mode !== "edit" || !salespersonId) {
+    return;
+  }
+
+  const editButton = document.querySelector(
+    `[data-action="edit-salesperson"][data-salesperson-id="${salespersonId}"]`,
+  );
+
+  await openEditSalespersonModal(
+    salespersonId,
+    editButton ||
+      document.getElementById("openCreateSalespersonButton"),
+  );
+}
+
+async function initializeSalesCenterPage() {
+  renderTableMessage("正在載入業務人員資料……");
+
+  const [salespersons, summary] = await Promise.all([
+    getSalespersonsFromApi(),
+    getSalesCenterSummarySafely(),
+  ]);
+
+  const rowViewModels =
+    await buildEmployeeRowViewModels(salespersons);
+
+  state.salespersons = salespersons;
+  state.salespersonMap = new Map(
+    salespersons.map((item) => [
+      item.salespersonId,
+      item,
+    ]),
+  );
+  state.rowViewModels = rowViewModels;
+
+  updateSalesCenterKpis(summary, salespersons.length);
+  renderSalespersonRows();
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+  bindEvents();
+
+  try {
+    await initializeSalesCenterPage();
+    await applyQueryMode();
+  } catch (error) {
+    console.error("業務中心資料載入失敗：", error);
+
+    updateSalesCenterKpis(
+      {
+        monthlyWonVehicleCount: 0,
+        monthlyWonAmount: 0,
+      },
+      0,
+    );
+
+    renderTableMessage(
+      "目前無法取得業務人員資料，請確認 Spring Boot 是否已啟動。",
+    );
+  }
+});
