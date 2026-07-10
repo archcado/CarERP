@@ -9,15 +9,11 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.Data;
 
 @Entity
 @Table(name = "salespersons")
-@Getter
-@Setter
-@NoArgsConstructor
+@Data
 public class Salesperson {
 
 	@Id
@@ -26,7 +22,7 @@ public class Salesperson {
 
 	@OneToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "employee_id", nullable = false, unique = true)
-	private Employee employee;
+	private Employees employee;
 
 	@Column(name = "max_active_opportunities")
 	private Integer maxActiveOpportunities;

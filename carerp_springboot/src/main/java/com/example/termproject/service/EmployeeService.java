@@ -9,26 +9,6 @@ import com.example.termproject.repo.EmployeeRepo;
 
 @Service
 public class EmployeeService {
-<<<<<<< HEAD
-	private final EmployeeRepo employeeRepo;
-	
-	public EmployeeService(EmployeeRepo employeeRepo) {
-		this.employeeRepo = employeeRepo;
-	}
-	
-	public boolean login(String account, String password) {
-		Optional<Employees> opt = employeeRepo.findByAccount(account);
-		
-		if(opt.isEmpty()) {
-			return false;
-		}
-		
-		Employees emp = opt.get();
-	
-		return password.equals(emp.getPassword());
-	}
-}
-=======
 
     private final EmployeeRepo employeeRepo;
 
@@ -64,4 +44,3 @@ public class EmployeeService {
         return Optional.of(emp);
     }
 }
->>>>>>> login

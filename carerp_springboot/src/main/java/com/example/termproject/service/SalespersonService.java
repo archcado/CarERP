@@ -13,7 +13,7 @@ import com.example.termproject.dto.CreateSalespersonRequest;
 import com.example.termproject.dto.SalespersonDetailResponse;
 import com.example.termproject.dto.SalespersonListResponse;
 import com.example.termproject.dto.UpdateSalespersonRequest;
-import com.example.termproject.entity.Employee;
+import com.example.termproject.entity.Employees;
 import com.example.termproject.entity.Salesperson;
 import com.example.termproject.repo.SalespersonCommandRepository;
 import com.example.termproject.repo.SalespersonRepository;
@@ -145,7 +145,7 @@ public class SalespersonService {
         }
 
         Salesperson existing = findSalespersonEntity(salespersonId);
-        Employee employee = existing.getEmployee();
+        Employees employee = existing.getEmployee();
         String normalizedSalespersonId = existing.getSalespersonId();
 
         String employeeName = normalizeRequired(
@@ -325,7 +325,7 @@ public class SalespersonService {
     private SalespersonListResponse toListResponse(
             Salesperson salesperson) {
 
-        Employee employee = salesperson.getEmployee();
+        Employees employee = salesperson.getEmployee();
 
         return new SalespersonListResponse(
                 salesperson.getSalespersonId(),
@@ -341,7 +341,7 @@ public class SalespersonService {
     private SalespersonDetailResponse toDetailResponse(
             Salesperson salesperson) {
 
-        Employee employee = salesperson.getEmployee();
+        Employees employee = salesperson.getEmployee();
 
         return new SalespersonDetailResponse(
                 salesperson.getSalespersonId(),
@@ -350,7 +350,7 @@ public class SalespersonService {
                 employee.getEmploymentStatus(),
                 employee.getEmployeePhone(),
                 employee.getEmployeeEmail(),
-                employee.getPositionId(),
+                employee.getPosition().getPositionId(),
                 employee.getHireDate(),
                 employee.getBirthDate(),
                 employee.getAvatarUrl(),

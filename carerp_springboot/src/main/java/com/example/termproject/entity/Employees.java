@@ -1,46 +1,9 @@
 package com.example.termproject.entity;
 
-<<<<<<< HEAD
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import lombok.Data;
-
-@Entity
-@Table(name = "employee")
-@Data
-public class Employees {
-	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "user_id")
-	private Integer id;
-
-	@Column(name = "account", nullable = false, unique = true, length = 50)
-	private String account;
-
-	@Column(name = "password_hash")
-	private String password;
-	
-	public String getPassword() {
-	    return password;
-	}
-
-	@Column(name = "employee_name")
-	private String employeeName;
-
-	@Column(name = "employee_no")
-	private String employeeNo;
-
-	@Column(name = "position")
-	private String position;
-}
-=======
 import jakarta.persistence.*;
 import lombok.Data;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -53,8 +16,6 @@ public class Employees {
     @Column(name = "employee_seq")
     private Integer employeeSeq;
 
-    // SQL Server 計算欄位：EMP001、EMP002
-    // 不讓 JPA 新增或修改
     @Column(name = "employee_id", insertable = false, updatable = false, length = 6)
     private String employeeId;
 
@@ -66,10 +27,6 @@ public class Employees {
 
     @Column(name = "employee_email", length = 100)
     private String employeeEmail;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "position_id", nullable = false)
-    private EmployeePosition position;
 
     @Column(name = "employment_status", nullable = false, length = 20)
     private String employmentStatus = "ACTIVE";
@@ -88,6 +45,27 @@ public class Employees {
 
     @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
-   
+
+    @Column(name = "national_id", length = 10)
+    private String nationalId;
+
+    @Column(name = "hire_date")
+    private LocalDate hireDate;
+
+    @Column(name = "birth_date")
+    private LocalDate birthDate;
+
+    @Column(name = "avatar_url", length = 500)
+    private String avatarUrl;
+
+    @Column(name = "terminated_at")
+    private LocalDateTime terminatedAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "position_id", nullable = false)
+    private EmployeePosition position;
+
+    @OneToOne(mappedBy = "employee", fetch = FetchType.LAZY)
+    private Salesperson salesperson;
+
 }
->>>>>>> login

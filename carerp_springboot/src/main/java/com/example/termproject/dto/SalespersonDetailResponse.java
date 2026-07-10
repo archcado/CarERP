@@ -10,7 +10,7 @@ public record SalespersonDetailResponse(
 		String employmentStatus,
 		String employeePhone,
 		String employeeEmail,
-		Short positionId,
+		Byte positionId,
 		LocalDate hireDate,
 		LocalDate birthDate,
 		String avatarUrl,
