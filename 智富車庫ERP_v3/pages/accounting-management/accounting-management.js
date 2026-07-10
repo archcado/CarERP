@@ -19,6 +19,43 @@ const ACCOUNTING_TYPES = {
   DEPOSIT_REVENUE: "其他入帳",
 };
 
+/**
+ * 來源訂單唯讀快照。
+ * 現階段訂單頁仍使用內嵌假資料，因此帳務頁先保留必要欄位的快照，
+ * 不載入也不修改 order-management.js。未來串接訂單 API 時，僅需將
+ * getEligibleDepositSourceOrders() 改為讀取 API 回傳資料。
+ */
+const DEPOSIT_SOURCE_ORDERS = [
+  {
+    orderId: "ORD-001",
+    customerName: "王小姐",
+    orderStatus: "待處理",
+    vehiclePlate: "TST-0001",
+    originalDepositAmount: 60000,
+  },
+  {
+    orderId: "ORD-002",
+    customerName: "李大媽",
+    orderStatus: "已成交",
+    vehiclePlate: "ABC-1234",
+    originalDepositAmount: 50000,
+  },
+  {
+    orderId: "ORD-003",
+    customerName: "孫先生",
+    orderStatus: "已成交",
+    vehiclePlate: "SUN-5678",
+    originalDepositAmount: 65000,
+  },
+  {
+    orderId: "ORD-004",
+    customerName: "張先生",
+    orderStatus: "已取消",
+    vehiclePlate: "AUD-9999",
+    originalDepositAmount: 80000,
+  },
+];
+
 const accountingState = {
   records: [],
   filteredRecords: [],
@@ -62,9 +99,9 @@ function bindAccountingEvents() {
     openCancelledDepositModal,
   );
 
-  getElement("cancelledOriginalDeposit")?.addEventListener(
-    "input",
-    updateRecognizedDepositAmount,
+  getElement("cancelledOrderId")?.addEventListener(
+    "change",
+    fillDepositSourceOrder,
   );
 
   getElement("cancelledRefundedAmount")?.addEventListener(
@@ -685,6 +722,8 @@ function openCancelledDepositModal() {
   const form = getElement("cancelledDepositForm");
   form?.reset();
 
+  populateDepositSourceOrderOptions();
+
   const today = new Date();
   const localDate = new Date(
     today.getTime() - today.getTimezoneOffset() * 60000,
@@ -693,8 +732,81 @@ function openCancelledDepositModal() {
     .slice(0, 10);
 
   setValue("cancelledTransactionDate", localDate);
-  setText("cancelledRecognizedAmount", "NT$ 0");
+  clearDepositSourceOrderFields();
   openModal("cancelledDepositModal");
+}
+
+function getEligibleDepositSourceOrders() {
+  return DEPOSIT_SOURCE_ORDERS.filter((order) => {
+    const hasDeposit = toAmount(order.originalDepositAmount) > 0;
+    const isEligibleStatus = order.orderStatus === "已取消";
+    const alreadyRecorded = accountingState.records.some(
+      (record) =>
+        isDepositRevenue(record) &&
+        normalizeOrderId(record.orderId) ===
+          normalizeOrderId(order.orderId),
+    );
+
+    return hasDeposit && isEligibleStatus && !alreadyRecorded;
+  });
+}
+
+function populateDepositSourceOrderOptions() {
+  const select = getElement("cancelledOrderId");
+
+  if (!select) {
+    return;
+  }
+
+  const options = getEligibleDepositSourceOrders()
+    .map(
+      (order) => `
+        <option value="${escapeHtml(order.orderId)}">
+          ${escapeHtml(order.orderId)}｜${escapeHtml(
+            order.customerName,
+          )}｜訂金 NT$ ${formatMoney(
+            order.originalDepositAmount,
+          )}
+        </option>
+      `,
+    )
+    .join("");
+
+  select.innerHTML = `
+    <option value="">請選擇來源訂單</option>
+    ${options}
+  `;
+}
+
+function fillDepositSourceOrder() {
+  const orderId = normalizeOrderId(
+    getValue("cancelledOrderId"),
+  );
+  const order = DEPOSIT_SOURCE_ORDERS.find(
+    (item) => normalizeOrderId(item.orderId) === orderId,
+  );
+
+  if (!order) {
+    clearDepositSourceOrderFields();
+    return;
+  }
+
+  setValue("cancelledCustomerName", order.customerName);
+  setValue(
+    "cancelledOriginalDeposit",
+    `NT$ ${formatMoney(order.originalDepositAmount)}`,
+  );
+  setValue("cancelledVehiclePlate", order.vehiclePlate);
+  setValue("cancelledRefundedAmount", "0");
+  updateRecognizedDepositAmount();
+}
+
+function clearDepositSourceOrderFields() {
+  setValue("cancelledCustomerName", "");
+  setValue("cancelledOriginalDeposit", "");
+  setValue("cancelledVehiclePlate", "");
+  setValue("cancelledRefundedAmount", "0");
+  setValue("cancelledRecognizedAmount", "NT$ 0");
 }
 
 function updateRecognizedDepositAmount() {
@@ -739,15 +851,30 @@ function createCancelledDepositAccounting(event) {
   const vehiclePlate = getValue("cancelledVehiclePlate");
   const cancellationReason = getValue("cancelledReason");
   const notes = getValue("cancelledNotes");
+  const sourceOrder = DEPOSIT_SOURCE_ORDERS.find(
+    (order) => normalizeOrderId(order.orderId) === orderId,
+  );
 
   if (
     !orderId ||
+    !sourceOrder ||
     !customerName ||
     !transactionDate ||
     !handledByEmployeeId ||
     !cancellationReason
   ) {
-    window.alert("請完成所有必填欄位。");
+    window.alert("請選擇來源訂單並完成所有必填欄位。");
+    return;
+  }
+
+  if (
+    customerName !== sourceOrder.customerName ||
+    originalDepositAmount !==
+      toAmount(sourceOrder.originalDepositAmount) ||
+    vehiclePlate !== sourceOrder.vehiclePlate
+  ) {
+    window.alert("來源訂單資料不一致，請重新選擇訂單。");
+    fillDepositSourceOrder();
     return;
   }
 
