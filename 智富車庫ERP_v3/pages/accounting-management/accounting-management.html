@@ -1082,15 +1082,17 @@
 <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-5 max-h-[65vh] overflow-y-auto">
 <label class="space-y-2">
 <span class="font-label-md text-label-md text-on-surface">來源訂單編號</span>
-<input class="erp-modal-input" id="cancelledOrderId" placeholder="例：ORD-017" required="" type="text"/>
+<select class="erp-modal-input" id="cancelledOrderId" required="">
+<option value="">請選擇來源訂單</option>
+</select>
 </label>
 <label class="space-y-2">
 <span class="font-label-md text-label-md text-on-surface">客戶姓名</span>
-<input class="erp-modal-input" id="cancelledCustomerName" placeholder="請輸入客戶姓名" required="" type="text"/>
+<input class="erp-modal-input" id="cancelledCustomerName" placeholder="選擇訂單後自動帶入" readonly="" required="" type="text"/>
 </label>
 <label class="space-y-2">
 <span class="font-label-md text-label-md text-on-surface">原訂金金額</span>
-<input class="erp-modal-input" id="cancelledOriginalDeposit" min="1" placeholder="0" required="" type="number"/>
+<input class="erp-modal-input" id="cancelledOriginalDeposit" placeholder="選擇訂單後自動帶入" readonly="" required="" type="text"/>
 </label>
 <label class="space-y-2">
 <span class="font-label-md text-label-md text-on-surface">實際退款金額</span>
@@ -1111,8 +1113,8 @@
 </select>
 </label>
 <label class="space-y-2">
-<span class="font-label-md text-label-md text-on-surface">車牌號碼（選填）</span>
-<input class="erp-modal-input" id="cancelledVehiclePlate" placeholder="例：ABC-1234" type="text"/>
+<span class="font-label-md text-label-md text-on-surface">車牌號碼</span>
+<input class="erp-modal-input" id="cancelledVehiclePlate" placeholder="選擇訂單後自動帶入" readonly="" type="text"/>
 </label>
 <label class="space-y-2 md:col-span-2">
 <span class="font-label-md text-label-md text-on-surface">入帳原因</span>
