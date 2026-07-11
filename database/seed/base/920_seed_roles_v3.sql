@@ -1,0 +1,11 @@
+-- File: 920_seed_roles_v3.sql
+-- Version: v3
+-- Module: seed/base
+-- Purpose: Seed authorization roles for user_accounts.
+-- Database: CarERP
+-- Dependencies: roles
+-- Depended by: authentication and authorization
+-- Execution order: 920
+-- Production/demo classification: production
+-- Notes: Template only; no seed DML in this phase.
+

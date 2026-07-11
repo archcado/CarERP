@@ -1,0 +1,11 @@
+-- File: 060_create_sales_dictionaries_v3.sql
+-- Version: v3
+-- Module: sales/dictionaries
+-- Purpose: Define sales dictionary tables and stable code sets for v3.
+-- Database: CarERP
+-- Dependencies: none
+-- Depended by: customer_assignments, sales_opportunities, sales_activities, customer_follow_ups
+-- Execution order: 060
+-- Production/demo classification: production
+-- Notes: Template only; no DDL in this phase.
+

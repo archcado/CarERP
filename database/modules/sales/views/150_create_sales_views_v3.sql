@@ -1,0 +1,11 @@
+-- File: 150_create_sales_views_v3.sql
+-- Version: v3
+-- Module: sales/views
+-- Purpose: Define frontend compatibility and reporting views for sales module.
+-- Database: CarERP
+-- Dependencies: salespersons, employees, employee_positions, customers, customer_assignments, sales_opportunities, sales_activities, customer_follow_ups, orders
+-- Depended by: sales-center APIs and frontend pages
+-- Execution order: 150
+-- Production/demo classification: production
+-- Notes: Template only; no DDL in this phase.
+

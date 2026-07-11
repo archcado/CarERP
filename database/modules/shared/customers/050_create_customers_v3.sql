@@ -1,0 +1,11 @@
+-- File: 050_create_customers_v3.sql
+-- Version: v3
+-- Module: shared/customers
+-- Purpose: Define customers schema for v3 using C### and without assigned_salesperson_id.
+-- Database: CarERP
+-- Dependencies: customer_sources, customer_statuses
+-- Depended by: customer_assignments, sales_opportunities, orders, documents
+-- Execution order: 050
+-- Production/demo classification: production
+-- Notes: Template only; no DDL in this phase.
+

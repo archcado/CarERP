@@ -1,0 +1,11 @@
+-- File: 001_deploy_schema_v3_with_demo.sql
+-- Version: v3
+-- Module: deployment
+-- Purpose: Non-production deployment entrypoint including demo seed.
+-- Database: CarERP
+-- Dependencies: 000_deploy_schema_v3.sql, demo seed scripts
+-- Depended by: development and showcase environments
+-- Execution order: 001
+-- Production/demo classification: demo
+-- Notes: Template only; no SQLCMD includes in this phase.
+

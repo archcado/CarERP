@@ -1,0 +1,11 @@
+-- File: 140_create_documents_v3.sql
+-- Version: v3
+-- Module: documents
+-- Purpose: Define documents schema for multi-module attachments.
+-- Database: CarERP
+-- Dependencies: vehicles, customers, orders, procurements, employees
+-- Depended by: document management features
+-- Execution order: 140
+-- Production/demo classification: production
+-- Notes: Template only; no DDL in this phase.
+

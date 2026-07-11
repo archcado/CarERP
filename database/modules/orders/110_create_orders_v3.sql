@@ -1,0 +1,11 @@
+-- File: 110_create_orders_v3.sql
+-- Version: v3
+-- Module: orders
+-- Purpose: Define orders with opportunity back-reference to sales_opportunities.
+-- Database: CarERP
+-- Dependencies: customers, vehicles, salespersons, sales_opportunities
+-- Depended by: accounting_sales, documents
+-- Execution order: 110
+-- Production/demo classification: production
+-- Notes: Template only; no DDL in this phase.
+

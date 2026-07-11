@@ -1,0 +1,11 @@
+-- File: 020_create_auth_tables_v3.sql
+-- Version: v3
+-- Module: auth
+-- Purpose: Define roles and user_accounts; keep credentials out of employees.
+-- Database: CarERP
+-- Dependencies: employees
+-- Depended by: application authentication and authorization
+-- Execution order: 020
+-- Production/demo classification: production
+-- Notes: Template only; no DDL in this phase.
+

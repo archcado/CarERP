@@ -1,0 +1,11 @@
+-- File: 010_create_employees_v3.sql
+-- Version: v3
+-- Module: shared/employees
+-- Purpose: Define employees schema for v3 without login credential columns.
+-- Database: CarERP
+-- Dependencies: employee_positions
+-- Depended by: salespersons, procurements, accounting_sales, accounting_purchases, documents, user_accounts
+-- Execution order: 010
+-- Production/demo classification: production
+-- Notes: Template only; no DDL in this phase.
+

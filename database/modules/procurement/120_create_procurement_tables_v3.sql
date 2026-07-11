@@ -1,0 +1,11 @@
+-- File: 120_create_procurement_tables_v3.sql
+-- Version: v3
+-- Module: procurement
+-- Purpose: Define procurements and vehicle_maintenance schemas for v3.
+-- Database: CarERP
+-- Dependencies: employees, vehicles
+-- Depended by: accounting_purchases, documents
+-- Execution order: 120
+-- Production/demo classification: production
+-- Notes: Template only; no DDL in this phase.
+

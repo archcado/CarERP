@@ -1,0 +1,11 @@
+-- File: 130_create_accounting_tables_v3.sql
+-- Version: v3
+-- Module: accounting
+-- Purpose: Define accounting_sales and accounting_purchases schemas for v3.
+-- Database: CarERP
+-- Dependencies: employees, orders, procurements, vehicle_maintenance
+-- Depended by: accounting reports and finance workflows
+-- Execution order: 130
+-- Production/demo classification: production
+-- Notes: Template only; no DDL in this phase.
+

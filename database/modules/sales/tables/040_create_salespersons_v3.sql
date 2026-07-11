@@ -1,0 +1,11 @@
+-- File: 040_create_salespersons_v3.sql
+-- Version: v3
+-- Module: sales/tables
+-- Purpose: Define salespersons schema using S### identifiers.
+-- Database: CarERP
+-- Dependencies: employees
+-- Depended by: customer_assignments, sales_opportunities, sales_activities, customer_follow_ups, orders
+-- Execution order: 040
+-- Production/demo classification: production
+-- Notes: Template only; no DDL in this phase.
+

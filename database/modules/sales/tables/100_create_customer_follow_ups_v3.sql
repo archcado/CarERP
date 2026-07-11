@@ -1,0 +1,11 @@
+-- File: 100_create_customer_follow_ups_v3.sql
+-- Version: v3
+-- Module: sales/tables
+-- Purpose: Define customer_follow_ups scheduling and lifecycle model.
+-- Database: CarERP
+-- Dependencies: customers, salespersons, sales_opportunities, activity_types, follow_up_priorities, follow_up_statuses
+-- Depended by: sales views and follow-up workflows
+-- Execution order: 100
+-- Production/demo classification: production
+-- Notes: Template only; no DDL in this phase.
+

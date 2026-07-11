@@ -1,0 +1,11 @@
+-- File: 160_add_extended_properties_v3.sql
+-- Version: v3
+-- Module: deployment
+-- Purpose: Add or update extended properties for v3 schema objects.
+-- Database: CarERP
+-- Dependencies: all v3 schema objects and views
+-- Depended by: metadata and documentation tooling
+-- Execution order: 160
+-- Production/demo classification: production
+-- Notes: Template only; no DDL in this phase.
+

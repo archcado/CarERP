@@ -1,0 +1,11 @@
+-- File: 110_migrate_legacy_salesperson_codes.sql
+-- Version: v3
+-- Module: migration
+-- Purpose: Migrate legacy salesperson code mappings from SAL### to S### strategy.
+-- Database: CarERP
+-- Dependencies: v3 salespersons schema, legacy source datasets
+-- Depended by: downstream relationship migration scripts
+-- Execution order: 110
+-- Production/demo classification: production
+-- Notes: Template only; no migration DML in this phase.
+

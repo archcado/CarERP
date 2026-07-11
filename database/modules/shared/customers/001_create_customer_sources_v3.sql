@@ -1,0 +1,11 @@
+-- File: 001_create_customer_sources_v3.sql
+-- Version: v3
+-- Module: shared/customers
+-- Purpose: Define customer_sources with technical ID and unique business code.
+-- Database: CarERP
+-- Dependencies: none
+-- Depended by: customers
+-- Execution order: 001
+-- Production/demo classification: production
+-- Notes: Template only; no DDL in this phase.
+

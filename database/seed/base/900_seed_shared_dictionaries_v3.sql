@@ -1,0 +1,11 @@
+-- File: 900_seed_shared_dictionaries_v3.sql
+-- Version: v3
+-- Module: seed/base
+-- Purpose: Seed shared dictionaries for employee/customer domains.
+-- Database: CarERP
+-- Dependencies: employee_positions, customer_sources, customer_statuses
+-- Depended by: base functional workflows
+-- Execution order: 900
+-- Production/demo classification: production
+-- Notes: Template only; no seed DML in this phase.
+

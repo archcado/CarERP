@@ -1,0 +1,11 @@
+-- File: 070_create_customer_assignments_v3.sql
+-- Version: v3
+-- Module: sales/tables
+-- Purpose: Define customer_assignments as the sole source of truth for current assignee.
+-- Database: CarERP
+-- Dependencies: customers, salespersons, assignment_sources
+-- Depended by: sales views and assignment workflows
+-- Execution order: 070
+-- Production/demo classification: production
+-- Notes: Template only; no DDL in this phase.
+

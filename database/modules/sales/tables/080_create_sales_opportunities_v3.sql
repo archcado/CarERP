@@ -1,0 +1,11 @@
+-- File: 080_create_sales_opportunities_v3.sql
+-- Version: v3
+-- Module: sales/tables
+-- Purpose: Define sales_opportunities lifecycle model without order_id.
+-- Database: CarERP
+-- Dependencies: customers, salespersons, sales_stages, opportunity_statuses, lost_reasons
+-- Depended by: orders, sales_activities, customer_follow_ups, sales views
+-- Execution order: 080
+-- Production/demo classification: production
+-- Notes: Template only; no DDL in this phase.
+

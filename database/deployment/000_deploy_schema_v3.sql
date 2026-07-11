@@ -1,0 +1,11 @@
+-- File: 000_deploy_schema_v3.sql
+-- Version: v3
+-- Module: deployment
+-- Purpose: Production deployment entrypoint for schema v3 (without demo seed).
+-- Database: CarERP
+-- Dependencies: all *_v3 schema and base seed scripts
+-- Depended by: production deployment pipeline
+-- Execution order: 000
+-- Production/demo classification: production
+-- Notes: Template only; no SQLCMD includes in this phase.
+

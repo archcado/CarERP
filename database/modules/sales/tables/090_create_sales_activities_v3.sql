@@ -1,0 +1,11 @@
+-- File: 090_create_sales_activities_v3.sql
+-- Version: v3
+-- Module: sales/tables
+-- Purpose: Define sales_activities event history model.
+-- Database: CarERP
+-- Dependencies: customers, salespersons, sales_opportunities, activity_types
+-- Depended by: sales views and KPI queries
+-- Execution order: 090
+-- Production/demo classification: production
+-- Notes: Template only; no DDL in this phase.
+

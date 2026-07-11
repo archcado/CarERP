@@ -1,0 +1,11 @@
+-- File: 001_create_employee_positions_v3.sql
+-- Version: v3
+-- Module: shared/employees
+-- Purpose: Define employee_positions baseline schema for v3.
+-- Database: CarERP
+-- Dependencies: none
+-- Depended by: employees, salespersons
+-- Execution order: 001
+-- Production/demo classification: production
+-- Notes: Template only; no DDL in this phase.
+

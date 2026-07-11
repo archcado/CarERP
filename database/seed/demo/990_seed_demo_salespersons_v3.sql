@@ -1,0 +1,11 @@
+-- File: 990_seed_demo_salespersons_v3.sql
+-- Version: v3
+-- Module: seed/demo
+-- Purpose: Seed demo-only salespersons and related test data.
+-- Database: CarERP
+-- Dependencies: base schema and base seed data
+-- Depended by: demo scenarios only
+-- Execution order: 990
+-- Production/demo classification: demo
+-- Notes: Template only; no seed DML in this phase.
+

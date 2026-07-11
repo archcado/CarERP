@@ -1,0 +1,11 @@
+-- File: 030_create_vehicles_v3.sql
+-- Version: v3
+-- Module: shared/vehicles
+-- Purpose: Define vehicles schema baseline compatible with sales, procurement, and documents.
+-- Database: CarERP
+-- Dependencies: none
+-- Depended by: orders, procurements, vehicle_maintenance, documents
+-- Execution order: 030
+-- Production/demo classification: production
+-- Notes: Template only; no DDL in this phase.
+
