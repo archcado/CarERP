@@ -1,16 +1,3 @@
-﻿/*
-========================================================================
-LEGACY SQL — 已停用，禁止用於正式部署
-
-本檔為舊版 Schema（Schema v1），僅供歷史比對與資料遷移分析。
-正式資料庫請使用：
-
-database/deployment/000_deploy_schema_v3.sql
-
-禁止單獨執行本檔，避免與 Schema v3 建立同名資料表。
-========================================================================
-*/
-
 CREATE TABLE [dbo].[vehicle_maintenance] (
     [maintenance_seq]    INT             IDENTITY (1, 1) NOT NULL,
     [maintenance_id]     AS              (CONVERT([varchar](6),'MNT'+right('000'+CONVERT([varchar](3),[maintenance_seq]),(3)))) PERSISTED NOT NULL,
@@ -30,62 +17,63 @@ CREATE TABLE [dbo].[vehicle_maintenance] (
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'?游??脣漲???IN_PROGRESS:?賢極銝? COMPLETED:撌脣?撌伐?', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicle_maintenance', @level2type = N'COLUMN', @level2name = N'maintenance_status';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'整備進度狀態（IN_PROGRESS:施工中, COMPLETED:已完工）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicle_maintenance', @level2type = N'COLUMN', @level2name = N'maintenance_status';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'?敺耨?寞???, @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicle_maintenance', @level2type = N'COLUMN', @level2name = N'updated_at';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'最後修改時間', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicle_maintenance', @level2type = N'COLUMN', @level2name = N'updated_at';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'?耨/?極?交?', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicle_maintenance', @level2type = N'COLUMN', @level2name = N'start_date';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'送修/開工日期', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicle_maintenance', @level2type = N'COLUMN', @level2name = N'start_date';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'頠??批?鋆???曹耨蝝?”', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicle_maintenance';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'車輛內外裝整備與報修紀錄表', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicle_maintenance';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'憪????其?靽桀?/蝢捆??蝔?, @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicle_maintenance', @level2type = N'COLUMN', @level2name = N'vendor_name';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'委託的外部保修廠/美容商名稱', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicle_maintenance', @level2type = N'COLUMN', @level2name = N'vendor_name';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'蝬凋耨蝝???閮?甈?嚗撘?嚗NT001嚗?, @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicle_maintenance', @level2type = N'COLUMN', @level2name = N'maintenance_id';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'維修紀錄單號（計算欄位，格式如：MNT001）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicle_maintenance', @level2type = N'COLUMN', @level2name = N'maintenance_id';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'摰極鈭支??交?', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicle_maintenance', @level2type = N'COLUMN', @level2name = N'completion_date';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'完工交付日期', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicle_maintenance', @level2type = N'COLUMN', @level2name = N'completion_date';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'撱箇???', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicle_maintenance', @level2type = N'COLUMN', @level2name = N'created_at';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'建立時間', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicle_maintenance', @level2type = N'COLUMN', @level2name = N'created_at';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'?折?芸?瘚偌??, @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicle_maintenance', @level2type = N'COLUMN', @level2name = N'maintenance_seq';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'內部自增流水號', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicle_maintenance', @level2type = N'COLUMN', @level2name = N'maintenance_seq';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'?梯祥??雁靽株祥?冽???, @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicle_maintenance', @level2type = N'COLUMN', @level2name = N'cost';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'花費的整備維修費用成本', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicle_maintenance', @level2type = N'COLUMN', @level2name = N'cost';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'?游??雁靽桅??格?蝝啗牧??, @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicle_maintenance', @level2type = N'COLUMN', @level2name = N'item_description';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'整備或維修項目明細說明', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicle_maintenance', @level2type = N'COLUMN', @level2name = N'item_description';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'?頠?蝺刻?嚗??蛛?', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicle_maintenance', @level2type = N'COLUMN', @level2name = N'vehicle_id';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'關聯車輛編號（外鍵）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicle_maintenance', @level2type = N'COLUMN', @level2name = N'vehicle_id';
 
 
 GO
+

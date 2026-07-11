@@ -1,38 +1,25 @@
-﻿/*
-========================================================================
-LEGACY SQL — 已停用，禁止用於正式部署
-
-本檔為舊版 Schema（Sales Schema v2），僅供歷史比對與資料遷移分析。
-正式資料庫請使用：
-
-database/deployment/000_deploy_schema_v3.sql
-
-禁止單獨執行本檔，避免與 Schema v3 建立同名資料表。
-========================================================================
-*/
-
 -- ============================================================================
--- 瑼??迂嚗?70_create_sales_opportunities_v2.sql
--- 鞈?摨恬?SQL Server
--- 璅∠?嚗?桀?璈?瞍?
+-- 檔案名稱：170_create_sales_opportunities_v2.sql
+-- 資料庫：SQL Server
+-- 模組：銷售商機與漏斗
 --
--- ?券?
---   靽?瘥?蝑頃頠?璈??輯齒璆剖????畾萸???隡圈?憿?
---   ?勗????鈭斗???瘚仃鞈???
+-- 用途：
+--   保存每一筆購車商機的承辦業務、目前階段、狀態、預估金額、
+--   報價金額、成交時間與流失資訊。
 --
--- ?垢撠?嚗?
---   personal-sales-funnel.js ??salesperson-customers.js 雿輻嚗?
---   stage?tatus?xpectedAmount?uotedAmount?robability??
---   expectedCloseDate?ompletedAt?ostAt?ostStage?ostReasonCode??
+-- 前端對應：
+--   personal-sales-funnel.js 與 salesperson-customers.js 使用：
+--   stage、status、expectedAmount、quotedAmount、probability、
+--   expectedCloseDate、completedAt、lostAt、lostStage、lostReasonCode。
 --
--- ??閮剛?嚗?
---   1. 銝雿恥?嗅?其???????蝑?璈?
---   2. ??撱箇????芰???殷??迨?祈”銝?瘙?order_id??
---   3. ???漱敺???orders.opportunity_id ???祈”??
---   4. stage_code 隞?”瘚?雿蔭嚗tatus_code 隞?”???臬隞脰?銝准?
---   5. lost_stage_code 靽???撖阡?瘚仃???挾嚗?瞍?瘚仃??雿輻??
+-- 重要設計：
+--   1. 一位客戶可在不同時間擁有多筆商機。
+--   2. 商機建立時尚未產生訂單，因此本表不要求 order_id。
+--   3. 商機成交後，由 orders.opportunity_id 回指本表。
+--   4. stage_code 代表流程位置；status_code 代表商機是否仍進行中。
+--   5. lost_stage_code 保存商機實際流失時的階段，供漏斗流失分析使用。
 --
--- ?訾???嚗?
+-- 相依關係：
 --   customers
 --   salespersons
 --   sales_stages
@@ -40,9 +27,9 @@ database/deployment/000_deploy_schema_v3.sql
 --   lost_reasons
 -- ============================================================================
 
--- 撱箇??瑕?????蜓銵具?
+-- 建立銷售商機與漏斗主表。
 CREATE TABLE [dbo].[sales_opportunities] (
-    -- ?Ｙ? OPP001?PP002 蝑?璈誨蝣潦?
+    -- 產生 OPP001、OPP002 等商機代碼。
     [opportunity_seq]     INT            IDENTITY (1, 1) NOT NULL,
     [opportunity_id]      AS (
         CONVERT(
@@ -51,7 +38,7 @@ CREATE TABLE [dbo].[sales_opportunities] (
         )
     ) PERSISTED NOT NULL,
 
-    -- ???撅砍恥?嗚颲行平?????畾菔????
+    -- 商機所屬客戶、承辦業務、目前漏斗階段與狀態。
     [customer_id]         VARCHAR(6)     NOT NULL,
     [salesperson_id]      VARCHAR(6)     NOT NULL,
     [stage_code]          VARCHAR(40)    NOT NULL
@@ -59,14 +46,14 @@ CREATE TABLE [dbo].[sales_opportunities] (
     [status_code]         VARCHAR(20)    NOT NULL
         CONSTRAINT [df_sales_opportunities_status] DEFAULT ('open'),
 
-    -- ??????隡唳?鈭方?閮?撖阡??漱??隞誑 orders.total_amount ?箸???
+    -- 商機金額與預估成交資訊；實際成交金額仍以 orders.total_amount 為準。
     [expected_amount]     DECIMAL(12, 2) NULL,
     [quoted_amount]       DECIMAL(12, 2) NULL,
     [probability]         DECIMAL(5, 2)  NOT NULL
         CONSTRAINT [df_sales_opportunities_probability] DEFAULT ((0.00)),
     [expected_close_date] DATE           NULL,
 
-    -- 蝯?鞈?嚗?鈭扎?憭梯?????靘?status_code 憛怠神??
+    -- 結案資訊：成交、流失與關閉時間依 status_code 填寫。
     [completed_at]        DATETIME2(0)   NULL,
     [lost_at]             DATETIME2(0)   NULL,
     [lost_stage_code]     VARCHAR(40)    NULL,
@@ -116,7 +103,7 @@ CREATE TABLE [dbo].[sales_opportunities] (
             ([quoted_amount] IS NULL OR [quoted_amount] >= 0)
         ),
 
-    -- 靘?璈???霅?鈭歹?瘚仃甈?嚗????貊??曄?鞈???
+    -- 依商機狀態驗證成交／流失欄位，避免產生互相矛盾的資料。
     CONSTRAINT [ck_sales_opportunities_lifecycle]
         CHECK (
             (
@@ -156,7 +143,7 @@ CREATE TABLE [dbo].[sales_opportunities] (
 );
 GO
 
--- ?舀?犖瞍???璆剖?????畾菜閰Ｕ?
+-- 支援個人漏斗及依業務、狀態、階段查詢。
 CREATE INDEX [ix_sales_opportunities_owner_status_stage]
 ON [dbo].[sales_opportunities] (
     [salesperson_id],
@@ -165,7 +152,7 @@ ON [dbo].[sales_opportunities] (
 );
 GO
 
--- ?舀摰Ｘ撌乩??唳??貉府摰Ｘ??唳?銝餉?????
+-- 支援客戶工作台挑選該客戶最新或主要商機。
 CREATE INDEX [ix_sales_opportunities_customer_created]
 ON [dbo].[sales_opportunities] (
     [customer_id],
@@ -173,7 +160,7 @@ ON [dbo].[sales_opportunities] (
 );
 GO
 
--- ?舀??????鈭斗???????絞閮?
+-- 支援指定期間的成交數、轉換率及漏斗統計。
 CREATE INDEX [ix_sales_opportunities_period]
 ON [dbo].[sales_opportunities] (
     [created_at],

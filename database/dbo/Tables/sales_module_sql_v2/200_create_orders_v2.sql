@@ -1,45 +1,32 @@
-﻿/*
-========================================================================
-LEGACY SQL — 已停用，禁止用於正式部署
-
-本檔為舊版 Schema（Sales Schema v2），僅供歷史比對與資料遷移分析。
-正式資料庫請使用：
-
-database/deployment/000_deploy_schema_v3.sql
-
-禁止單獨執行本檔，避免與 Schema v3 建立同名資料表。
-========================================================================
-*/
-
 -- ============================================================================
--- 瑼??迂嚗?00_create_orders_v2.sql
--- 鞈?摨恬?SQL Server
--- 璅∠?嚗?株???
+-- 檔案名稱：200_create_orders_v2.sql
+-- 資料庫：SQL Server
+-- 模組：銷售訂單
 --
--- ?券?
---   撱箇??漱閮銝餅?嚗??箏祕??鈭日?憿颲行平??鈭方?頛?鈭方????
---   ??憡???皞?
+-- 用途：
+--   建立成交訂單主檔，作為實際成交金額、承辦業務、成交車輛與交車狀態
+--   的權威資料來源。
 --
--- ?祆活璆剖?璅∠?敹?隤踵嚗?
---   1. ?啣? opportunity_id嚗????桃?芯?蝑?桀?璈?????
---   2. ?啣? total_amount嚗?璆剖?銝剖?蝯梯??祆??漱????
---   3. 憓? completed_at ??cancelled_at嚗????瘜?瑞????
---   4. ?寧 filtered unique index嚗?撌脣?瘨??桐??偶銋?雿?頛?
+-- 本次業務模組必要調整：
+--   1. 新增 opportunity_id，記錄訂單由哪一筆銷售商機轉換而來。
+--   2. 新增 total_amount，供業務中心統計本月成交金額。
+--   3. 增加 completed_at 與 cancelled_at，避免只靠狀態無法判斷發生時間。
+--   4. 改用 filtered unique index，讓已取消訂單不會永久鎖住車輛。
 --
--- ?平閬?嚗?
---   銝蝑?璈?憭???銝蝑??柴?
---   ??頛??????芾摮銝蝑??閮??
+-- 商業規則：
+--   一筆商機最多轉換成一筆訂單。
+--   同一輛車同一時間只能存在一筆未取消訂單。
 --
--- ?訾???嚗?
+-- 相依關係：
 --   customers
 --   vehicles
 --   salespersons
 --   sales_opportunities
 -- ============================================================================
 
--- 撱箇??瑕閮銝餅???
+-- 建立銷售訂單主檔。
 CREATE TABLE [dbo].[orders] (
-    -- ?Ｙ? ORD001?RD002 蝑??桐誨蝣潦?
+    -- 產生 ORD001、ORD002 等訂單代碼。
     [order_seq]       INT             IDENTITY (1, 1) NOT NULL,
     [order_id]        AS (
         CONVERT(
@@ -48,13 +35,13 @@ CREATE TABLE [dbo].[orders] (
         )
     ) PERSISTED NOT NULL,
 
-    -- 閮?恥?嗚?頛颲行平??靘?????
+    -- 訂單的客戶、車輛、承辦業務與來源商機。
     [customer_id]     VARCHAR(6)      NOT NULL,
     [vehicle_id]      VARCHAR(6)      NOT NULL,
     [salesperson_id]  VARCHAR(6)      NOT NULL,
     [opportunity_id]  VARCHAR(6)      NULL,
 
-    -- total_amount ?臬祕??鈭日?憿?deposit_amount ?臬歇?嗉???
+    -- total_amount 是實際成交金額；deposit_amount 是已收訂金。
     [total_amount]    DECIMAL(12, 2)  NOT NULL,
     [deposit_amount]  DECIMAL(12, 2)  NOT NULL
         CONSTRAINT [df_orders_deposit_amount] DEFAULT ((0.00)),
@@ -63,7 +50,7 @@ CREATE TABLE [dbo].[orders] (
     [order_status]    VARCHAR(20)     NOT NULL
         CONSTRAINT [df_orders_order_status] DEFAULT ('PENDING'),
 
-    -- 閮摰???瘨?鈭方?????
+    -- 訂單完成、取消與交車時間。
     [delivery_date]   DATE            NULL,
     [completed_at]    DATETIME2(0)    NULL,
     [cancelled_at]    DATETIME2(0)    NULL,
@@ -133,19 +120,19 @@ CREATE TABLE [dbo].[orders] (
 );
 GO
 
--- 銝蝑?璈?憭?質???銝蝑迤撘??柴?
+-- 一筆商機最多只能轉換成一筆正式訂單。
 CREATE UNIQUE INDEX [ux_orders_opportunity]
 ON [dbo].[orders] ([opportunity_id])
 WHERE [opportunity_id] IS NOT NULL;
 GO
 
--- 撌脣?瘨??桐??偶銋甇Ｚ府頠??撱箇?閮??
+-- 已取消訂單不應永久阻止該車輛重新建立訂單。
 CREATE UNIQUE INDEX [ux_orders_vehicle_not_cancelled]
 ON [dbo].[orders] ([vehicle_id])
 WHERE [order_status] <> 'CANCELLED';
 GO
 
--- ?舀靘平??摰???閮??祆??漱?詨??漱????
+-- 支援依業務與完成時間計算本月成交數及成交金額。
 CREATE INDEX [ix_orders_salesperson_completed]
 ON [dbo].[orders] (
     [salesperson_id],

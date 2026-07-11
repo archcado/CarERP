@@ -1,16 +1,3 @@
-﻿/*
-========================================================================
-LEGACY SQL — 已停用，禁止用於正式部署
-
-本檔為舊版 Schema（Schema v1），僅供歷史比對與資料遷移分析。
-正式資料庫請使用：
-
-database/deployment/000_deploy_schema_v3.sql
-
-禁止單獨執行本檔，避免與 Schema v3 建立同名資料表。
-========================================================================
-*/
-
 CREATE TABLE [dbo].[vehicles] (
     [vehicle_seq]      INT           IDENTITY (1, 1) NOT NULL,
     [vehicle_id]       AS            (CONVERT([varchar](6),'VEH'+right('000'+CONVERT([varchar](3),[vehicle_seq]),(3)))) PERSISTED NOT NULL,
@@ -34,77 +21,77 @@ CREATE TABLE [dbo].[vehicles] (
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'?酉嚗?頠??之?隤芣?嚗?, @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicles', @level2type = N'COLUMN', @level2name = N'note';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'備註（如車況重大瑕疵說明）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicles', @level2type = N'COLUMN', @level2name = N'note';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'?除??(cc)', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicles', @level2type = N'COLUMN', @level2name = N'displacement';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'排氣量 (cc)', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicles', @level2type = N'COLUMN', @level2name = N'displacement';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'頠??迂/閬', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicles', @level2type = N'COLUMN', @level2name = N'model_name';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'車型名稱/規格', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicles', @level2type = N'COLUMN', @level2name = N'model_name';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'?折?芸?瘚偌??, @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicles', @level2type = N'COLUMN', @level2name = N'vehicle_seq';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'內部自增流水號', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicles', @level2type = N'COLUMN', @level2name = N'vehicle_seq';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'頠??Ⅳ', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicles', @level2type = N'COLUMN', @level2name = N'license_plate';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'車牌號碼', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicles', @level2type = N'COLUMN', @level2name = N'license_plate';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'頠?摨怠????潔蜓瑼”', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicles';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'車輛庫存與規格主檔表', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicles';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'?桀?銵?????, @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicles', @level2type = N'COLUMN', @level2name = N'mileage';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'目前行駛里程數', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicles', @level2type = N'COLUMN', @level2name = N'mileage';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'?箏?撟港遢', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicles', @level2type = N'COLUMN', @level2name = N'manufacture_year';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'出廠年份', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicles', @level2type = N'COLUMN', @level2name = N'manufacture_year';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'頠?蝺刻?嚗?蝞?雿??澆?憒?VEH001嚗?, @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicles', @level2type = N'COLUMN', @level2name = N'vehicle_id';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'車輛編號（計算欄位，格式如：VEH001）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicles', @level2type = N'COLUMN', @level2name = N'vehicle_id';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'鞈??亙澈撱箇???', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicles', @level2type = N'COLUMN', @level2name = N'created_at';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'資料入庫建立時間', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicles', @level2type = N'COLUMN', @level2name = N'created_at';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'頠澈?Ⅳ (VIN)', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicles', @level2type = N'COLUMN', @level2name = N'vin';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'車身號碼 (VIN)', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicles', @level2type = N'COLUMN', @level2name = N'vin';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'?嗅?頠????STOCK:?典澈, PREPARING:?游?銝? SOLD:撌脣?綽?', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicles', @level2type = N'COLUMN', @level2name = N'current_status';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'當前車況狀態（STOCK:在庫, PREPARING:整備中, SOLD:已售出）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicles', @level2type = N'COLUMN', @level2name = N'current_status';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'頠', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicles', @level2type = N'COLUMN', @level2name = N'color';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'車色', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicles', @level2type = N'COLUMN', @level2name = N'color';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'?敺?唳???, @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicles', @level2type = N'COLUMN', @level2name = N'updated_at';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'最後更新時間', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicles', @level2type = N'COLUMN', @level2name = N'updated_at';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'瘙質???', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicles', @level2type = N'COLUMN', @level2name = N'brand';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'汽車品牌', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicles', @level2type = N'COLUMN', @level2name = N'brand';
 
 
 GO

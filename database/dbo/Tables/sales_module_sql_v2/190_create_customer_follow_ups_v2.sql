@@ -1,35 +1,22 @@
-﻿/*
-========================================================================
-LEGACY SQL — 已停用，禁止用於正式部署
-
-本檔為舊版 Schema（Sales Schema v2），僅供歷史比對與資料遷移分析。
-正式資料庫請使用：
-
-database/deployment/000_deploy_schema_v3.sql
-
-禁止單獨執行本檔，避免與 Schema v3 建立同名資料表。
-========================================================================
-*/
-
 -- ============================================================================
--- 瑼??迂嚗?90_create_customer_follow_ups_v2.sql
--- 鞈?摨恬?SQL Server
--- 璅∠?嚗平?蕭頩文極雿?銵???
+-- 檔案名稱：190_create_customer_follow_ups_v2.sql
+-- 資料庫：SQL Server
+-- 模組：業務追蹤工作與行事曆
 --
--- ?券?
---   靽??芯?餈質馱撌乩??摰?嚗?瘨????舀璆剖?撌乩??啁?????
---   ?望??蕭頩斗??柴??亙??舐窗?暹?餈質馱??勗歇摰? KPI??
+-- 用途：
+--   保存未來追蹤工作及其完成／取消結果，支援業務工作台的月曆、
+--   週曆、追蹤清單、今日待聯絡、逾期追蹤與本週已完成 KPI。
 --
--- ?????
---   scheduled嚗??芸???completed_at ??cancelled_at 敹???NULL??
---   completed嚗??? completed_at嚗?銝??摮 cancelled_at??
---   cancelled嚗??? cancelled_at嚗?銝??摮 completed_at??
+-- 狀態原則：
+--   scheduled：尚未完成，completed_at 與 cancelled_at 必須為 NULL。
+--   completed：必須有 completed_at，且不能同時存在 cancelled_at。
+--   cancelled：必須有 cancelled_at，且不能同時存在 completed_at。
 --
--- 瘜冽?嚗?
---   ???乓??暹????航??澈瘞訾?????靘?scheduled_at ?????
---   ??閮?嚗?甇支??曉 follow_up_statuses??
+-- 注意：
+--   「今日」與「逾期」不是資料庫永久狀態，而是依 scheduled_at 與目前時間
+--   動態計算，因此不放入 follow_up_statuses。
 --
--- ?訾???嚗?
+-- 相依關係：
 --   customers
 --   salespersons
 --   sales_opportunities
@@ -38,9 +25,9 @@ database/deployment/000_deploy_schema_v3.sql
 --   follow_up_priorities
 -- ============================================================================
 
--- 撱箇??芯?餈質馱撌乩???鈭?鞈?銵具?
+-- 建立未來追蹤工作與行事曆資料表。
 CREATE TABLE [dbo].[customer_follow_ups] (
-    -- ?Ｙ? FU001?U002 蝑蕭頩文極雿誨蝣潦?
+    -- 產生 FU001、FU002 等追蹤工作代碼。
     [follow_up_seq]       INT            IDENTITY (1, 1) NOT NULL,
     [follow_up_id]        AS (
         CONVERT(
@@ -49,20 +36,20 @@ CREATE TABLE [dbo].[customer_follow_ups] (
         )
     ) PERSISTED NOT NULL,
 
-    -- 餈質馱撠情??鞎祆平???豢??批?璈??胯?
+    -- 追蹤對象、負責業務與選擇性商機關聯。
     [customer_id]         VARCHAR(6)     NOT NULL,
     [salesperson_id]      VARCHAR(6)     NOT NULL,
     [opportunity_id]      VARCHAR(6)     NULL,
     [follow_up_type_code] VARCHAR(30)    NOT NULL,
 
-    -- ????漲??極雿???
+    -- 排程、優先度與目前工作狀態。
     [scheduled_at]        DATETIME2(0)   NOT NULL,
     [priority_code]       VARCHAR(20)    NOT NULL
         CONSTRAINT [df_customer_follow_ups_priority] DEFAULT ('normal'),
     [status_code]         VARCHAR(20)    NOT NULL
         CONSTRAINT [df_customer_follow_ups_status] DEFAULT ('scheduled'),
 
-    -- ?瑁??批捆??????蝯???
+    -- 執行內容與完成／取消結果。
     [purpose]             NVARCHAR(500)  NOT NULL,
     [result]              NVARCHAR(200)  NULL,
     [completion_summary]  NVARCHAR(500)  NULL,
@@ -102,7 +89,7 @@ CREATE TABLE [dbo].[customer_follow_ups] (
         FOREIGN KEY ([status_code])
         REFERENCES [dbo].[follow_up_statuses] ([follow_up_status_code]),
 
-    -- ?脫迫??撌乩???鋡急?閮???????
+    -- 防止同一工作同時被標記完成與取消。
     CONSTRAINT [ck_customer_follow_ups_lifecycle]
         CHECK (
             (
@@ -126,7 +113,7 @@ CREATE TABLE [dbo].[customer_follow_ups] (
 );
 GO
 
--- ?舀璆剖?撌乩??唳閰Ｖ??乓暹???摰?????
+-- 支援業務工作台查詢今日、逾期與待完成排程。
 CREATE INDEX [ix_customer_follow_ups_salesperson_schedule]
 ON [dbo].[customer_follow_ups] (
     [salesperson_id],
@@ -135,7 +122,7 @@ ON [dbo].[customer_follow_ups] (
 );
 GO
 
--- ?舀?亦??桐?摰Ｘ?蕭頩斗風?脰?銝?甈⊥?蝔?
+-- 支援查看單一客戶的追蹤歷史與下一次排程。
 CREATE INDEX [ix_customer_follow_ups_customer_schedule]
 ON [dbo].[customer_follow_ups] (
     [customer_id],
@@ -143,7 +130,7 @@ ON [dbo].[customer_follow_ups] (
 );
 GO
 
--- ?芣????臬?璈?餈質馱撌乩????交迨 filtered index??
+-- 只有有關聯商機的追蹤工作才納入此 filtered index。
 CREATE INDEX [ix_customer_follow_ups_opportunity]
 ON [dbo].[customer_follow_ups] ([opportunity_id])
 WHERE [opportunity_id] IS NOT NULL;
