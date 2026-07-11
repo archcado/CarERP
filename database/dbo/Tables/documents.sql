@@ -1,3 +1,16 @@
+﻿/*
+========================================================================
+LEGACY SQL — 已停用，禁止用於正式部署
+
+本檔為舊版 Schema（Schema v1），僅供歷史比對與資料遷移分析。
+正式資料庫請使用：
+
+database/deployment/000_deploy_schema_v3.sql
+
+禁止單獨執行本檔，避免與 Schema v3 建立同名資料表。
+========================================================================
+*/
+
 CREATE TABLE [dbo].[documents] (
     [document_seq]   INT           IDENTITY (1, 1) NOT NULL,
     [document_id]    AS            (CONVERT([varchar](6),'DOC'+right('000'+CONVERT([varchar](3),[document_seq]),(3)))) PERSISTED NOT NULL,
@@ -25,83 +38,82 @@ CREATE TABLE [dbo].[documents] (
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'若為訂單關聯，對應的銷售訂單編號（外鍵）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents', @level2type = N'COLUMN', @level2name = N'order_id';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'?亦閮?嚗????瑕閮蝺刻?嚗??蛛?', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents', @level2type = N'COLUMN', @level2name = N'order_id';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'文件種類細分', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents', @level2type = N'COLUMN', @level2name = N'doc_type';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'?辣蝔桅?蝝啣?', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents', @level2type = N'COLUMN', @level2name = N'doc_type';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'客戶簽名', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents', @level2type = N'COLUMN', @level2name = N'customer_sign';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'摰Ｘ蝪賢?', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents', @level2type = N'COLUMN', @level2name = N'customer_sign';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'合約備忘錄或其他說明', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents', @level2type = N'COLUMN', @level2name = N'note';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'???????嗡?隤芣?', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents', @level2type = N'COLUMN', @level2name = N'note';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'文件最後修改異動時間', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents', @level2type = N'COLUMN', @level2name = N'updated_at';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'?辣?敺耨?寧????, @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents', @level2type = N'COLUMN', @level2name = N'updated_at';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'若為車輛關聯，對應的車輛編號（外鍵）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents', @level2type = N'COLUMN', @level2name = N'vehicle_id';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'?亦頠??嚗???頠?蝺刻?嚗??蛛?', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents', @level2type = N'COLUMN', @level2name = N'vehicle_id';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'合約、證件影像與文件實體檔案路徑管理表', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'????隞嗅蔣???辣撖阡?瑼?頝臬?蝞∠?銵?, @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'若為客戶關聯，對應的客戶編號（外鍵）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents', @level2type = N'COLUMN', @level2name = N'customer_id';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'?亦摰Ｘ?嚗???摰Ｘ蝺刻?嚗??蛛?', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents', @level2type = N'COLUMN', @level2name = N'customer_id';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'內部自增流水號', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents', @level2type = N'COLUMN', @level2name = N'document_seq';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'?折?芸?瘚偌??, @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents', @level2type = N'COLUMN', @level2name = N'document_seq';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'若為進貨關聯，對應的採購單編號（外鍵）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents', @level2type = N'COLUMN', @level2name = N'procurement_id';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'?亦?脰疏?嚗????∟頃?桃楊??憭嚗?, @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents', @level2type = N'COLUMN', @level2name = N'procurement_id';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'負責上傳、經手或審核此文件的員工工號（外鍵）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents', @level2type = N'COLUMN', @level2name = N'employee_id';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'鞎痊銝????撖拇甇斗?隞嗥??∪極撌亥?嚗??蛛?', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents', @level2type = N'COLUMN', @level2name = N'employee_id';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'業務簽名', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents', @level2type = N'COLUMN', @level2name = N'sale_sign';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'璆剖?蝪賢?', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents', @level2type = N'COLUMN', @level2name = N'sale_sign';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'文件管理編號（計算欄位，格式如：DOC001）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents', @level2type = N'COLUMN', @level2name = N'document_id';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'?辣蝞∠?蝺刻?嚗?蝞?雿??澆?憒?DOC001嚗?, @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents', @level2type = N'COLUMN', @level2name = N'document_id';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'伺服器實體檔案儲存路徑（或雲端儲存槽網址 URL）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents', @level2type = N'COLUMN', @level2name = N'file_path';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'隡箸??典祕擃?獢摮楝敺??蝡臬摮局蝬脣? URL嚗?, @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents', @level2type = N'COLUMN', @level2name = N'file_path';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'檔案上傳建立時間', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents', @level2type = N'COLUMN', @level2name = N'created_at';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'瑼?銝撱箇???', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents', @level2type = N'COLUMN', @level2name = N'created_at';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'簽名日期', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents', @level2type = N'COLUMN', @level2name = N'sign_date';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'蝪賢??交?', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents', @level2type = N'COLUMN', @level2name = N'sign_date';
 
 
 GO
-

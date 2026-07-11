@@ -1,30 +1,43 @@
+﻿/*
+========================================================================
+LEGACY SQL — 已停用，禁止用於正式部署
+
+本檔為舊版 Schema（Sales Schema v2），僅供歷史比對與資料遷移分析。
+正式資料庫請使用：
+
+database/deployment/000_deploy_schema_v3.sql
+
+禁止單獨執行本檔，避免與 Schema v3 建立同名資料表。
+========================================================================
+*/
+
 -- ============================================================================
--- 檔案名稱：140_create_customers_v2.sql
--- 資料庫：SQL Server
--- 模組：客戶管理 CRM
+-- 瑼??迂嚗?40_create_customers_v2.sql
+-- 鞈?摨恬?SQL Server
+-- 璅∠?嚗恥?嗥恣??CRM
 --
--- 用途：
---   建立客戶主檔，保存客戶基本資料、來源、狀態、預算與偏好車型。
+-- ?券?
+--   撱箇?摰Ｘ銝餅?嚗?摮恥?嗅?祈???皞???蝞??末頠???
 --
--- 前端對應：
---   customers.json、customer-distribute.js 與 salesperson-customers.js
---   使用 budgetMin、budgetMax、preferredBrand、preferredModel 等欄位。
+-- ?垢撠?嚗?
+--   customers.json?ustomer-distribute.js ??salesperson-customers.js
+--   雿輻 budgetMin?udgetMax?referredBrand?referredModel 蝑?雿?
 --
--- 重要設計：
---   1. customer_id 使用 C001 格式，直接對應目前前端資料。
---   2. 本表不直接保存「目前負責業務」作為唯一權威來源。
---   3. 客戶目前負責業務應由 customer_assignments 中 is_current = 1 的
---      紀錄取得，才能保留重新分配歷史。
---   4. customer_status_code 與 sales opportunity 的 status_code 不同。
+-- ??閮剛?嚗?
+--   1. customer_id 雿輻 C001 ?澆?嚗?亙????蝡航???
+--   2. ?祈”銝?乩?摮??鞎祆平???箏銝甈?靘???
+--   3. 摰Ｘ?桀?鞎痊璆剖?? customer_assignments 銝?is_current = 1 ??
+--      蝝??敺??靽????甇瑕??
+--   4. customer_status_code ??sales opportunity ??status_code 銝???
 --
--- 相依關係：
+-- ?訾???嚗?
 --   customer_sources
 --   customer_statuses
 -- ============================================================================
 
--- 建立客戶主檔。
+-- 撱箇?摰Ｘ銝餅???
 CREATE TABLE [dbo].[customers] (
-    -- 產生前端使用的 C001、C002 等客戶代碼。
+    -- ?Ｙ??垢雿輻??C001?002 蝑恥?嗡誨蝣潦?
     [customer_seq]         INT            IDENTITY (1, 1) NOT NULL,
     [customer_id]          AS (
         CONVERT(
@@ -33,16 +46,16 @@ CREATE TABLE [dbo].[customers] (
         )
     ) PERSISTED NOT NULL,
 
-    -- 客戶聯絡資料。
+    -- 摰Ｘ?舐窗鞈???
     [customer_name]        NVARCHAR(100)  NOT NULL,
     [customer_phone]       VARCHAR(20)    NOT NULL,
     [customer_email]       VARCHAR(100)   NULL,
 
-    -- 客戶主檔狀態與來源皆以字典外鍵管理。
+    -- 摰Ｘ銝餅????靘??誑摮憭蝞∠???
     [customer_status_code] VARCHAR(30)    NOT NULL,
     [source_code]          VARCHAR(30)    NOT NULL,
 
-    -- 業務需求分析與工作台使用的預算、偏好車型。
+    -- 璆剖??瘙???撌乩??唬蝙?函?????憟質???
     [budget_min]           DECIMAL(12, 2) NULL,
     [budget_max]           DECIMAL(12, 2) NULL,
     [preferred_brand]      NVARCHAR(50)   NULL,
@@ -83,12 +96,12 @@ CREATE TABLE [dbo].[customers] (
 );
 GO
 
--- 支援依客戶狀態與建立時間查詢新客戶、有效客戶。
+-- ?舀靘恥?嗥???撱箇????亥岷?啣恥?嗚??恥?嗚?
 CREATE INDEX [ix_customers_status_created]
 ON [dbo].[customers] ([customer_status_code], [created_at] DESC);
 GO
 
--- 支援客戶來源統計與 BI 分析。
+-- ?舀摰Ｘ靘?蝯梯???BI ????
 CREATE INDEX [ix_customers_source]
 ON [dbo].[customers] ([source_code]);
 GO

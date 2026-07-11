@@ -1,3 +1,16 @@
+﻿/*
+========================================================================
+LEGACY SQL — 已停用，禁止用於正式部署
+
+本檔為舊版 Schema（Schema v1），僅供歷史比對與資料遷移分析。
+正式資料庫請使用：
+
+database/deployment/000_deploy_schema_v3.sql
+
+禁止單獨執行本檔，避免與 Schema v3 建立同名資料表。
+========================================================================
+*/
+
 CREATE TABLE [dbo].[accounting_purchases] (
     [accounting_purchase_seq] INT             IDENTITY (1, 1) NOT NULL,
     [accounting_purchase_id]  AS              (CONVERT([varchar](6),'ACP'+right('000'+CONVERT([varchar](3),[accounting_purchase_seq]),(3)))) PERSISTED NOT NULL,
@@ -25,88 +38,87 @@ CREATE TABLE [dbo].[accounting_purchases] (
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'該筆應付支出總金額', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'accounting_purchases', @level2type = N'COLUMN', @level2name = N'total_amount';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'閰脩????臬蝮賡?憿?, @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'accounting_purchases', @level2type = N'COLUMN', @level2name = N'total_amount';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'財務應付帳款與成本支出管理表（採購與整備端）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'accounting_purchases';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'鞎∪???撣單狡???祆?箇恣?”嚗鞈潸??游?蝡荔?', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'accounting_purchases';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'付款細節或廠商匯款帳戶資訊備註', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'accounting_purchases', @level2type = N'COLUMN', @level2name = N'note';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'隞狡蝝啁????甈曉董?嗉?閮?閮?, @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'accounting_purchases', @level2type = N'COLUMN', @level2name = N'note';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'支出款項來源類型（PROCUREMENT:車輛買入款, MAINTENANCE:車輛委外整備修理費）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'accounting_purchases', @level2type = N'COLUMN', @level2name = N'source_type';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'?臬甈暸?靘?憿?嚗ROCUREMENT:頠?鞎瑕甈? MAINTENANCE:頠?憪??游?靽桃?鞎鳴?', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'accounting_purchases', @level2type = N'COLUMN', @level2name = N'source_type';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'應付憑證/發票請款入帳日期', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'accounting_purchases', @level2type = N'COLUMN', @level2name = N'billing_date';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'????/?潛巨隢狡?亙董?交?', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'accounting_purchases', @level2type = N'COLUMN', @level2name = N'billing_date';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'建立時間', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'accounting_purchases', @level2type = N'COLUMN', @level2name = N'created_at';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'撱箇???', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'accounting_purchases', @level2type = N'COLUMN', @level2name = N'created_at';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'審核此項成本放款的財務會計人員工號（外鍵）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'accounting_purchases', @level2type = N'COLUMN', @level2name = N'finance_employee_id';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'撖拇甇日???暹狡?瓷??閮犖?∪極??憭嚗?, @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'accounting_purchases', @level2type = N'COLUMN', @level2name = N'finance_employee_id';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'應付支用單號（計算欄位，格式如：ACP001）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'accounting_purchases', @level2type = N'COLUMN', @level2name = N'accounting_purchase_id';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'???舐?株?嚗?蝞?雿??澆?憒?ACP001嚗?, @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'accounting_purchases', @level2type = N'COLUMN', @level2name = N'accounting_purchase_id';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'撥款給付狀態（UNPAID:未付款、PARTIAL:部分付訖、PAID:全額付訖結案）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'accounting_purchases', @level2type = N'COLUMN', @level2name = N'payment_status';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'?交狡蝯虫????UNPAID:?芯?甈整ARTIAL:?典?隞??AID:?券?隞?蝯?嚗?, @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'accounting_purchases', @level2type = N'COLUMN', @level2name = N'payment_status';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'財務出納正式執行撥款放款的日期', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'accounting_purchases', @level2type = N'COLUMN', @level2name = N'paid_date';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'鞎∪??箇?甇???瑁??交狡?暹狡???, @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'accounting_purchases', @level2type = N'COLUMN', @level2name = N'paid_date';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'尚待支付的應付尾款餘額（計算欄位，等於總額減已付）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'accounting_purchases', @level2type = N'COLUMN', @level2name = N'balance_payable';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'撠??臭???隞偏甈暸?憿?閮?甈?嚗??潛蜇憿?撌脖?嚗?, @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'accounting_purchases', @level2type = N'COLUMN', @level2name = N'balance_payable';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'關聯車輛整備維修紀錄單號（外鍵，可為空值）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'accounting_purchases', @level2type = N'COLUMN', @level2name = N'maintenance_id';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'?頠??游?蝬凋耨蝝???憭嚗?箇征?潘?', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'accounting_purchases', @level2type = N'COLUMN', @level2name = N'maintenance_id';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'車行目前已經撥款放款出去的累計金額', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'accounting_purchases', @level2type = N'COLUMN', @level2name = N'paid_amount';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'頠??桀?撌脩??交狡?暹狡?箏?敞閮?憿?, @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'accounting_purchases', @level2type = N'COLUMN', @level2name = N'paid_amount';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'資料修改更新時間', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'accounting_purchases', @level2type = N'COLUMN', @level2name = N'updated_at';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'鞈?靽格?湔??', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'accounting_purchases', @level2type = N'COLUMN', @level2name = N'updated_at';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'關聯採購進貨單單號（外鍵，可為空值）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'accounting_purchases', @level2type = N'COLUMN', @level2name = N'procurement_id';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'??∟頃?脰疏?桀??憭嚗?箇征?潘?', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'accounting_purchases', @level2type = N'COLUMN', @level2name = N'procurement_id';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'約定最晚應撥款給對方的到期日', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'accounting_purchases', @level2type = N'COLUMN', @level2name = N'due_date';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'蝝?????交狡蝯血??寧??唳???, @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'accounting_purchases', @level2type = N'COLUMN', @level2name = N'due_date';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'內部自增流水號', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'accounting_purchases', @level2type = N'COLUMN', @level2name = N'accounting_purchase_seq';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'?折?芸?瘚偌??, @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'accounting_purchases', @level2type = N'COLUMN', @level2name = N'accounting_purchase_seq';
 
 
 GO
-

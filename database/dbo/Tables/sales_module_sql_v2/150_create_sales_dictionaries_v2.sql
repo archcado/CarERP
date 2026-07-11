@@ -1,30 +1,43 @@
+﻿/*
+========================================================================
+LEGACY SQL — 已停用，禁止用於正式部署
+
+本檔為舊版 Schema（Sales Schema v2），僅供歷史比對與資料遷移分析。
+正式資料庫請使用：
+
+database/deployment/000_deploy_schema_v3.sql
+
+禁止單獨執行本檔，避免與 Schema v3 建立同名資料表。
+========================================================================
+*/
+
 -- ============================================================================
--- 檔案名稱：150_create_sales_dictionaries_v2.sql
--- 資料庫：SQL Server
--- 模組：業務流程／共用字典
+-- 瑼??迂嚗?50_create_sales_dictionaries_v2.sql
+-- 鞈?摨恬?SQL Server
+-- 璅∠?嚗平??蝔??梁摮
 --
--- 用途：
---   集中建立業務模組會使用的代碼型字典表與初始資料。
+-- ?券?
+--   ?葉撱箇?璆剖?璅∠??蝙?函?隞?Ⅳ???貉”??憪???
 --
--- 包含字典：
---   1. sales_stages：六階段銷售漏斗。
---   2. opportunity_statuses：商機進行中、成交、流失、取消。
---   3. activity_types：電話、訊息、到店、試乘、報價等互動類型。
---   4. assignment_sources：主管指派、自動分配、手動調整、資料轉移。
---   5. lost_reasons：商機流失原因。
---   6. follow_up_statuses：追蹤工作的安排、完成、取消狀態。
---   7. follow_up_priorities：一般、高、緊急。
+-- ?摮嚗?
+--   1. sales_stages嚗?挾?瑕瞍???
+--   2. opportunity_statuses嚗?璈脰?銝准?鈭扎?憭晞?瘨?
+--   3. activity_types嚗閰晞??胯摨岫銋?寧?鈭?憿???
+--   4. assignment_sources嚗蜓蝞⊥?瘣整?????矽?氬???蝘颯?
+--   5. lost_reasons嚗?璈?憭勗???
+--   6. follow_up_statuses嚗蕭頩文極雿?摰?????瘨???
+--   7. follow_up_priorities嚗??研????乓?
 --
--- 前端相容：
---   所有 code 均沿用 sales-dictionaries.json 的 camelCase 代碼，
---   避免前端與後端使用兩套不同字典值。
+-- ?垢?詨捆嚗?
+--   ???code ?窒??sales-dictionaries.json ??camelCase 隞?Ⅳ嚗?
+--   ?踹??垢??蝡臭蝙?典憟????詨潦?
 --
--- MERGE 說明：
---   MERGE 用於重複執行 seed script 時更新既有顯示名稱並補上缺漏資料。
---   本檔不負責刪除舊代碼，以避免破壞已存在的外鍵資料。
+-- MERGE 隤芣?嚗?
+--   MERGE ?冽???瑁? seed script ??唳?＊蝷箏?蝔曹蒂鋆?蝻箸?鞈???
+--   ?祆?銝?鞎砍?方?隞?Ⅳ嚗誑?踹??游?撌脣??函?憭鞈???
 -- ============================================================================
 
--- 六階段銷售漏斗字典。
+-- ?剝?畾菟?格????詻?
 CREATE TABLE [dbo].[sales_stages] (
     [stage_code]  VARCHAR(40)  NOT NULL,
     [stage_name]  NVARCHAR(50) NOT NULL,
@@ -43,7 +56,7 @@ CREATE TABLE [dbo].[sales_stages] (
 );
 GO
 
--- 商機結果字典，與漏斗階段分開管理。
+-- ??蝯?摮嚗?瞍??挾??蝞∠???
 CREATE TABLE [dbo].[opportunity_statuses] (
     [status_code] VARCHAR(20)  NOT NULL,
     [status_name] NVARCHAR(50) NOT NULL,
@@ -56,7 +69,7 @@ CREATE TABLE [dbo].[opportunity_statuses] (
 );
 GO
 
--- 客戶互動與追蹤工作共用的活動類型字典。
+-- 摰Ｘ鈭??蕭頩文極雿?函?瘣餃?憿?摮??
 CREATE TABLE [dbo].[activity_types] (
     [activity_type_code] VARCHAR(30)  NOT NULL,
     [activity_type_name] NVARCHAR(50) NOT NULL,
@@ -71,7 +84,7 @@ CREATE TABLE [dbo].[activity_types] (
 );
 GO
 
--- 客戶分配來源字典，用於稽核分配是由主管、系統或人工產生。
+-- 摰Ｘ??靘?摮嚗?潛里?詨???曹蜓蝞～頂蝯望?鈭箏極?Ｙ???
 CREATE TABLE [dbo].[assignment_sources] (
     [assignment_source_code] VARCHAR(30)  NOT NULL,
     [assignment_source_name] NVARCHAR(50) NOT NULL,
@@ -84,7 +97,7 @@ CREATE TABLE [dbo].[assignment_sources] (
 );
 GO
 
--- 商機流失原因字典，供漏斗流失分析使用。
+-- ??瘚仃??摮嚗?瞍?瘚仃??雿輻??
 CREATE TABLE [dbo].[lost_reasons] (
     [lost_reason_code] VARCHAR(30)  NOT NULL,
     [lost_reason_name] NVARCHAR(50) NOT NULL,
@@ -99,7 +112,7 @@ CREATE TABLE [dbo].[lost_reasons] (
 );
 GO
 
--- 追蹤工作生命週期狀態字典。
+-- 餈質馱撌乩???望?????詻?
 CREATE TABLE [dbo].[follow_up_statuses] (
     [follow_up_status_code] VARCHAR(20)  NOT NULL,
     [follow_up_status_name] NVARCHAR(50) NOT NULL,
@@ -112,7 +125,7 @@ CREATE TABLE [dbo].[follow_up_statuses] (
 );
 GO
 
--- 追蹤工作優先度字典。
+-- 餈質馱撌乩??芸?摨血??詻?
 CREATE TABLE [dbo].[follow_up_priorities] (
     [priority_code] VARCHAR(20)  NOT NULL,
     [priority_name] NVARCHAR(50) NOT NULL,
@@ -129,16 +142,16 @@ CREATE TABLE [dbo].[follow_up_priorities] (
 );
 GO
 
--- 初始化六個前端既定漏斗階段。
+-- ?????蝡舀摰???畾萸?
 MERGE [dbo].[sales_stages] AS target
 USING (
     VALUES
-        ('assignedCustomer',          N'已分配客戶', 1),
-        ('requirementConfirmed',      N'需求已確認', 2),
-        ('storeExperienceCompleted',  N'已到店體驗', 3),
-        ('quotationSent',             N'報價已送出', 4),
-        ('contractSigned',            N'合約已簽署', 5),
-        ('dealCompleted',             N'交易已完成', 6)
+        ('assignedCustomer',          N'撌脣??恥??, 1),
+        ('requirementConfirmed',      N'?瘙歇蝣箄?', 2),
+        ('storeExperienceCompleted',  N'撌脣摨?撽?, 3),
+        ('quotationSent',             N'?勗撌脤', 4),
+        ('contractSigned',            N'??撌脩偷蝵?, 5),
+        ('dealCompleted',             N'鈭斗?撌脣???, 6)
 ) AS source ([stage_code], [stage_name], [sort_order])
 ON target.[stage_code] = source.[stage_code]
 WHEN MATCHED THEN
@@ -151,14 +164,14 @@ WHEN NOT MATCHED THEN
     VALUES (source.[stage_code], source.[stage_name], source.[sort_order], 1);
 GO
 
--- 初始化商機狀態。
+-- ????璈???
 MERGE [dbo].[opportunity_statuses] AS target
 USING (
     VALUES
-        ('open',      N'進行中'),
-        ('won',       N'已成交'),
-        ('lost',      N'已流失'),
-        ('cancelled', N'已取消')
+        ('open',      N'?脰?銝?),
+        ('won',       N'撌脫?鈭?),
+        ('lost',      N'撌脫?憭?),
+        ('cancelled', N'撌脣?瘨?)
 ) AS source ([status_code], [status_name])
 ON target.[status_code] = source.[status_code]
 WHEN MATCHED THEN
@@ -168,17 +181,17 @@ WHEN NOT MATCHED THEN
     VALUES (source.[status_code], source.[status_name]);
 GO
 
--- 初始化活動類型。
+-- ???暑????
 MERGE [dbo].[activity_types] AS target
 USING (
     VALUES
-        ('phoneCall',          N'電話聯絡'),
-        ('message',            N'訊息聯繫'),
-        ('vehicleViewing',     N'到店看車'),
-        ('testDrive',          N'試乘'),
-        ('quotation',          N'報價'),
-        ('contractDiscussion', N'合約討論'),
-        ('followUp',           N'追蹤')
+        ('phoneCall',          N'?餉店?舐窗'),
+        ('message',            N'閮?舐鼠'),
+        ('vehicleViewing',     N'?啣???'),
+        ('testDrive',          N'閰虫?'),
+        ('quotation',          N'?勗'),
+        ('contractDiscussion', N'??閮?'),
+        ('followUp',           N'餈質馱')
 ) AS source ([activity_type_code], [activity_type_name])
 ON target.[activity_type_code] = source.[activity_type_code]
 WHEN MATCHED THEN
@@ -190,14 +203,14 @@ WHEN NOT MATCHED THEN
     VALUES (source.[activity_type_code], source.[activity_type_name], 1);
 GO
 
--- 初始化客戶分配來源。
+-- ???恥?嗅???皞?
 MERGE [dbo].[assignment_sources] AS target
 USING (
     VALUES
-        ('manager',          N'主管指派'),
-        ('autoLoadBalance',  N'自動負載分配'),
-        ('manualAdjust',     N'手動調整'),
-        ('systemMigration',  N'系統轉移')
+        ('manager',          N'銝餌恣?晷'),
+        ('autoLoadBalance',  N'?芸?鞎???'),
+        ('manualAdjust',     N'??隤踵'),
+        ('systemMigration',  N'蝟餌絞頧宏')
 ) AS source ([assignment_source_code], [assignment_source_name])
 ON target.[assignment_source_code] = source.[assignment_source_code]
 WHEN MATCHED THEN
@@ -207,16 +220,16 @@ WHEN NOT MATCHED THEN
     VALUES (source.[assignment_source_code], source.[assignment_source_name]);
 GO
 
--- 初始化流失原因。
+-- ????憭勗???
 MERGE [dbo].[lost_reasons] AS target
 USING (
     VALUES
-        ('budget',        N'預算不足'),
-        ('timeline',      N'購買時程不符'),
-        ('competing',     N'競品比較中'),
-        ('interest',      N'客戶興趣不足'),
-        ('priceTooHigh',  N'價格因素'),
-        ('competitorWon', N'競品成交')
+        ('budget',        N'??銝雲'),
+        ('timeline',      N'鞈潸眺??銝泵'),
+        ('competing',     N'蝡嗅?瘥?銝?),
+        ('interest',      N'摰Ｘ?閎銝雲'),
+        ('priceTooHigh',  N'?寞??'),
+        ('competitorWon', N'蝡嗅??漱')
 ) AS source ([lost_reason_code], [lost_reason_name])
 ON target.[lost_reason_code] = source.[lost_reason_code]
 WHEN MATCHED THEN
@@ -228,13 +241,13 @@ WHEN NOT MATCHED THEN
     VALUES (source.[lost_reason_code], source.[lost_reason_name], 1);
 GO
 
--- 初始化追蹤狀態；今日與逾期由日期動態計算，不寫入字典。
+-- ???蕭頩斤???隞?暹??望????蝞?銝神?亙??詻?
 MERGE [dbo].[follow_up_statuses] AS target
 USING (
     VALUES
-        ('scheduled', N'已安排'),
-        ('completed', N'已完成'),
-        ('cancelled', N'已取消')
+        ('scheduled', N'撌脣???),
+        ('completed', N'撌脣???),
+        ('cancelled', N'撌脣?瘨?)
 ) AS source ([follow_up_status_code], [follow_up_status_name])
 ON target.[follow_up_status_code] = source.[follow_up_status_code]
 WHEN MATCHED THEN
@@ -244,13 +257,13 @@ WHEN NOT MATCHED THEN
     VALUES (source.[follow_up_status_code], source.[follow_up_status_name]);
 GO
 
--- 初始化追蹤優先度。
+-- ???蕭頩文?漲??
 MERGE [dbo].[follow_up_priorities] AS target
 USING (
     VALUES
-        ('normal', N'一般', 1),
-        ('high',   N'高',   2),
-        ('urgent', N'緊急', 3)
+        ('normal', N'銝??, 1),
+        ('high',   N'擃?,   2),
+        ('urgent', N'蝺?, 3)
 ) AS source ([priority_code], [priority_name], [sort_order])
 ON target.[priority_code] = source.[priority_code]
 WHEN MATCHED THEN

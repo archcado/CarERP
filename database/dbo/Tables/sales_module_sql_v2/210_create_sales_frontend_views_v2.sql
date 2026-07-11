@@ -1,20 +1,33 @@
+﻿/*
+========================================================================
+LEGACY SQL — 已停用，禁止用於正式部署
+
+本檔為舊版 Schema（Sales Schema v2），僅供歷史比對與資料遷移分析。
+正式資料庫請使用：
+
+database/deployment/000_deploy_schema_v3.sql
+
+禁止單獨執行本檔，避免與 Schema v3 建立同名資料表。
+========================================================================
+*/
+
 -- ============================================================================
--- 檔案名稱：210_create_sales_frontend_views_v2.sql
--- 資料庫：SQL Server
--- 模組：前端相容層／查詢 View
+-- 瑼??迂嚗?10_create_sales_frontend_views_v2.sql
+-- 鞈?摨恬?SQL Server
+-- 璅∠?嚗?蝡舐摰孵惜嚗閰?View
 --
--- 用途：
---   將資料庫 snake_case 欄位轉換為目前前端 JSON 使用的 camelCase 欄位，
---   讓 Spring Boot 可以直接查詢 View 或參考相同欄位建立 DTO。
+-- ?券?
+--   撠??澈 snake_case 甈?頧??箇??蝡?JSON 雿輻??camelCase 甈?嚗?
+--   霈?Spring Boot ?臭誑?湔?亥岷 View ?????雿遣蝡?DTO??
 --
--- 重要說明：
---   1. View 只負責查詢與欄位映射，不應直接承擔主要寫入流程。
---   2. 新增、重新分配、完成追蹤與商機狀態變更，仍應由 Service 層
---      使用 Transaction 操作正式資料表。
---   3. vw_salesperson_performance 是彙總查詢示例；正式 API 若需依月份統計，
---      建議在 Repository 查詢中帶入起訖日期，而非寫死於 View。
+-- ??隤芣?嚗?
+--   1. View ?芾?鞎祆閰Ｚ?甈???嚗???交?蜓閬神?交?蝔?
+--   2. ?啣????啣????蕭頩方???????湛?隞???Service 撅?
+--      雿輻 Transaction ??甇??鞈?銵具?
+--   3. vw_salesperson_performance ?臬?蝮賣閰Ｙ內靘?甇?? API ?仿?靘?隞賜絞閮?
+--      撱箄降??Repository ?亥岷銝剖葆?亥絲閮????撖急香??View??
 --
--- 包含 View：
+-- ? View嚗?
 --   vw_sales_employees_frontend
 --   vw_customers_frontend
 --   vw_customer_assignments_frontend
@@ -24,7 +37,7 @@
 --   vw_salesperson_performance
 -- ============================================================================
 
--- 業務人員前端 DTO：整合 salespersons、employees 與職位名稱。
+-- 璆剖?鈭箏?垢 DTO嚗??salespersons?mployees ?雿?蝔晞?
 CREATE OR ALTER VIEW [dbo].[vw_sales_employees_frontend]
 AS
 SELECT
@@ -50,7 +63,7 @@ INNER JOIN [dbo].[employee_positions] p
     ON p.[position_id] = e.[position_id];
 GO
 
--- 客戶前端 DTO：輸出 customers.json 使用的欄位名稱。
+-- 摰Ｘ?垢 DTO嚗撓??customers.json 雿輻??雿?蝔晞?
 CREATE OR ALTER VIEW [dbo].[vw_customers_frontend]
 AS
 SELECT
@@ -70,7 +83,7 @@ SELECT
 FROM [dbo].[customers] c;
 GO
 
--- 客戶分配前端 DTO：salesperson_id 對外映射為 employeeId。
+-- 摰Ｘ???垢 DTO嚗alesperson_id 撠?????employeeId??
 CREATE OR ALTER VIEW [dbo].[vw_customer_assignments_frontend]
 AS
 SELECT
@@ -85,7 +98,7 @@ SELECT
 FROM [dbo].[customer_assignments] a;
 GO
 
--- 銷售商機前端 DTO：salesperson_id 對外映射為 ownerEmployeeId。
+-- ?瑕???垢 DTO嚗alesperson_id 撠?????ownerEmployeeId??
 CREATE OR ALTER VIEW [dbo].[vw_sales_opportunities_frontend]
 AS
 SELECT
@@ -108,7 +121,7 @@ SELECT
 FROM [dbo].[sales_opportunities] o;
 GO
 
--- 活動前端 DTO：同一資料欄位輸出舊版相容別名 activityDate／activityAt。
+-- 瘣餃??垢 DTO嚗?銝鞈?甈?頛詨???詨捆?亙? activityDate嚗ctivityAt??
 CREATE OR ALTER VIEW [dbo].[vw_sales_activities_frontend]
 AS
 SELECT
@@ -127,7 +140,7 @@ SELECT
 FROM [dbo].[sales_activities] a;
 GO
 
--- 追蹤排程前端 DTO：輸出行事曆與工作台目前使用的欄位名稱。
+-- 餈質馱???垢 DTO嚗撓?箄?鈭??極雿?桀?雿輻??雿?蝔晞?
 CREATE OR ALTER VIEW [dbo].[vw_customer_follow_ups_frontend]
 AS
 SELECT
@@ -150,7 +163,7 @@ SELECT
 FROM [dbo].[customer_follow_ups] f;
 GO
 
--- 業務績效彙總示例：正式月份條件建議由 Repository 查詢參數控制。
+-- 璆剖?蝮暹?敶蜇蝷箔?嚗迤撘?隞賣?隞嗅遣霅啁 Repository ?亥岷??批??
 CREATE OR ALTER VIEW [dbo].[vw_salesperson_performance]
 AS
 WITH [assignment_summary] AS (

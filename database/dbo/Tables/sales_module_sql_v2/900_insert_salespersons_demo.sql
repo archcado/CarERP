@@ -1,3 +1,16 @@
+﻿/*
+========================================================================
+LEGACY SQL — 已停用，禁止用於正式部署
+
+本檔為舊版 Schema（Sales Schema v2），僅供歷史比對與資料遷移分析。
+正式資料庫請使用：
+
+database/deployment/000_deploy_schema_v3.sql
+
+禁止單獨執行本檔，避免與 Schema v3 建立同名資料表。
+========================================================================
+*/
+
 USE [CarERP];
 GO
 
@@ -22,7 +35,7 @@ BEGIN TRY
         INSERT INTO [dbo].[employee_positions] (
             [position_code], [position_name], [description], [is_active], [created_at], [updated_at]
         )
-        VALUES ('SALES', N'SALES', N'業務人員', 1, SYSDATETIME(), SYSDATETIME());
+        VALUES ('SALES', N'SALES', N'璆剖?鈭箏', 1, SYSDATETIME(), SYSDATETIME());
     END;
 
     DECLARE @sales_position_id TINYINT;
@@ -43,11 +56,11 @@ BEGIN TRY
 
     INSERT INTO @demo_employees ([employee_name], [employee_email], [employee_phone])
     VALUES
-        (N'王志明', 'sales01@carerp.test', '0900000001'),
-        (N'李佳穎', 'sales02@carerp.test', '0900000002'),
-        (N'陳建宏', 'sales03@carerp.test', '0900000003'),
-        (N'林雅婷', 'sales04@carerp.test', '0900000004'),
-        (N'張家豪', 'sales05@carerp.test', '0900000005');
+        (N'????, 'sales01@carerp.test', '0900000001'),
+        (N'?蔔蝛?, 'sales02@carerp.test', '0900000002'),
+        (N'?喳遣摰?, 'sales03@carerp.test', '0900000003'),
+        (N'??憍?, 'sales04@carerp.test', '0900000004'),
+        (N'撘萄振鞊?, 'sales05@carerp.test', '0900000005');
 
     INSERT INTO [dbo].[employees] (
         [employee_name],

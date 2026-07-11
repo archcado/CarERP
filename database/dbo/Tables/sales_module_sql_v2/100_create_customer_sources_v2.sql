@@ -1,26 +1,39 @@
+﻿/*
+========================================================================
+LEGACY SQL — 已停用，禁止用於正式部署
+
+本檔為舊版 Schema（Sales Schema v2），僅供歷史比對與資料遷移分析。
+正式資料庫請使用：
+
+database/deployment/000_deploy_schema_v3.sql
+
+禁止單獨執行本檔，避免與 Schema v3 建立同名資料表。
+========================================================================
+*/
+
 -- ============================================================================
--- 檔案名稱：100_create_customer_sources_v2.sql
--- 資料庫：SQL Server
--- 模組：客戶與業務流程／基礎字典
+-- 瑼??迂嚗?00_create_customer_sources_v2.sql
+-- 鞈?摨恬?SQL Server
+-- 璅∠?嚗恥?嗉?璆剖?瘚?嚗蝷???
 --
--- 用途：
---   建立「客戶來源」字典表，提供客戶主檔的 source_code 外鍵使用。
---   前端 customers.json 與 sales-dictionaries.json 使用 website、line、
---   facebook 等固定代碼，因此資料庫直接沿用相同代碼，避免 API 額外轉換。
+-- ?券?
+--   撱箇??恥?嗡?皞??貉”嚗?靘恥?嗡蜓瑼? source_code 憭雿輻??
+--   ?垢 customers.json ??sales-dictionaries.json 雿輻 website?ine??
+--   facebook 蝑摰誨蝣潘??迨鞈?摨怎?交窒?函?誨蝣潘??踹? API 憿?頧???
 --
--- 商業規則：
---   1. source_code 是穩定的系統代碼，不應因顯示文字調整而改名。
---   2. source_name 是繁體中文顯示名稱，可供前端下拉選單或報表使用。
---   3. is_active 用於停用來源，不建議直接刪除已被客戶引用的資料。
+-- ?平閬?嚗?
+--   1. source_code ?舐帘摰?蝟餌絞隞?Ⅳ嚗???憿舐內??隤踵???
+--   2. source_name ?舐?擃葉?＊蝷箏?蝔梧??臭??垢銝??詨?銵其蝙?具?
+--   3. is_active ?冽?靘?嚗?撱箄降?湔?芷撌脰◤摰Ｘ撘????
 --
--- 相依關係：
---   無前置資料表。
+-- ?訾???嚗?
+--   ?∪?蝵株??”??
 --
--- 被下列表使用：
+-- 鋡思??”雿輻嚗?
 --   customers.source_code
 -- ============================================================================
 
--- 建立客戶來源字典主表。
+-- 撱箇?摰Ｘ靘?摮銝餉”??
 CREATE TABLE [dbo].[customer_sources] (
     [source_code] VARCHAR(30)  NOT NULL,
     [source_name] NVARCHAR(50) NOT NULL,
@@ -37,18 +50,18 @@ CREATE TABLE [dbo].[customer_sources] (
 );
 GO
 
--- 寫入目前前端已使用的來源代碼；重複執行時更新名稱與排序。
+-- 撖怠?桀??垢撌脖蝙?函?靘?隞?Ⅳ嚗?銴銵??湔?迂??摨?
 MERGE [dbo].[customer_sources] AS target
 USING (
     VALUES
-        ('website',   N'官方網站',       1),
-        ('line',      N'LINE 官方帳號',  2),
-        ('facebook',  N'Facebook 廣告',  3),
-        ('google',    N'Google 搜尋',     4),
-        ('walkIn',    N'門市來客',        5),
-        ('referral',  N'舊客轉介紹',      6),
+        ('website',   N'摰蝬脩?',       1),
+        ('line',      N'LINE 摰撣唾?',  2),
+        ('facebook',  N'Facebook 撱??',  3),
+        ('google',    N'Google ??',     4),
+        ('walkIn',    N'?撣?摰?,        5),
+        ('referral',  N'?恥頧?蝝?,      6),
         ('instagram', N'Instagram',       7),
-        ('event',     N'活動名單',        8)
+        ('event',     N'瘣餃??',        8)
 ) AS source ([source_code], [source_name], [sort_order])
 ON target.[source_code] = source.[source_code]
 WHEN MATCHED THEN
