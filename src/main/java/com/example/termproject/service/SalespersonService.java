@@ -13,12 +13,10 @@ import com.example.termproject.dto.CreateSalespersonRequest;
 import com.example.termproject.dto.SalespersonDetailResponse;
 import com.example.termproject.dto.SalespersonListResponse;
 import com.example.termproject.dto.UpdateSalespersonRequest;
-import com.example.termproject.entity.Employees;
-import com.example.termproject.entity.Salesperson;
 import com.example.termproject.repo.SalespersonCommandRepository;
 import com.example.termproject.repo.SalespersonRepository;
-
-import jakarta.persistence.EntityManager;
+import com.example.termproject.repo.projection.SalespersonDetailProjection;
+import com.example.termproject.repo.projection.SalespersonListProjection;
 
 @Service
 @Transactional(readOnly = true)
@@ -28,27 +26,25 @@ public class SalespersonService {
 
     private final SalespersonRepository salespersonRepository;
     private final SalespersonCommandRepository salespersonCommandRepository;
-    private final EntityManager entityManager;
 
     public SalespersonService(
             SalespersonRepository salespersonRepository,
-            SalespersonCommandRepository salespersonCommandRepository,
-            EntityManager entityManager) {
+            SalespersonCommandRepository salespersonCommandRepository) {
 
         this.salespersonRepository = salespersonRepository;
         this.salespersonCommandRepository = salespersonCommandRepository;
-        this.entityManager = entityManager;
     }
 
     public List<SalespersonListResponse> getSalespersonList() {
-        return salespersonRepository.findAllWithEmployeeOrderBySalespersonIdAsc()
+        return salespersonRepository.findAllSalespersons()
                 .stream()
                 .map(this::toListResponse)
                 .toList();
     }
 
     public SalespersonDetailResponse getSalespersonDetail(String salespersonId) {
-        Salesperson salesperson = findSalespersonEntity(salespersonId);
+        SalespersonDetailProjection salesperson =
+                findSalespersonDetailProjection(salespersonId);
         return toDetailResponse(salesperson);
     }
 
@@ -114,22 +110,18 @@ public class SalespersonService {
                     salesPositionId,
                     request.hireDate(),
                     request.birthDate(),
-                    avatarUrl,
-                    note);
+                    avatarUrl);
 
             String salespersonId =
                     salespersonCommandRepository.insertSalesperson(
                             employeeId,
                             maxActiveOpportunities,
-                            acceptingAssignments);
+                            acceptingAssignments,
+                            note);
 
-            entityManager.clear();
             return getSalespersonDetail(salespersonId);
         } catch (DataIntegrityViolationException ex) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Employee or salesperson data conflicts with an existing record",
-                    ex);
+            throw toConflictException(ex);
         }
     }
 
@@ -144,39 +136,35 @@ public class SalespersonService {
                     "Request body is required");
         }
 
-        Salesperson existing = findSalespersonEntity(salespersonId);
-        Employees employee = existing.getEmployee();
+        SalespersonDetailProjection existing =
+                findSalespersonDetailProjection(salespersonId);
         String normalizedSalespersonId = existing.getSalespersonId();
 
         String employeeName = normalizeRequired(
-                firstNonNull(request.employeeName(), employee.getEmployeeName()),
+                firstNonNull(request.employeeName(), existing.getEmployeeName()),
                 "employeeName",
                 50);
 
         String nationalId = normalizeOptional(
-                firstNonNull(request.nationalId(), employee.getNationalId()),
+                firstNonNull(request.nationalId(), existing.getNationalId()),
                 "nationalId",
                 10);
 
         String employeePhone = normalizeOptional(
-                firstNonNull(
-                        request.employeePhone(),
-                        employee.getEmployeePhone()),
+                firstNonNull(request.employeePhone(), existing.getEmployeePhone()),
                 "employeePhone",
                 20);
 
         String employeeEmail = normalizeEmail(
-                firstNonNull(
-                        request.employeeEmail(),
-                        employee.getEmployeeEmail()));
+                firstNonNull(request.employeeEmail(), existing.getEmployeeEmail()));
 
         String avatarUrl = normalizeOptional(
-                firstNonNull(request.avatarUrl(), employee.getAvatarUrl()),
+                firstNonNull(request.avatarUrl(), existing.getAvatarUrl()),
                 "avatarUrl",
                 500);
 
         String note = normalizeOptional(
-                firstNonNull(request.note(), employee.getNote()),
+                firstNonNull(request.note(), existing.getNote()),
                 "note",
                 500);
 
@@ -206,18 +194,18 @@ public class SalespersonService {
                             employeeEmail,
                             firstNonNull(
                                     request.hireDate(),
-                                    employee.getHireDate()),
+                                    existing.getHireDate()),
                             firstNonNull(
                                     request.birthDate(),
-                                    employee.getBirthDate()),
-                            avatarUrl,
-                            note);
+                                    existing.getBirthDate()),
+                            avatarUrl);
 
             int salespersonRows =
                     salespersonCommandRepository.updateSalesperson(
                             normalizedSalespersonId,
                             maxActiveOpportunities,
-                            acceptingAssignments);
+                            acceptingAssignments,
+                            note);
 
             if (employeeRows == 0 || salespersonRows == 0) {
                 throw new ResponseStatusException(
@@ -225,13 +213,9 @@ public class SalespersonService {
                         "Salesperson not found: " + normalizedSalespersonId);
             }
 
-            entityManager.clear();
             return getSalespersonDetail(normalizedSalespersonId);
         } catch (DataIntegrityViolationException ex) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Employee or salesperson data conflicts with an existing record",
-                    ex);
+            throw toConflictException(ex);
         }
     }
 
@@ -265,11 +249,11 @@ public class SalespersonService {
                     "Salesperson not found: " + normalizedSalespersonId);
         }
 
-        entityManager.clear();
         return getSalespersonDetail(normalizedSalespersonId);
     }
 
-    private Salesperson findSalespersonEntity(String salespersonId) {
+    private SalespersonDetailProjection findSalespersonDetailProjection(
+            String salespersonId) {
         String normalizedSalespersonId =
                 normalizeSalespersonId(salespersonId);
 
@@ -323,40 +307,45 @@ public class SalespersonService {
     }
 
     private SalespersonListResponse toListResponse(
-            Salesperson salesperson) {
-
-        Employees employee = salesperson.getEmployee();
+            SalespersonListProjection salesperson) {
 
         return new SalespersonListResponse(
                 salesperson.getSalespersonId(),
-                employee.getEmployeeId(),
-                employee.getEmployeeName(),
-                employee.getEmploymentStatus(),
-                employee.getEmployeePhone(),
-                employee.getEmployeeEmail(),
+                salesperson.getEmployeeId(),
+                salesperson.getEmployeeName(),
+                salesperson.getEmployeeEmail(),
+                salesperson.getEmployeePhone(),
+                salesperson.getPositionCode(),
+                salesperson.getPositionName(),
+                salesperson.getEmploymentStatus(),
                 salesperson.getMaxActiveOpportunities(),
-                salesperson.getAcceptingAssignments());
+                salesperson.getAcceptingAssignments(),
+                salesperson.getHireDate(),
+                salesperson.getBirthDate(),
+                salesperson.getAvatarUrl(),
+                salesperson.getTerminatedAt(),
+                salesperson.getNote());
     }
 
     private SalespersonDetailResponse toDetailResponse(
-            Salesperson salesperson) {
-
-        Employees employee = salesperson.getEmployee();
+            SalespersonDetailProjection salesperson) {
 
         return new SalespersonDetailResponse(
                 salesperson.getSalespersonId(),
-                employee.getEmployeeId(),
-                employee.getEmployeeName(),
-                employee.getEmploymentStatus(),
-                employee.getEmployeePhone(),
-                employee.getEmployeeEmail(),
-                employee.getPosition().getPositionId(),
-                employee.getHireDate(),
-                employee.getBirthDate(),
-                employee.getAvatarUrl(),
-                employee.getNote(),
+                salesperson.getEmployeeId(),
+                salesperson.getEmployeeName(),
+                salesperson.getEmployeeEmail(),
+                salesperson.getEmployeePhone(),
+                salesperson.getPositionCode(),
+                salesperson.getPositionName(),
+                salesperson.getEmploymentStatus(),
                 salesperson.getMaxActiveOpportunities(),
                 salesperson.getAcceptingAssignments(),
+                salesperson.getHireDate(),
+                salesperson.getBirthDate(),
+                salesperson.getAvatarUrl(),
+                salesperson.getTerminatedAt(),
+                salesperson.getNote(),
                 salesperson.getCreatedAt(),
                 salesperson.getUpdatedAt());
     }
@@ -429,13 +418,42 @@ public class SalespersonService {
             return DEFAULT_MAX_ACTIVE_OPPORTUNITIES;
         }
 
-        if (value < 1 || value > 999) {
+        if (value < 0 || value > 999) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "maxActiveOpportunities must be between 1 and 999");
+                    "maxActiveOpportunities must be between 0 and 999");
         }
 
         return value;
+    }
+
+    private ResponseStatusException toConflictException(
+            DataIntegrityViolationException ex) {
+        String causeMessage = ex.getMostSpecificCause() == null
+                ? ""
+                : ex.getMostSpecificCause().getMessage();
+        String normalizedMessage = causeMessage.toLowerCase();
+
+        if (normalizedMessage.contains("ux_employees_email")
+                || normalizedMessage.contains("employee_email")) {
+            return new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "employeeEmail already exists",
+                    ex);
+        }
+
+        if (normalizedMessage.contains("ux_employees_national_id")
+                || normalizedMessage.contains("national_id")) {
+            return new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "nationalId already exists",
+                    ex);
+        }
+
+        return new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Employee or salesperson data conflicts with an existing record",
+                ex);
     }
 
     private <T> T firstNonNull(T requestedValue, T existingValue) {

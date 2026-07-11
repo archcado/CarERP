@@ -21,10 +21,7 @@ public class SalespersonCommandRepository {
                 SELECT TOP (1) position_id
                 FROM dbo.employee_positions
                 WHERE UPPER(position_code) = 'SALES'
-                   OR UPPER(position_name) = 'SALES'
-                ORDER BY
-                    CASE WHEN UPPER(position_code) = 'SALES' THEN 0 ELSE 1 END,
-                    position_id
+                ORDER BY position_id
                 """;
 
         try {
@@ -127,8 +124,7 @@ public class SalespersonCommandRepository {
             Short positionId,
             LocalDate hireDate,
             LocalDate birthDate,
-            String avatarUrl,
-            String note) {
+            String avatarUrl) {
 
         String sql = """
                 INSERT INTO dbo.employees (
@@ -139,11 +135,10 @@ public class SalespersonCommandRepository {
                     position_id,
                     hire_date,
                     birth_date,
-                    avatar_url,
-                    note
+                    avatar_url
                 )
                 OUTPUT INSERTED.employee_id
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """;
 
         return jdbcTemplate.queryForObject(
@@ -156,23 +151,24 @@ public class SalespersonCommandRepository {
                 positionId,
                 hireDate,
                 birthDate,
-                avatarUrl,
-                note);
+                avatarUrl);
     }
 
     public String insertSalesperson(
             String employeeId,
             Integer maxActiveOpportunities,
-            Boolean acceptingAssignments) {
+            Boolean acceptingAssignments,
+            String note) {
 
         String sql = """
                 INSERT INTO dbo.salespersons (
                     employee_id,
                     max_active_opportunities,
-                    accepting_assignments
+                    accepting_assignments,
+                    note
                 )
                 OUTPUT INSERTED.salesperson_id
-                VALUES (?, ?, ?)
+                VALUES (?, ?, ?, ?)
                 """;
 
         return jdbcTemplate.queryForObject(
@@ -180,7 +176,8 @@ public class SalespersonCommandRepository {
                 String.class,
                 employeeId,
                 maxActiveOpportunities,
-                acceptingAssignments);
+                acceptingAssignments,
+                note);
     }
 
     public int updateEmployeeBySalespersonId(
@@ -191,8 +188,7 @@ public class SalespersonCommandRepository {
             String employeeEmail,
             LocalDate hireDate,
             LocalDate birthDate,
-            String avatarUrl,
-            String note) {
+            String avatarUrl) {
 
         String sql = """
                 UPDATE e
@@ -204,7 +200,6 @@ public class SalespersonCommandRepository {
                     e.hire_date = ?,
                     e.birth_date = ?,
                     e.avatar_url = ?,
-                    e.note = ?,
                     e.updated_at = SYSDATETIME()
                 FROM dbo.employees AS e
                 INNER JOIN dbo.salespersons AS s
@@ -221,20 +216,21 @@ public class SalespersonCommandRepository {
                 hireDate,
                 birthDate,
                 avatarUrl,
-                note,
                 salespersonId);
     }
 
     public int updateSalesperson(
             String salespersonId,
             Integer maxActiveOpportunities,
-            Boolean acceptingAssignments) {
+            Boolean acceptingAssignments,
+            String note) {
 
         String sql = """
                 UPDATE dbo.salespersons
                 SET
                     max_active_opportunities = ?,
                     accepting_assignments = ?,
+                    note = ?,
                     updated_at = SYSDATETIME()
                 WHERE salesperson_id = ?
                 """;
@@ -243,6 +239,7 @@ public class SalespersonCommandRepository {
                 sql,
                 maxActiveOpportunities,
                 acceptingAssignments,
+                note,
                 salespersonId);
     }
 

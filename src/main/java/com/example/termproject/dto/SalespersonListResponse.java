@@ -1,12 +1,22 @@
 package com.example.termproject.dto;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
 public record SalespersonListResponse(
 		String salespersonId,
 		String employeeId,
 		String employeeName,
-		String employmentStatus,
-		String employeePhone,
 		String employeeEmail,
+		String employeePhone,
+		String positionCode,
+		String positionName,
+		String employmentStatus,
 		Integer maxActiveOpportunities,
-		Boolean acceptingAssignments) {
+		Boolean acceptingAssignments,
+		LocalDate hireDate,
+		LocalDate birthDate,
+		String avatarUrl,
+		LocalDateTime terminatedAt,
+		String note) {
 }
