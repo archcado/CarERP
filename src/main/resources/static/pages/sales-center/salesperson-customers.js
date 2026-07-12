@@ -1,6 +1,6 @@
 import {
-  getEmployeeById,
-  getCustomersByEmployeeId,
+  getSalespersonById,
+  getCustomersBySalespersonId,
   getSalesOpportunities,
   getSalesActivities,
   getSalesDictionaries,
@@ -14,8 +14,8 @@ const ROUTES = Object.freeze({
 });
 
 const FOLLOW_UP_DATA_URL = "../../assets/data/sales/customer-follow-ups.json";
-const FOLLOW_UP_STORAGE_KEY = "zhifu-erp.customer-follow-ups.v1";
-const LOCAL_ACTIVITY_STORAGE_KEY = "zhifu-erp.local-sales-activities.v1";
+const FOLLOW_UP_STORAGE_KEY = "zhifu-erp.customer-follow-ups.v2";
+const LOCAL_ACTIVITY_STORAGE_KEY = "zhifu-erp.local-sales-activities.v2";
 
 const FOLLOW_UP_STATUS_DEFINITIONS = Object.freeze({
   unplanned: Object.freeze({ label: "尚未安排", badgeClass: "is-unplanned" }),
@@ -633,7 +633,7 @@ function rebuildCustomerViewModels() {
 
   const followUpMapByCustomer = new Map();
   for (const followUp of state.followUps) {
-    if (followUp.employeeId !== state.salespersonId) continue;
+    if (followUp.salespersonId !== state.salespersonId) continue;
     const list = followUpMapByCustomer.get(followUp.customerId) || [];
     list.push(followUp);
     followUpMapByCustomer.set(followUp.customerId, list);
@@ -643,7 +643,7 @@ function rebuildCustomerViewModels() {
     const customerOpportunities =
       opportunityMapByCustomer.get(customer.customerId) || [];
     const ownOpportunities = customerOpportunities.filter(
-      (item) => item.ownerEmployeeId === state.salespersonId,
+      (item) => item.ownerSalespersonId === state.salespersonId,
     );
 
     return buildCustomerViewModel({
@@ -721,7 +721,7 @@ async function initializePageData() {
     return;
   }
 
-  const salesperson = await getEmployeeById(requestedSalespersonId);
+  const salesperson = await getSalespersonById(requestedSalespersonId);
 
   if (!salesperson) {
     state.hasValidSalesperson = false;
@@ -741,7 +741,7 @@ async function initializePageData() {
   state.salespersonId = requestedSalespersonId;
   state.salesperson = salesperson;
 
-  state.assignedCustomers = await getCustomersByEmployeeId(
+  state.assignedCustomers = await getCustomersBySalespersonId(
     requestedSalespersonId,
   );
   rebuildCustomerViewModels();
@@ -828,7 +828,7 @@ function initializeSalespersonContext() {
   setText("breadcrumbSalespersonName", salesperson.name);
   setText("salespersonAvatar", getAvatarText(salesperson.name));
   setText("pageTitle", `${salesperson.name}的客戶工作台`);
-  setText("salespersonId", salesperson.employeeCode || salesperson.employeeId);
+  setText("salespersonId", salesperson.salespersonId);
   setText("salespersonPhone", getDisplayValue(salesperson.phone));
   setText("salespersonEmail", getDisplayValue(salesperson.email));
   setText("tableSalespersonName", salesperson.name);
@@ -950,7 +950,7 @@ function getSalespersonCalendarFollowUps() {
   return state.followUps
     .filter(
       (followUp) =>
-        followUp.employeeId === state.salespersonId &&
+        followUp.salespersonId === state.salespersonId &&
         Boolean(parseDateTimeOrNull(followUp.scheduledAt)),
     )
     .sort((a, b) => {
@@ -1201,7 +1201,7 @@ function getCompletedThisWeekFollowUps() {
   return state.followUps
     .filter(
       (followUp) =>
-        followUp.employeeId === state.salespersonId &&
+        followUp.salespersonId === state.salespersonId &&
         followUp.status === "completed" &&
         isDateInCurrentWeek(followUp.completedAt || followUp.updatedAt),
     )
@@ -2583,7 +2583,7 @@ function saveFollowUpFromForm(event) {
     (item) =>
       item.followUpId !== existingFollowUp?.followUpId &&
       item.customerId === customer.customerId &&
-      item.employeeId === state.salespersonId &&
+      item.salespersonId === state.salespersonId &&
       item.status === "scheduled",
   );
   if (!existingFollowUp && duplicateScheduledFollowUp) {
@@ -2597,7 +2597,7 @@ function saveFollowUpFromForm(event) {
   const followUpData = {
     customerId: customer.customerId,
     opportunityId: customer.opportunityId,
-    employeeId: state.salespersonId,
+    salespersonId: state.salespersonId,
     scheduledAt,
     followUpType: document.getElementById("followUpType").value,
     purpose: document.getElementById("followUpPurpose").value.trim(),
@@ -2667,7 +2667,7 @@ function completeActiveFollowUp() {
   state.localActivities.push({
     activityId: `LOCAL-ACT-${Date.now()}`,
     customerId: customer.customerId,
-    employeeId: state.salespersonId,
+    salespersonId: state.salespersonId,
     opportunityId: customer.opportunityId,
     activityType: followUp.followUpType || "followUp",
     description: summary,

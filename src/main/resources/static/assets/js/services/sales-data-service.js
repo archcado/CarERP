@@ -270,7 +270,7 @@ async function loadCustomerAssignmentsWithWorkingCopy() {
   try {
     const parsedPayload = JSON.parse(rawPayload);
     const workingAssignments = normalizeWorkingAssignmentsPayload(parsedPayload);
-    const [employees, customers, dictionaries] = await Promise.all([
+    const [salespersons, customers, dictionaries] = await Promise.all([
       loadDataset("employees"),
       loadDataset("customers"),
       loadDataset("salesDictionaries"),
@@ -278,7 +278,7 @@ async function loadCustomerAssignmentsWithWorkingCopy() {
 
     validateWorkingAssignments(
       workingAssignments,
-      new Set(employees.map((item) => item.salespersonId)),
+      new Set(salespersons.map((item) => item.salespersonId)),
       new Set(customers.map((item) => item.customerId)),
       new Set((dictionaries.assignmentSources || []).map((item) => item.code)),
     );
@@ -842,48 +842,9 @@ function getLatestActivityByCustomer(activities) {
   return latestMap;
 }
 
-async function getSalespersonIdentityMaps() {
-  const employees = await loadDataset("employees");
-  return {
-    employeeIdBySalespersonId: new Map(
-      employees.map((item) => [item.salespersonId, item.employeeId]),
-    ),
-  };
-}
-
-async function addAssignmentCompatibilityAliases(assignments) {
-  const { employeeIdBySalespersonId } = await getSalespersonIdentityMaps();
-  return assignments.map((item) => ({
-    ...item,
-    // 暫時提供給尚未完成契約更新的頁面；正式關聯欄位為 salespersonId。
-    employeeId: employeeIdBySalespersonId.get(item.salespersonId) || null,
-  }));
-}
-
-async function addOpportunityCompatibilityAliases(opportunities) {
-  const { employeeIdBySalespersonId } = await getSalespersonIdentityMaps();
-  return opportunities.map((item) => ({
-    ...item,
-    ownerEmployeeId:
-      employeeIdBySalespersonId.get(item.ownerSalespersonId) || null,
-  }));
-}
-
-async function addActivityCompatibilityAliases(activities) {
-  const { employeeIdBySalespersonId } = await getSalespersonIdentityMaps();
-  return activities.map((item) => ({
-    ...item,
-    employeeId: employeeIdBySalespersonId.get(item.salespersonId) || null,
-  }));
-}
-
-export async function getEmployees() {
+export async function getSalespersons() {
   await ensureIntegrity();
   return deepClone(await loadDataset("employees"));
-}
-
-export async function getSalespersons() {
-  return getEmployees();
 }
 
 export async function getCustomers() {
@@ -894,22 +855,19 @@ export async function getCustomers() {
 export async function getSalesOpportunities() {
   await ensureIntegrity();
   const opportunities = await loadDataset("salesOpportunities");
-  const normalized = opportunities.map((item) => ({
+  return deepClone(opportunities.map((item) => ({
       ...item,
       stage: normalizeSalesStageCode(item.stage) || item.stage,
-    }));
-  return deepClone(await addOpportunityCompatibilityAliases(normalized));
+    })));
 }
 
 export async function getCustomerAssignments() {
-  const assignments = await loadCustomerAssignmentsWithWorkingCopy();
-  return deepClone(await addAssignmentCompatibilityAliases(assignments));
+  return deepClone(await loadCustomerAssignmentsWithWorkingCopy());
 }
 
 export async function getSalesActivities() {
   await ensureIntegrity();
-  const activities = await loadDataset("salesActivities");
-  return deepClone(await addActivityCompatibilityAliases(activities));
+  return deepClone(await loadDataset("salesActivities"));
 }
 
 export async function getCustomerFollowUps() {
@@ -957,11 +915,6 @@ export async function getOpportunitiesByStage(stageCode) {
   return opportunities.filter((item) => item.stage === normalizedStageCode);
 }
 
-export async function getEmployeeById(employeeId) {
-  const employees = await getEmployees();
-  return employees.find((item) => item.employeeId === employeeId) || null;
-}
-
 export async function getSalespersonById(salespersonId) {
   const salespersons = await getSalespersons();
   return (
@@ -994,12 +947,6 @@ export async function getCurrentAssignmentByCustomerId(customerId) {
   return currentList[0] || null;
 }
 
-export async function getCustomersByEmployeeId(employeeId) {
-  const employee = await getEmployeeById(employeeId);
-  if (!employee) return [];
-  return getCustomersBySalespersonId(employee.salespersonId);
-}
-
 export async function getCustomersBySalespersonId(salespersonId) {
   const [customers, assignments] = await Promise.all([
     getCustomers(),
@@ -1014,12 +961,6 @@ export async function getCustomersBySalespersonId(salespersonId) {
       .map((item) => item.customerId),
   );
   return customers.filter((item) => customerIdSet.has(item.customerId));
-}
-
-export async function getOpportunitiesByEmployeeId(employeeId) {
-  const employee = await getEmployeeById(employeeId);
-  if (!employee) return [];
-  return getOpportunitiesBySalespersonId(employee.salespersonId);
 }
 
 export async function getOpportunitiesBySalespersonId(salespersonId) {
@@ -1069,8 +1010,8 @@ export async function assignCustomerToSalesperson({
     );
   }
 
-  const [employees, customers, dictionaries] = await Promise.all([
-    getEmployees(),
+  const [salespersons, customers, dictionaries] = await Promise.all([
+    getSalespersons(),
     getCustomers(),
     getSalesDictionaries(),
   ]);
@@ -1085,7 +1026,7 @@ export async function assignCustomerToSalesperson({
     );
   }
 
-  const salesperson = employees.find(
+  const salesperson = salespersons.find(
     (item) => item.salespersonId === salespersonId,
   );
   if (!salesperson) {
@@ -1156,8 +1097,8 @@ export async function reassignCustomerToSalesperson({
     );
   }
 
-  const [employees, customers, dictionaries] = await Promise.all([
-    getEmployees(),
+  const [salespersons, customers, dictionaries] = await Promise.all([
+    getSalespersons(),
     getCustomers(),
     getSalesDictionaries(),
   ]);
@@ -1172,7 +1113,7 @@ export async function reassignCustomerToSalesperson({
     );
   }
 
-  const targetSalesperson = employees.find(
+  const targetSalesperson = salespersons.find(
     (item) => item.salespersonId === targetSalespersonId,
   );
   if (!targetSalesperson) {
@@ -1245,43 +1186,6 @@ export async function reassignCustomerToSalesperson({
   };
 }
 
-// 暫時相容尚未更新的頁面；下一階段頁面改用 salespersonId 後可移除。
-export async function assignCustomerToEmployee({
-  customerId,
-  employeeId,
-  assignmentSource = "manager",
-  note = "",
-}) {
-  const employee = await getEmployeeById(employeeId);
-  if (!employee) {
-    throw new Error(`Employee not found: ${employeeId}`);
-  }
-  return assignCustomerToSalesperson({
-    customerId,
-    salespersonId: employee.salespersonId,
-    assignmentSource,
-    note,
-  });
-}
-
-export async function reassignCustomerToEmployee({
-  customerId,
-  newEmployeeId,
-  assignmentSource = "manager",
-  note = "",
-}) {
-  const employee = await getEmployeeById(newEmployeeId);
-  if (!employee) {
-    throw new Error(`Employee not found: ${newEmployeeId}`);
-  }
-  return reassignCustomerToSalesperson({
-    customerId,
-    targetSalespersonId: employee.salespersonId,
-    assignmentSource,
-    note,
-  });
-}
-
 export async function resetCustomerAssignmentDemoData() {
   const storage = getLocalStorage();
   let removedKey = null;
@@ -1299,16 +1203,16 @@ export async function resetCustomerAssignmentDemoData() {
   };
 }
 
-export async function getEmployeeSalesSummary(employeeId) {
-  const employee = await getEmployeeById(employeeId);
-  if (!employee) {
-    throw new Error(`Employee not found: ${employeeId}`);
+export async function getSalespersonSalesSummary(salespersonId) {
+  const salesperson = await getSalespersonById(salespersonId);
+  if (!salesperson) {
+    throw new Error(`Salesperson not found: ${salespersonId}`);
   }
 
   const [currentCustomers, ownOpportunities, allOpportunities, activities] =
     await Promise.all([
-    getCustomersByEmployeeId(employeeId),
-    getOpportunitiesByEmployeeId(employeeId),
+    getCustomersBySalespersonId(salespersonId),
+    getOpportunitiesBySalespersonId(salespersonId),
     getSalesOpportunities(),
     getSalesActivities(),
     ]);
@@ -1380,8 +1284,8 @@ export async function getEmployeeSalesSummary(employeeId) {
   }
 
   return {
-    employeeId,
-    salespersonId: employee.salespersonId,
+    employeeId: salesperson.employeeId,
+    salespersonId,
     currentAssignedCustomerCount: currentCustomers.length,
     openOpportunityCount: openOpportunities.length,
     monthlyWonOpportunityCount: wonThisMonth.length,
@@ -1392,24 +1296,16 @@ export async function getEmployeeSalesSummary(employeeId) {
   };
 }
 
-export async function getSalespersonSalesSummary(salespersonId) {
-  const salesperson = await getSalespersonById(salespersonId);
-  if (!salesperson) {
-    throw new Error(`Salesperson not found: ${salespersonId}`);
-  }
-  return getEmployeeSalesSummary(salesperson.employeeId);
-}
-
 export async function getSalesCenterSummary() {
-  const [employees, opportunities] = await Promise.all([
-    getEmployees(),
+  const [salespersons, opportunities] = await Promise.all([
+    getSalespersons(),
     getSalesOpportunities(),
   ]);
 
   // 使用固定的分析期間而非系統日期
   const analysisPeriodEnd = ANALYSIS_PERIOD.endDate;
-  const totalEmployeeCount = employees.length;
-  const activeEmployeeCount = employees.filter(
+  const totalEmployeeCount = salespersons.length;
+  const activeEmployeeCount = salespersons.filter(
     (item) => item.employmentStatus === "active",
   ).length;
 
@@ -1520,7 +1416,6 @@ export async function getSalesFunnelSummary() {
 }
 
 const SalesDataService = {
-  getEmployees,
   getSalespersons,
   getCustomers,
   getSalesOpportunities,
@@ -1533,25 +1428,19 @@ const SalesDataService = {
   getSalesStageLabel,
   normalizeSalesStageCode,
   selectPrimaryOpportunity,
-  getEmployeeById,
   getSalespersonById,
   getCustomerById,
   getOpportunityById,
   getCurrentAssignmentByCustomerId,
-  getCustomersByEmployeeId,
   getCustomersBySalespersonId,
-  getOpportunitiesByEmployeeId,
   getOpportunitiesBySalespersonId,
   getOpportunitiesByStage,
   getActivitiesByCustomerId,
   getUnassignedCustomers,
-  getEmployeeSalesSummary,
   getSalespersonSalesSummary,
   getSalesCenterSummary,
   getSalesFunnelSummary,
-  assignCustomerToEmployee,
   assignCustomerToSalesperson,
-  reassignCustomerToEmployee,
   reassignCustomerToSalesperson,
   resetCustomerAssignmentDemoData,
   clearSalesDataCache,

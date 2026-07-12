@@ -64,9 +64,6 @@ export function calculateActiveSalespersonCount(salespersons) {
   ).length;
 }
 
-// 暫時保留舊名稱，供尚未更新的頁面使用。
-export const calculateActiveEmployeeCount = calculateActiveSalespersonCount;
-
 /**
  * 計算統計期間成交數
  * @param {Array} opportunities - 商機列表
@@ -244,7 +241,7 @@ export function getAssignedCustomerCount(salespersonId, assignments) {
 export function buildOverallFunnelSummary(opportunities, employees, period) {
   return {
     scope: "all",
-    activeEmployeeCount: calculateActiveEmployeeCount(employees),
+    activeEmployeeCount: calculateActiveSalespersonCount(employees),
     completedDealCount: calculateCompletedDealCount(opportunities, period),
     overallConversionRate: calculateCohortConversionRate(opportunities, period),
     largestDropStage: calculateLargestLostStage(opportunities, period),
@@ -254,33 +251,29 @@ export function buildOverallFunnelSummary(opportunities, employees, period) {
 
 /**
  * 產生個人漏斗摘要
- * @param {string} salespersonIdentifier - salespersonId；相容期間也接受 employeeId
+ * @param {string} salespersonId - 業務 ID
  */
-export function buildEmployeeFunnelSummary(
-  salespersonIdentifier,
+export function buildSalespersonFunnelSummary(
+  salespersonId,
   opportunities,
   employees,
   period,
 ) {
   const salesperson = employees.find(
-    (item) =>
-      item.salespersonId === salespersonIdentifier ||
-      item.employeeId === salespersonIdentifier,
+    (item) => item.salespersonId === salespersonId,
   );
-  const salespersonId = salesperson?.salespersonId || salespersonIdentifier;
   const salespersonOpportunities = opportunities.filter(
     (opportunity) =>
       opportunity.ownerSalespersonId === salespersonId,
   );
 
   return {
-    scope: "employee",
+    scope: "salesperson",
     selectedSalespersonId: salespersonId,
-    selectedEmployeeId: salesperson?.employeeId || salespersonIdentifier,
-    selectedEmployeeName: salesperson
+    selectedSalespersonName: salesperson
       ? salesperson.name
-      : salespersonIdentifier,
-    activeEmployeeCount: calculateActiveEmployeeCount(employees),
+      : salespersonId,
+    activeEmployeeCount: calculateActiveSalespersonCount(employees),
     completedDealCount: calculateCompletedDealCount(
       salespersonOpportunities,
       period,
@@ -300,7 +293,12 @@ export function buildEmployeeFunnelSummary(
 /**
  * 產生員工漏斗表格行資料
  */
-export function buildEmployeeFunnelRows(opportunities, employees, assignments, period) {
+export function buildSalespersonFunnelRows(
+  opportunities,
+  employees,
+  assignments,
+  period,
+) {
   return employees.map((employee) => {
     const salespersonOpportunities = opportunities.filter(
       (opportunity) =>
@@ -323,10 +321,9 @@ export function buildEmployeeFunnelRows(opportunities, employees, assignments, p
     );
 
     return {
-      employeeId: employee.employeeId,
       salespersonId: employee.salespersonId,
-      employeeCode: employee.employeeCode,
-      employeeName: employee.name,
+      salespersonCode: employee.salespersonId,
+      salespersonName: employee.name,
       employmentStatus: employee.employmentStatus,
       assignedCustomerCount,
       completedDealCount,

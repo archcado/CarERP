@@ -1,11 +1,11 @@
 import {
-  assignCustomerToEmployee,
+  assignCustomerToSalesperson,
   getCustomerAssignments,
   getCustomers,
-  getEmployees,
+  getSalespersons,
   getSalesDictionaries,
   getSalesOpportunities,
-  reassignCustomerToEmployee,
+  reassignCustomerToSalesperson,
   resetCustomerAssignmentDemoData,
   selectPrimaryOpportunity,
   validateSalesDataIntegrity,
@@ -15,7 +15,7 @@ const queryParams = new URLSearchParams(window.location.search);
 const isDemoMode = queryParams.get("demo") === "1";
 
 const state = {
-  employees: [],
+  salespersons: [],
   customers: [],
   assignments: [],
   opportunities: [],
@@ -44,9 +44,9 @@ const state = {
   autoAssignmentDraft: null,
   isDemoMode,
 
-  employeeMap: new Map(),
-  employeeLoadMap: new Map(),
-  activeEmployees: [],
+  salespersonMap: new Map(),
+  salespersonLoadMap: new Map(),
+  activeSalespersons: [],
   sourceLabelMap: new Map(),
   stageLabelMap: new Map(),
   stageOrderMap: new Map(),
@@ -125,11 +125,11 @@ function updateAssignmentStatusMessage(message = "", isError = false) {
   element.classList.toggle("text-on-surface-variant", !isError);
 }
 
-function buildEmployeeLoadMap(customerRows) {
+function buildSalespersonLoadMap(customerRows) {
   const map = new Map();
   for (const row of customerRows) {
-    if (!row.isAssigned || !row.currentEmployeeId) continue;
-    map.set(row.currentEmployeeId, (map.get(row.currentEmployeeId) || 0) + 1);
+    if (!row.isAssigned || !row.currentSalespersonId) continue;
+    map.set(row.currentSalespersonId, (map.get(row.currentSalespersonId) || 0) + 1);
   }
   return map;
 }
@@ -161,9 +161,9 @@ function deriveCustomerRows() {
     .filter((customer) => customer.customerStatus === "active")
     .map((customer) => {
       const currentAssignment = currentAssignmentMap.get(customer.customerId) || null;
-      const currentEmployee =
-        currentAssignment && state.employeeMap.get(currentAssignment.employeeId)
-          ? state.employeeMap.get(currentAssignment.employeeId)
+      const currentSalesperson =
+        currentAssignment && state.salespersonMap.get(currentAssignment.salespersonId)
+          ? state.salespersonMap.get(currentAssignment.salespersonId)
           : null;
       const primaryOpportunity = selectPrimaryOpportunity(
         opportunitiesByCustomer.get(customer.customerId) || [],
@@ -193,8 +193,8 @@ function deriveCustomerRows() {
         createdAt: customer.createdAt,
 
         currentAssignmentId: currentAssignment?.assignmentId || null,
-        currentEmployeeId: currentAssignment?.employeeId || null,
-        currentEmployeeName: currentEmployee?.name || "尚未分配",
+        currentSalespersonId: currentAssignment?.salespersonId || null,
+        currentSalespersonName: currentSalesperson?.name || "尚未分配",
         assignedAt: currentAssignment?.assignedAt || null,
 
         isAssigned: Boolean(currentAssignment),
@@ -213,16 +213,16 @@ function deriveCustomerRows() {
 }
 
 function rebuildDerivedState() {
-  state.employeeMap = new Map(state.employees.map((item) => [item.employeeId, item]));
+  state.salespersonMap = new Map(state.salespersons.map((item) => [item.salespersonId, item]));
   state.customerRows = deriveCustomerRows();
-  state.employeeLoadMap = buildEmployeeLoadMap(state.customerRows);
-  state.activeEmployees = [...state.employees]
-    .filter((employee) => employee.employmentStatus === "active")
+  state.salespersonLoadMap = buildSalespersonLoadMap(state.customerRows);
+  state.activeSalespersons = [...state.salespersons]
+    .filter((salesperson) => salesperson.employmentStatus === "active")
     .sort((a, b) => {
-      const loadA = state.employeeLoadMap.get(a.employeeId) || 0;
-      const loadB = state.employeeLoadMap.get(b.employeeId) || 0;
+      const loadA = state.salespersonLoadMap.get(a.salespersonId) || 0;
+      const loadB = state.salespersonLoadMap.get(b.salespersonId) || 0;
       if (loadA !== loadB) return loadA - loadB;
-      return a.employeeId.localeCompare(b.employeeId, "en");
+      return a.salespersonId.localeCompare(b.salespersonId, "en");
     });
 }
 
@@ -230,16 +230,16 @@ function renderKpis() {
   const activeRows = state.customerRows;
   const assignedCount = activeRows.filter((row) => row.isAssigned).length;
   const unassignedCount = activeRows.filter((row) => !row.isAssigned).length;
-  const activeEmployeeCount = state.activeEmployees.length;
+  const activeSalespersonCount = state.activeSalespersons.length;
   const averageLoad =
-    activeEmployeeCount > 0
-      ? Number((assignedCount / activeEmployeeCount).toFixed(1))
+    activeSalespersonCount > 0
+      ? Number((assignedCount / activeSalespersonCount).toFixed(1))
       : 0;
 
   setText("totalCustomersKpi", String(activeRows.length));
   setText("unassignedCustomersKpi", String(unassignedCount));
   setText("assignedCustomersKpi", String(assignedCount));
-  setText("activeEmployeesKpi", String(activeEmployeeCount));
+  setText("activeEmployeesKpi", String(activeSalespersonCount));
   setText("averageLoadKpi", String(averageLoad));
 }
 
@@ -266,10 +266,10 @@ function sortCustomerRows(rows) {
 
     if (sortMode === "employeeAsc") {
       const employeeA = a.isAssigned
-        ? `${getDisplayValue(a.currentEmployeeName)} ${getDisplayValue(a.currentEmployeeId)}`
+        ? `${getDisplayValue(a.currentSalespersonName)} ${getDisplayValue(a.currentSalespersonId)}`
         : "未分配";
       const employeeB = b.isAssigned
-        ? `${getDisplayValue(b.currentEmployeeName)} ${getDisplayValue(b.currentEmployeeId)}`
+        ? `${getDisplayValue(b.currentSalespersonName)} ${getDisplayValue(b.currentSalespersonId)}`
         : "未分配";
       const employeeCompare = employeeA.localeCompare(employeeB, "zh-Hant");
       if (employeeCompare !== 0) return employeeCompare;
@@ -310,8 +310,8 @@ function formatNumber(value, digits = 1) {
 }
 
 function createLoadShareBar({
-  employeeName,
-  employeeShare,
+  salespersonName,
+  salespersonShare,
   otherAssignedShare,
   unassignedShare,
 }) {
@@ -340,7 +340,7 @@ function createLoadShareBar({
 
   legend.appendChild(
     createLegendItem(
-      `${employeeName} ${formatPercent(employeeShare)}%`,
+      `${salespersonName} ${formatPercent(salespersonShare)}%`,
       "#775A19",
       "text-primary",
     ),
@@ -363,7 +363,7 @@ function createLoadShareBar({
     "h-4 w-full overflow-hidden rounded-full border border-surface-border bg-surface-container-high flex";
   bar.setAttribute(
     "aria-label",
-    `${employeeName} 占總客戶 ${formatPercent(employeeShare)}%，其他已分配 ${formatPercent(otherAssignedShare)}%，尚未分配 ${formatPercent(unassignedShare)}%`,
+    `${salespersonName} 占總客戶 ${formatPercent(salespersonShare)}%，其他已分配 ${formatPercent(otherAssignedShare)}%，尚未分配 ${formatPercent(unassignedShare)}%`,
   );
 
   const createSegment = (share, color) => {
@@ -374,7 +374,7 @@ function createLoadShareBar({
     return segment;
   };
 
-  bar.appendChild(createSegment(employeeShare, "#775A19"));
+  bar.appendChild(createSegment(salespersonShare, "#775A19"));
   bar.appendChild(createSegment(otherAssignedShare, "#D2C3BE"));
   bar.appendChild(createSegment(unassignedShare, "#F3ECEA"));
 
@@ -411,7 +411,7 @@ function getTargetLoadConfig(deltaFromTarget, recommendedAssignable) {
   };
 }
 
-function renderEmployeeLoadOverview() {
+function renderSalespersonLoadOverview() {
   const tableBody = document.getElementById("employeeLoadTableBody");
   const summary = document.getElementById("employeeLoadSummaryText");
   if (!tableBody) return;
@@ -444,7 +444,7 @@ function renderEmployeeLoadOverview() {
     return;
   }
 
-  if (state.activeEmployees.length === 0) {
+  if (state.activeSalespersons.length === 0) {
     if (summary) summary.textContent = "目前沒有可分配業務。";
     const tr = document.createElement("tr");
     const td = document.createElement("td");
@@ -461,12 +461,12 @@ function renderEmployeeLoadOverview() {
   const assignedCount = state.customerRows.filter((row) => row.isAssigned).length;
   const unassignedCount = Math.max(0, totalCustomerCount - assignedCount);
   const currentAverageLoad =
-    state.activeEmployees.length > 0
-      ? assignedCount / state.activeEmployees.length
+    state.activeSalespersons.length > 0
+      ? assignedCount / state.activeSalespersons.length
       : 0;
   const targetAverageLoad =
-    state.activeEmployees.length > 0
-      ? totalCustomerCount / state.activeEmployees.length
+    state.activeSalespersons.length > 0
+      ? totalCustomerCount / state.activeSalespersons.length
       : 0;
 
   if (summary) {
@@ -475,10 +475,10 @@ function renderEmployeeLoadOverview() {
       `若納入 ${unassignedCount} 位待分配客戶，目標平均約 ${formatNumber(targetAverageLoad)} 位。`;
   }
 
-  const loadItems = state.activeEmployees
-    .map((employee) => {
-      const load = getEmployeeLoad(employee.employeeId);
-      const employeeShare =
+  const loadItems = state.activeSalespersons
+    .map((salesperson) => {
+      const load = getSalespersonLoad(salesperson.salespersonId);
+      const salespersonShare =
         totalCustomerCount > 0 ? (load / totalCustomerCount) * 100 : 0;
       const otherAssignedShare =
         totalCustomerCount > 0
@@ -493,9 +493,9 @@ function renderEmployeeLoadOverview() {
       );
 
       return {
-        employee,
+        salesperson,
         load,
-        employeeShare,
+        salespersonShare,
         otherAssignedShare,
         unassignedShare,
         deltaFromTarget: Number(deltaFromTarget.toFixed(1)),
@@ -504,11 +504,11 @@ function renderEmployeeLoadOverview() {
     })
     .sort((a, b) => {
       if (b.load !== a.load) return b.load - a.load;
-      return a.employee.employeeId.localeCompare(b.employee.employeeId, "en");
+      return a.salesperson.salespersonId.localeCompare(b.salesperson.salespersonId, "en");
     });
 
   for (const item of loadItems) {
-    const detailId = `employee-load-detail-${item.employee.employeeId}`;
+    const detailId = `salesperson-load-detail-${item.salesperson.salespersonId}`;
     const badgeConfig = getTargetLoadConfig(
       item.deltaFromTarget,
       item.recommendedAssignable,
@@ -522,10 +522,10 @@ function renderEmployeeLoadOverview() {
     employeeCell.className = "py-3 px-4 whitespace-nowrap";
     const name = document.createElement("div");
     name.className = "font-semibold text-primary";
-    name.textContent = item.employee.name;
+    name.textContent = item.salesperson.name;
     const meta = document.createElement("div");
     meta.className = "font-label-sm text-label-sm text-on-surface-variant";
-    meta.textContent = item.employee.employeeId;
+    meta.textContent = item.salesperson.salespersonId;
     employeeCell.appendChild(name);
     employeeCell.appendChild(meta);
 
@@ -535,7 +535,7 @@ function renderEmployeeLoadOverview() {
 
     const shareCell = document.createElement("td");
     shareCell.className = "py-3 px-4 whitespace-nowrap";
-    shareCell.textContent = `${formatPercent(item.employeeShare)}%`;
+    shareCell.textContent = `${formatPercent(item.salespersonShare)}%`;
 
     const deltaCell = document.createElement("td");
     deltaCell.className = "py-3 px-4 whitespace-nowrap";
@@ -553,7 +553,7 @@ function renderEmployeeLoadOverview() {
     const expandButton = document.createElement("button");
     expandButton.type = "button";
     expandButton.className = "erp-btn-sm is-secondary";
-    expandButton.dataset.action = "toggle-employee-load-detail";
+    expandButton.dataset.action = "toggle-salesperson-load-detail";
     expandButton.dataset.targetId = detailId;
     expandButton.setAttribute("aria-expanded", "false");
     expandButton.setAttribute("aria-controls", detailId);
@@ -586,7 +586,7 @@ function renderEmployeeLoadOverview() {
     const detailTitleWrap = document.createElement("div");
     const detailTitle = document.createElement("p");
     detailTitle.className = "font-semibold text-primary";
-    detailTitle.textContent = `${item.employee.name} 負載占比與派案空間`;
+    detailTitle.textContent = `${item.salesperson.name} 負載占比與派案空間`;
     const detailMeta = document.createElement("p");
     detailMeta.className = "font-body-sm text-body-sm text-on-surface-variant mt-1";
     detailMeta.textContent =
@@ -601,15 +601,15 @@ function renderEmployeeLoadOverview() {
       "font-body-sm text-body-sm text-on-surface-variant bg-surface-container-low rounded px-3 py-2";
     formula.textContent =
       totalCustomerCount > 0
-        ? `${item.load} ÷ ${totalCustomerCount} × 100 = ${formatPercent(item.employeeShare)}%`
+        ? `${item.load} ÷ ${totalCustomerCount} × 100 = ${formatPercent(item.salespersonShare)}%`
         : "目前沒有可納入計算的客戶。";
 
     detailHeader.appendChild(detailTitleWrap);
     detailHeader.appendChild(formula);
 
     const shareBar = createLoadShareBar({
-      employeeName: item.employee.name,
-      employeeShare: item.employeeShare,
+      salespersonName: item.salesperson.name,
+      salespersonShare: item.salespersonShare,
       otherAssignedShare: item.otherAssignedShare,
       unassignedShare: item.unassignedShare,
     });
@@ -617,7 +617,7 @@ function renderEmployeeLoadOverview() {
     const explanation = document.createElement("p");
     explanation.className = "font-body-sm text-body-sm text-on-surface-variant";
     explanation.textContent =
-      `深色區塊代表 ${item.employee.name} 已負責客戶占總客戶比例，` +
+      `深色區塊代表 ${item.salesperson.name} 已負責客戶占總客戶比例，` +
       "中間色塊代表其他業務已負責客戶，淺色區塊代表尚未分配客戶。";
 
     detailWrap.appendChild(detailHeader);
@@ -650,8 +650,8 @@ function applyFiltersAndRender() {
       row.email,
       row.preferredBrand,
       row.preferredModel,
-      row.currentEmployeeName,
-      row.currentEmployeeId,
+      row.currentSalespersonName,
+      row.currentSalespersonId,
     ]
       .map((value) => toSafeLowerCase(value))
       .join(" ");
@@ -669,7 +669,7 @@ function applyFiltersAndRender() {
   }
 
   renderKpis();
-  renderEmployeeLoadOverview();
+  renderSalespersonLoadOverview();
   renderStatusFilterButtons();
   renderRows();
   renderResultCount();
@@ -702,23 +702,23 @@ function createStatusBadge(row) {
     return span;
   }
 
-  const employee = row.currentEmployeeId
-    ? state.employeeMap.get(row.currentEmployeeId) || null
+  const salesperson = row.currentSalespersonId
+    ? state.salespersonMap.get(row.currentSalespersonId) || null
     : null;
 
-  if (!employee) {
+  if (!salesperson) {
     span.className = "erp-badge is-danger";
     span.textContent = "資料異常";
     return span;
   }
 
-  if (employee.employmentStatus === "inactive") {
+  if (salesperson.employmentStatus === "inactive") {
     span.className = "erp-badge is-warning";
     span.textContent = "待重新分配";
     return span;
   }
 
-  if (employee.employmentStatus === "resigned") {
+  if (salesperson.employmentStatus === "resigned") {
     span.className = "erp-badge is-neutral";
     span.textContent = "待重新分配";
     return span;
@@ -842,7 +842,7 @@ function renderRows() {
     const ownerCell = document.createElement("td");
     ownerCell.className = "py-3 px-4 whitespace-nowrap";
     ownerCell.textContent = row.isAssigned
-      ? `${getDisplayValue(row.currentEmployeeName)}（${getDisplayValue(row.currentEmployeeId)}）`
+      ? `${getDisplayValue(row.currentSalespersonName)}（${getDisplayValue(row.currentSalespersonId)}）`
       : "尚未分配";
 
     const statusCell = document.createElement("td");
@@ -1019,31 +1019,31 @@ function renderAssignmentConfirmation() {
   if (!draft) return false;
 
   const row = state.customerRows.find((item) => item.customerId === draft.customerId);
-  const selectedEmployee = state.employeeMap.get(draft.selectedEmployeeId) || null;
-  if (!row || !selectedEmployee) return false;
+  const selectedSalesperson = state.salespersonMap.get(draft.selectedSalespersonId) || null;
+  if (!row || !selectedSalesperson) return false;
 
   const beforeText = row.isAssigned
-    ? `${getDisplayValue(row.currentEmployeeName)}（${getDisplayValue(row.currentEmployeeId)}）`
+    ? `${getDisplayValue(row.currentSalespersonName)}（${getDisplayValue(row.currentSalespersonId)}）`
     : "尚未分配";
-  const afterText = `${selectedEmployee.name}（${selectedEmployee.employeeId}）`;
+  const afterText = `${selectedSalesperson.name}（${selectedSalesperson.salespersonId}）`;
 
   setText("modalConfirmCustomer", `${row.name}（${row.customerId}）`);
   setText("modalConfirmBefore", beforeText);
   setText("modalConfirmAfter", afterText);
 
-  if (draft.mode === "reassign" && row.currentEmployeeId) {
-    const currentBefore = getEmployeeLoad(row.currentEmployeeId);
-    const targetBefore = getEmployeeLoad(selectedEmployee.employeeId);
+  if (draft.mode === "reassign" && row.currentSalespersonId) {
+    const currentBefore = getSalespersonLoad(row.currentSalespersonId);
+    const targetBefore = getSalespersonLoad(selectedSalesperson.salespersonId);
     setText(
       "modalConfirmLoad",
-      `${row.currentEmployeeName}：${currentBefore} 位 → ${Math.max(0, currentBefore - 1)} 位；` +
-        `${selectedEmployee.name}：${targetBefore} 位 → ${targetBefore + 1} 位`,
+      `${row.currentSalespersonName}：${currentBefore} 位 → ${Math.max(0, currentBefore - 1)} 位；` +
+        `${selectedSalesperson.name}：${targetBefore} 位 → ${targetBefore + 1} 位`,
     );
   } else {
-    const targetBefore = getEmployeeLoad(selectedEmployee.employeeId);
+    const targetBefore = getSalespersonLoad(selectedSalesperson.salespersonId);
     setText(
       "modalConfirmLoad",
-      `${selectedEmployee.name}：${targetBefore} 位 → ${targetBefore + 1} 位`,
+      `${selectedSalesperson.name}：${targetBefore} 位 → ${targetBefore + 1} 位`,
     );
   }
 
@@ -1179,8 +1179,8 @@ function configureDemoModeUi() {
   }
 }
 
-function getEmployeeLoad(employeeId) {
-  return state.employeeLoadMap.get(employeeId) || 0;
+function getSalespersonLoad(salespersonId) {
+  return state.salespersonLoadMap.get(salespersonId) || 0;
 }
 
 function validateAssignmentDraft() {
@@ -1193,15 +1193,15 @@ function validateAssignmentDraft() {
   if (!row) {
     return { isValid: false, message: "找不到客戶資料。" };
   }
-  if (!draft.selectedEmployeeId) {
+  if (!draft.selectedSalespersonId) {
     return { isValid: false, message: "請先選擇新負責業務。" };
   }
 
-  const targetEmployee = state.employeeMap.get(draft.selectedEmployeeId);
-  if (!targetEmployee) {
+  const targetSalesperson = state.salespersonMap.get(draft.selectedSalespersonId);
+  if (!targetSalesperson) {
     return { isValid: false, message: "新負責業務不存在。" };
   }
-  if (targetEmployee.employmentStatus !== "active") {
+  if (targetSalesperson.employmentStatus !== "active") {
     return { isValid: false, message: "停用業務不可接受新分配。" };
   }
   if (state.isSaving) {
@@ -1216,10 +1216,10 @@ function validateAssignmentDraft() {
       return { isValid: false, message: "此客戶已有目前分配，請改用重新分配流程。" };
     }
   } else {
-    if (!row.currentAssignmentId || !row.currentEmployeeId) {
+    if (!row.currentAssignmentId || !row.currentSalespersonId) {
       return { isValid: false, message: "此客戶目前沒有可重新分配的分配資料。" };
     }
-    if (draft.selectedEmployeeId === row.currentEmployeeId) {
+    if (draft.selectedSalespersonId === row.currentSalespersonId) {
       return { isValid: false, message: "新負責業務與目前負責業務相同" };
     }
   }
@@ -1227,7 +1227,7 @@ function validateAssignmentDraft() {
     return { isValid: false, message: "目前尚無待儲存變更。" };
   }
 
-  return { isValid: true, message: "", row, targetEmployee };
+  return { isValid: true, message: "", row, targetSalesperson };
 }
 
 function updateModalSaveButtonState() {
@@ -1268,59 +1268,59 @@ function renderModalPreview() {
   const row = state.customerRows.find((item) => item.customerId === draft.customerId);
   if (!row) return;
 
-  const selectedEmployee =
-    draft.selectedEmployeeId && state.employeeMap.get(draft.selectedEmployeeId)
-      ? state.employeeMap.get(draft.selectedEmployeeId)
+  const selectedSalesperson =
+    draft.selectedSalespersonId && state.salespersonMap.get(draft.selectedSalespersonId)
+      ? state.salespersonMap.get(draft.selectedSalespersonId)
       : null;
-  const currentEmployee =
-    row.currentEmployeeId && state.employeeMap.get(row.currentEmployeeId)
-      ? state.employeeMap.get(row.currentEmployeeId)
+  const currentSalesperson =
+    row.currentSalespersonId && state.salespersonMap.get(row.currentSalespersonId)
+      ? state.salespersonMap.get(row.currentSalespersonId)
       : null;
 
   setText("modalPreviewText", "");
   setText("modalLoadPreviewText", "");
 
-  if (!selectedEmployee) {
+  if (!selectedSalesperson) {
     return;
   }
 
   const beforeText = row.isAssigned
-    ? `${getDisplayValue(currentEmployee?.name)}（${getDisplayValue(row.currentEmployeeId)}）`
+    ? `${getDisplayValue(currentSalesperson?.name)}（${getDisplayValue(row.currentSalespersonId)}）`
     : "尚未分配";
-  const afterText = `${selectedEmployee.name}（${selectedEmployee.employeeId}）`;
+  const afterText = `${selectedSalesperson.name}（${selectedSalesperson.salespersonId}）`;
   setText("modalPreviewText", `分配前：${beforeText} → 分配後：${afterText}`);
 
-  if (draft.mode === "reassign" && currentEmployee) {
-    const currentBefore = getEmployeeLoad(currentEmployee.employeeId);
+  if (draft.mode === "reassign" && currentSalesperson) {
+    const currentBefore = getSalespersonLoad(currentSalesperson.salespersonId);
     const currentAfter =
-      draft.selectedEmployeeId === currentEmployee.employeeId
+      draft.selectedSalespersonId === currentSalesperson.salespersonId
         ? currentBefore
         : currentBefore - 1;
-    const targetBefore = getEmployeeLoad(selectedEmployee.employeeId);
+    const targetBefore = getSalespersonLoad(selectedSalesperson.salespersonId);
     const targetAfter =
-      draft.selectedEmployeeId === currentEmployee.employeeId
+      draft.selectedSalespersonId === currentSalesperson.salespersonId
         ? targetBefore
         : targetBefore + 1;
     setText(
       "modalLoadPreviewText",
-      `${currentEmployee.name}：${currentBefore} 位 → ${currentAfter} 位；${selectedEmployee.name}：${targetBefore} 位 → ${targetAfter} 位`,
+      `${currentSalesperson.name}：${currentBefore} 位 → ${currentAfter} 位；${selectedSalesperson.name}：${targetBefore} 位 → ${targetAfter} 位`,
     );
   } else {
-    const targetBefore = getEmployeeLoad(selectedEmployee.employeeId);
+    const targetBefore = getSalespersonLoad(selectedSalesperson.salespersonId);
     setText(
       "modalLoadPreviewText",
-      `${selectedEmployee.name}：${targetBefore} 位 → ${targetBefore + 1} 位`,
+      `${selectedSalesperson.name}：${targetBefore} 位 → ${targetBefore + 1} 位`,
     );
   }
 }
 
-function handleModalAssigneeChange(employeeId) {
+function handleModalAssigneeChange(salespersonId) {
   if (!state.assignmentDraft) return;
-  state.assignmentDraft.selectedEmployeeId = employeeId;
+  state.assignmentDraft.selectedSalespersonId = salespersonId;
   state.assignmentDraft.isDirty =
     state.assignmentDraft.mode === "reassign"
-      ? Boolean(employeeId && employeeId !== state.assignmentDraft.currentEmployeeId)
-      : Boolean(employeeId);
+      ? Boolean(salespersonId && salespersonId !== state.assignmentDraft.currentSalespersonId)
+      : Boolean(salespersonId);
 
   renderModalPreview();
   updateModalSaveButtonState();
@@ -1336,17 +1336,17 @@ function populateModalAssigneeOptions(row) {
   defaultOption.textContent = "請選擇業務";
   select.appendChild(defaultOption);
 
-  for (const employee of state.activeEmployees) {
+  for (const salesperson of state.activeSalespersons) {
     const option = document.createElement("option");
-    option.value = employee.employeeId;
-    const load = getEmployeeLoad(employee.employeeId);
-    option.textContent = `${employee.name}（目前 ${load} 位）`;
+    option.value = salesperson.salespersonId;
+    const load = getSalespersonLoad(salesperson.salespersonId);
+    option.textContent = `${salesperson.name}（目前 ${load} 位）`;
     select.appendChild(option);
   }
 
-  if (row.isAssigned && row.currentEmployeeId) {
-    select.value = row.currentEmployeeId;
-    handleModalAssigneeChange(row.currentEmployeeId);
+  if (row.isAssigned && row.currentSalespersonId) {
+    select.value = row.currentSalespersonId;
+    handleModalAssigneeChange(row.currentSalespersonId);
     state.assignmentDraft.isDirty = false;
     updateModalSaveButtonState();
     return;
@@ -1366,8 +1366,8 @@ function openAssignmentModal(customerId) {
     mode: row.isAssigned ? "reassign" : "assign",
     customerId: row.customerId,
     currentAssignmentId: row.currentAssignmentId,
-    currentEmployeeId: row.currentEmployeeId,
-    selectedEmployeeId: "",
+    currentSalespersonId: row.currentSalespersonId,
+    selectedSalespersonId: "",
     createdAt: new Date().toISOString(),
     isDirty: false,
   };
@@ -1381,7 +1381,7 @@ function openAssignmentModal(customerId) {
   if (row.isAssigned) {
     setText(
       "modalCurrentAssignment",
-      `目前負責業務：${row.currentEmployeeName}（${row.currentEmployeeId}）`,
+      `目前負責業務：${row.currentSalespersonName}（${row.currentSalespersonId}）`,
     );
     setText("modalCurrentAssignedAt", `目前分配時間：${formatDateTime(row.assignedAt)}`);
   } else {
@@ -1432,22 +1432,22 @@ async function handleSaveAssignment() {
   try {
     const draft = state.assignmentDraft;
     if (draft.mode === "assign") {
-      await assignCustomerToEmployee({
+      await assignCustomerToSalesperson({
         customerId: draft.customerId,
-        employeeId: draft.selectedEmployeeId,
+        salespersonId: draft.selectedSalespersonId,
         assignmentSource: "manager",
       });
       updateAssignmentStatusMessage(
-        `已將「${validation.row.name}」指派給「${validation.targetEmployee.name}」。`,
+        `已將「${validation.row.name}」指派給「${validation.targetSalesperson.name}」。`,
       );
     } else {
-      await reassignCustomerToEmployee({
+      await reassignCustomerToSalesperson({
         customerId: draft.customerId,
-        newEmployeeId: draft.selectedEmployeeId,
+        targetSalespersonId: draft.selectedSalespersonId,
         assignmentSource: "manager",
       });
       updateAssignmentStatusMessage(
-        `已將「${validation.row.name}」由「${validation.row.currentEmployeeName}」重新分配給「${validation.targetEmployee.name}」。`,
+        `已將「${validation.row.name}」由「${validation.row.currentSalespersonName}」重新分配給「${validation.targetSalesperson.name}」。`,
       );
     }
 
@@ -1469,16 +1469,16 @@ async function handleSaveAssignment() {
 async function initializePageData() {
   await validateSalesDataIntegrity();
 
-  const [employees, customers, assignments, opportunities, dictionaries] =
+  const [salespersons, customers, assignments, opportunities, dictionaries] =
     await Promise.all([
-      getEmployees(),
+      getSalespersons(),
       getCustomers(),
       getCustomerAssignments(),
       getSalesOpportunities(),
       getSalesDictionaries(),
     ]);
 
-  state.employees = employees;
+  state.salespersons = salespersons;
   state.customers = customers;
   state.assignments = assignments;
   state.opportunities = opportunities;
@@ -1518,14 +1518,14 @@ function getAutoAssignmentUnassignedRows() {
 }
 
 function buildAutoAssignmentPlan() {
-  const activeEmployees = state.activeEmployees;
+  const activeSalespersons = state.activeSalespersons;
   const unassignedRows = getAutoAssignmentUnassignedRows();
   const totalCustomerCount = state.customerRows.length;
   const assignedCount = state.customerRows.filter((row) => row.isAssigned).length;
   const targetAverageLoad =
-    activeEmployees.length > 0 ? totalCustomerCount / activeEmployees.length : 0;
+    activeSalespersons.length > 0 ? totalCustomerCount / activeSalespersons.length : 0;
 
-  if (activeEmployees.length === 0) {
+  if (activeSalespersons.length === 0) {
     return {
       isValid: false,
       message: "目前沒有可分配業務，無法執行一鍵平均分配。",
@@ -1543,10 +1543,10 @@ function buildAutoAssignmentPlan() {
       isValid: false,
       message: "目前沒有待分配客戶，不需要執行一鍵平均分配。",
       assignments: [],
-      summaries: activeEmployees.map((employee) => {
-        const beforeLoad = getEmployeeLoad(employee.employeeId);
+      summaries: activeSalespersons.map((salesperson) => {
+        const beforeLoad = getSalespersonLoad(salesperson.salespersonId);
         return {
-          employee,
+          salesperson,
           beforeLoad,
           plannedCount: 0,
           afterLoad: beforeLoad,
@@ -1563,47 +1563,47 @@ function buildAutoAssignmentPlan() {
   const loadMap = new Map();
   const plannedCountMap = new Map();
 
-  for (const employee of activeEmployees) {
-    loadMap.set(employee.employeeId, getEmployeeLoad(employee.employeeId));
-    plannedCountMap.set(employee.employeeId, 0);
+  for (const salesperson of activeSalespersons) {
+    loadMap.set(salesperson.salespersonId, getSalespersonLoad(salesperson.salespersonId));
+    plannedCountMap.set(salesperson.salespersonId, 0);
   }
 
   const assignments = [];
 
   for (const row of unassignedRows) {
-    const targetEmployee = [...activeEmployees].sort((a, b) => {
-      const loadA = loadMap.get(a.employeeId) || 0;
-      const loadB = loadMap.get(b.employeeId) || 0;
+    const targetSalesperson = [...activeSalespersons].sort((a, b) => {
+      const loadA = loadMap.get(a.salespersonId) || 0;
+      const loadB = loadMap.get(b.salespersonId) || 0;
       if (loadA !== loadB) return loadA - loadB;
-      return a.employeeId.localeCompare(b.employeeId, "en");
+      return a.salespersonId.localeCompare(b.salespersonId, "en");
     })[0];
 
-    const beforeLoad = loadMap.get(targetEmployee.employeeId) || 0;
+    const beforeLoad = loadMap.get(targetSalesperson.salespersonId) || 0;
     const afterLoad = beforeLoad + 1;
 
     assignments.push({
       customerId: row.customerId,
       customerName: row.name,
-      employeeId: targetEmployee.employeeId,
-      employeeName: targetEmployee.name,
+      salespersonId: targetSalesperson.salespersonId,
+      salespersonName: targetSalesperson.name,
       beforeLoad,
       afterLoad,
     });
 
-    loadMap.set(targetEmployee.employeeId, afterLoad);
+    loadMap.set(targetSalesperson.salespersonId, afterLoad);
     plannedCountMap.set(
-      targetEmployee.employeeId,
-      (plannedCountMap.get(targetEmployee.employeeId) || 0) + 1,
+      targetSalesperson.salespersonId,
+      (plannedCountMap.get(targetSalesperson.salespersonId) || 0) + 1,
     );
   }
 
-  const summaries = activeEmployees
-    .map((employee) => {
-      const beforeLoad = getEmployeeLoad(employee.employeeId);
-      const plannedCount = plannedCountMap.get(employee.employeeId) || 0;
-      const afterLoad = loadMap.get(employee.employeeId) || beforeLoad;
+  const summaries = activeSalespersons
+    .map((salesperson) => {
+      const beforeLoad = getSalespersonLoad(salesperson.salespersonId);
+      const plannedCount = plannedCountMap.get(salesperson.salespersonId) || 0;
+      const afterLoad = loadMap.get(salesperson.salespersonId) || beforeLoad;
       return {
-        employee,
+        salesperson,
         beforeLoad,
         plannedCount,
         afterLoad,
@@ -1613,7 +1613,7 @@ function buildAutoAssignmentPlan() {
     .sort((a, b) => {
       if (b.plannedCount !== a.plannedCount) return b.plannedCount - a.plannedCount;
       if (a.afterLoad !== b.afterLoad) return a.afterLoad - b.afterLoad;
-      return a.employee.employeeId.localeCompare(b.employee.employeeId, "en");
+      return a.salesperson.salespersonId.localeCompare(b.salesperson.salespersonId, "en");
     });
 
   return {
@@ -1636,7 +1636,7 @@ function renderAutoAssignmentPreview(plan) {
 
   if (summary) {
     summary.textContent =
-      `待分配客戶 ${plan.unassignedCount} 位；可分配業務 ${state.activeEmployees.length} 位；` +
+      `待分配客戶 ${plan.unassignedCount} 位；可分配業務 ${state.activeSalespersons.length} 位；` +
       `納入待分配後目標平均約 ${formatNumber(plan.targetAverageLoad)} 位。`;
   }
 
@@ -1661,10 +1661,10 @@ function renderAutoAssignmentPreview(plan) {
       employeeCell.className = "py-3 px-4 whitespace-nowrap";
       const name = document.createElement("div");
       name.className = "font-semibold text-primary";
-      name.textContent = item.employee.name;
+      name.textContent = item.salesperson.name;
       const meta = document.createElement("div");
       meta.className = "font-label-sm text-label-sm text-on-surface-variant";
-      meta.textContent = item.employee.employeeId;
+      meta.textContent = item.salesperson.salespersonId;
       employeeCell.appendChild(name);
       employeeCell.appendChild(meta);
 
@@ -1736,7 +1736,7 @@ function updateAutoAssignmentButtonState() {
     !state.isSaving &&
     !state.isResetting &&
     !state.isAutoAssigning &&
-    state.activeEmployees.length > 0 &&
+    state.activeSalespersons.length > 0 &&
     unassignedCount > 0;
 
   button.disabled = !canAutoAssign;
@@ -1792,9 +1792,9 @@ async function handleConfirmAutoAssignment() {
 
   try {
     for (const item of plan.assignments) {
-      await assignCustomerToEmployee({
+      await assignCustomerToSalesperson({
         customerId: item.customerId,
-        employeeId: item.employeeId,
+        salespersonId: item.salespersonId,
         assignmentSource: "manager",
       });
     }
@@ -1859,7 +1859,7 @@ async function handleConfirmResetDemoData() {
 
 function bindEvents() {
   const tableBody = document.getElementById("customerTableBody");
-  const employeeLoadTableBody = document.getElementById("employeeLoadTableBody");
+  const salespersonLoadTableBody = document.getElementById("employeeLoadTableBody");
   const searchInput = document.getElementById("customerSearchInput");
   const searchForm = document.getElementById("customerSearchForm");
   const sortSelect = document.getElementById("assignmentSortSelect");
@@ -1898,9 +1898,9 @@ function bindEvents() {
     });
   }
 
-  if (employeeLoadTableBody) {
-    employeeLoadTableBody.addEventListener("click", (event) => {
-      const button = event.target.closest("[data-action='toggle-employee-load-detail']");
+  if (salespersonLoadTableBody) {
+    salespersonLoadTableBody.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-action='toggle-salesperson-load-detail']");
       if (!button) return;
 
       const targetId = button.dataset.targetId || "";
@@ -2110,7 +2110,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   state.isLoading = true;
   state.loadError = null;
   renderRows();
-  renderEmployeeLoadOverview();
+  renderSalespersonLoadOverview();
   renderResultCount();
   renderPagination();
 
@@ -2128,10 +2128,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     state.loadError = error;
     state.customerRows = [];
     state.filteredRows = [];
-    state.activeEmployees = [];
-    state.employeeLoadMap = new Map();
+    state.activeSalespersons = [];
+    state.salespersonLoadMap = new Map();
     renderKpis();
-    renderEmployeeLoadOverview();
+    renderSalespersonLoadOverview();
     renderStatusFilterButtons();
     renderRows();
     renderResultCount();

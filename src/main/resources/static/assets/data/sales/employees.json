@@ -3,7 +3,7 @@
     {
       "employeeId": "EMP001",
       "employeeCode": "EMP001",
-      "salespersonId": "SAL001",
+      "salespersonId": "S001",
       "name": "王大明",
       "jobTitle": "資深銷售顧問",
       "department": "sales",
@@ -21,7 +21,7 @@
     {
       "employeeId": "EMP002",
       "employeeCode": "EMP002",
-      "salespersonId": "SAL002",
+      "salespersonId": "S002",
       "name": "李佳穎",
       "jobTitle": "銷售顧問",
       "department": "sales",
@@ -39,7 +39,7 @@
     {
       "employeeId": "EMP003",
       "employeeCode": "EMP003",
-      "salespersonId": "SAL003",
+      "salespersonId": "S003",
       "name": "陳建宏",
       "jobTitle": "銷售顧問",
       "department": "sales",
@@ -57,7 +57,7 @@
     {
       "employeeId": "EMP004",
       "employeeCode": "EMP004",
-      "salespersonId": "SAL004",
+      "salespersonId": "S004",
       "name": "林雅婷",
       "jobTitle": "銷售顧問",
       "department": "sales",
@@ -75,7 +75,7 @@
     {
       "employeeId": "EMP005",
       "employeeCode": "EMP005",
-      "salespersonId": "SAL005",
+      "salespersonId": "S005",
       "name": "張家豪",
       "jobTitle": "銷售顧問",
       "department": "sales",
