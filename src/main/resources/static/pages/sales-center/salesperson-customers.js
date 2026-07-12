@@ -1,21 +1,12 @@
 import {
-  getSalespersonById,
-  getCustomersBySalespersonId,
-  getSalesOpportunities,
-  getSalesActivities,
   getSalesDictionaries,
   selectPrimaryOpportunity,
-  validateSalesDataIntegrity,
 } from "../../assets/js/services/sales-data-service.js";
 
 const ROUTES = Object.freeze({
   salesCenter: "./sales-center.html",
   customerManagement: "../customer-management/customer-management.html",
 });
-
-const FOLLOW_UP_DATA_URL = "../../assets/data/sales/customer-follow-ups.json";
-const FOLLOW_UP_STORAGE_KEY = "zhifu-erp.customer-follow-ups.v2";
-const LOCAL_ACTIVITY_STORAGE_KEY = "zhifu-erp.local-sales-activities.v2";
 
 const FOLLOW_UP_STATUS_DEFINITIONS = Object.freeze({
   unplanned: Object.freeze({ label: "尚未安排", badgeClass: "is-unplanned" }),
@@ -118,7 +109,182 @@ const state = {
   stageOrderMap: new Map(),
   isLoading: false,
   loadError: null,
+  isSavingFollowUp: false,
 };
+
+async function requestJson(url, options = {}) {
+  const response = await fetch(url, {
+    cache: "no-store",
+    ...options,
+    headers: {
+      Accept: "application/json",
+      ...(options.body
+        ? { "Content-Type": "application/json; charset=utf-8" }
+        : {}),
+      ...(options.headers || {}),
+    },
+  });
+
+  let payload = null;
+  if (response.status !== 204) {
+    const text = await response.text();
+    if (text) {
+      try {
+        payload = JSON.parse(text);
+      } catch {
+        payload = text;
+      }
+    }
+  }
+
+  if (!response.ok) {
+    const message =
+      typeof payload === "string"
+        ? payload
+        : payload?.message || `HTTP ${response.status}`;
+    const error = new Error(message);
+    error.status = response.status;
+    error.payload = payload;
+    throw error;
+  }
+
+  return payload;
+}
+
+function getSalespersonApiBase(salespersonId = state.salespersonId) {
+  return `/api/sales/salespersons/${encodeURIComponent(salespersonId || "")}`;
+}
+
+function getApiErrorMessage(error, fallback) {
+  if (error?.status === 409) {
+    return error.message || "資料狀態已變更，請重新整理後再試。";
+  }
+
+  if (error?.status === 404) {
+    return error.message || "找不到指定資料。";
+  }
+
+  if (error?.status === 400) {
+    return error.message || "輸入資料不正確。";
+  }
+
+  return fallback;
+}
+
+function normalizeSalespersonDetail(item) {
+  if (!item || typeof item !== "object") {
+    return null;
+  }
+
+  return {
+    salespersonId: item.salespersonId || "",
+    employeeId: item.employeeId || "",
+    employeeCode: item.salespersonId || "",
+    name: item.employeeName || "",
+    email: item.employeeEmail || "",
+    phone: item.employeePhone || "",
+    positionCode: item.positionCode || "",
+    positionName: item.positionName || "",
+    employmentStatus: item.employmentStatus || "",
+    maxActiveOpportunities: item.maxActiveOpportunities ?? null,
+    acceptingAssignments: item.acceptingAssignments ?? null,
+    hireDate: item.hireDate || null,
+    birthDate: item.birthDate || null,
+    avatarUrl: item.avatarUrl || "",
+    terminatedAt: item.terminatedAt || null,
+    note: item.note || "",
+    createdAt: item.createdAt || null,
+    updatedAt: item.updatedAt || null,
+  };
+}
+
+function applyCustomerWorkspacePayload(items) {
+  const customersById = new Map();
+  const opportunitiesById = new Map();
+  const activitiesByCustomerId = new Map();
+
+  items.forEach((item) => {
+    if (!item?.customerId) return;
+
+    customersById.set(item.customerId, {
+      customerId: item.customerId,
+      name: item.name || "",
+      phone: item.phone || "",
+      email: item.email || "",
+      customerSource: item.customerSource || "",
+      customerStatus: item.customerStatus || "",
+      createdAt: item.createdAt || null,
+      updatedAt: item.updatedAt || null,
+      budgetMin: item.budgetMin,
+      budgetMax: item.budgetMax,
+      preferredBrand: item.preferredBrand || "",
+      preferredModel: item.preferredModel || "",
+      note: item.note || "",
+    });
+
+    if (item.opportunityId) {
+      opportunitiesById.set(item.opportunityId, {
+        opportunityId: item.opportunityId,
+        customerId: item.customerId,
+        ownerSalespersonId: item.salespersonId || item.employeeId || null,
+        stage: item.stage || null,
+        status: item.opportunityStatus || null,
+        expectedAmount: item.expectedAmount,
+        quotedAmount: item.quotedAmount,
+      });
+    }
+
+    if (item.lastContactAt) {
+      activitiesByCustomerId.set(item.customerId, {
+        activityId: `LATEST-${item.customerId}`,
+        customerId: item.customerId,
+        salespersonId: item.salespersonId || item.employeeId || null,
+        employeeId: item.salespersonId || item.employeeId || null,
+        opportunityId: item.opportunityId || null,
+        activityType: item.latestActivityType || null,
+        activityAt: item.lastContactAt,
+        summary: item.latestActivitySummary || "",
+        result: item.latestActivityResult || null,
+      });
+    }
+  });
+
+  state.assignedCustomers = [...customersById.values()];
+  state.opportunities = [...opportunitiesById.values()];
+  state.activities = [...activitiesByCustomerId.values()];
+}
+
+function normalizeFollowUps(items) {
+  return items.map((item) => ({
+    followUpId: item.followUpId,
+    customerId: item.customerId,
+    opportunityId: item.opportunityId,
+    employeeId: item.employeeId,
+    salespersonId: item.employeeId || item.salespersonId,
+    scheduledAt: item.scheduledAt,
+    followUpType: item.followUpType,
+    purpose: item.purpose,
+    priority: item.priority,
+    status: item.status,
+    completedAt: item.completedAt,
+    cancelledAt: item.cancelledAt,
+    result: item.result,
+    completionSummary: item.completionSummary,
+    note: item.note,
+    createdAt: item.createdAt,
+    updatedAt: item.updatedAt,
+  }));
+}
+
+async function loadCustomerFollowUps(salespersonId) {
+  const payload = await requestJson(
+    `${getSalespersonApiBase(salespersonId)}/follow-ups`,
+  );
+
+  return Array.isArray(payload?.customerFollowUps)
+    ? normalizeFollowUps(payload.customerFollowUps)
+    : [];
+}
 
 function setText(id, value) {
   const element = document.getElementById(id);
@@ -157,54 +323,6 @@ function parseDateTimeOrNull(value) {
     return null;
   }
   return parsed;
-}
-
-function readLocalStorageArray(key) {
-  try {
-    const rawValue = window.localStorage.getItem(key);
-    if (!rawValue) return null;
-    const parsed = JSON.parse(rawValue);
-    return Array.isArray(parsed) ? parsed : null;
-  } catch (error) {
-    console.warn(`無法讀取 localStorage：${key}`, error);
-    return null;
-  }
-}
-
-function writeLocalStorageArray(key, value) {
-  try {
-    window.localStorage.setItem(key, JSON.stringify(value));
-  } catch (error) {
-    console.warn(`無法寫入 localStorage：${key}`, error);
-  }
-}
-
-async function loadCustomerFollowUps() {
-  const storedFollowUps = readLocalStorageArray(FOLLOW_UP_STORAGE_KEY);
-  if (storedFollowUps) {
-    return storedFollowUps;
-  }
-
-  try {
-    const response = await fetch(FOLLOW_UP_DATA_URL, { cache: "no-store" });
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
-    const payload = await response.json();
-    const followUps = Array.isArray(payload.customerFollowUps)
-      ? payload.customerFollowUps
-      : [];
-    writeLocalStorageArray(FOLLOW_UP_STORAGE_KEY, followUps);
-    return followUps;
-  } catch (error) {
-    console.warn("追蹤排程資料載入失敗，改以空資料啟動。", error);
-    return [];
-  }
-}
-
-function saveFollowUpState() {
-  writeLocalStorageArray(FOLLOW_UP_STORAGE_KEY, state.followUps);
-  writeLocalStorageArray(LOCAL_ACTIVITY_STORAGE_KEY, state.localActivities);
 }
 
 function isSameLocalDate(dateA, dateB) {
@@ -331,8 +449,9 @@ function toTimeInputValue(value) {
 
 function combineLocalDateTime(dateValue, timeValue) {
   if (!dateValue || !timeValue) return null;
-  const parsed = new Date(`${dateValue}T${timeValue}:00`);
-  return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
+  const value = `${dateValue}T${timeValue}:00`;
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? null : value;
 }
 
 function getStartOfLocalDay(value = new Date()) {
@@ -492,7 +611,7 @@ function hideLoadingState() {
 }
 
 function showDataLoadError() {
-  updatePageMessage("客戶資料載入失敗，請重新整理頁面後再試。", "error");
+  updatePageMessage("工作台資料載入失敗，請確認後端服務與資料庫連線。", "error");
   setText("resultCount", "資料載入失敗");
 }
 
@@ -660,21 +779,43 @@ function rebuildCustomerViewModels() {
 }
 
 async function initializePageData() {
-  await validateSalesDataIntegrity();
+  const params = new URLSearchParams(window.location.search);
+  const requestedSalespersonId = String(params.get("salespersonId") || "")
+    .trim()
+    .toUpperCase();
 
-  const [opportunities, activities, dictionaries, followUps] =
+  if (!requestedSalespersonId) {
+    state.hasValidSalesperson = false;
+    resetForInvalidSalesperson();
+    showInvalidSalespersonState();
+    return;
+  }
+
+  state.salespersonId = requestedSalespersonId;
+
+  const [salespersonPayload, customerItems, followUps, dictionaries] =
     await Promise.all([
-      getSalesOpportunities(),
-      getSalesActivities(),
+      requestJson(`${getSalespersonApiBase(requestedSalespersonId)}`),
+      requestJson(`${getSalespersonApiBase(requestedSalespersonId)}/customers`),
+      loadCustomerFollowUps(requestedSalespersonId),
       getSalesDictionaries(),
-      loadCustomerFollowUps(),
     ]);
 
-  state.opportunities = opportunities;
-  state.activities = activities;
-  state.localActivities =
-    readLocalStorageArray(LOCAL_ACTIVITY_STORAGE_KEY) || [];
-  state.followUps = followUps;
+  const salesperson = normalizeSalespersonDetail(salespersonPayload);
+
+  if (!salesperson) {
+    state.hasValidSalesperson = false;
+    resetForInvalidSalesperson();
+    showInvalidSalespersonState();
+    return;
+  }
+
+  if (salesperson.employmentStatus !== "active") {
+    state.hasValidSalesperson = false;
+    resetForInvalidSalesperson();
+    updatePageMessage("此業務人員目前無法使用，請返回業務清單。", "warning");
+    return;
+  }
 
   const dictionaryStageMap = new Map(
     (dictionaries.salesStages || []).map((item) => [item.code, item]),
@@ -711,39 +852,11 @@ async function initializePageData() {
 
   populateStageFilterOptions(normalizedSalesStages);
 
-  const params = new URLSearchParams(window.location.search);
-  const requestedSalespersonId = params.get("salespersonId");
-
-  if (!requestedSalespersonId) {
-    state.hasValidSalesperson = false;
-    resetForInvalidSalesperson();
-    showInvalidSalespersonState();
-    return;
-  }
-
-  const salesperson = await getSalespersonById(requestedSalespersonId);
-
-  if (!salesperson) {
-    state.hasValidSalesperson = false;
-    resetForInvalidSalesperson();
-    showInvalidSalespersonState();
-    return;
-  }
-
-  if (salesperson.employmentStatus !== "active") {
-    state.hasValidSalesperson = false;
-    resetForInvalidSalesperson();
-    updatePageMessage("此業務人員目前無法使用，請返回業務清單。", "warning");
-    return;
-  }
-
   state.hasValidSalesperson = true;
-  state.salespersonId = requestedSalespersonId;
   state.salesperson = salesperson;
-
-  state.assignedCustomers = await getCustomersBySalespersonId(
-    requestedSalespersonId,
-  );
+  applyCustomerWorkspacePayload(Array.isArray(customerItems) ? customerItems : []);
+  state.followUps = followUps;
+  state.localActivities = [];
   rebuildCustomerViewModels();
 
   state.filteredCustomers = [...state.customers];
@@ -757,6 +870,60 @@ async function initializePageData() {
   state.kpiFilter = "";
   state.calendarListFilter = "pending";
   initializeSalespersonContext();
+}
+
+async function reloadWorkspaceData() {
+  const baseUrl = getSalespersonApiBase();
+  const [customerItems, followUpPayload] = await Promise.all([
+    requestJson(`${baseUrl}/customers`),
+    requestJson(`${baseUrl}/follow-ups`),
+  ]);
+
+  applyCustomerWorkspacePayload(Array.isArray(customerItems) ? customerItems : []);
+  state.followUps = Array.isArray(followUpPayload?.customerFollowUps)
+    ? normalizeFollowUps(followUpPayload.customerFollowUps)
+    : [];
+  state.localActivities = [];
+  rebuildCustomerViewModels();
+  applyFilters();
+  renderCalendar();
+}
+
+function setFollowUpMutationPending(isPending) {
+  state.isSavingFollowUp = isPending;
+  [
+    "followUpSaveButton",
+    "followUpCompleteButton",
+    "followUpCancelTaskButton",
+    "calendarEventRescheduleButton",
+    "calendarEventCompleteButton",
+    "calendarEventCancelButton",
+  ].forEach((id) => {
+    const button = document.getElementById(id);
+    if (button) {
+      button.disabled = isPending;
+    }
+  });
+}
+
+function setWorkspaceInteractive(isEnabled) {
+  document.querySelectorAll("[data-kpi-filter]").forEach((button) => {
+    button.disabled = !isEnabled;
+  });
+
+  ["calendarAddFollowUpButton", "exportButton"].forEach((id) => {
+    const button = document.getElementById(id);
+    if (button) {
+      button.disabled = !isEnabled;
+    }
+  });
+
+  if (!isEnabled) {
+    setFollowUpMutationPending(true);
+    return;
+  }
+
+  setFollowUpMutationPending(false);
 }
 
 function resetForInvalidSalesperson() {
@@ -778,6 +945,7 @@ function resetForInvalidSalesperson() {
   state.currentPage = 1;
   state.activeCustomerId = null;
   state.activeCalendarFollowUpId = null;
+  state.isSavingFollowUp = false;
   setText("breadcrumbSalespersonName", "找不到業務");
   setText("salespersonAvatar", "—");
   setText("pageTitle", "找不到指定業務");
@@ -2404,6 +2572,7 @@ function openFollowUpModal(
     followUpId = null,
   } = {},
 ) {
+  setFollowUpMutationPending(false);
   const requestedFollowUp = followUpId
     ? getActiveFollowUpById(followUpId)
     : null;
@@ -2531,30 +2700,9 @@ function closeFollowUpModal({ force = false } = {}) {
   return true;
 }
 
-function refreshAfterFollowUpChange() {
-  rebuildCustomerViewModels();
-  applyFilters();
-  renderCalendar();
-
-  if (state.activeCustomerId) {
-    const customer = getCustomerById(state.activeCustomerId);
-    if (customer) {
-      setText(
-        "modalNextFollowUp",
-        customer.nextFollowUpAt
-          ? `${customer.followUpStatusLabel}｜${formatDateTime(customer.nextFollowUpAt)}`
-          : "尚未安排追蹤",
-      );
-      setText(
-        "modalManageFollowUpButton",
-        customer.currentFollowUp ? "管理追蹤" : "安排追蹤",
-      );
-    }
-  }
-}
-
-function saveFollowUpFromForm(event) {
+async function saveFollowUpFromForm(event) {
   event.preventDefault();
+  if (state.isSavingFollowUp) return;
   const selectedCustomerId =
     document.getElementById("followUpCustomerSelect").value ||
     state.activeCustomerId;
@@ -2593,56 +2741,62 @@ function saveFollowUpFromForm(event) {
     return;
   }
 
-  const now = new Date().toISOString();
-  const followUpData = {
-    customerId: customer.customerId,
-    opportunityId: customer.opportunityId,
-    salespersonId: state.salespersonId,
+  const purpose = document.getElementById("followUpPurpose").value.trim();
+  const note = document.getElementById("followUpNote").value.trim();
+  const payload = {
     scheduledAt,
     followUpType: document.getElementById("followUpType").value,
-    purpose: document.getElementById("followUpPurpose").value.trim(),
+    purpose,
     priority: document.getElementById("followUpPriority").value,
-    status: "scheduled",
-    note: document.getElementById("followUpNote").value.trim(),
-    updatedAt: now,
+    note: note || null,
   };
 
-  if (existingFollowUp) {
-    if (existingFollowUp.scheduledAt !== scheduledAt) {
-      existingFollowUp.rescheduleHistory = [
-        ...(existingFollowUp.rescheduleHistory || []),
+  setFollowUpMutationPending(true);
+  try {
+    if (existingFollowUp) {
+      await requestJson(
+        `${getSalespersonApiBase()}/follow-ups/${encodeURIComponent(existingFollowUp.followUpId)}`,
         {
-          from: existingFollowUp.scheduledAt,
-          to: scheduledAt,
-          changedAt: now,
+          method: "PUT",
+          body: JSON.stringify(payload),
         },
-      ];
+      );
+    } else {
+      await requestJson(`${getSalespersonApiBase()}/follow-ups`, {
+        method: "POST",
+        body: JSON.stringify({
+          customerId: customer.customerId,
+          opportunityId: customer.opportunityId || null,
+          ...payload,
+        }),
+      });
     }
-    Object.assign(existingFollowUp, followUpData);
-  } else {
-    state.followUps.push({
-      followUpId: `FU-${Date.now()}`,
-      ...followUpData,
-      completedAt: null,
-      cancelledAt: null,
-      result: null,
-      createdAt: now,
-    });
-  }
 
-  saveFollowUpState();
-  refreshAfterFollowUpChange();
-  closeFollowUpModal({ force: true });
-  updatePageMessage(
-    existingFollowUp ? "追蹤安排已更新。" : "追蹤安排已建立。",
-    "info",
-  );
+    await reloadWorkspaceData();
+    closeFollowUpModal({ force: true });
+    updatePageMessage(
+      existingFollowUp ? "追蹤安排已更新。" : "追蹤安排已建立。",
+      "info",
+    );
+  } catch (error) {
+    console.error("儲存追蹤安排失敗", error);
+    window.alert(
+      getApiErrorMessage(
+        error,
+        existingFollowUp
+          ? "更新追蹤安排失敗，請稍後再試。"
+          : "建立追蹤安排失敗，請稍後再試。",
+      ),
+    );
+  } finally {
+    setFollowUpMutationPending(false);
+  }
 }
 
-function completeActiveFollowUp() {
+async function completeActiveFollowUp() {
+  if (state.isSavingFollowUp) return;
   const followUp = getActiveFollowUpById(state.activeFollowUpId);
-  const customer = getCustomerById(state.activeCustomerId);
-  if (!followUp || !customer) return;
+  if (!followUp) return;
 
   const result = document.getElementById("followUpResult").value;
   const summary = document.getElementById("followUpSummary").value.trim();
@@ -2657,54 +2811,66 @@ function completeActiveFollowUp() {
     return;
   }
 
-  const now = new Date().toISOString();
-  followUp.status = "completed";
-  followUp.completedAt = now;
-  followUp.result = result;
-  followUp.completionSummary = summary;
-  followUp.updatedAt = now;
-
-  state.localActivities.push({
-    activityId: `LOCAL-ACT-${Date.now()}`,
-    customerId: customer.customerId,
-    salespersonId: state.salespersonId,
-    opportunityId: customer.opportunityId,
-    activityType: followUp.followUpType || "followUp",
-    description: summary,
-    summary,
-    activityDate: now,
-    activityAt: now,
-    result,
-    note: followUp.note || "",
-    sourceFollowUpId: followUp.followUpId,
-  });
-
-  saveFollowUpState();
-  refreshAfterFollowUpChange();
-  closeFollowUpModal({ force: true });
-  updatePageMessage("追蹤已完成，最近互動紀錄已同步更新。", "info");
+  const followUpNote = document.getElementById("followUpNote").value.trim();
+  setFollowUpMutationPending(true);
+  try {
+    await requestJson(
+      `${getSalespersonApiBase()}/follow-ups/${encodeURIComponent(followUp.followUpId)}/complete`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({
+          result,
+          completionSummary: summary,
+          note: followUpNote || null,
+        }),
+      },
+    );
+    await reloadWorkspaceData();
+    closeFollowUpModal({ force: true });
+    updatePageMessage("追蹤已完成，最近互動紀錄已同步更新。", "info");
+  } catch (error) {
+    console.error("完成追蹤失敗", error);
+    window.alert(
+      getApiErrorMessage(error, "完成追蹤失敗，請稍後再試。"),
+    );
+  } finally {
+    setFollowUpMutationPending(false);
+  }
 }
 
-function cancelFollowUpById(followUpId, { confirmFirst = true } = {}) {
+async function cancelFollowUpById(followUpId, { confirmFirst = true } = {}) {
+  if (state.isSavingFollowUp) return false;
   const followUp = getActiveFollowUpById(followUpId);
   if (!followUp || followUp.status !== "scheduled") return false;
   if (confirmFirst && !window.confirm("確定要取消這筆追蹤安排嗎？")) {
     return false;
   }
 
-  const now = new Date().toISOString();
-  followUp.status = "cancelled";
-  followUp.cancelledAt = now;
-  followUp.updatedAt = now;
-  saveFollowUpState();
-  refreshAfterFollowUpChange();
-  updatePageMessage("追蹤安排已取消。", "info");
-  return true;
+  setFollowUpMutationPending(true);
+  try {
+    await requestJson(
+      `${getSalespersonApiBase()}/follow-ups/${encodeURIComponent(followUp.followUpId)}/cancel`,
+      {
+        method: "PATCH",
+      },
+    );
+    await reloadWorkspaceData();
+    updatePageMessage("追蹤安排已取消。", "info");
+    return true;
+  } catch (error) {
+    console.error("取消追蹤失敗", error);
+    window.alert(
+      getApiErrorMessage(error, "取消追蹤安排失敗，請稍後再試。"),
+    );
+    return false;
+  } finally {
+    setFollowUpMutationPending(false);
+  }
 }
 
-function cancelActiveFollowUp() {
+async function cancelActiveFollowUp() {
   if (!state.activeFollowUpId) return;
-  if (!cancelFollowUpById(state.activeFollowUpId)) return;
+  if (!(await cancelFollowUpById(state.activeFollowUpId))) return;
   closeFollowUpModal({ force: true });
 }
 
@@ -2784,10 +2950,10 @@ function viewCalendarEventCustomer() {
   openCustomerDetail(customerId);
 }
 
-function cancelCalendarEventFollowUp() {
+async function cancelCalendarEventFollowUp() {
   const followUpId = state.activeCalendarFollowUpId;
   if (!followUpId) return;
-  if (!cancelFollowUpById(followUpId)) return;
+  if (!(await cancelFollowUpById(followUpId))) return;
   closeCalendarEventModal();
 }
 
@@ -3039,7 +3205,9 @@ function bindEvents() {
     );
   document
     .getElementById("calendarEventCancelButton")
-    .addEventListener("click", cancelCalendarEventFollowUp);
+    .addEventListener("click", async () => {
+      await cancelCalendarEventFollowUp();
+    });
 
   document
     .getElementById("followUpCustomerSelect")
@@ -3059,10 +3227,14 @@ function bindEvents() {
     .addEventListener("submit", saveFollowUpFromForm);
   document
     .getElementById("followUpCompleteButton")
-    .addEventListener("click", completeActiveFollowUp);
+    .addEventListener("click", async () => {
+      await completeActiveFollowUp();
+    });
   document
     .getElementById("followUpCancelTaskButton")
-    .addEventListener("click", cancelActiveFollowUp);
+    .addEventListener("click", async () => {
+      await cancelActiveFollowUp();
+    });
   document
     .querySelectorAll("[data-follow-up-modal-close]")
     .forEach((element) => {
@@ -3113,6 +3285,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     state.isLoading = false;
     state.loadError = null;
     bindEvents();
+    setWorkspaceInteractive(state.hasValidSalesperson);
     applyFilters();
     renderCalendar();
 
@@ -3125,9 +3298,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     console.error(error);
     state.isLoading = false;
     state.loadError = error;
+    state.hasValidSalesperson = false;
     state.filteredCustomers = [];
-    showDataLoadError();
+    resetForInvalidSalesperson();
+    if (error?.status === 404) {
+      updatePageMessage("找不到指定業務資料", "warning");
+    } else {
+      showDataLoadError();
+    }
     renderCustomerTable();
     renderCalendar();
+    setWorkspaceInteractive(false);
   }
 });
