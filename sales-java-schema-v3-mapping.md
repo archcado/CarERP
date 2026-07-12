@@ -1,0 +1,9 @@
+M	src/main/java/com/example/termproject/controller/ApiExceptionHandler.java
+M	src/main/java/com/example/termproject/dto/SalespersonDetailResponse.java
+M	src/main/java/com/example/termproject/dto/SalespersonListResponse.java
+M	src/main/java/com/example/termproject/entity/Salesperson.java
+M	src/main/java/com/example/termproject/repo/SalespersonCommandRepository.java
+M	src/main/java/com/example/termproject/repo/SalespersonRepository.java
+A	src/main/java/com/example/termproject/repo/projection/SalespersonDetailProjection.java
+A	src/main/java/com/example/termproject/repo/projection/SalespersonListProjection.java
+M	src/main/java/com/example/termproject/service/SalespersonService.java

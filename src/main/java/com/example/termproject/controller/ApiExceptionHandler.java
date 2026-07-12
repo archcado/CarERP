@@ -50,10 +50,18 @@ public class ApiExceptionHandler {
             DataIntegrityViolationException ex) {
 
         Throwable cause = ex.getMostSpecificCause();
+        String causeMessage = (cause == null || cause.getMessage() == null)
+                ? ""
+                : cause.getMessage();
+        String normalizedCauseMessage = causeMessage.toLowerCase();
+
         String message = "Data integrity violation";
-        if (cause != null && cause.getMessage() != null
-                && !cause.getMessage().isBlank()) {
-            message = cause.getMessage();
+        if (normalizedCauseMessage.contains("ux_employees_email")
+                || normalizedCauseMessage.contains("employee_email")) {
+            message = "employeeEmail already exists";
+        } else if (normalizedCauseMessage.contains("ux_employees_national_id")
+                || normalizedCauseMessage.contains("national_id")) {
+            message = "nationalId already exists";
         }
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(
