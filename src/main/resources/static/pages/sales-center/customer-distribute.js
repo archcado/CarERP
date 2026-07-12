@@ -2,6 +2,7 @@ import {
   assignCustomerToSalesperson,
   getCustomerAssignments,
   getCustomers,
+  getUnassignedCustomers,
   getSalespersons,
   getSalesDictionaries,
   getSalesOpportunities,
@@ -1469,14 +1470,58 @@ async function handleSaveAssignment() {
 async function initializePageData() {
   await validateSalesDataIntegrity();
 
-  const [salespersons, customers, assignments, opportunities, dictionaries] =
+  const [
+    salespersons,
+    jsonCustomers,
+    unassignedCustomers,
+    assignments,
+    opportunities,
+    dictionaries,
+  ] =
     await Promise.all([
       getSalespersons(),
       getCustomers(),
+      getUnassignedCustomers(),
       getCustomerAssignments(),
       getSalesOpportunities(),
       getSalesDictionaries(),
     ]);
+
+  const databaseCustomerIds = new Set([
+    ...unassignedCustomers.map((item) => item.customerId),
+    ...assignments.map((item) => item.customerId),
+  ]);
+  const unassignedCustomerMap = new Map(
+    unassignedCustomers.map((item) => [item.customerId, item]),
+  );
+  const customers = jsonCustomers
+    .filter((item) => databaseCustomerIds.has(item.customerId))
+    .map((item) => ({
+      ...item,
+      ...(unassignedCustomerMap.get(item.customerId) || {}),
+    }));
+
+  for (const customer of unassignedCustomers) {
+    if (!customers.some((item) => item.customerId === customer.customerId)) {
+      customers.push(customer);
+    }
+  }
+
+  for (const assignment of assignments) {
+    if (!customers.some((item) => item.customerId === assignment.customerId)) {
+      customers.push({
+        customerId: assignment.customerId,
+        name: assignment.customerName || assignment.customerId,
+        phone: null,
+        email: null,
+        customerSource: null,
+        preferredBrand: null,
+        preferredModel: null,
+        customerStatus: "active",
+        createdAt: assignment.assignedAt,
+      });
+    }
+  }
 
   state.salespersons = salespersons;
   state.customers = customers;
