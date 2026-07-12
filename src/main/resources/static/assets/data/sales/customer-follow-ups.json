@@ -15,7 +15,7 @@
       "note": "上午聯絡較方便。",
       "createdAt": "2026-07-01T10:00:00+08:00",
       "updatedAt": "2026-07-01T10:00:00+08:00",
-      "salespersonId": "SAL001"
+      "salespersonId": "S001"
     },
     {
       "followUpId": "FU002",
@@ -32,7 +32,7 @@
       "note": "先以 LINE 聯繫。",
       "createdAt": "2026-07-02T11:00:00+08:00",
       "updatedAt": "2026-07-02T11:00:00+08:00",
-      "salespersonId": "SAL001"
+      "salespersonId": "S001"
     },
     {
       "followUpId": "FU003",
@@ -49,7 +49,7 @@
       "note": "已超過原定追蹤時間。",
       "createdAt": "2026-07-03T09:00:00+08:00",
       "updatedAt": "2026-07-03T09:00:00+08:00",
-      "salespersonId": "SAL001"
+      "salespersonId": "S001"
     },
     {
       "followUpId": "FU004",
@@ -66,7 +66,7 @@
       "note": "客戶偏好下午時段。",
       "createdAt": "2026-07-04T12:00:00+08:00",
       "updatedAt": "2026-07-04T12:00:00+08:00",
-      "salespersonId": "SAL001"
+      "salespersonId": "S001"
     },
     {
       "followUpId": "FU005",
@@ -84,7 +84,7 @@
       "note": "",
       "createdAt": "2026-07-01T09:00:00+08:00",
       "updatedAt": "2026-07-05T11:20:00+08:00",
-      "salespersonId": "SAL001"
+      "salespersonId": "S001"
     },
     {
       "followUpId": "FU006",
@@ -101,7 +101,7 @@
       "note": "商機已流失，取消後續銷售追蹤。",
       "createdAt": "2026-07-03T15:00:00+08:00",
       "updatedAt": "2026-07-07T09:30:00+08:00",
-      "salespersonId": "SAL001"
+      "salespersonId": "S001"
     },
     {
       "followUpId": "FU007",
@@ -118,7 +118,7 @@
       "note": "客戶要求延後，待重新安排。",
       "createdAt": "2026-07-02T16:00:00+08:00",
       "updatedAt": "2026-07-04T10:00:00+08:00",
-      "salespersonId": "SAL001"
+      "salespersonId": "S001"
     },
     {
       "followUpId": "FU008",
@@ -135,7 +135,7 @@
       "note": "",
       "createdAt": "2026-07-05T09:30:00+08:00",
       "updatedAt": "2026-07-05T09:30:00+08:00",
-      "salespersonId": "SAL002"
+      "salespersonId": "S002"
     },
     {
       "followUpId": "FU009",
@@ -152,7 +152,7 @@
       "note": "需提醒攜帶證件。",
       "createdAt": "2026-07-06T14:00:00+08:00",
       "updatedAt": "2026-07-06T14:00:00+08:00",
-      "salespersonId": "SAL002"
+      "salespersonId": "S002"
     },
     {
       "followUpId": "FU010",
@@ -170,7 +170,7 @@
       "note": "",
       "createdAt": "2026-07-01T12:00:00+08:00",
       "updatedAt": "2026-07-03T10:15:00+08:00",
-      "salespersonId": "SAL002"
+      "salespersonId": "S002"
     },
     {
       "followUpId": "FU011",
@@ -187,7 +187,7 @@
       "note": "",
       "createdAt": "2026-07-05T10:00:00+08:00",
       "updatedAt": "2026-07-05T10:00:00+08:00",
-      "salespersonId": "SAL002"
+      "salespersonId": "S002"
     },
     {
       "followUpId": "FU012",
@@ -204,7 +204,7 @@
       "note": "",
       "createdAt": "2026-07-03T10:00:00+08:00",
       "updatedAt": "2026-07-03T10:00:00+08:00",
-      "salespersonId": "SAL003"
+      "salespersonId": "S003"
     },
     {
       "followUpId": "FU013",
@@ -221,7 +221,7 @@
       "note": "",
       "createdAt": "2026-07-05T11:00:00+08:00",
       "updatedAt": "2026-07-05T11:00:00+08:00",
-      "salespersonId": "SAL003"
+      "salespersonId": "S003"
     },
     {
       "followUpId": "FU014",
@@ -238,7 +238,7 @@
       "note": "",
       "createdAt": "2026-07-06T09:00:00+08:00",
       "updatedAt": "2026-07-06T09:00:00+08:00",
-      "salespersonId": "SAL004"
+      "salespersonId": "S004"
     },
     {
       "followUpId": "FU015",
@@ -255,7 +255,7 @@
       "note": "",
       "createdAt": "2026-07-05T09:00:00+08:00",
       "updatedAt": "2026-07-05T09:00:00+08:00",
-      "salespersonId": "SAL004"
+      "salespersonId": "S004"
     },
     {
       "followUpId": "FU016",
@@ -272,7 +272,7 @@
       "note": "",
       "createdAt": "2026-07-04T13:00:00+08:00",
       "updatedAt": "2026-07-04T13:00:00+08:00",
-      "salespersonId": "SAL005"
+      "salespersonId": "S005"
     },
     {
       "followUpId": "FU017",
@@ -289,7 +289,7 @@
       "note": "",
       "createdAt": "2026-07-06T13:00:00+08:00",
       "updatedAt": "2026-07-06T13:00:00+08:00",
-      "salespersonId": "SAL005"
+      "salespersonId": "S005"
     }
   ]
 }

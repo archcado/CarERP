@@ -16,7 +16,7 @@
       "closedAt": null,
       "lostReasonCode": null,
       "note": "",
-      "ownerSalespersonId": "SAL001"
+      "ownerSalespersonId": "S001"
     },
     {
       "opportunityId": "OPP002",
@@ -34,7 +34,7 @@
       "closedAt": null,
       "lostReasonCode": null,
       "note": "",
-      "ownerSalespersonId": "SAL001"
+      "ownerSalespersonId": "S001"
     },
     {
       "opportunityId": "OPP003",
@@ -52,7 +52,7 @@
       "closedAt": null,
       "lostReasonCode": null,
       "note": "",
-      "ownerSalespersonId": "SAL001"
+      "ownerSalespersonId": "S001"
     },
     {
       "opportunityId": "OPP004",
@@ -70,7 +70,7 @@
       "closedAt": null,
       "lostReasonCode": null,
       "note": "",
-      "ownerSalespersonId": "SAL001"
+      "ownerSalespersonId": "S001"
     },
     {
       "opportunityId": "OPP005",
@@ -88,7 +88,7 @@
       "closedAt": null,
       "lostReasonCode": null,
       "note": "",
-      "ownerSalespersonId": "SAL001"
+      "ownerSalespersonId": "S001"
     },
     {
       "opportunityId": "OPP006",
@@ -106,7 +106,7 @@
       "closedAt": "2026-06-22T11:00:00+08:00",
       "lostReasonCode": "timeline",
       "note": "",
-      "ownerSalespersonId": "SAL001"
+      "ownerSalespersonId": "S001"
     },
     {
       "opportunityId": "OPP007",
@@ -124,7 +124,7 @@
       "closedAt": "2026-06-20T10:00:00+08:00",
       "lostReasonCode": "budget",
       "note": "",
-      "ownerSalespersonId": "SAL001"
+      "ownerSalespersonId": "S001"
     },
     {
       "opportunityId": "OPP008",
@@ -142,7 +142,7 @@
       "closedAt": null,
       "lostReasonCode": null,
       "note": "",
-      "ownerSalespersonId": "SAL001"
+      "ownerSalespersonId": "S001"
     },
     {
       "opportunityId": "OPP009",
@@ -160,7 +160,7 @@
       "closedAt": null,
       "lostReasonCode": null,
       "note": "",
-      "ownerSalespersonId": "SAL002"
+      "ownerSalespersonId": "S002"
     },
     {
       "opportunityId": "OPP010",
@@ -178,7 +178,7 @@
       "closedAt": null,
       "lostReasonCode": null,
       "note": "",
-      "ownerSalespersonId": "SAL002"
+      "ownerSalespersonId": "S002"
     },
     {
       "opportunityId": "OPP011",
@@ -196,7 +196,7 @@
       "closedAt": null,
       "lostReasonCode": null,
       "note": "",
-      "ownerSalespersonId": "SAL002"
+      "ownerSalespersonId": "S002"
     },
     {
       "opportunityId": "OPP012",
@@ -214,7 +214,7 @@
       "closedAt": "2026-06-25T14:30:00+08:00",
       "lostReasonCode": null,
       "note": "",
-      "ownerSalespersonId": "SAL002"
+      "ownerSalespersonId": "S002"
     },
     {
       "opportunityId": "OPP013",
@@ -232,7 +232,7 @@
       "closedAt": null,
       "lostReasonCode": null,
       "note": "",
-      "ownerSalespersonId": "SAL002"
+      "ownerSalespersonId": "S002"
     },
     {
       "opportunityId": "OPP014",
@@ -250,7 +250,7 @@
       "closedAt": null,
       "lostReasonCode": null,
       "note": "",
-      "ownerSalespersonId": "SAL002"
+      "ownerSalespersonId": "S002"
     },
     {
       "opportunityId": "OPP015",
@@ -268,7 +268,7 @@
       "closedAt": null,
       "lostReasonCode": null,
       "note": "",
-      "ownerSalespersonId": "SAL002"
+      "ownerSalespersonId": "S002"
     },
     {
       "opportunityId": "OPP016",
@@ -286,7 +286,7 @@
       "closedAt": "2026-06-18T13:00:00+08:00",
       "lostReasonCode": "competing",
       "note": "",
-      "ownerSalespersonId": "SAL003"
+      "ownerSalespersonId": "S003"
     },
     {
       "opportunityId": "OPP017",
@@ -304,7 +304,7 @@
       "closedAt": null,
       "lostReasonCode": null,
       "note": "",
-      "ownerSalespersonId": "SAL003"
+      "ownerSalespersonId": "S003"
     },
     {
       "opportunityId": "OPP018",
@@ -322,7 +322,7 @@
       "closedAt": null,
       "lostReasonCode": null,
       "note": "",
-      "ownerSalespersonId": "SAL003"
+      "ownerSalespersonId": "S003"
     },
     {
       "opportunityId": "OPP019",
@@ -340,7 +340,7 @@
       "closedAt": null,
       "lostReasonCode": null,
       "note": "",
-      "ownerSalespersonId": "SAL003"
+      "ownerSalespersonId": "S003"
     },
     {
       "opportunityId": "OPP020",
@@ -358,7 +358,7 @@
       "closedAt": null,
       "lostReasonCode": null,
       "note": "",
-      "ownerSalespersonId": "SAL003"
+      "ownerSalespersonId": "S003"
     },
     {
       "opportunityId": "OPP021",
@@ -376,7 +376,7 @@
       "closedAt": "2026-06-19T09:00:00+08:00",
       "lostReasonCode": "interest",
       "note": "",
-      "ownerSalespersonId": "SAL003"
+      "ownerSalespersonId": "S003"
     },
     {
       "opportunityId": "OPP022",
@@ -394,7 +394,7 @@
       "closedAt": null,
       "lostReasonCode": null,
       "note": "",
-      "ownerSalespersonId": "SAL003"
+      "ownerSalespersonId": "S003"
     },
     {
       "opportunityId": "OPP023",
@@ -412,7 +412,7 @@
       "closedAt": null,
       "lostReasonCode": null,
       "note": "",
-      "ownerSalespersonId": "SAL004"
+      "ownerSalespersonId": "S004"
     },
     {
       "opportunityId": "OPP024",
@@ -430,7 +430,7 @@
       "closedAt": null,
       "lostReasonCode": null,
       "note": "",
-      "ownerSalespersonId": "SAL004"
+      "ownerSalespersonId": "S004"
     },
     {
       "opportunityId": "OPP025",
@@ -448,7 +448,7 @@
       "closedAt": null,
       "lostReasonCode": null,
       "note": "",
-      "ownerSalespersonId": "SAL004"
+      "ownerSalespersonId": "S004"
     },
     {
       "opportunityId": "OPP026",
@@ -466,7 +466,7 @@
       "closedAt": null,
       "lostReasonCode": null,
       "note": "",
-      "ownerSalespersonId": "SAL004"
+      "ownerSalespersonId": "S004"
     },
     {
       "opportunityId": "OPP027",
@@ -484,7 +484,7 @@
       "closedAt": null,
       "lostReasonCode": null,
       "note": "",
-      "ownerSalespersonId": "SAL004"
+      "ownerSalespersonId": "S004"
     },
     {
       "opportunityId": "OPP028",
@@ -502,7 +502,7 @@
       "closedAt": null,
       "lostReasonCode": null,
       "note": "",
-      "ownerSalespersonId": "SAL004"
+      "ownerSalespersonId": "S004"
     },
     {
       "opportunityId": "OPP029",
@@ -520,7 +520,7 @@
       "closedAt": null,
       "lostReasonCode": null,
       "note": "",
-      "ownerSalespersonId": "SAL004"
+      "ownerSalespersonId": "S004"
     },
     {
       "opportunityId": "OPP030",
@@ -538,7 +538,7 @@
       "closedAt": "2026-06-21T10:00:00+08:00",
       "lostReasonCode": "budget",
       "note": "",
-      "ownerSalespersonId": "SAL005"
+      "ownerSalespersonId": "S005"
     },
     {
       "opportunityId": "OPP031",
@@ -556,7 +556,7 @@
       "closedAt": "2026-06-21T10:00:00+08:00",
       "lostReasonCode": "budget",
       "note": "",
-      "ownerSalespersonId": "SAL005"
+      "ownerSalespersonId": "S005"
     },
     {
       "opportunityId": "OPP032",
@@ -574,7 +574,7 @@
       "closedAt": null,
       "lostReasonCode": null,
       "note": "",
-      "ownerSalespersonId": "SAL005"
+      "ownerSalespersonId": "S005"
     },
     {
       "opportunityId": "OPP033",
@@ -592,7 +592,7 @@
       "closedAt": null,
       "lostReasonCode": null,
       "note": "",
-      "ownerSalespersonId": "SAL005"
+      "ownerSalespersonId": "S005"
     },
     {
       "opportunityId": "OPP034",
@@ -610,7 +610,7 @@
       "closedAt": null,
       "lostReasonCode": null,
       "note": "",
-      "ownerSalespersonId": "SAL005"
+      "ownerSalespersonId": "S005"
     },
     {
       "opportunityId": "OPP035",
@@ -628,7 +628,7 @@
       "closedAt": "2026-06-25T14:30:00+08:00",
       "lostReasonCode": null,
       "note": "",
-      "ownerSalespersonId": "SAL005"
+      "ownerSalespersonId": "S005"
     },
     {
       "opportunityId": "OPP036",
@@ -646,7 +646,7 @@
       "closedAt": "2026-06-25T14:30:00+08:00",
       "lostReasonCode": null,
       "note": "",
-      "ownerSalespersonId": "SAL005"
+      "ownerSalespersonId": "S005"
     }
   ]
 }
