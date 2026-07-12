@@ -58,9 +58,14 @@ function isDateInPeriod(dateStr, period) {
 /**
  * 計算在職業務人數
  */
-export function calculateActiveEmployeeCount(employees) {
-  return employees.filter((emp) => emp.employmentStatus === "active").length;
+export function calculateActiveSalespersonCount(salespersons) {
+  return salespersons.filter(
+    (salesperson) => salesperson.employmentStatus === "active",
+  ).length;
 }
+
+// 暫時保留舊名稱，供尚未更新的頁面使用。
+export const calculateActiveEmployeeCount = calculateActiveSalespersonCount;
 
 /**
  * 計算統計期間成交數
@@ -214,13 +219,17 @@ export function calculateLargestLostStage(opportunities, period) {
 
 /**
  * 計算員工已分配的客戶數
- * @param {string} employeeId - 員工 ID
+ * @param {string} salespersonId - 業務 ID
  * @param {Array} assignments - 客戶指派列表
  */
-export function getAssignedCustomerCount(employeeId, assignments) {
+export function getAssignedCustomerCount(salespersonId, assignments) {
   const assignedCustomers = new Set();
   assignments
-    .filter((a) => a.employeeId === employeeId && a.isCurrent === true)
+    .filter(
+      (assignment) =>
+        assignment.salespersonId === salespersonId &&
+        assignment.isCurrent === true,
+    )
     .forEach((a) => {
       assignedCustomers.add(a.customerId);
     });
@@ -245,23 +254,46 @@ export function buildOverallFunnelSummary(opportunities, employees, period) {
 
 /**
  * 產生個人漏斗摘要
- * @param {string} employeeId - 員工 ID
+ * @param {string} salespersonIdentifier - salespersonId；相容期間也接受 employeeId
  */
-export function buildEmployeeFunnelSummary(employeeId, opportunities, employees, period) {
-  // 篩選該員工的所有商機（不論員工目前狀態）
-  const employeeOpps = opportunities.filter((opp) => opp.ownerEmployeeId === employeeId);
-
-  const employee = employees.find((e) => e.employeeId === employeeId);
+export function buildEmployeeFunnelSummary(
+  salespersonIdentifier,
+  opportunities,
+  employees,
+  period,
+) {
+  const salesperson = employees.find(
+    (item) =>
+      item.salespersonId === salespersonIdentifier ||
+      item.employeeId === salespersonIdentifier,
+  );
+  const salespersonId = salesperson?.salespersonId || salespersonIdentifier;
+  const salespersonOpportunities = opportunities.filter(
+    (opportunity) =>
+      opportunity.ownerSalespersonId === salespersonId,
+  );
 
   return {
     scope: "employee",
-    selectedEmployeeId: employeeId,
-    selectedEmployeeName: employee ? employee.name : employeeId,
+    selectedSalespersonId: salespersonId,
+    selectedEmployeeId: salesperson?.employeeId || salespersonIdentifier,
+    selectedEmployeeName: salesperson
+      ? salesperson.name
+      : salespersonIdentifier,
     activeEmployeeCount: calculateActiveEmployeeCount(employees),
-    completedDealCount: calculateCompletedDealCount(employeeOpps, period),
-    overallConversionRate: calculateCohortConversionRate(employeeOpps, period),
-    largestDropStage: calculateLargestLostStage(employeeOpps, period),
-    stageCounts: calculateStageCounts(employeeOpps, period),
+    completedDealCount: calculateCompletedDealCount(
+      salespersonOpportunities,
+      period,
+    ),
+    overallConversionRate: calculateCohortConversionRate(
+      salespersonOpportunities,
+      period,
+    ),
+    largestDropStage: calculateLargestLostStage(
+      salespersonOpportunities,
+      period,
+    ),
+    stageCounts: calculateStageCounts(salespersonOpportunities, period),
   };
 }
 
@@ -270,16 +302,29 @@ export function buildEmployeeFunnelSummary(employeeId, opportunities, employees,
  */
 export function buildEmployeeFunnelRows(opportunities, employees, assignments, period) {
   return employees.map((employee) => {
-    const employeeOpps = opportunities.filter((opp) => opp.ownerEmployeeId === employee.employeeId);
+    const salespersonOpportunities = opportunities.filter(
+      (opportunity) =>
+        opportunity.ownerSalespersonId === employee.salespersonId,
+    );
 
-    const assignedCustomerCount = getAssignedCustomerCount(employee.employeeId, assignments);
+    const assignedCustomerCount = getAssignedCustomerCount(
+      employee.salespersonId,
+      assignments,
+    );
 
-    const completedDealCount = calculateCompletedDealCount(employeeOpps, period);
+    const completedDealCount = calculateCompletedDealCount(
+      salespersonOpportunities,
+      period,
+    );
 
-    const conversionRate = calculateCohortConversionRate(employeeOpps, period);
+    const conversionRate = calculateCohortConversionRate(
+      salespersonOpportunities,
+      period,
+    );
 
     return {
       employeeId: employee.employeeId,
+      salespersonId: employee.salespersonId,
       employeeCode: employee.employeeCode,
       employeeName: employee.name,
       employmentStatus: employee.employmentStatus,

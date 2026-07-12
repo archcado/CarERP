@@ -22,6 +22,10 @@ const DATASET_CONFIG = Object.freeze({
     file: "sales-activities.json",
     rootKey: "salesActivities",
   },
+  customerFollowUps: {
+    file: "customer-follow-ups.json",
+    rootKey: "customerFollowUps",
+  },
   salesDictionaries: {
     file: "sales-dictionaries.json",
     rootKey: null,
@@ -32,7 +36,7 @@ const datasetCache = new Map();
 const loadingPromiseCache = new Map();
 let integrityValidationPromise = null;
 const CUSTOMER_ASSIGNMENTS_WORKING_KEY =
-  "zhifu-erp.sales.customer-assignments.v1";
+  "zhifu-erp.sales.customer-assignments.v2";
 const REQUIRED_SALES_STAGES = Object.freeze([
   { code: "assignedCustomer", label: "已分配客戶", order: 1 },
   { code: "requirementConfirmed", label: "需求已確認", order: 2 },
@@ -197,7 +201,7 @@ function normalizeWorkingAssignmentsPayload(payload) {
 
 function validateWorkingAssignments(
   assignments,
-  employeeIdSet,
+  salespersonIdSet,
   customerIdSet,
   assignmentSourceCodeSet,
 ) {
@@ -211,9 +215,9 @@ function validateWorkingAssignments(
         `customerAssignments(working) invalid customerId: ${assignment.assignmentId}`,
       );
     }
-    if (!employeeIdSet.has(assignment.employeeId)) {
+    if (!salespersonIdSet.has(assignment.salespersonId)) {
       throw new Error(
-        `customerAssignments(working) invalid employeeId: ${assignment.assignmentId}`,
+        `customerAssignments(working) invalid salespersonId: ${assignment.assignmentId}`,
       );
     }
     if (!assignmentSourceCodeSet.has(assignment.assignmentSource)) {
@@ -274,7 +278,7 @@ async function loadCustomerAssignmentsWithWorkingCopy() {
 
     validateWorkingAssignments(
       workingAssignments,
-      new Set(employees.map((item) => item.employeeId)),
+      new Set(employees.map((item) => item.salespersonId)),
       new Set(customers.map((item) => item.customerId)),
       new Set((dictionaries.assignmentSources || []).map((item) => item.code)),
     );
@@ -372,6 +376,7 @@ async function loadAllDatasets() {
     salesOpportunities,
     customerAssignments,
     salesActivities,
+    customerFollowUps,
     salesDictionaries,
   ] = await Promise.all([
     loadDataset("employees"),
@@ -379,6 +384,7 @@ async function loadAllDatasets() {
     loadDataset("salesOpportunities"),
     loadDataset("customerAssignments"),
     loadDataset("salesActivities"),
+    loadDataset("customerFollowUps"),
     loadDataset("salesDictionaries"),
   ]);
 
@@ -388,6 +394,7 @@ async function loadAllDatasets() {
     salesOpportunities,
     customerAssignments,
     salesActivities,
+    customerFollowUps,
     salesDictionaries,
   };
 }
@@ -399,17 +406,22 @@ export async function validateSalesDataIntegrity() {
     salesOpportunities,
     customerAssignments,
     salesActivities,
+    customerFollowUps,
     salesDictionaries,
   } = await loadAllDatasets();
 
   dedupeById(employees, "employeeId", "employees");
   dedupeById(employees, "employeeCode", "employees");
+  dedupeById(employees, "salespersonId", "employees");
   dedupeById(customers, "customerId", "customers");
   dedupeById(salesOpportunities, "opportunityId", "salesOpportunities");
   dedupeById(customerAssignments, "assignmentId", "customerAssignments");
   dedupeById(salesActivities, "activityId", "salesActivities");
+  dedupeById(customerFollowUps, "followUpId", "customerFollowUps");
 
-  const employeeIdSet = new Set(employees.map((item) => item.employeeId));
+  const salespersonIdSet = new Set(
+    employees.map((item) => item.salespersonId),
+  );
   const customerIdSet = new Set(customers.map((item) => item.customerId));
   const opportunityIdSet = new Set(
     salesOpportunities.map((item) => item.opportunityId),
@@ -483,6 +495,11 @@ export async function validateSalesDataIntegrity() {
   }
 
   for (const employee of employees) {
+    if (!employee.salespersonId || typeof employee.salespersonId !== "string") {
+      throw new Error(
+        `employees missing salespersonId: ${employee.employeeId}`,
+      );
+    }
     if (!employmentStatusCodeSet.has(employee.employmentStatus)) {
       throw new Error(
         `employees invalid employmentStatus: ${employee.employeeId} -> ${employee.employmentStatus}`,
@@ -530,9 +547,9 @@ export async function validateSalesDataIntegrity() {
         `salesOpportunities invalid customerId: ${opportunity.opportunityId} -> ${opportunity.customerId}`,
       );
     }
-    if (!employeeIdSet.has(opportunity.ownerEmployeeId)) {
+    if (!salespersonIdSet.has(opportunity.ownerSalespersonId)) {
       throw new Error(
-        `salesOpportunities invalid ownerEmployeeId: ${opportunity.opportunityId} -> ${opportunity.ownerEmployeeId}`,
+        `salesOpportunities invalid ownerSalespersonId: ${opportunity.opportunityId} -> ${opportunity.ownerSalespersonId}`,
       );
     }
     const normalizedStage = normalizeSalesStageCode(opportunity.stage);
@@ -674,9 +691,9 @@ export async function validateSalesDataIntegrity() {
         `customerAssignments invalid customerId: ${assignment.assignmentId} -> ${assignment.customerId}`,
       );
     }
-    if (!employeeIdSet.has(assignment.employeeId)) {
+    if (!salespersonIdSet.has(assignment.salespersonId)) {
       throw new Error(
-        `customerAssignments invalid employeeId: ${assignment.assignmentId} -> ${assignment.employeeId}`,
+        `customerAssignments invalid salespersonId: ${assignment.assignmentId} -> ${assignment.salespersonId}`,
       );
     }
     if (!assignmentSourceCodeSet.has(assignment.assignmentSource)) {
@@ -716,9 +733,9 @@ export async function validateSalesDataIntegrity() {
         `salesActivities invalid customerId: ${activity.activityId} -> ${activity.customerId}`,
       );
     }
-    if (!employeeIdSet.has(activity.employeeId)) {
+    if (!salespersonIdSet.has(activity.salespersonId)) {
       throw new Error(
-        `salesActivities invalid employeeId: ${activity.activityId} -> ${activity.employeeId}`,
+        `salesActivities invalid salespersonId: ${activity.activityId} -> ${activity.salespersonId}`,
       );
     }
     if (
@@ -741,6 +758,44 @@ export async function validateSalesDataIntegrity() {
     parseDate(
       activity.nextFollowUpAt,
       `salesActivities.nextFollowUpAt(${activity.activityId})`,
+    );
+  }
+
+  for (const followUp of customerFollowUps) {
+    if (!customerIdSet.has(followUp.customerId)) {
+      throw new Error(
+        `customerFollowUps invalid customerId: ${followUp.followUpId} -> ${followUp.customerId}`,
+      );
+    }
+    if (!salespersonIdSet.has(followUp.salespersonId)) {
+      throw new Error(
+        `customerFollowUps invalid salespersonId: ${followUp.followUpId} -> ${followUp.salespersonId}`,
+      );
+    }
+    if (
+      followUp.opportunityId !== null &&
+      !opportunityIdSet.has(followUp.opportunityId)
+    ) {
+      throw new Error(
+        `customerFollowUps invalid opportunityId: ${followUp.followUpId} -> ${followUp.opportunityId}`,
+      );
+    }
+    if (!activityTypeCodeSet.has(followUp.followUpType)) {
+      throw new Error(
+        `customerFollowUps invalid followUpType: ${followUp.followUpId} -> ${followUp.followUpType}`,
+      );
+    }
+    parseDate(
+      followUp.scheduledAt,
+      `customerFollowUps.scheduledAt(${followUp.followUpId})`,
+    );
+    parseDate(
+      followUp.completedAt,
+      `customerFollowUps.completedAt(${followUp.followUpId})`,
+    );
+    parseDate(
+      followUp.cancelledAt,
+      `customerFollowUps.cancelledAt(${followUp.followUpId})`,
     );
   }
 
@@ -787,9 +842,48 @@ function getLatestActivityByCustomer(activities) {
   return latestMap;
 }
 
+async function getSalespersonIdentityMaps() {
+  const employees = await loadDataset("employees");
+  return {
+    employeeIdBySalespersonId: new Map(
+      employees.map((item) => [item.salespersonId, item.employeeId]),
+    ),
+  };
+}
+
+async function addAssignmentCompatibilityAliases(assignments) {
+  const { employeeIdBySalespersonId } = await getSalespersonIdentityMaps();
+  return assignments.map((item) => ({
+    ...item,
+    // 暫時提供給尚未完成契約更新的頁面；正式關聯欄位為 salespersonId。
+    employeeId: employeeIdBySalespersonId.get(item.salespersonId) || null,
+  }));
+}
+
+async function addOpportunityCompatibilityAliases(opportunities) {
+  const { employeeIdBySalespersonId } = await getSalespersonIdentityMaps();
+  return opportunities.map((item) => ({
+    ...item,
+    ownerEmployeeId:
+      employeeIdBySalespersonId.get(item.ownerSalespersonId) || null,
+  }));
+}
+
+async function addActivityCompatibilityAliases(activities) {
+  const { employeeIdBySalespersonId } = await getSalespersonIdentityMaps();
+  return activities.map((item) => ({
+    ...item,
+    employeeId: employeeIdBySalespersonId.get(item.salespersonId) || null,
+  }));
+}
+
 export async function getEmployees() {
   await ensureIntegrity();
   return deepClone(await loadDataset("employees"));
+}
+
+export async function getSalespersons() {
+  return getEmployees();
 }
 
 export async function getCustomers() {
@@ -800,21 +894,27 @@ export async function getCustomers() {
 export async function getSalesOpportunities() {
   await ensureIntegrity();
   const opportunities = await loadDataset("salesOpportunities");
-  return deepClone(
-    opportunities.map((item) => ({
+  const normalized = opportunities.map((item) => ({
       ...item,
       stage: normalizeSalesStageCode(item.stage) || item.stage,
-    })),
-  );
+    }));
+  return deepClone(await addOpportunityCompatibilityAliases(normalized));
 }
 
 export async function getCustomerAssignments() {
-  return deepClone(await loadCustomerAssignmentsWithWorkingCopy());
+  const assignments = await loadCustomerAssignmentsWithWorkingCopy();
+  return deepClone(await addAssignmentCompatibilityAliases(assignments));
 }
 
 export async function getSalesActivities() {
   await ensureIntegrity();
-  return deepClone(await loadDataset("salesActivities"));
+  const activities = await loadDataset("salesActivities");
+  return deepClone(await addActivityCompatibilityAliases(activities));
+}
+
+export async function getCustomerFollowUps() {
+  await ensureIntegrity();
+  return deepClone(await loadDataset("customerFollowUps"));
 }
 
 export async function getSalesDictionaries() {
@@ -862,6 +962,13 @@ export async function getEmployeeById(employeeId) {
   return employees.find((item) => item.employeeId === employeeId) || null;
 }
 
+export async function getSalespersonById(salespersonId) {
+  const salespersons = await getSalespersons();
+  return (
+    salespersons.find((item) => item.salespersonId === salespersonId) || null
+  );
+}
+
 export async function getCustomerById(customerId) {
   const customers = await getCustomers();
   return customers.find((item) => item.customerId === customerId) || null;
@@ -888,21 +995,38 @@ export async function getCurrentAssignmentByCustomerId(customerId) {
 }
 
 export async function getCustomersByEmployeeId(employeeId) {
+  const employee = await getEmployeeById(employeeId);
+  if (!employee) return [];
+  return getCustomersBySalespersonId(employee.salespersonId);
+}
+
+export async function getCustomersBySalespersonId(salespersonId) {
   const [customers, assignments] = await Promise.all([
     getCustomers(),
     getCustomerAssignments(),
   ]);
   const customerIdSet = new Set(
     assignments
-      .filter((item) => item.employeeId === employeeId && item.isCurrent)
+      .filter(
+        (item) =>
+          item.salespersonId === salespersonId && item.isCurrent,
+      )
       .map((item) => item.customerId),
   );
   return customers.filter((item) => customerIdSet.has(item.customerId));
 }
 
 export async function getOpportunitiesByEmployeeId(employeeId) {
+  const employee = await getEmployeeById(employeeId);
+  if (!employee) return [];
+  return getOpportunitiesBySalespersonId(employee.salespersonId);
+}
+
+export async function getOpportunitiesBySalespersonId(salespersonId) {
   const opportunities = await getSalesOpportunities();
-  return opportunities.filter((item) => item.ownerEmployeeId === employeeId);
+  return opportunities.filter(
+    (item) => item.ownerSalespersonId === salespersonId,
+  );
 }
 
 export async function getActivitiesByCustomerId(customerId) {
@@ -928,19 +1052,21 @@ export async function getUnassignedCustomers() {
   );
 }
 
-export async function assignCustomerToEmployee({
+export async function assignCustomerToSalesperson({
   customerId,
-  employeeId,
+  salespersonId,
   assignmentSource = "manager",
   note = "",
 }) {
   await ensureIntegrity();
 
   if (!customerId || typeof customerId !== "string") {
-    throw new Error("assignCustomerToEmployee requires a valid customerId.");
+    throw new Error("assignCustomerToSalesperson requires a valid customerId.");
   }
-  if (!employeeId || typeof employeeId !== "string") {
-    throw new Error("assignCustomerToEmployee requires a valid employeeId.");
+  if (!salespersonId || typeof salespersonId !== "string") {
+    throw new Error(
+      "assignCustomerToSalesperson requires a valid salespersonId.",
+    );
   }
 
   const [employees, customers, dictionaries] = await Promise.all([
@@ -959,14 +1085,19 @@ export async function assignCustomerToEmployee({
     );
   }
 
-  const employee = employees.find((item) => item.employeeId === employeeId);
-  if (!employee) {
-    throw new Error(`Employee not found: ${employeeId}`);
+  const salesperson = employees.find(
+    (item) => item.salespersonId === salespersonId,
+  );
+  if (!salesperson) {
+    throw new Error(`Salesperson not found: ${salespersonId}`);
   }
-  if (employee.employmentStatus !== "active") {
+  if (salesperson.employmentStatus !== "active") {
     throw new Error(
-      `Inactive employee cannot receive new assignments: ${employeeId}`,
+      `Inactive salesperson cannot receive new assignments: ${salespersonId}`,
     );
+  }
+  if (salesperson.acceptingAssignments === false) {
+    throw new Error(`Salesperson is not accepting assignments: ${salespersonId}`);
   }
 
   const validAssignmentSourceSet = new Set(
@@ -982,14 +1113,14 @@ export async function assignCustomerToEmployee({
   );
   if (currentAssignment) {
     throw new Error(
-      `Customer already has a current assignment: ${customerId} -> ${currentAssignment.employeeId}`,
+      `Customer already has a current assignment: ${customerId} -> ${currentAssignment.salespersonId}`,
     );
   }
 
   const newAssignment = {
     assignmentId: createAssignmentId(assignments),
     customerId,
-    employeeId,
+    salespersonId,
     assignedAt: new Date().toISOString(),
     unassignedAt: null,
     isCurrent: true,
@@ -1006,19 +1137,23 @@ export async function assignCustomerToEmployee({
   return deepClone(newAssignment);
 }
 
-export async function reassignCustomerToEmployee({
+export async function reassignCustomerToSalesperson({
   customerId,
-  newEmployeeId,
+  targetSalespersonId,
   assignmentSource = "manager",
   note = "",
 }) {
   await ensureIntegrity();
 
   if (!customerId || typeof customerId !== "string") {
-    throw new Error("reassignCustomerToEmployee requires a valid customerId.");
+    throw new Error(
+      "reassignCustomerToSalesperson requires a valid customerId.",
+    );
   }
-  if (!newEmployeeId || typeof newEmployeeId !== "string") {
-    throw new Error("reassignCustomerToEmployee requires a valid newEmployeeId.");
+  if (!targetSalespersonId || typeof targetSalespersonId !== "string") {
+    throw new Error(
+      "reassignCustomerToSalesperson requires a valid targetSalespersonId.",
+    );
   }
 
   const [employees, customers, dictionaries] = await Promise.all([
@@ -1037,15 +1172,20 @@ export async function reassignCustomerToEmployee({
     );
   }
 
-  const targetEmployee = employees.find(
-    (item) => item.employeeId === newEmployeeId,
+  const targetSalesperson = employees.find(
+    (item) => item.salespersonId === targetSalespersonId,
   );
-  if (!targetEmployee) {
-    throw new Error(`Employee not found: ${newEmployeeId}`);
+  if (!targetSalesperson) {
+    throw new Error(`Salesperson not found: ${targetSalespersonId}`);
   }
-  if (targetEmployee.employmentStatus !== "active") {
+  if (targetSalesperson.employmentStatus !== "active") {
     throw new Error(
-      `Inactive employee cannot receive reassignment: ${newEmployeeId}`,
+      `Inactive salesperson cannot receive reassignment: ${targetSalespersonId}`,
+    );
+  }
+  if (targetSalesperson.acceptingAssignments === false) {
+    throw new Error(
+      `Salesperson is not accepting assignments: ${targetSalespersonId}`,
     );
   }
 
@@ -1062,12 +1202,12 @@ export async function reassignCustomerToEmployee({
   );
   if (!currentAssignment) {
     throw new Error(
-      `No current assignment found for customer ${customerId}; use assignCustomerToEmployee instead.`,
+      `No current assignment found for customer ${customerId}; use assignCustomerToSalesperson instead.`,
     );
   }
-  if (currentAssignment.employeeId === newEmployeeId) {
+  if (currentAssignment.salespersonId === targetSalespersonId) {
     throw new Error(
-      `New assignee is the same as current assignee: ${customerId} -> ${newEmployeeId}`,
+      `New assignee is the same as current assignee: ${customerId} -> ${targetSalespersonId}`,
     );
   }
 
@@ -1080,7 +1220,7 @@ export async function reassignCustomerToEmployee({
   const newAssignment = {
     assignmentId: createAssignmentId(assignments),
     customerId,
-    employeeId: newEmployeeId,
+    salespersonId: targetSalespersonId,
     assignedAt: now,
     unassignedAt: null,
     isCurrent: true,
@@ -1103,6 +1243,43 @@ export async function reassignCustomerToEmployee({
     previousAssignment: deepClone(closedPreviousAssignment),
     newAssignment: deepClone(newAssignment),
   };
+}
+
+// 暫時相容尚未更新的頁面；下一階段頁面改用 salespersonId 後可移除。
+export async function assignCustomerToEmployee({
+  customerId,
+  employeeId,
+  assignmentSource = "manager",
+  note = "",
+}) {
+  const employee = await getEmployeeById(employeeId);
+  if (!employee) {
+    throw new Error(`Employee not found: ${employeeId}`);
+  }
+  return assignCustomerToSalesperson({
+    customerId,
+    salespersonId: employee.salespersonId,
+    assignmentSource,
+    note,
+  });
+}
+
+export async function reassignCustomerToEmployee({
+  customerId,
+  newEmployeeId,
+  assignmentSource = "manager",
+  note = "",
+}) {
+  const employee = await getEmployeeById(newEmployeeId);
+  if (!employee) {
+    throw new Error(`Employee not found: ${newEmployeeId}`);
+  }
+  return reassignCustomerToSalesperson({
+    customerId,
+    targetSalespersonId: employee.salespersonId,
+    assignmentSource,
+    note,
+  });
 }
 
 export async function resetCustomerAssignmentDemoData() {
@@ -1135,6 +1312,7 @@ export async function getEmployeeSalesSummary(employeeId) {
     getSalesOpportunities(),
     getSalesActivities(),
     ]);
+  const now = ANALYSIS_PERIOD.endDate;
 
   // 使用固定的分析期間而非系統日期
   const analysisPeriodEnd = ANALYSIS_PERIOD.endDate;
@@ -1203,6 +1381,7 @@ export async function getEmployeeSalesSummary(employeeId) {
 
   return {
     employeeId,
+    salespersonId: employee.salespersonId,
     currentAssignedCustomerCount: currentCustomers.length,
     openOpportunityCount: openOpportunities.length,
     monthlyWonOpportunityCount: wonThisMonth.length,
@@ -1211,6 +1390,14 @@ export async function getEmployeeSalesSummary(employeeId) {
     monthlyCommissionAmount: null,
     commissionDataAvailable: false,
   };
+}
+
+export async function getSalespersonSalesSummary(salespersonId) {
+  const salesperson = await getSalespersonById(salespersonId);
+  if (!salesperson) {
+    throw new Error(`Salesperson not found: ${salespersonId}`);
+  }
+  return getEmployeeSalesSummary(salesperson.employeeId);
 }
 
 export async function getSalesCenterSummary() {
@@ -1334,10 +1521,12 @@ export async function getSalesFunnelSummary() {
 
 const SalesDataService = {
   getEmployees,
+  getSalespersons,
   getCustomers,
   getSalesOpportunities,
   getCustomerAssignments,
   getSalesActivities,
+  getCustomerFollowUps,
   getSalesDictionaries,
   getSalesStages,
   getSalesStageByCode,
@@ -1345,19 +1534,25 @@ const SalesDataService = {
   normalizeSalesStageCode,
   selectPrimaryOpportunity,
   getEmployeeById,
+  getSalespersonById,
   getCustomerById,
   getOpportunityById,
   getCurrentAssignmentByCustomerId,
   getCustomersByEmployeeId,
+  getCustomersBySalespersonId,
   getOpportunitiesByEmployeeId,
+  getOpportunitiesBySalespersonId,
   getOpportunitiesByStage,
   getActivitiesByCustomerId,
   getUnassignedCustomers,
   getEmployeeSalesSummary,
+  getSalespersonSalesSummary,
   getSalesCenterSummary,
   getSalesFunnelSummary,
   assignCustomerToEmployee,
+  assignCustomerToSalesperson,
   reassignCustomerToEmployee,
+  reassignCustomerToSalesperson,
   resetCustomerAssignmentDemoData,
   clearSalesDataCache,
   validateSalesDataIntegrity,
