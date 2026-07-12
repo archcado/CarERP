@@ -3,7 +3,6 @@
     {
       "activityId": "ACT0001",
       "customerId": "C001",
-      "employeeId": "S001",
       "opportunityId": "OPP001",
       "activityType": "phoneCall",
       "description": "待跟進",
@@ -12,12 +11,12 @@
       "note": "",
       "activityAt": "2026-06-02T09:00:00+08:00",
       "summary": "待跟進",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL001"
     },
     {
       "activityId": "ACT0002",
       "customerId": "C002",
-      "employeeId": "S001",
       "opportunityId": "OPP002",
       "activityType": "phoneCall",
       "description": "待跟進",
@@ -26,12 +25,12 @@
       "note": "",
       "activityAt": "2026-06-03T09:00:00+08:00",
       "summary": "待跟進",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL001"
     },
     {
       "activityId": "ACT0003",
       "customerId": "C003",
-      "employeeId": "S001",
       "opportunityId": "OPP003",
       "activityType": "message",
       "description": "車型討論",
@@ -40,12 +39,12 @@
       "note": "",
       "activityAt": "2026-06-04T09:00:00+08:00",
       "summary": "車型討論",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL001"
     },
     {
       "activityId": "ACT0004",
       "customerId": "C003",
-      "employeeId": "S001",
       "opportunityId": "OPP003",
       "activityType": "message",
       "description": "車型討論",
@@ -54,12 +53,12 @@
       "note": "",
       "activityAt": "2026-06-04T11:00:00+08:00",
       "summary": "車型討論",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL001"
     },
     {
       "activityId": "ACT0005",
       "customerId": "C004",
-      "employeeId": "S001",
       "opportunityId": "OPP004",
       "activityType": "message",
       "description": "需求確認",
@@ -68,12 +67,12 @@
       "note": "",
       "activityAt": "2026-06-05T09:00:00+08:00",
       "summary": "需求確認",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL001"
     },
     {
       "activityId": "ACT0006",
       "customerId": "C005",
-      "employeeId": "S001",
       "opportunityId": "OPP005",
       "activityType": "vehicleViewing",
       "description": "試乘測試",
@@ -82,12 +81,12 @@
       "note": "",
       "activityAt": "2026-06-06T09:00:00+08:00",
       "summary": "試乘測試",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL001"
     },
     {
       "activityId": "ACT0007",
       "customerId": "C005",
-      "employeeId": "S001",
       "opportunityId": "OPP005",
       "activityType": "vehicleViewing",
       "description": "試乘測試",
@@ -96,12 +95,12 @@
       "note": "",
       "activityAt": "2026-06-06T11:00:00+08:00",
       "summary": "試乘測試",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL001"
     },
     {
       "activityId": "ACT0008",
       "customerId": "C006",
-      "employeeId": "S001",
       "opportunityId": "OPP006",
       "activityType": "vehicleViewing",
       "description": "試乘測試",
@@ -110,12 +109,12 @@
       "note": "",
       "activityAt": "2026-06-07T09:00:00+08:00",
       "summary": "試乘測試",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL001"
     },
     {
       "activityId": "ACT0009",
       "customerId": "C007",
-      "employeeId": "S001",
       "opportunityId": "OPP007",
       "activityType": "quotation",
       "description": "方案提交",
@@ -124,12 +123,12 @@
       "note": "",
       "activityAt": "2026-06-08T09:00:00+08:00",
       "summary": "方案提交",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL001"
     },
     {
       "activityId": "ACT0010",
       "customerId": "C007",
-      "employeeId": "S001",
       "opportunityId": "OPP007",
       "activityType": "quotation",
       "description": "方案提交",
@@ -138,12 +137,12 @@
       "note": "",
       "activityAt": "2026-06-08T11:00:00+08:00",
       "summary": "方案提交",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL001"
     },
     {
       "activityId": "ACT0011",
       "customerId": "C008",
-      "employeeId": "S001",
       "opportunityId": "OPP008",
       "activityType": "quotation",
       "description": "報價",
@@ -152,12 +151,12 @@
       "note": "",
       "activityAt": "2026-06-09T09:00:00+08:00",
       "summary": "報價",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL001"
     },
     {
       "activityId": "ACT0012",
       "customerId": "C008",
-      "employeeId": "S001",
       "opportunityId": "OPP008",
       "activityType": "quotation",
       "description": "報價",
@@ -166,12 +165,12 @@
       "note": "",
       "activityAt": "2026-06-09T11:00:00+08:00",
       "summary": "報價",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL001"
     },
     {
       "activityId": "ACT0013",
       "customerId": "C009",
-      "employeeId": "S001",
       "opportunityId": "OPP009",
       "activityType": "quotation",
       "description": "方案提交",
@@ -180,12 +179,12 @@
       "note": "",
       "activityAt": "2026-06-10T09:00:00+08:00",
       "summary": "方案提交",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL002"
     },
     {
       "activityId": "ACT0014",
       "customerId": "C009",
-      "employeeId": "S001",
       "opportunityId": "OPP009",
       "activityType": "quotation",
       "description": "方案提交",
@@ -194,12 +193,12 @@
       "note": "",
       "activityAt": "2026-06-10T11:00:00+08:00",
       "summary": "方案提交",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL002"
     },
     {
       "activityId": "ACT0015",
       "customerId": "C010",
-      "employeeId": "S001",
       "opportunityId": "OPP010",
       "activityType": "contractDiscussion",
       "description": "簽署程序",
@@ -208,12 +207,12 @@
       "note": "",
       "activityAt": "2026-06-11T09:00:00+08:00",
       "summary": "簽署程序",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL002"
     },
     {
       "activityId": "ACT0016",
       "customerId": "C011",
-      "employeeId": "S001",
       "opportunityId": "OPP011",
       "activityType": "contractDiscussion",
       "description": "簽署程序",
@@ -222,12 +221,12 @@
       "note": "",
       "activityAt": "2026-06-12T09:00:00+08:00",
       "summary": "簽署程序",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL002"
     },
     {
       "activityId": "ACT0017",
       "customerId": "C011",
-      "employeeId": "S001",
       "opportunityId": "OPP011",
       "activityType": "contractDiscussion",
       "description": "簽署程序",
@@ -236,12 +235,12 @@
       "note": "",
       "activityAt": "2026-06-12T11:00:00+08:00",
       "summary": "簽署程序",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL002"
     },
     {
       "activityId": "ACT0018",
       "customerId": "C012",
-      "employeeId": "S001",
       "opportunityId": "OPP012",
       "activityType": "followUp",
       "description": "交車完成",
@@ -250,12 +249,12 @@
       "note": "",
       "activityAt": "2026-06-13T09:00:00+08:00",
       "summary": "交車完成",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL002"
     },
     {
       "activityId": "ACT0019",
       "customerId": "C013",
-      "employeeId": "S002",
       "opportunityId": "OPP013",
       "activityType": "phoneCall",
       "description": "待跟進",
@@ -264,12 +263,12 @@
       "note": "",
       "activityAt": "2026-06-14T09:00:00+08:00",
       "summary": "待跟進",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL002"
     },
     {
       "activityId": "ACT0020",
       "customerId": "C014",
-      "employeeId": "S002",
       "opportunityId": "OPP014",
       "activityType": "phoneCall",
       "description": "初次聯絡",
@@ -278,12 +277,12 @@
       "note": "",
       "activityAt": "2026-06-15T09:00:00+08:00",
       "summary": "初次聯絡",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL002"
     },
     {
       "activityId": "ACT0021",
       "customerId": "C015",
-      "employeeId": "S002",
       "opportunityId": "OPP015",
       "activityType": "phoneCall",
       "description": "初次聯絡",
@@ -292,12 +291,12 @@
       "note": "",
       "activityAt": "2026-06-16T09:00:00+08:00",
       "summary": "初次聯絡",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL002"
     },
     {
       "activityId": "ACT0022",
       "customerId": "C016",
-      "employeeId": "S002",
       "opportunityId": "OPP016",
       "activityType": "message",
       "description": "需求確認",
@@ -306,12 +305,12 @@
       "note": "",
       "activityAt": "2026-06-17T09:00:00+08:00",
       "summary": "需求確認",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL003"
     },
     {
       "activityId": "ACT0023",
       "customerId": "C016",
-      "employeeId": "S002",
       "opportunityId": "OPP016",
       "activityType": "message",
       "description": "需求確認",
@@ -320,12 +319,12 @@
       "note": "",
       "activityAt": "2026-06-17T11:00:00+08:00",
       "summary": "需求確認",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL003"
     },
     {
       "activityId": "ACT0024",
       "customerId": "C017",
-      "employeeId": "S002",
       "opportunityId": "OPP017",
       "activityType": "message",
       "description": "需求確認",
@@ -334,12 +333,12 @@
       "note": "",
       "activityAt": "2026-06-18T09:00:00+08:00",
       "summary": "需求確認",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL003"
     },
     {
       "activityId": "ACT0025",
       "customerId": "C018",
-      "employeeId": "S002",
       "opportunityId": "OPP018",
       "activityType": "vehicleViewing",
       "description": "試乘測試",
@@ -348,12 +347,12 @@
       "note": "",
       "activityAt": "2026-06-19T09:00:00+08:00",
       "summary": "試乘測試",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL003"
     },
     {
       "activityId": "ACT0026",
       "customerId": "C018",
-      "employeeId": "S002",
       "opportunityId": "OPP018",
       "activityType": "vehicleViewing",
       "description": "試乘測試",
@@ -362,12 +361,12 @@
       "note": "",
       "activityAt": "2026-06-19T11:00:00+08:00",
       "summary": "試乘測試",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL003"
     },
     {
       "activityId": "ACT0027",
       "customerId": "C019",
-      "employeeId": "S002",
       "opportunityId": "OPP019",
       "activityType": "vehicleViewing",
       "description": "到店賞車",
@@ -376,12 +375,12 @@
       "note": "",
       "activityAt": "2026-06-20T09:00:00+08:00",
       "summary": "到店賞車",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL003"
     },
     {
       "activityId": "ACT0028",
       "customerId": "C019",
-      "employeeId": "S002",
       "opportunityId": "OPP019",
       "activityType": "vehicleViewing",
       "description": "到店賞車",
@@ -390,12 +389,12 @@
       "note": "",
       "activityAt": "2026-06-20T11:00:00+08:00",
       "summary": "到店賞車",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL003"
     },
     {
       "activityId": "ACT0029",
       "customerId": "C020",
-      "employeeId": "S002",
       "opportunityId": "OPP020",
       "activityType": "quotation",
       "description": "報價",
@@ -404,12 +403,12 @@
       "note": "",
       "activityAt": "2026-06-21T09:00:00+08:00",
       "summary": "報價",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL003"
     },
     {
       "activityId": "ACT0030",
       "customerId": "C021",
-      "employeeId": "S002",
       "opportunityId": "OPP021",
       "activityType": "quotation",
       "description": "方案提交",
@@ -418,12 +417,12 @@
       "note": "",
       "activityAt": "2026-06-22T09:00:00+08:00",
       "summary": "方案提交",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL003"
     },
     {
       "activityId": "ACT0031",
       "customerId": "C021",
-      "employeeId": "S002",
       "opportunityId": "OPP021",
       "activityType": "quotation",
       "description": "方案提交",
@@ -432,12 +431,12 @@
       "note": "",
       "activityAt": "2026-06-22T11:00:00+08:00",
       "summary": "方案提交",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL003"
     },
     {
       "activityId": "ACT0032",
       "customerId": "C022",
-      "employeeId": "S002",
       "opportunityId": "OPP022",
       "activityType": "quotation",
       "description": "報價",
@@ -446,12 +445,12 @@
       "note": "",
       "activityAt": "2026-06-23T09:00:00+08:00",
       "summary": "報價",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL003"
     },
     {
       "activityId": "ACT0033",
       "customerId": "C022",
-      "employeeId": "S002",
       "opportunityId": "OPP022",
       "activityType": "quotation",
       "description": "報價",
@@ -460,12 +459,12 @@
       "note": "",
       "activityAt": "2026-06-23T11:00:00+08:00",
       "summary": "報價",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL003"
     },
     {
       "activityId": "ACT0034",
       "customerId": "C023",
-      "employeeId": "S002",
       "opportunityId": "OPP023",
       "activityType": "contractDiscussion",
       "description": "合約簽署",
@@ -474,12 +473,12 @@
       "note": "",
       "activityAt": "2026-06-24T09:00:00+08:00",
       "summary": "合約簽署",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL004"
     },
     {
       "activityId": "ACT0035",
       "customerId": "C023",
-      "employeeId": "S002",
       "opportunityId": "OPP023",
       "activityType": "contractDiscussion",
       "description": "合約簽署",
@@ -488,12 +487,12 @@
       "note": "",
       "activityAt": "2026-06-24T11:00:00+08:00",
       "summary": "合約簽署",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL004"
     },
     {
       "activityId": "ACT0036",
       "customerId": "C024",
-      "employeeId": "S002",
       "opportunityId": "OPP024",
       "activityType": "contractDiscussion",
       "description": "簽署程序",
@@ -502,12 +501,12 @@
       "note": "",
       "activityAt": "2026-06-25T09:00:00+08:00",
       "summary": "簽署程序",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL004"
     },
     {
       "activityId": "ACT0037",
       "customerId": "C024",
-      "employeeId": "S002",
       "opportunityId": "OPP024",
       "activityType": "contractDiscussion",
       "description": "簽署程序",
@@ -516,12 +515,12 @@
       "note": "",
       "activityAt": "2026-06-25T11:00:00+08:00",
       "summary": "簽署程序",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL004"
     },
     {
       "activityId": "ACT0038",
       "customerId": "C025",
-      "employeeId": "S003",
       "opportunityId": "OPP025",
       "activityType": "phoneCall",
       "description": "待跟進",
@@ -530,12 +529,12 @@
       "note": "",
       "activityAt": "2026-06-26T09:00:00+08:00",
       "summary": "待跟進",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL004"
     },
     {
       "activityId": "ACT0039",
       "customerId": "C026",
-      "employeeId": "S003",
       "opportunityId": "OPP026",
       "activityType": "message",
       "description": "需求確認",
@@ -544,12 +543,12 @@
       "note": "",
       "activityAt": "2026-06-27T09:00:00+08:00",
       "summary": "需求確認",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL004"
     },
     {
       "activityId": "ACT0040",
       "customerId": "C026",
-      "employeeId": "S003",
       "opportunityId": "OPP026",
       "activityType": "message",
       "description": "需求確認",
@@ -558,12 +557,12 @@
       "note": "",
       "activityAt": "2026-06-27T11:00:00+08:00",
       "summary": "需求確認",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL004"
     },
     {
       "activityId": "ACT0041",
       "customerId": "C027",
-      "employeeId": "S003",
       "opportunityId": "OPP027",
       "activityType": "message",
       "description": "車型討論",
@@ -572,12 +571,12 @@
       "note": "",
       "activityAt": "2026-06-28T09:00:00+08:00",
       "summary": "車型討論",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL004"
     },
     {
       "activityId": "ACT0042",
       "customerId": "C028",
-      "employeeId": "S003",
       "opportunityId": "OPP028",
       "activityType": "vehicleViewing",
       "description": "試乘測試",
@@ -586,12 +585,12 @@
       "note": "",
       "activityAt": "2026-06-01T09:00:00+08:00",
       "summary": "試乘測試",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL004"
     },
     {
       "activityId": "ACT0043",
       "customerId": "C028",
-      "employeeId": "S003",
       "opportunityId": "OPP028",
       "activityType": "vehicleViewing",
       "description": "試乘測試",
@@ -600,12 +599,12 @@
       "note": "",
       "activityAt": "2026-06-01T11:00:00+08:00",
       "summary": "試乘測試",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL004"
     },
     {
       "activityId": "ACT0044",
       "customerId": "C029",
-      "employeeId": "S003",
       "opportunityId": "OPP029",
       "activityType": "vehicleViewing",
       "description": "試乘測試",
@@ -614,12 +613,12 @@
       "note": "",
       "activityAt": "2026-06-02T09:00:00+08:00",
       "summary": "試乘測試",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL004"
     },
     {
       "activityId": "ACT0045",
       "customerId": "C030",
-      "employeeId": "S003",
       "opportunityId": "OPP030",
       "activityType": "quotation",
       "description": "方案提交",
@@ -628,12 +627,12 @@
       "note": "",
       "activityAt": "2026-06-03T09:00:00+08:00",
       "summary": "方案提交",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL005"
     },
     {
       "activityId": "ACT0046",
       "customerId": "C030",
-      "employeeId": "S003",
       "opportunityId": "OPP030",
       "activityType": "quotation",
       "description": "方案提交",
@@ -642,12 +641,12 @@
       "note": "",
       "activityAt": "2026-06-03T11:00:00+08:00",
       "summary": "方案提交",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL005"
     },
     {
       "activityId": "ACT0047",
       "customerId": "C031",
-      "employeeId": "S003",
       "opportunityId": "OPP031",
       "activityType": "quotation",
       "description": "方案提交",
@@ -656,12 +655,12 @@
       "note": "",
       "activityAt": "2026-06-04T09:00:00+08:00",
       "summary": "方案提交",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL005"
     },
     {
       "activityId": "ACT0048",
       "customerId": "C031",
-      "employeeId": "S003",
       "opportunityId": "OPP031",
       "activityType": "quotation",
       "description": "方案提交",
@@ -670,12 +669,12 @@
       "note": "",
       "activityAt": "2026-06-04T11:00:00+08:00",
       "summary": "方案提交",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL005"
     },
     {
       "activityId": "ACT0049",
       "customerId": "C032",
-      "employeeId": "S003",
       "opportunityId": "OPP032",
       "activityType": "quotation",
       "description": "方案提交",
@@ -684,12 +683,12 @@
       "note": "",
       "activityAt": "2026-06-05T09:00:00+08:00",
       "summary": "方案提交",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL005"
     },
     {
       "activityId": "ACT0050",
       "customerId": "C033",
-      "employeeId": "S003",
       "opportunityId": "OPP033",
       "activityType": "contractDiscussion",
       "description": "簽署程序",
@@ -698,12 +697,12 @@
       "note": "",
       "activityAt": "2026-06-06T09:00:00+08:00",
       "summary": "簽署程序",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL005"
     },
     {
       "activityId": "ACT0051",
       "customerId": "C033",
-      "employeeId": "S003",
       "opportunityId": "OPP033",
       "activityType": "contractDiscussion",
       "description": "簽署程序",
@@ -712,12 +711,12 @@
       "note": "",
       "activityAt": "2026-06-06T11:00:00+08:00",
       "summary": "簽署程序",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL005"
     },
     {
       "activityId": "ACT0052",
       "customerId": "C034",
-      "employeeId": "S003",
       "opportunityId": "OPP034",
       "activityType": "contractDiscussion",
       "description": "合約簽署",
@@ -726,12 +725,12 @@
       "note": "",
       "activityAt": "2026-06-07T09:00:00+08:00",
       "summary": "合約簽署",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL005"
     },
     {
       "activityId": "ACT0053",
       "customerId": "C034",
-      "employeeId": "S003",
       "opportunityId": "OPP034",
       "activityType": "contractDiscussion",
       "description": "合約簽署",
@@ -740,12 +739,12 @@
       "note": "",
       "activityAt": "2026-06-07T11:00:00+08:00",
       "summary": "合約簽署",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL005"
     },
     {
       "activityId": "ACT0054",
       "customerId": "C035",
-      "employeeId": "S003",
       "opportunityId": "OPP035",
       "activityType": "followUp",
       "description": "交車",
@@ -754,12 +753,12 @@
       "note": "",
       "activityAt": "2026-06-08T09:00:00+08:00",
       "summary": "交車",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL005"
     },
     {
       "activityId": "ACT0055",
       "customerId": "C036",
-      "employeeId": "S003",
       "opportunityId": "OPP036",
       "activityType": "followUp",
       "description": "交車完成",
@@ -768,12 +767,12 @@
       "note": "",
       "activityAt": "2026-06-09T09:00:00+08:00",
       "summary": "交車完成",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL005"
     },
     {
       "activityId": "ACT0056",
       "customerId": "C036",
-      "employeeId": "S003",
       "opportunityId": "OPP036",
       "activityType": "followUp",
       "description": "交車完成",
@@ -782,7 +781,8 @@
       "note": "",
       "activityAt": "2026-06-09T11:00:00+08:00",
       "summary": "交車完成",
-      "nextFollowUpAt": null
+      "nextFollowUpAt": null,
+      "salespersonId": "SAL005"
     }
   ]
 }

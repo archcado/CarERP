@@ -3,7 +3,6 @@
     {
       "opportunityId": "OPP001",
       "customerId": "C001",
-      "ownerEmployeeId": "S001",
       "stage": "assignedCustomer",
       "status": "open",
       "expectedAmount": 900000,
@@ -16,12 +15,12 @@
       "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL001"
     },
     {
       "opportunityId": "OPP002",
       "customerId": "C002",
-      "ownerEmployeeId": "S001",
       "stage": "assignedCustomer",
       "status": "open",
       "expectedAmount": 950000,
@@ -34,12 +33,12 @@
       "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL001"
     },
     {
       "opportunityId": "OPP003",
       "customerId": "C003",
-      "ownerEmployeeId": "S001",
       "stage": "requirementConfirmed",
       "status": "open",
       "expectedAmount": 1000000,
@@ -52,12 +51,12 @@
       "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL001"
     },
     {
       "opportunityId": "OPP004",
       "customerId": "C004",
-      "ownerEmployeeId": "S001",
       "stage": "requirementConfirmed",
       "status": "open",
       "expectedAmount": 1050000,
@@ -70,12 +69,12 @@
       "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL001"
     },
     {
       "opportunityId": "OPP005",
       "customerId": "C005",
-      "ownerEmployeeId": "S001",
       "stage": "storeExperienceCompleted",
       "status": "open",
       "expectedAmount": 1100000,
@@ -88,12 +87,12 @@
       "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL001"
     },
     {
       "opportunityId": "OPP006",
       "customerId": "C006",
-      "ownerEmployeeId": "S001",
       "stage": "storeExperienceCompleted",
       "status": "lost",
       "expectedAmount": 1150000,
@@ -106,12 +105,12 @@
       "lostStage": "storeExperienceCompleted",
       "closedAt": "2026-06-22T11:00:00+08:00",
       "lostReasonCode": "timeline",
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL001"
     },
     {
       "opportunityId": "OPP007",
       "customerId": "C007",
-      "ownerEmployeeId": "S001",
       "stage": "quotationSent",
       "status": "lost",
       "expectedAmount": 1200000,
@@ -124,12 +123,12 @@
       "lostStage": "quotationSent",
       "closedAt": "2026-06-20T10:00:00+08:00",
       "lostReasonCode": "budget",
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL001"
     },
     {
       "opportunityId": "OPP008",
       "customerId": "C008",
-      "ownerEmployeeId": "S001",
       "stage": "quotationSent",
       "status": "open",
       "expectedAmount": 1250000,
@@ -142,12 +141,12 @@
       "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL001"
     },
     {
       "opportunityId": "OPP009",
       "customerId": "C009",
-      "ownerEmployeeId": "S001",
       "stage": "quotationSent",
       "status": "open",
       "expectedAmount": 1300000,
@@ -160,12 +159,12 @@
       "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL002"
     },
     {
       "opportunityId": "OPP010",
       "customerId": "C010",
-      "ownerEmployeeId": "S001",
       "stage": "contractSigned",
       "status": "open",
       "expectedAmount": 1350000,
@@ -178,12 +177,12 @@
       "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL002"
     },
     {
       "opportunityId": "OPP011",
       "customerId": "C011",
-      "ownerEmployeeId": "S001",
       "stage": "contractSigned",
       "status": "open",
       "expectedAmount": 900000,
@@ -196,12 +195,12 @@
       "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL002"
     },
     {
       "opportunityId": "OPP012",
       "customerId": "C012",
-      "ownerEmployeeId": "S001",
       "stage": "dealCompleted",
       "status": "won",
       "expectedAmount": 950000,
@@ -214,12 +213,12 @@
       "lostStage": null,
       "closedAt": "2026-06-25T14:30:00+08:00",
       "lostReasonCode": null,
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL002"
     },
     {
       "opportunityId": "OPP013",
       "customerId": "C013",
-      "ownerEmployeeId": "S002",
       "stage": "assignedCustomer",
       "status": "open",
       "expectedAmount": 900000,
@@ -232,12 +231,12 @@
       "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL002"
     },
     {
       "opportunityId": "OPP014",
       "customerId": "C014",
-      "ownerEmployeeId": "S002",
       "stage": "assignedCustomer",
       "status": "open",
       "expectedAmount": 950000,
@@ -250,12 +249,12 @@
       "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL002"
     },
     {
       "opportunityId": "OPP015",
       "customerId": "C015",
-      "ownerEmployeeId": "S002",
       "stage": "assignedCustomer",
       "status": "open",
       "expectedAmount": 1000000,
@@ -268,12 +267,12 @@
       "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL002"
     },
     {
       "opportunityId": "OPP016",
       "customerId": "C016",
-      "ownerEmployeeId": "S002",
       "stage": "requirementConfirmed",
       "status": "lost",
       "expectedAmount": 1050000,
@@ -286,12 +285,12 @@
       "lostStage": "requirementConfirmed",
       "closedAt": "2026-06-18T13:00:00+08:00",
       "lostReasonCode": "competing",
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL003"
     },
     {
       "opportunityId": "OPP017",
       "customerId": "C017",
-      "ownerEmployeeId": "S002",
       "stage": "requirementConfirmed",
       "status": "open",
       "expectedAmount": 1100000,
@@ -304,12 +303,12 @@
       "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL003"
     },
     {
       "opportunityId": "OPP018",
       "customerId": "C018",
-      "ownerEmployeeId": "S002",
       "stage": "storeExperienceCompleted",
       "status": "open",
       "expectedAmount": 1150000,
@@ -322,12 +321,12 @@
       "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL003"
     },
     {
       "opportunityId": "OPP019",
       "customerId": "C019",
-      "ownerEmployeeId": "S002",
       "stage": "storeExperienceCompleted",
       "status": "open",
       "expectedAmount": 1200000,
@@ -340,12 +339,12 @@
       "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL003"
     },
     {
       "opportunityId": "OPP020",
       "customerId": "C020",
-      "ownerEmployeeId": "S002",
       "stage": "quotationSent",
       "status": "open",
       "expectedAmount": 1250000,
@@ -358,12 +357,12 @@
       "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL003"
     },
     {
       "opportunityId": "OPP021",
       "customerId": "C021",
-      "ownerEmployeeId": "S002",
       "stage": "quotationSent",
       "status": "lost",
       "expectedAmount": 1300000,
@@ -376,12 +375,12 @@
       "lostStage": "quotationSent",
       "closedAt": "2026-06-19T09:00:00+08:00",
       "lostReasonCode": "interest",
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL003"
     },
     {
       "opportunityId": "OPP022",
       "customerId": "C022",
-      "ownerEmployeeId": "S002",
       "stage": "quotationSent",
       "status": "open",
       "expectedAmount": 1350000,
@@ -394,12 +393,12 @@
       "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL003"
     },
     {
       "opportunityId": "OPP023",
       "customerId": "C023",
-      "ownerEmployeeId": "S002",
       "stage": "contractSigned",
       "status": "open",
       "expectedAmount": 900000,
@@ -412,12 +411,12 @@
       "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL004"
     },
     {
       "opportunityId": "OPP024",
       "customerId": "C024",
-      "ownerEmployeeId": "S002",
       "stage": "contractSigned",
       "status": "open",
       "expectedAmount": 950000,
@@ -430,12 +429,12 @@
       "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL004"
     },
     {
       "opportunityId": "OPP025",
       "customerId": "C025",
-      "ownerEmployeeId": "S003",
       "stage": "assignedCustomer",
       "status": "open",
       "expectedAmount": 900000,
@@ -448,12 +447,12 @@
       "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL004"
     },
     {
       "opportunityId": "OPP026",
       "customerId": "C026",
-      "ownerEmployeeId": "S003",
       "stage": "requirementConfirmed",
       "status": "open",
       "expectedAmount": 950000,
@@ -466,12 +465,12 @@
       "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL004"
     },
     {
       "opportunityId": "OPP027",
       "customerId": "C027",
-      "ownerEmployeeId": "S003",
       "stage": "requirementConfirmed",
       "status": "open",
       "expectedAmount": 1000000,
@@ -484,12 +483,12 @@
       "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL004"
     },
     {
       "opportunityId": "OPP028",
       "customerId": "C028",
-      "ownerEmployeeId": "S003",
       "stage": "storeExperienceCompleted",
       "status": "open",
       "expectedAmount": 1050000,
@@ -502,12 +501,12 @@
       "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL004"
     },
     {
       "opportunityId": "OPP029",
       "customerId": "C029",
-      "ownerEmployeeId": "S003",
       "stage": "storeExperienceCompleted",
       "status": "open",
       "expectedAmount": 1100000,
@@ -520,12 +519,12 @@
       "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL004"
     },
     {
       "opportunityId": "OPP030",
       "customerId": "C030",
-      "ownerEmployeeId": "S003",
       "stage": "quotationSent",
       "status": "lost",
       "expectedAmount": 1150000,
@@ -538,12 +537,12 @@
       "lostStage": "quotationSent",
       "closedAt": "2026-06-21T10:00:00+08:00",
       "lostReasonCode": "budget",
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL005"
     },
     {
       "opportunityId": "OPP031",
       "customerId": "C031",
-      "ownerEmployeeId": "S003",
       "stage": "quotationSent",
       "status": "lost",
       "expectedAmount": 1200000,
@@ -556,12 +555,12 @@
       "lostStage": "quotationSent",
       "closedAt": "2026-06-21T10:00:00+08:00",
       "lostReasonCode": "budget",
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL005"
     },
     {
       "opportunityId": "OPP032",
       "customerId": "C032",
-      "ownerEmployeeId": "S003",
       "stage": "quotationSent",
       "status": "open",
       "expectedAmount": 1250000,
@@ -574,12 +573,12 @@
       "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL005"
     },
     {
       "opportunityId": "OPP033",
       "customerId": "C033",
-      "ownerEmployeeId": "S003",
       "stage": "contractSigned",
       "status": "open",
       "expectedAmount": 1300000,
@@ -592,12 +591,12 @@
       "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL005"
     },
     {
       "opportunityId": "OPP034",
       "customerId": "C034",
-      "ownerEmployeeId": "S003",
       "stage": "contractSigned",
       "status": "open",
       "expectedAmount": 1350000,
@@ -610,12 +609,12 @@
       "lostStage": null,
       "closedAt": null,
       "lostReasonCode": null,
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL005"
     },
     {
       "opportunityId": "OPP035",
       "customerId": "C035",
-      "ownerEmployeeId": "S003",
       "stage": "dealCompleted",
       "status": "won",
       "expectedAmount": 900000,
@@ -628,12 +627,12 @@
       "lostStage": null,
       "closedAt": "2026-06-25T14:30:00+08:00",
       "lostReasonCode": null,
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL005"
     },
     {
       "opportunityId": "OPP036",
       "customerId": "C036",
-      "ownerEmployeeId": "S003",
       "stage": "dealCompleted",
       "status": "won",
       "expectedAmount": 950000,
@@ -646,7 +645,8 @@
       "lostStage": null,
       "closedAt": "2026-06-25T14:30:00+08:00",
       "lostReasonCode": null,
-      "note": ""
+      "note": "",
+      "ownerSalespersonId": "SAL005"
     }
   ]
 }
