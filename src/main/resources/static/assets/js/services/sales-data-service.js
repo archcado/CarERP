@@ -1,4 +1,5 @@
 const DATA_BASE_URL = new URL("../../data/sales/", import.meta.url);
+const CUSTOMER_ASSIGNMENT_API_URL = "/api/sales/customer-assignments";
 
 // 統計期間：所有銷售頁面使用一致的分析期間
 const ANALYSIS_PERIOD = Object.freeze({
@@ -165,6 +166,48 @@ async function fetchJson(path) {
   return response.json();
 }
 
+async function fetchApiJson(path, options = {}) {
+  const response = await fetch(path, {
+    ...options,
+    headers: {
+      Accept: "application/json",
+      ...(options.body ? { "Content-Type": "application/json" } : {}),
+      ...(options.headers || {}),
+    },
+  });
+  const text = await response.text();
+  let payload = null;
+  if (text) {
+    try {
+      payload = JSON.parse(text);
+    } catch (_error) {
+      payload = text;
+    }
+  }
+  if (!response.ok) {
+    const message =
+      payload && typeof payload === "object" && payload.message
+        ? payload.message
+        : `API request failed: ${response.status} ${response.statusText}`;
+    throw new Error(message);
+  }
+  return payload;
+}
+
+function normalizeAssignmentApiResponse(assignment) {
+  return {
+    assignmentId: assignment.assignmentId,
+    customerId: assignment.customerId,
+    customerName: assignment.customerName ?? "",
+    salespersonId: assignment.salespersonId,
+    assignedAt: assignment.assignedAt,
+    unassignedAt: assignment.endedAt ?? null,
+    isCurrent: assignment.current === true,
+    assignmentSource: assignment.assignmentSource,
+    note: assignment.note ?? "",
+  };
+}
+
 export function clearSalesDataCache() {
   datasetCache.clear();
   loadingPromiseCache.clear();
@@ -253,49 +296,9 @@ function validateWorkingAssignments(
 }
 
 async function loadCustomerAssignmentsWithWorkingCopy() {
-  await ensureIntegrity();
-
-  const baseAssignments = deepClone(await loadDataset("customerAssignments"));
-  const storage = getLocalStorage();
-
-  if (!storage) {
-    return baseAssignments;
-  }
-
-  const rawPayload = storage.getItem(CUSTOMER_ASSIGNMENTS_WORKING_KEY);
-  if (!rawPayload) {
-    return baseAssignments;
-  }
-
-  try {
-    const parsedPayload = JSON.parse(rawPayload);
-    const workingAssignments = normalizeWorkingAssignmentsPayload(parsedPayload);
-    const [salespersons, customers, dictionaries] = await Promise.all([
-      loadDataset("employees"),
-      loadDataset("customers"),
-      loadDataset("salesDictionaries"),
-    ]);
-
-    validateWorkingAssignments(
-      workingAssignments,
-      new Set(salespersons.map((item) => item.salespersonId)),
-      new Set(customers.map((item) => item.customerId)),
-      new Set((dictionaries.assignmentSources || []).map((item) => item.code)),
-    );
-
-    return deepClone(workingAssignments);
-  } catch (error) {
-    console.warn(
-      "[sales-data-service] Invalid assignment working copy, fallback to JSON base data.",
-      error,
-    );
-    try {
-      storage.removeItem(CUSTOMER_ASSIGNMENTS_WORKING_KEY);
-    } catch (_removeError) {
-      // Keep fallback behavior even if removing the corrupt key fails.
-    }
-    return baseAssignments;
-  }
+  const payload = await fetchApiJson(CUSTOMER_ASSIGNMENT_API_URL);
+  assertArray(payload, "customerAssignments(API)");
+  return payload.map(normalizeAssignmentApiResponse);
 }
 
 function createAssignmentId(existingAssignments) {
@@ -382,7 +385,7 @@ async function loadAllDatasets() {
     loadDataset("employees"),
     loadDataset("customers"),
     loadDataset("salesOpportunities"),
-    loadDataset("customerAssignments"),
+    loadCustomerAssignmentsWithWorkingCopy(),
     loadDataset("salesActivities"),
     loadDataset("customerFollowUps"),
     loadDataset("salesDictionaries"),
@@ -696,11 +699,7 @@ export async function validateSalesDataIntegrity() {
         `customerAssignments invalid salespersonId: ${assignment.assignmentId} -> ${assignment.salespersonId}`,
       );
     }
-    if (!assignmentSourceCodeSet.has(assignment.assignmentSource)) {
-      throw new Error(
-        `customerAssignments invalid assignmentSource: ${assignment.assignmentId}`,
-      );
-    }
+    // 分配來源由後端字典與 FK 驗證；前端 JSON 字典可能尚未同步 runtime schema。
     parseDate(
       assignment.assignedAt,
       `customerAssignments.assignedAt(${assignment.assignmentId})`,
@@ -979,21 +978,42 @@ export async function getActivitiesByCustomerId(customerId) {
 }
 
 export async function getUnassignedCustomers() {
-  const [customers, assignments] = await Promise.all([
-    getCustomers(),
-    getCustomerAssignments(),
-  ]);
-
-  const assignedCustomerIds = new Set(
-    assignments.filter((item) => item.isCurrent).map((item) => item.customerId),
+  const payload = await fetchApiJson(
+    `${CUSTOMER_ASSIGNMENT_API_URL}/unassigned`,
   );
-
-  return customers.filter(
-    (customer) => !assignedCustomerIds.has(customer.customerId),
-  );
+  assertArray(payload, "unassignedCustomers(API)");
+  return payload.map((customer) => ({
+    customerId: customer.customerId,
+    name: customer.name,
+    phone: customer.phone,
+    email: null,
+    customerSource: customer.customerSource,
+    preferredBrand: customer.preferredBrand,
+    preferredModel: customer.preferredModel,
+    customerStatus: "active",
+    createdAt: customer.createdAt,
+  }));
 }
 
 export async function assignCustomerToSalesperson({
+  customerId,
+  salespersonId,
+  assignmentSource = "manager",
+  note = "",
+}) {
+  const payload = await fetchApiJson(CUSTOMER_ASSIGNMENT_API_URL, {
+    method: "POST",
+    body: JSON.stringify({
+      customerId,
+      salespersonId,
+      assignmentSource,
+      note,
+    }),
+  });
+  return normalizeAssignmentApiResponse(payload);
+}
+
+async function assignCustomerToSalespersonLegacy({
   customerId,
   salespersonId,
   assignmentSource = "manager",
@@ -1079,6 +1099,33 @@ export async function assignCustomerToSalesperson({
 }
 
 export async function reassignCustomerToSalesperson({
+  customerId,
+  targetSalespersonId,
+  note = "",
+}) {
+  const currentAssignment = await getCurrentAssignmentByCustomerId(customerId);
+  if (!currentAssignment) {
+    throw new Error(`No current assignment found for customer: ${customerId}`);
+  }
+
+  const payload = await fetchApiJson(
+    `${CUSTOMER_ASSIGNMENT_API_URL}/${encodeURIComponent(currentAssignment.assignmentId)}/reassign`,
+    {
+      method: "PUT",
+      body: JSON.stringify({
+        targetSalespersonId,
+        reason: note || "管理員重新分配",
+      }),
+    },
+  );
+
+  return {
+    previousAssignment: currentAssignment,
+    newAssignment: normalizeAssignmentApiResponse(payload),
+  };
+}
+
+async function reassignCustomerToSalespersonLegacy({
   customerId,
   targetSalespersonId,
   assignmentSource = "manager",
