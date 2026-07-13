@@ -1,3 +1,12 @@
+-- =====================================================================
+-- 檔案：040_create_salespersons_v3.sql
+-- 版本：Schema v3（正式整合版本）
+-- 資料庫：CarERP（SQL Server）
+-- 原始依據：智富車庫 ERP 原版 Schema + 既有銷售模組資料模型
+-- 整合原則：保留既有業務流程，依 v3 模組路徑與共用資料邊界整理
+-- 注意：本檔不是憑空建立；欄位與關聯均由既有 SQL 整合而來
+-- =====================================================================
+
 USE [CarERP];
 GO
 
@@ -6,7 +15,7 @@ GO
 
 IF OBJECT_ID(N'dbo.employees', N'U') IS NULL
 BEGIN
-    THROW 50020, 'Missing dependency: dbo.employees. Run 120_create_employees_v2.sql first.', 1;
+    THROW 50020, 'Missing dependency: dbo.employees. Run 010_create_employees_v3.sql first.', 1;
 END;
 GO
 
