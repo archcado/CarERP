@@ -1443,8 +1443,8 @@ async function handleSaveAssignment() {
     } else {
       await reassignCustomerToSalesperson({
         customerId: draft.customerId,
-        targetSalespersonId: draft.selectedSalespersonId,
-        assignmentSource: "manager",
+        newSalespersonId: draft.selectedSalespersonId,
+        note: "管理員重新分配",
       });
       updateAssignmentStatusMessage(
         `已將「${validation.row.name}」由「${validation.row.currentSalespersonName}」重新分配給「${validation.targetSalesperson.name}」。`,

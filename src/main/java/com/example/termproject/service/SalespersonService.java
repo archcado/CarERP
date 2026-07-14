@@ -75,11 +75,6 @@ public class SalespersonService {
 
         String employeeEmail = normalizeEmail(request.employeeEmail());
 
-        String avatarUrl = normalizeOptional(
-                request.avatarUrl(),
-                "avatarUrl",
-                500);
-
         String note = normalizeOptional(
                 request.note(),
                 "note",
@@ -107,10 +102,7 @@ public class SalespersonService {
                     nationalId,
                     employeePhone,
                     employeeEmail,
-                    salesPositionId,
-                    request.hireDate(),
-                    request.birthDate(),
-                    avatarUrl);
+                    salesPositionId);
 
             String salespersonId =
                     salespersonCommandRepository.insertSalesperson(
@@ -158,11 +150,6 @@ public class SalespersonService {
         String employeeEmail = normalizeEmail(
                 firstNonNull(request.employeeEmail(), existing.getEmployeeEmail()));
 
-        String avatarUrl = normalizeOptional(
-                firstNonNull(request.avatarUrl(), existing.getAvatarUrl()),
-                "avatarUrl",
-                500);
-
         String note = normalizeOptional(
                 firstNonNull(request.note(), existing.getNote()),
                 "note",
@@ -191,14 +178,7 @@ public class SalespersonService {
                             employeeName,
                             nationalId,
                             employeePhone,
-                            employeeEmail,
-                            firstNonNull(
-                                    request.hireDate(),
-                                    existing.getHireDate()),
-                            firstNonNull(
-                                    request.birthDate(),
-                                    existing.getBirthDate()),
-                            avatarUrl);
+                            employeeEmail);
 
             int salespersonRows =
                     salespersonCommandRepository.updateSalesperson(
@@ -319,10 +299,6 @@ public class SalespersonService {
                 salesperson.getEmploymentStatus(),
                 salesperson.getMaxActiveOpportunities(),
                 salesperson.getAcceptingAssignments(),
-                salesperson.getHireDate(),
-                salesperson.getBirthDate(),
-                salesperson.getAvatarUrl(),
-                salesperson.getTerminatedAt(),
                 salesperson.getNote());
     }
 
@@ -339,10 +315,6 @@ public class SalespersonService {
                 salesperson.getEmploymentStatus(),
                 salesperson.getMaxActiveOpportunities(),
                 salesperson.getAcceptingAssignments(),
-                salesperson.getHireDate(),
-                salesperson.getBirthDate(),
-                salesperson.getAvatarUrl(),
-                salesperson.getTerminatedAt(),
                 salesperson.getNote(),
                 salesperson.getCreatedAt(),
                 salesperson.getUpdatedAt());

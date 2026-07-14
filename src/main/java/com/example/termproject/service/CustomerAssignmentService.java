@@ -87,14 +87,14 @@ public class CustomerAssignmentService {
             throw conflict("Only a current assignment can be reassigned");
         }
 
-        String targetSalespersonId = normalizeRequiredId(
-                request.targetSalespersonId(), "targetSalespersonId");
+        String newSalespersonId = normalizeRequiredId(
+                request.newSalespersonId(), "newSalespersonId");
         String reason = normalizeOptionalText(request.reason(), "reason", NOTE_MAX_LENGTH);
 
-        if (current.salespersonId().equals(targetSalespersonId)) {
+        if (current.salespersonId().equals(newSalespersonId)) {
             throw conflict("Customer is already assigned to the target salesperson");
         }
-        validateSalesperson(targetSalespersonId);
+        validateSalesperson(newSalespersonId);
 
         int endedRows = customerAssignmentRepository.endCurrentAssignment(
                 normalizedAssignmentId, reason);
@@ -105,7 +105,7 @@ public class CustomerAssignmentService {
         try {
             String reassignmentSource = resolveDefaultAssignmentSourceCode();
             String newAssignmentId = customerAssignmentRepository.insert(
-                    current.customerId(), targetSalespersonId, reassignmentSource,
+                    current.customerId(), newSalespersonId, reassignmentSource,
                     reason == null ? "重新分配" : "重新分配：" + reason);
             return findAssignment(newAssignmentId);
         } catch (DataIntegrityViolationException ex) {

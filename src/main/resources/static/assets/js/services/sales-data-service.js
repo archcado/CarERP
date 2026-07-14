@@ -1100,7 +1100,7 @@ async function assignCustomerToSalespersonLegacy({
 
 export async function reassignCustomerToSalesperson({
   customerId,
-  targetSalespersonId,
+  newSalespersonId,
   note = "",
 }) {
   const currentAssignment = await getCurrentAssignmentByCustomerId(customerId);
@@ -1113,7 +1113,7 @@ export async function reassignCustomerToSalesperson({
     {
       method: "PUT",
       body: JSON.stringify({
-        targetSalespersonId,
+        newSalespersonId,
         reason: note || "管理員重新分配",
       }),
     },
@@ -1127,7 +1127,7 @@ export async function reassignCustomerToSalesperson({
 
 async function reassignCustomerToSalespersonLegacy({
   customerId,
-  targetSalespersonId,
+  newSalespersonId,
   assignmentSource = "manager",
   note = "",
 }) {
@@ -1138,9 +1138,9 @@ async function reassignCustomerToSalespersonLegacy({
       "reassignCustomerToSalesperson requires a valid customerId.",
     );
   }
-  if (!targetSalespersonId || typeof targetSalespersonId !== "string") {
+  if (!newSalespersonId || typeof newSalespersonId !== "string") {
     throw new Error(
-      "reassignCustomerToSalesperson requires a valid targetSalespersonId.",
+      "reassignCustomerToSalesperson requires a valid newSalespersonId.",
     );
   }
 
@@ -1161,19 +1161,19 @@ async function reassignCustomerToSalespersonLegacy({
   }
 
   const targetSalesperson = salespersons.find(
-    (item) => item.salespersonId === targetSalespersonId,
+    (item) => item.salespersonId === newSalespersonId,
   );
   if (!targetSalesperson) {
-    throw new Error(`Salesperson not found: ${targetSalespersonId}`);
+    throw new Error(`Salesperson not found: ${newSalespersonId}`);
   }
   if (targetSalesperson.employmentStatus !== "active") {
     throw new Error(
-      `Inactive salesperson cannot receive reassignment: ${targetSalespersonId}`,
+      `Inactive salesperson cannot receive reassignment: ${newSalespersonId}`,
     );
   }
   if (targetSalesperson.acceptingAssignments === false) {
     throw new Error(
-      `Salesperson is not accepting assignments: ${targetSalespersonId}`,
+      `Salesperson is not accepting assignments: ${newSalespersonId}`,
     );
   }
 
@@ -1193,9 +1193,9 @@ async function reassignCustomerToSalespersonLegacy({
       `No current assignment found for customer ${customerId}; use assignCustomerToSalesperson instead.`,
     );
   }
-  if (currentAssignment.salespersonId === targetSalespersonId) {
+  if (currentAssignment.salespersonId === newSalespersonId) {
     throw new Error(
-      `New assignee is the same as current assignee: ${customerId} -> ${targetSalespersonId}`,
+      `New assignee is the same as current assignee: ${customerId} -> ${newSalespersonId}`,
     );
   }
 
@@ -1208,7 +1208,7 @@ async function reassignCustomerToSalespersonLegacy({
   const newAssignment = {
     assignmentId: createAssignmentId(assignments),
     customerId,
-    salespersonId: targetSalespersonId,
+    salespersonId: newSalespersonId,
     assignedAt: now,
     unassignedAt: null,
     isCurrent: true,

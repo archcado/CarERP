@@ -38,15 +38,6 @@ function formatCurrency(value) {
   return currencyFormatter.format(value);
 }
 
-function normalizeDateForInput(value) {
-  if (!value) return "";
-
-  const dateValue = new Date(value);
-  if (Number.isNaN(dateValue.getTime())) return "";
-
-  return dateValue.toISOString().slice(0, 10);
-}
-
 function normalizeString(value) {
   return typeof value === "string" ? value.trim() : "";
 }
@@ -112,9 +103,6 @@ function normalizeSalespersonDetail(item) {
   return {
     ...normalizeSalespersonListItem(item),
     positionId: item.positionId ?? null,
-    hireDate: item.hireDate ?? null,
-    birthDate: item.birthDate ?? null,
-    avatarUrl: item.avatarUrl ?? "",
     note: item.note ?? "",
     createdAt: item.createdAt ?? null,
     updatedAt: item.updatedAt ?? null,
@@ -221,9 +209,6 @@ function normalizeDemoSalesperson(item) {
     email: item.email ?? "",
     maxActiveOpportunities: item.maxActiveOpportunities ?? 0,
     acceptingAssignments: Boolean(item.acceptingAssignments),
-    hireDate: item.hireDate ?? null,
-    birthDate: item.birthDate ?? null,
-    avatarUrl: item.avatarUrl ?? "",
     note: item.note ?? "",
   };
 }
@@ -570,9 +555,7 @@ async function openEditSalespersonModal(
   businessIdInput.value = salesperson.salespersonId;
   businessIdInput.readOnly = true;
   businessNameInput.value = salesperson.name || "";
-  birthdayInput.value = normalizeDateForInput(
-    salesperson.birthDate,
-  );
+  birthdayInput.value = "";
 
   /*
    * 目前明細 API 未回傳 nationalId。
@@ -595,7 +578,6 @@ function buildCreateRequest(formData) {
     nationalId: normalizeString(formData.idNumber) || null,
     employeePhone: normalizeString(formData.mobilePhone) || null,
     employeeEmail: normalizeString(formData.email) || null,
-    birthDate: normalizeString(formData.birthday) || null,
     note: normalizeString(formData.remarks) || null,
     maxActiveOpportunities: 20,
     acceptingAssignments: true,
@@ -624,7 +606,6 @@ function buildUpdateRequest(formData) {
     employeeName: normalizeString(formData.businessName),
     employeePhone: normalizeString(formData.mobilePhone),
     employeeEmail: normalizeString(formData.email),
-    birthDate: normalizeString(formData.birthday) || null,
     note: normalizeString(formData.remarks),
   };
 

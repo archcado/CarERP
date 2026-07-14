@@ -363,7 +363,7 @@ public class FollowUpRepository {
         jdbcTemplate.update(
                 CREATE_ACTIVITY_SQL,
                 followUp.customerId(),
-                followUp.employeeId(),
+                followUp.salespersonId(),
                 followUp.opportunityId(),
                 followUp.followUpType(),
                 completionSummary,
