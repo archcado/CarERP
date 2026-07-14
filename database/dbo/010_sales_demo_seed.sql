@@ -107,16 +107,7 @@ BEGIN TRY
       INSERT ([position_name], [description])
       VALUES (CONVERT(VARCHAR(50), source.[position_name]), CONVERT(VARCHAR(200), source.[description]));
 
-    /* ---------- 2. 重設空表流水號，確保 Demo 代號可預測 ---------- */
-    DBCC CHECKIDENT ('dbo.employees', RESEED, 0) WITH NO_INFOMSGS;
-    DBCC CHECKIDENT ('dbo.salespersons', RESEED, 0) WITH NO_INFOMSGS;
-    DBCC CHECKIDENT ('dbo.customers', RESEED, 0) WITH NO_INFOMSGS;
-    DBCC CHECKIDENT ('dbo.customer_assignments', RESEED, 0) WITH NO_INFOMSGS;
-    DBCC CHECKIDENT ('dbo.sales_opportunities', RESEED, 0) WITH NO_INFOMSGS;
-    DBCC CHECKIDENT ('dbo.sales_activities', RESEED, 0) WITH NO_INFOMSGS;
-    DBCC CHECKIDENT ('dbo.customer_follow_ups', RESEED, 0) WITH NO_INFOMSGS;
-
-    /* ---------- 3. 員工與業務 ---------- */
+    /* ---------- 2. 員工與業務 ---------- */
     CREATE TABLE #employee_seed (
         [seed_order] INT NOT NULL PRIMARY KEY,
         [source_salesperson_id] VARCHAR(6) NOT NULL,
