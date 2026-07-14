@@ -19,7 +19,7 @@ public class SalespersonCommandRepository {
         String sql = """
                 SELECT TOP (1) position_id
                 FROM dbo.employee_positions
-                WHERE UPPER(position_code) = 'SALES'
+                WHERE position_name LIKE N'%銷售%'
                 ORDER BY position_id
                 """;
 

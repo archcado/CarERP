@@ -237,7 +237,6 @@ public class FollowUpRepository {
                 SELECT COUNT(1)
                 FROM dbo.follow_up_priorities
                 WHERE priority_code = ?
-                  AND is_active = 1
                 """,
                 Integer.class,
                 priorityCode);
