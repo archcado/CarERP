@@ -2,7 +2,7 @@
   "salesOpportunities": [
     {
       "opportunityId": "OPP001",
-      "customerId": "C001",
+      "customerId": "CUS001",
       "stage": "assignedCustomer",
       "status": "open",
       "expectedAmount": 900000,
@@ -20,7 +20,7 @@
     },
     {
       "opportunityId": "OPP002",
-      "customerId": "C002",
+      "customerId": "CUS002",
       "stage": "assignedCustomer",
       "status": "open",
       "expectedAmount": 950000,
@@ -38,7 +38,7 @@
     },
     {
       "opportunityId": "OPP003",
-      "customerId": "C003",
+      "customerId": "CUS003",
       "stage": "requirementConfirmed",
       "status": "open",
       "expectedAmount": 1000000,
@@ -56,7 +56,7 @@
     },
     {
       "opportunityId": "OPP004",
-      "customerId": "C004",
+      "customerId": "CUS004",
       "stage": "requirementConfirmed",
       "status": "open",
       "expectedAmount": 1050000,
@@ -74,7 +74,7 @@
     },
     {
       "opportunityId": "OPP005",
-      "customerId": "C005",
+      "customerId": "CUS005",
       "stage": "storeExperienceCompleted",
       "status": "open",
       "expectedAmount": 1100000,
@@ -92,7 +92,7 @@
     },
     {
       "opportunityId": "OPP006",
-      "customerId": "C006",
+      "customerId": "CUS006",
       "stage": "storeExperienceCompleted",
       "status": "lost",
       "expectedAmount": 1150000,
@@ -110,7 +110,7 @@
     },
     {
       "opportunityId": "OPP007",
-      "customerId": "C007",
+      "customerId": "CUS007",
       "stage": "quotationSent",
       "status": "lost",
       "expectedAmount": 1200000,
@@ -128,7 +128,7 @@
     },
     {
       "opportunityId": "OPP008",
-      "customerId": "C008",
+      "customerId": "CUS008",
       "stage": "quotationSent",
       "status": "open",
       "expectedAmount": 1250000,
@@ -146,7 +146,7 @@
     },
     {
       "opportunityId": "OPP009",
-      "customerId": "C009",
+      "customerId": "CUS009",
       "stage": "quotationSent",
       "status": "open",
       "expectedAmount": 1300000,
@@ -164,7 +164,7 @@
     },
     {
       "opportunityId": "OPP010",
-      "customerId": "C010",
+      "customerId": "CUS010",
       "stage": "contractSigned",
       "status": "open",
       "expectedAmount": 1350000,
@@ -182,7 +182,7 @@
     },
     {
       "opportunityId": "OPP011",
-      "customerId": "C011",
+      "customerId": "CUS011",
       "stage": "contractSigned",
       "status": "open",
       "expectedAmount": 900000,
@@ -200,7 +200,7 @@
     },
     {
       "opportunityId": "OPP012",
-      "customerId": "C012",
+      "customerId": "CUS012",
       "stage": "dealCompleted",
       "status": "won",
       "expectedAmount": 950000,
@@ -218,7 +218,7 @@
     },
     {
       "opportunityId": "OPP013",
-      "customerId": "C013",
+      "customerId": "CUS013",
       "stage": "assignedCustomer",
       "status": "open",
       "expectedAmount": 900000,
@@ -236,7 +236,7 @@
     },
     {
       "opportunityId": "OPP014",
-      "customerId": "C014",
+      "customerId": "CUS014",
       "stage": "assignedCustomer",
       "status": "open",
       "expectedAmount": 950000,
@@ -254,7 +254,7 @@
     },
     {
       "opportunityId": "OPP015",
-      "customerId": "C015",
+      "customerId": "CUS015",
       "stage": "assignedCustomer",
       "status": "open",
       "expectedAmount": 1000000,
@@ -272,7 +272,7 @@
     },
     {
       "opportunityId": "OPP016",
-      "customerId": "C016",
+      "customerId": "CUS016",
       "stage": "requirementConfirmed",
       "status": "lost",
       "expectedAmount": 1050000,
@@ -290,7 +290,7 @@
     },
     {
       "opportunityId": "OPP017",
-      "customerId": "C017",
+      "customerId": "CUS017",
       "stage": "requirementConfirmed",
       "status": "open",
       "expectedAmount": 1100000,
@@ -308,7 +308,7 @@
     },
     {
       "opportunityId": "OPP018",
-      "customerId": "C018",
+      "customerId": "CUS018",
       "stage": "storeExperienceCompleted",
       "status": "open",
       "expectedAmount": 1150000,
@@ -326,7 +326,7 @@
     },
     {
       "opportunityId": "OPP019",
-      "customerId": "C019",
+      "customerId": "CUS019",
       "stage": "storeExperienceCompleted",
       "status": "open",
       "expectedAmount": 1200000,
@@ -344,7 +344,7 @@
     },
     {
       "opportunityId": "OPP020",
-      "customerId": "C020",
+      "customerId": "CUS020",
       "stage": "quotationSent",
       "status": "open",
       "expectedAmount": 1250000,
@@ -362,7 +362,7 @@
     },
     {
       "opportunityId": "OPP021",
-      "customerId": "C021",
+      "customerId": "CUS021",
       "stage": "quotationSent",
       "status": "lost",
       "expectedAmount": 1300000,
@@ -380,7 +380,7 @@
     },
     {
       "opportunityId": "OPP022",
-      "customerId": "C022",
+      "customerId": "CUS022",
       "stage": "quotationSent",
       "status": "open",
       "expectedAmount": 1350000,
@@ -398,7 +398,7 @@
     },
     {
       "opportunityId": "OPP023",
-      "customerId": "C023",
+      "customerId": "CUS023",
       "stage": "contractSigned",
       "status": "open",
       "expectedAmount": 900000,
@@ -416,7 +416,7 @@
     },
     {
       "opportunityId": "OPP024",
-      "customerId": "C024",
+      "customerId": "CUS024",
       "stage": "contractSigned",
       "status": "open",
       "expectedAmount": 950000,
@@ -434,7 +434,7 @@
     },
     {
       "opportunityId": "OPP025",
-      "customerId": "C025",
+      "customerId": "CUS025",
       "stage": "assignedCustomer",
       "status": "open",
       "expectedAmount": 900000,
@@ -452,7 +452,7 @@
     },
     {
       "opportunityId": "OPP026",
-      "customerId": "C026",
+      "customerId": "CUS026",
       "stage": "requirementConfirmed",
       "status": "open",
       "expectedAmount": 950000,
@@ -470,7 +470,7 @@
     },
     {
       "opportunityId": "OPP027",
-      "customerId": "C027",
+      "customerId": "CUS027",
       "stage": "requirementConfirmed",
       "status": "open",
       "expectedAmount": 1000000,
@@ -488,7 +488,7 @@
     },
     {
       "opportunityId": "OPP028",
-      "customerId": "C028",
+      "customerId": "CUS028",
       "stage": "storeExperienceCompleted",
       "status": "open",
       "expectedAmount": 1050000,
@@ -506,7 +506,7 @@
     },
     {
       "opportunityId": "OPP029",
-      "customerId": "C029",
+      "customerId": "CUS029",
       "stage": "storeExperienceCompleted",
       "status": "open",
       "expectedAmount": 1100000,
@@ -524,7 +524,7 @@
     },
     {
       "opportunityId": "OPP030",
-      "customerId": "C030",
+      "customerId": "CUS030",
       "stage": "quotationSent",
       "status": "lost",
       "expectedAmount": 1150000,
@@ -542,7 +542,7 @@
     },
     {
       "opportunityId": "OPP031",
-      "customerId": "C031",
+      "customerId": "CUS031",
       "stage": "quotationSent",
       "status": "lost",
       "expectedAmount": 1200000,
@@ -560,7 +560,7 @@
     },
     {
       "opportunityId": "OPP032",
-      "customerId": "C032",
+      "customerId": "CUS032",
       "stage": "quotationSent",
       "status": "open",
       "expectedAmount": 1250000,
@@ -578,7 +578,7 @@
     },
     {
       "opportunityId": "OPP033",
-      "customerId": "C033",
+      "customerId": "CUS033",
       "stage": "contractSigned",
       "status": "open",
       "expectedAmount": 1300000,
@@ -596,7 +596,7 @@
     },
     {
       "opportunityId": "OPP034",
-      "customerId": "C034",
+      "customerId": "CUS034",
       "stage": "contractSigned",
       "status": "open",
       "expectedAmount": 1350000,
@@ -614,7 +614,7 @@
     },
     {
       "opportunityId": "OPP035",
-      "customerId": "C035",
+      "customerId": "CUS035",
       "stage": "dealCompleted",
       "status": "won",
       "expectedAmount": 900000,
@@ -632,7 +632,7 @@
     },
     {
       "opportunityId": "OPP036",
-      "customerId": "C036",
+      "customerId": "CUS036",
       "stage": "dealCompleted",
       "status": "won",
       "expectedAmount": 950000,
