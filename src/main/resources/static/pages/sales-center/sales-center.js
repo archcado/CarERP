@@ -1,13 +1,13 @@
 import {
   getSalespersons,
-  getSalespersonSalesSummary,
-  getSalesCenterSummary,
+  getSalesPerformanceSummary,
 } from "../../assets/js/services/sales-data-service.js";
 
 const SALESPERSON_API_URL =
   "http://localhost:8080/api/sales/salespersons";
 const queryParams = new URLSearchParams(window.location.search);
 const isDemoMode = queryParams.get("demo") === "1";
+const PERFORMANCE_PERIOD = "2026-06";
 
 const state = {
   salespersons: [],
@@ -184,19 +184,10 @@ function buildSalespersonRowViewModel(salesperson, summary) {
     employmentStatus: salesperson.employmentStatus,
     maxActiveOpportunities: salesperson.maxActiveOpportunities,
     acceptingAssignments: salesperson.acceptingAssignments,
-    currentCustomerCount: summary?.currentAssignedCustomerCount ?? 0,
-    monthlyClosedDealCount: summary?.monthlyWonOpportunityCount ?? 0,
-    monthlyClosedAmount: summary?.monthlyWonAmount ?? 0,
+    currentCustomerCount: summary?.currentCustomerCount ?? 0,
+    monthlyWonOpportunityCount: summary?.monthlyWonOpportunityCount ?? 0,
+    monthlyWonOpportunityAmount: summary?.monthlyWonOpportunityAmount ?? 0,
   };
-}
-
-async function getSalesSummarySafely(salespersonId) {
-  try {
-    return await getSalespersonSalesSummary(salespersonId);
-  } catch (error) {
-    console.warn(`無法取得業務 ${salespersonId} 的業績摘要：`, error);
-    return null;
-  }
 }
 
 function normalizeDemoSalesperson(item) {
@@ -225,17 +216,12 @@ function blockDemoWriteAction() {
   return true;
 }
 
-async function buildSalespersonRowViewModels(salespersons) {
-  const summaries = await Promise.all(
-    salespersons.map((salesperson) =>
-      getSalesSummarySafely(salesperson.salespersonId),
-    ),
-  );
-
+function buildSalespersonRowViewModels(salespersons, performanceSummary) {
   const summaryMap = new Map(
-    summaries
-      .filter(Boolean)
-      .map((summary) => [summary.salespersonId, summary]),
+    (performanceSummary.salespersons || []).map((summary) => [
+      summary.salespersonId,
+      summary,
+    ]),
   );
 
   return salespersons.map((salesperson) =>
@@ -248,26 +234,35 @@ async function buildSalespersonRowViewModels(salespersons) {
 
 async function getSalesCenterSummarySafely() {
   try {
-    return await getSalesCenterSummary();
+    return await getSalesPerformanceSummary(PERFORMANCE_PERIOD);
   } catch (error) {
     console.warn("無法取得業務中心 KPI 摘要：", error);
 
     return {
-      monthlyWonVehicleCount: 0,
-      monthlyWonAmount: 0,
+      period: PERFORMANCE_PERIOD,
+      summary: {
+        totalSalespersonCount: 0,
+        monthlyWonOpportunityCount: 0,
+        monthlyWonOpportunityAmount: 0,
+        monthlyTotalCommission: null,
+      },
+      salespersons: [],
     };
   }
 }
 
 function updateSalesCenterKpis(summary, totalSalespersonCount) {
-  setText("totalSalespersonsKpi", String(totalSalespersonCount));
+  setText(
+    "totalSalespersonsKpi",
+    String(summary?.totalSalespersonCount ?? totalSalespersonCount ?? 0),
+  );
   setText(
     "monthlyWonVehiclesKpi",
-    String(summary?.monthlyWonVehicleCount ?? 0),
+    String(summary?.monthlyWonOpportunityCount ?? 0),
   );
   setText(
     "monthlyWonAmountKpi",
-    formatCurrency(summary?.monthlyWonAmount ?? 0),
+    formatCurrency(summary?.monthlyWonOpportunityAmount ?? 0),
   );
   setText("monthlyCommissionKpi", "—");
 }
@@ -349,12 +344,12 @@ function renderSalespersonRows() {
     const wonCountCell = document.createElement("td");
     wonCountCell.className =
       "py-4 px-6 font-body-sm text-body-sm text-on-surface";
-    wonCountCell.textContent = `${row.monthlyClosedDealCount} 輛`;
+    wonCountCell.textContent = `${row.monthlyWonOpportunityCount} 筆`;
 
     const amountCell = document.createElement("td");
     amountCell.className =
       "py-4 px-6 font-body-sm text-body-sm text-on-surface";
-    amountCell.textContent = formatCurrency(row.monthlyClosedAmount);
+    amountCell.textContent = formatCurrency(row.monthlyWonOpportunityAmount);
 
     const actionCell = document.createElement("td");
     actionCell.className = "py-4 px-6 text-right";
@@ -821,13 +816,15 @@ async function applyQueryMode() {
 async function initializeSalesCenterPage() {
   renderTableMessage("正在載入業務人員資料……");
 
-  const [salespersons, summary] = await Promise.all([
+  const [salespersons, performanceSummary] = await Promise.all([
     getSalespersonsForCurrentMode(),
     getSalesCenterSummarySafely(),
   ]);
 
-  const rowViewModels =
-    await buildSalespersonRowViewModels(salespersons);
+  const rowViewModels = buildSalespersonRowViewModels(
+    salespersons,
+    performanceSummary,
+  );
 
   state.salespersons = salespersons;
   state.salespersonMap = new Map(
@@ -838,7 +835,7 @@ async function initializeSalesCenterPage() {
   );
   state.rowViewModels = rowViewModels;
 
-  updateSalesCenterKpis(summary, salespersons.length);
+  updateSalesCenterKpis(performanceSummary.summary, salespersons.length);
   renderSalespersonRows();
 }
 
@@ -868,8 +865,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     updateSalesCenterKpis(
       {
-        monthlyWonVehicleCount: 0,
-        monthlyWonAmount: 0,
+        totalSalespersonCount: 0,
+        monthlyWonOpportunityCount: 0,
+        monthlyWonOpportunityAmount: 0,
+        monthlyTotalCommission: null,
       },
       0,
     );

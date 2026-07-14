@@ -1,6 +1,7 @@
 const DATA_BASE_URL = new URL("../../data/sales/", import.meta.url);
 const CUSTOMER_ASSIGNMENT_API_URL = "/api/sales/customer-assignments";
 const SALESPERSON_API_URL = "/api/sales/salespersons";
+const SALES_PERFORMANCE_API_URL = "/api/sales/performance-summary";
 
 // 統計期間：所有銷售頁面使用一致的分析期間
 const ANALYSIS_PERIOD = Object.freeze({
@@ -36,6 +37,7 @@ const DATASET_CONFIG = Object.freeze({
 
 const datasetCache = new Map();
 const loadingPromiseCache = new Map();
+const performanceSummaryPromiseCache = new Map();
 let integrityValidationPromise = null;
 const CUSTOMER_ASSIGNMENTS_WORKING_KEY =
   "zhifu-erp.sales.customer-assignments.v2";
@@ -292,6 +294,7 @@ function extractArrayPayload(payload, datasetName) {
 export function clearSalesDataCache() {
   datasetCache.clear();
   loadingPromiseCache.clear();
+  performanceSummaryPromiseCache.clear();
   integrityValidationPromise = null;
 }
 
@@ -1396,131 +1399,145 @@ export async function resetCustomerAssignmentDemoData() {
   };
 }
 
-export async function getSalespersonSalesSummary(salespersonId) {
-  const salesperson = await getSalespersonById(salespersonId);
-  if (!salesperson) {
-    throw new Error(`Salesperson not found: ${salespersonId}`);
+function resolveAnalysisPeriod(period) {
+  if (typeof period === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(period)) {
+    return period;
+  }
+  const year = ANALYSIS_PERIOD.startDate.getFullYear();
+  const month = `${ANALYSIS_PERIOD.startDate.getMonth() + 1}`.padStart(2, "0");
+  return `${year}-${month}`;
+}
+
+function parseRequiredNumber(value, fieldName) {
+  const numericValue = Number(value);
+  if (!Number.isFinite(numericValue)) {
+    throw new Error(`Invalid numeric field "${fieldName}" in performance summary.`);
+  }
+  return numericValue;
+}
+
+function normalizeSalesPerformanceSummaryPayload(payload, period) {
+  if (!payload || typeof payload !== "object") {
+    throw new Error("Invalid performance summary payload.");
   }
 
-  const [currentCustomers, ownOpportunities, allOpportunities, activities] =
-    await Promise.all([
-    getCustomersBySalespersonId(salespersonId),
-    getOpportunitiesBySalespersonId(salespersonId),
-    getSalesOpportunities(),
-    getSalesActivities(),
-    ]);
-  const now = ANALYSIS_PERIOD.endDate;
+  const summaryPayload = payload.summary;
+  const salespersonsPayload = payload.salespersons;
 
-  // 使用固定的分析期間而非系統日期
-  const analysisPeriodEnd = ANALYSIS_PERIOD.endDate;
-  const openOpportunities = ownOpportunities.filter(
-    (item) => item.status === "open",
+  if (!summaryPayload || typeof summaryPayload !== "object") {
+    throw new Error("Invalid performance summary shape: summary is required.");
+  }
+
+  if (!Array.isArray(salespersonsPayload)) {
+    throw new Error("Invalid performance summary shape: salespersons must be an array.");
+  }
+
+  const summary = {
+    totalSalespersonCount: parseRequiredNumber(
+      summaryPayload.totalSalespersonCount,
+      "summary.totalSalespersonCount",
+    ),
+    monthlyWonOpportunityCount: parseRequiredNumber(
+      summaryPayload.monthlyWonOpportunityCount,
+      "summary.monthlyWonOpportunityCount",
+    ),
+    monthlyWonOpportunityAmount: parseRequiredNumber(
+      summaryPayload.monthlyWonOpportunityAmount,
+      "summary.monthlyWonOpportunityAmount",
+    ),
+    monthlyTotalCommission:
+      summaryPayload.monthlyTotalCommission === null ||
+      summaryPayload.monthlyTotalCommission === undefined
+        ? null
+        : parseRequiredNumber(
+            summaryPayload.monthlyTotalCommission,
+            "summary.monthlyTotalCommission",
+          ),
+  };
+
+  const salespersons = salespersonsPayload.map((item) => ({
+    salespersonId: String(item?.salespersonId ?? ""),
+    employeeId: String(item?.employeeId ?? ""),
+    employeeName: item?.employeeName ?? "",
+    acceptingAssignments: Boolean(item?.acceptingAssignments),
+    currentCustomerCount: parseRequiredNumber(
+      item?.currentCustomerCount,
+      "salespersons.currentCustomerCount",
+    ),
+    monthlyWonOpportunityCount: parseRequiredNumber(
+      item?.monthlyWonOpportunityCount,
+      "salespersons.monthlyWonOpportunityCount",
+    ),
+    monthlyWonOpportunityAmount: parseRequiredNumber(
+      item?.monthlyWonOpportunityAmount,
+      "salespersons.monthlyWonOpportunityAmount",
+    ),
+  }));
+
+  return {
+    period: typeof payload.period === "string" && payload.period ? payload.period : period,
+    summary,
+    salespersons,
+  };
+}
+
+export async function getSalesPerformanceSummary(period) {
+  const resolvedPeriod = resolveAnalysisPeriod(period);
+  if (performanceSummaryPromiseCache.has(resolvedPeriod)) {
+    return deepClone(await performanceSummaryPromiseCache.get(resolvedPeriod));
+  }
+
+  const loadingPromise = (async () => {
+    const payload = await fetchApiJson(
+      `${SALES_PERFORMANCE_API_URL}?period=${encodeURIComponent(resolvedPeriod)}`,
+    );
+    return normalizeSalesPerformanceSummaryPayload(payload, resolvedPeriod);
+  })();
+
+  performanceSummaryPromiseCache.set(resolvedPeriod, loadingPromise);
+  try {
+    return deepClone(await loadingPromise);
+  } finally {
+    performanceSummaryPromiseCache.delete(resolvedPeriod);
+  }
+}
+
+export async function getSalespersonSalesSummary(salespersonId, period) {
+  const performanceSummary = await getSalesPerformanceSummary(period);
+  const salesperson = performanceSummary.salespersons.find(
+    (item) => item.salespersonId === salespersonId,
   );
-  const wonThisMonth = ownOpportunities.filter((item) => {
-    if (item.status !== "won" || item.closedAt === null) return false;
-    return isCurrentMonth(
-      parseDate(item.closedAt, "opportunity.closedAt"),
-      analysisPeriodEnd,
-    );
-  });
 
-  const monthlyWonAmount = wonThisMonth.reduce((sum, item) => {
-    return sum + getOpportunityDealAmount(item);
-  }, 0);
-
-  const opportunitiesByCustomer = new Map();
-  for (const opportunity of allOpportunities) {
-    const list = opportunitiesByCustomer.get(opportunity.customerId) || [];
-    list.push(opportunity);
-    opportunitiesByCustomer.set(opportunity.customerId, list);
-  }
-
-  const ownOpportunitiesByCustomer = new Map();
-  for (const opportunity of ownOpportunities) {
-    const list = ownOpportunitiesByCustomer.get(opportunity.customerId) || [];
-    list.push(opportunity);
-    ownOpportunitiesByCustomer.set(opportunity.customerId, list);
-  }
-
-  const latestActivityByCustomer = getLatestActivityByCustomer(activities);
-  const overdueCustomerIds = new Set();
-
-  for (const customer of currentCustomers) {
-    const customerId = customer.customerId;
-    const ownCustomerOpportunities =
-      ownOpportunitiesByCustomer.get(customerId) || [];
-    const fallbackCustomerOpportunities =
-      opportunitiesByCustomer.get(customerId) || [];
-    const candidateOpportunities =
-      ownCustomerOpportunities.length > 0
-        ? ownCustomerOpportunities
-        : fallbackCustomerOpportunities;
-    const primaryOpportunity = selectPrimaryOpportunity(candidateOpportunities);
-
-    if (!primaryOpportunity || primaryOpportunity.status !== "open") {
-      continue;
-    }
-
-    const latestActivity = latestActivityByCustomer.get(customerId);
-    if (!latestActivity || !latestActivity.nextFollowUpAt) {
-      continue;
-    }
-
-    const nextFollowUpDate = parseDate(
-      latestActivity.nextFollowUpAt,
-      "activity.nextFollowUpAt",
-    );
-
-    if (nextFollowUpDate < now) {
-      overdueCustomerIds.add(customerId);
-    }
+  if (!salesperson) {
+    throw new Error(`Salesperson not found in performance summary: ${salespersonId}`);
   }
 
   return {
     employeeId: salesperson.employeeId,
-    salespersonId,
-    currentAssignedCustomerCount: currentCustomers.length,
-    openOpportunityCount: openOpportunities.length,
-    monthlyWonOpportunityCount: wonThisMonth.length,
-    monthlyWonAmount,
-    overdueFollowUpCustomerCount: overdueCustomerIds.size,
-    monthlyCommissionAmount: null,
+    salespersonId: salesperson.salespersonId,
+    currentAssignedCustomerCount: salesperson.currentCustomerCount,
+    openOpportunityCount: null,
+    monthlyWonOpportunityCount: salesperson.monthlyWonOpportunityCount,
+    monthlyWonAmount: salesperson.monthlyWonOpportunityAmount,
+    overdueFollowUpCustomerCount: null,
+    monthlyCommissionAmount: performanceSummary.summary.monthlyTotalCommission,
     commissionDataAvailable: false,
+    period: performanceSummary.period,
   };
 }
 
-export async function getSalesCenterSummary() {
-  const [salespersons, opportunities] = await Promise.all([
-    getSalespersons(),
-    getSalesOpportunities(),
-  ]);
-
-  // 使用固定的分析期間而非系統日期
-  const analysisPeriodEnd = ANALYSIS_PERIOD.endDate;
-  const totalEmployeeCount = salespersons.length;
-  const activeEmployeeCount = salespersons.filter(
-    (item) => item.employmentStatus === "active",
-  ).length;
-
-  const wonThisMonth = opportunities.filter((item) => {
-    if (item.status !== "won" || item.closedAt === null) return false;
-    return isCurrentMonth(
-      parseDate(item.closedAt, "opportunity.closedAt"),
-      analysisPeriodEnd,
-    );
-  });
-
-  const monthlyWonAmount = wonThisMonth.reduce((sum, item) => {
-    return sum + getOpportunityDealAmount(item);
-  }, 0);
-
+export async function getSalesCenterSummary(period) {
+  const performanceSummary = await getSalesPerformanceSummary(period);
   return {
-    totalEmployeeCount,
-    activeEmployeeCount,
-    monthlyWonVehicleCount: wonThisMonth.length,
-    monthlyWonAmount,
-    monthlyCommissionAmount: null,
+    totalEmployeeCount: performanceSummary.summary.totalSalespersonCount,
+    activeEmployeeCount: performanceSummary.summary.totalSalespersonCount,
+    monthlyWonVehicleCount: performanceSummary.summary.monthlyWonOpportunityCount,
+    monthlyWonOpportunityCount: performanceSummary.summary.monthlyWonOpportunityCount,
+    monthlyWonAmount: performanceSummary.summary.monthlyWonOpportunityAmount,
+    monthlyWonOpportunityAmount: performanceSummary.summary.monthlyWonOpportunityAmount,
+    monthlyCommissionAmount: performanceSummary.summary.monthlyTotalCommission,
     commissionDataAvailable: false,
+    period: performanceSummary.period,
   };
 }
 
@@ -1630,6 +1647,7 @@ const SalesDataService = {
   getOpportunitiesByStage,
   getActivitiesByCustomerId,
   getUnassignedCustomers,
+  getSalesPerformanceSummary,
   getSalespersonSalesSummary,
   getSalesCenterSummary,
   getSalesFunnelSummary,
