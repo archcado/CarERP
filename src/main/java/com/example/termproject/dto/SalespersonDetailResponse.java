@@ -9,7 +9,6 @@ public record SalespersonDetailResponse(
 		String employeeName,
 		String employeeEmail,
 		String employeePhone,
-		String positionCode,
 		String positionName,
 		String employmentStatus,
 		Integer maxActiveOpportunities,

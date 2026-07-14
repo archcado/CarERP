@@ -42,18 +42,19 @@ public class CustomerAssignmentRepository {
                 c.customer_phone,
                 cs.source_name AS customer_source,
                 CAST(NULL AS VARCHAR(100)) AS preferred_brand,
-                CAST(NULL AS VARCHAR(100)) AS preferred_model,
-                c.created_at
+                c.customer_preferred_model AS preferred_model,
+                c.customer_created_at AS created_at
             FROM dbo.customers AS c
             LEFT JOIN dbo.customer_sources AS cs
                 ON cs.source_id = c.source_id
-            WHERE NOT EXISTS (
+            WHERE c.customer_is_deleted = 0
+              AND NOT EXISTS (
                 SELECT 1
                 FROM dbo.customer_assignments AS ca
                 WHERE ca.customer_id = c.customer_id
                   AND ca.is_current = 1
             )
-            ORDER BY c.created_at ASC, c.customer_id ASC
+            ORDER BY c.customer_created_at ASC, c.customer_id ASC
             """;
 
     private static final String INSERT_SQL = """

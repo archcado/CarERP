@@ -14,8 +14,6 @@ public interface SalespersonListProjection {
 
     String getEmployeePhone();
 
-    String getPositionCode();
-
     String getPositionName();
 
     String getEmploymentStatus();
