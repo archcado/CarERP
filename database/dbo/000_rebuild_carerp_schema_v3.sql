@@ -1641,7 +1641,7 @@ GO
 /* ==================== 14_orders ==================== */
 CREATE TABLE [dbo].[orders] (
     [order_seq]      INT             IDENTITY (1, 1) NOT NULL,
-    [order_id]       AS              (CONVERT([varchar](12),'ORD'+right(replicate('0',9)+CONVERT([varchar](19),[order_seq]),(9)))) PERSISTED NOT NULL,
+    [order_id] AS (CONVERT([varchar](6), 'ORD' + right(replicate('0', 3) + CONVERT([varchar](19), [order_seq]), (3)))) PERSISTED NOT NULL,
     [customer_id]    VARCHAR (6)     NOT NULL,
     [vehicle_id]     VARCHAR (6)     NOT NULL,
     [salesperson_id] VARCHAR (6)     NOT NULL,
@@ -1717,7 +1717,7 @@ EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'訂單履�
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'訂單合約編號（計算欄位，格式如：ORD000000001）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'orders', @level2type = N'COLUMN', @level2name = N'order_id';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'訂單合約編號（計算欄位，格式如：ORD001）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'orders', @level2type = N'COLUMN', @level2name = N'order_id';
 
 
 GO
@@ -1936,7 +1936,7 @@ CREATE TABLE [dbo].[accounting_sales] (
             'ACS' + RIGHT(REPLICATE('0', 9) + CONVERT(VARCHAR(19), [accounting_sales_pk]), 9)
         )
     ) PERSISTED NOT NULL,
-    [order_id] VARCHAR(12) NOT NULL,
+    [order_id] VARCHAR(6) NOT NULL,
     [accounting_scope] VARCHAR(20) NOT NULL
         CONSTRAINT [df_accounting_sales_scope] DEFAULT ('SALES'),
     [source_type] VARCHAR(30) NOT NULL,
@@ -2280,7 +2280,7 @@ CREATE TABLE [dbo].[documents] (
     [document_id]    AS            (CONVERT([varchar](6),'DOC'+right('000'+CONVERT([varchar](3),[document_seq]),(3)))) PERSISTED NOT NULL,
     [vehicle_id]     VARCHAR (6)   NULL,
     [customer_id]    VARCHAR (6)   NULL,
-    [order_id]       VARCHAR (12)  NULL,
+    [order_id]       VARCHAR (6)   NULL,
     [procurement_id] VARCHAR (12)  NULL,
     [employee_id]    VARCHAR (6)   NOT NULL,
     [doc_type]       VARCHAR (50)  NOT NULL,
