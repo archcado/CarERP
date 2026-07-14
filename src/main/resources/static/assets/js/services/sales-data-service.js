@@ -1,5 +1,6 @@
 const DATA_BASE_URL = new URL("../../data/sales/", import.meta.url);
 const CUSTOMER_ASSIGNMENT_API_URL = "/api/sales/customer-assignments";
+const SALESPERSON_API_URL = "/api/sales/salespersons";
 
 // 統計期間：所有銷售頁面使用一致的分析期間
 const ANALYSIS_PERIOD = Object.freeze({
@@ -208,6 +209,86 @@ function normalizeAssignmentApiResponse(assignment) {
   };
 }
 
+function isDemoModeEnabled() {
+  if (typeof window === "undefined" || !window.location) {
+    return false;
+  }
+  const searchParams = new URLSearchParams(window.location.search || "");
+  return searchParams.get("demo") === "1";
+}
+
+function normalizeEmploymentStatus(status) {
+  const normalized = String(status ?? "").trim().toLowerCase();
+  if (normalized === "active" || normalized === "inactive" || normalized === "resigned") {
+    return normalized;
+  }
+  return normalized || "inactive";
+}
+
+function normalizeSalespersonApiResponse(item) {
+  const salespersonId = String(item?.salespersonId ?? "");
+  const employeeId = String(item?.employeeId ?? "");
+  return {
+    salespersonId,
+    salespersonCode: salespersonId,
+    employeeId,
+    employeeCode: employeeId,
+    name: item?.employeeName ?? "",
+    phone: item?.employeePhone ?? "",
+    email: item?.employeeEmail ?? "",
+    employmentStatus: normalizeEmploymentStatus(item?.employmentStatus),
+    maxActiveOpportunities: item?.maxActiveOpportunities ?? 0,
+    acceptingAssignments: Boolean(item?.acceptingAssignments),
+    note: item?.note ?? "",
+    positionName: item?.positionName ?? "",
+    createdAt: item?.createdAt ?? null,
+    updatedAt: item?.updatedAt ?? null,
+  };
+}
+
+function normalizeSalespersonCustomerApiResponse(item) {
+  return {
+    customerId: item?.customerId ?? "",
+    name: item?.name ?? "",
+    phone: item?.phone ?? "",
+    email: item?.email ?? "",
+    customerSource: item?.customerSource ?? "",
+    budgetMin: item?.budgetMin ?? null,
+    budgetMax: item?.budgetMax ?? null,
+    preferredBrand: item?.preferredBrand ?? null,
+    preferredModel: item?.preferredModel ?? null,
+    customerStatus: item?.customerStatus ?? "",
+    createdAt: item?.createdAt ?? null,
+    updatedAt: item?.updatedAt ?? null,
+    note: item?.note ?? "",
+    opportunityId: item?.opportunityId ?? null,
+    stage: item?.stage ?? null,
+    opportunityStatus: item?.opportunityStatus ?? null,
+    expectedAmount: item?.expectedAmount ?? null,
+    quotedAmount: item?.quotedAmount ?? null,
+    lastContactAt: item?.lastContactAt ?? null,
+    latestActivityType: item?.latestActivityType ?? null,
+    latestActivitySummary: item?.latestActivitySummary ?? null,
+    latestActivityResult: item?.latestActivityResult ?? null,
+    followUpId: item?.followUpId ?? null,
+    nextFollowUpAt: item?.nextFollowUpAt ?? null,
+    followUpType: item?.followUpType ?? null,
+    followUpPurpose: item?.followUpPurpose ?? null,
+    followUpPriority: item?.followUpPriority ?? null,
+    followUpStatus: item?.followUpStatus ?? null,
+  };
+}
+
+function extractArrayPayload(payload, datasetName) {
+  if (Array.isArray(payload)) {
+    return payload;
+  }
+  if (payload && typeof payload === "object" && Array.isArray(payload.value)) {
+    return payload.value;
+  }
+  throw new Error(`Invalid dataset shape: ${datasetName} must be an array.`);
+}
+
 export function clearSalesDataCache() {
   datasetCache.clear();
   loadingPromiseCache.clear();
@@ -297,8 +378,8 @@ function validateWorkingAssignments(
 
 async function loadCustomerAssignmentsWithWorkingCopy() {
   const payload = await fetchApiJson(CUSTOMER_ASSIGNMENT_API_URL);
-  assertArray(payload, "customerAssignments(API)");
-  return payload.map(normalizeAssignmentApiResponse);
+  const assignments = extractArrayPayload(payload, "customerAssignments(API)");
+  return assignments.map(normalizeAssignmentApiResponse);
 }
 
 function createAssignmentId(existingAssignments) {
@@ -805,6 +886,14 @@ export async function validateSalesDataIntegrity() {
 }
 
 async function ensureIntegrity() {
+  if (!isDemoModeEnabled()) {
+    return {
+      isValid: true,
+      checkedAt: new Date().toISOString(),
+      mode: "api",
+    };
+  }
+
   if (!integrityValidationPromise) {
     integrityValidationPromise = validateSalesDataIntegrity().catch((error) => {
       integrityValidationPromise = null;
@@ -842,13 +931,59 @@ function getLatestActivityByCustomer(activities) {
 }
 
 export async function getSalespersons() {
-  await ensureIntegrity();
-  return deepClone(await loadDataset("employees"));
+  const payload = await fetchApiJson(SALESPERSON_API_URL);
+  const salespersons = extractArrayPayload(payload, "salespersons(API)");
+  return salespersons.map(normalizeSalespersonApiResponse);
 }
 
 export async function getCustomers() {
-  await ensureIntegrity();
-  return deepClone(await loadDataset("customers"));
+  const [assignments, unassignedCustomers] = await Promise.all([
+    getCustomerAssignments(),
+    getUnassignedCustomers(),
+  ]);
+
+  const customersById = new Map();
+  unassignedCustomers.forEach((item) => {
+    if (!item?.customerId) return;
+    customersById.set(item.customerId, {
+      customerId: item.customerId,
+      name: item.name ?? "",
+      phone: item.phone ?? "",
+      email: item.email ?? "",
+      customerSource: item.customerSource ?? "",
+      budgetMin: item.budgetMin ?? null,
+      budgetMax: item.budgetMax ?? null,
+      preferredBrand: item.preferredBrand ?? null,
+      preferredModel: item.preferredModel ?? null,
+      customerStatus: item.customerStatus ?? "active",
+      createdAt: item.createdAt ?? null,
+      updatedAt: item.updatedAt ?? null,
+      note: item.note ?? "",
+    });
+  });
+
+  assignments.forEach((item) => {
+    if (!item?.customerId || customersById.has(item.customerId)) {
+      return;
+    }
+    customersById.set(item.customerId, {
+      customerId: item.customerId,
+      name: item.customerName ?? item.customerId,
+      phone: null,
+      email: null,
+      customerSource: null,
+      budgetMin: null,
+      budgetMax: null,
+      preferredBrand: null,
+      preferredModel: null,
+      customerStatus: "active",
+      createdAt: item.assignedAt ?? null,
+      updatedAt: item.assignedAt ?? null,
+      note: item.note ?? "",
+    });
+  });
+
+  return [...customersById.values()];
 }
 
 export async function getSalesOpportunities() {
@@ -915,10 +1050,20 @@ export async function getOpportunitiesByStage(stageCode) {
 }
 
 export async function getSalespersonById(salespersonId) {
-  const salespersons = await getSalespersons();
-  return (
-    salespersons.find((item) => item.salespersonId === salespersonId) || null
-  );
+  if (!salespersonId || typeof salespersonId !== "string") {
+    return null;
+  }
+  try {
+    const payload = await fetchApiJson(
+      `${SALESPERSON_API_URL}/${encodeURIComponent(salespersonId)}`,
+    );
+    return normalizeSalespersonApiResponse(payload);
+  } catch (error) {
+    if (error instanceof Error && /404/.test(error.message)) {
+      return null;
+    }
+    throw error;
+  }
 }
 
 export async function getCustomerById(customerId) {
@@ -947,19 +1092,17 @@ export async function getCurrentAssignmentByCustomerId(customerId) {
 }
 
 export async function getCustomersBySalespersonId(salespersonId) {
-  const [customers, assignments] = await Promise.all([
-    getCustomers(),
-    getCustomerAssignments(),
-  ]);
-  const customerIdSet = new Set(
-    assignments
-      .filter(
-        (item) =>
-          item.salespersonId === salespersonId && item.isCurrent,
-      )
-      .map((item) => item.customerId),
+  if (!salespersonId || typeof salespersonId !== "string") {
+    return [];
+  }
+  const payload = await fetchApiJson(
+    `${SALESPERSON_API_URL}/${encodeURIComponent(salespersonId)}/customers`,
   );
-  return customers.filter((item) => customerIdSet.has(item.customerId));
+  const customers = extractArrayPayload(
+    payload,
+    "salespersonCustomers(API)",
+  );
+  return customers.map(normalizeSalespersonCustomerApiResponse);
 }
 
 export async function getOpportunitiesBySalespersonId(salespersonId) {
@@ -981,8 +1124,11 @@ export async function getUnassignedCustomers() {
   const payload = await fetchApiJson(
     `${CUSTOMER_ASSIGNMENT_API_URL}/unassigned`,
   );
-  assertArray(payload, "unassignedCustomers(API)");
-  return payload.map((customer) => ({
+  const unassignedCustomers = extractArrayPayload(
+    payload,
+    "unassignedCustomers(API)",
+  );
+  return unassignedCustomers.map((customer) => ({
     customerId: customer.customerId,
     name: customer.name,
     phone: customer.phone,

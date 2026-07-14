@@ -1467,7 +1467,9 @@ async function handleSaveAssignment() {
 }
 
 async function initializePageData() {
-  await validateSalesDataIntegrity();
+  if (state.isDemoMode) {
+    await validateSalesDataIntegrity();
+  }
 
   const [
     salespersons,
