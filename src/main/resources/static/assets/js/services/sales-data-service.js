@@ -2,6 +2,7 @@ const DATA_BASE_URL = new URL("../../data/sales/", import.meta.url);
 const CUSTOMER_ASSIGNMENT_API_URL = "/api/sales/customer-assignments";
 const SALESPERSON_API_URL = "/api/sales/salespersons";
 const SALES_PERFORMANCE_API_URL = "/api/sales/performance-summary";
+const SALES_ACTIVITY_API_URL = "/api/sales/activities";
 
 // 統計期間：所有銷售頁面使用一致的分析期間
 const ANALYSIS_PERIOD = Object.freeze({
@@ -279,6 +280,50 @@ function normalizeSalespersonCustomerApiResponse(item) {
     followUpPriority: item?.followUpPriority ?? null,
     followUpStatus: item?.followUpStatus ?? null,
   };
+}
+
+function normalizeSalesActivityApiResponse(item) {
+  return {
+    activityId: item?.activityId ?? "",
+    salespersonId: item?.salespersonId ?? "",
+    employeeId: item?.employeeId ?? "",
+    salespersonName: item?.salespersonName ?? "",
+    customerId: item?.customerId ?? "",
+    customerName: item?.customerName ?? "",
+    opportunityId: item?.opportunityId ?? null,
+    activityTypeCode: item?.activityTypeCode ?? null,
+    activityTypeName: item?.activityTypeName ?? null,
+    activityType: item?.activityTypeCode ?? null,
+    activityAt: item?.activityAt ?? null,
+    activityDate: item?.activityAt ?? null,
+    summary: item?.summary ?? "",
+    description: item?.summary ?? "",
+    result: item?.result ?? null,
+    note: item?.note ?? null,
+    nextFollowUpAt: null,
+  };
+}
+
+function appendSalesActivityQueryParams(searchParams, filters = {}) {
+  const appendIfPresent = (key, value) => {
+    if (value === undefined || value === null) return;
+    const normalized = String(value).trim();
+    if (!normalized) return;
+    searchParams.set(key, normalized);
+  };
+
+  appendIfPresent("salespersonId", filters.salespersonId);
+  appendIfPresent("customerId", filters.customerId);
+  appendIfPresent("activityType", filters.activityType);
+  appendIfPresent("from", filters.from);
+  appendIfPresent("to", filters.to);
+
+  if (filters.page !== undefined && filters.page !== null && `${filters.page}` !== "") {
+    searchParams.set("page", String(filters.page));
+  }
+  if (filters.size !== undefined && filters.size !== null && `${filters.size}` !== "") {
+    searchParams.set("size", String(filters.size));
+  }
 }
 
 function extractArrayPayload(payload, datasetName) {
@@ -1002,9 +1047,25 @@ export async function getCustomerAssignments() {
   return deepClone(await loadCustomerAssignmentsWithWorkingCopy());
 }
 
-export async function getSalesActivities() {
-  await ensureIntegrity();
-  return deepClone(await loadDataset("salesActivities"));
+export async function getSalesActivities(filters = {}) {
+  if (isDemoModeEnabled()) {
+    await ensureIntegrity();
+    return deepClone(await loadDataset("salesActivities"));
+  }
+
+  const searchParams = new URLSearchParams();
+  appendSalesActivityQueryParams(searchParams, filters);
+  const query = searchParams.toString();
+  const apiPath = query
+    ? `${SALES_ACTIVITY_API_URL}?${query}`
+    : SALES_ACTIVITY_API_URL;
+
+  const payload = await fetchApiJson(apiPath);
+  if (!payload || typeof payload !== "object" || !Array.isArray(payload.items)) {
+    throw new Error("Invalid activity list payload from API.");
+  }
+
+  return payload.items.map(normalizeSalesActivityApiResponse);
 }
 
 export async function getCustomerFollowUps() {
@@ -1116,7 +1177,7 @@ export async function getOpportunitiesBySalespersonId(salespersonId) {
 }
 
 export async function getActivitiesByCustomerId(customerId) {
-  const activities = await getSalesActivities();
+  const activities = await getSalesActivities({ customerId });
   return sortByDateAsc(
     activities.filter((item) => item.customerId === customerId),
     "activityAt",
