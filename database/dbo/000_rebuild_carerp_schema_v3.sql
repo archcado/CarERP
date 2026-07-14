@@ -720,85 +720,367 @@ GO
 
 /* ==================== 09_customers ==================== */
 CREATE TABLE [dbo].[customers] (
-    [customer_seq]            INT           IDENTITY (1, 1) NOT NULL,
-    [customer_id]             AS            (CONVERT([varchar](6),'CUS'+right('000'+CONVERT([varchar](3),[customer_seq]),(3)))) PERSISTED NOT NULL,
-    [customer_name]           VARCHAR (50)  NOT NULL,
-    [customer_phone]          VARCHAR (20)  NOT NULL,
-    [customer_email]          VARCHAR (100) NULL,
-    [customer_status_id]      TINYINT       NOT NULL,
-    [source_id]               TINYINT       NOT NULL,
-    [assigned_salesperson_id] VARCHAR (6)   NULL,
-    [note]                    VARCHAR (500) NULL,
-    [created_at]              DATETIME      DEFAULT (getdate()) NOT NULL,
-    [updated_at]              DATETIME      DEFAULT (getdate()) NOT NULL,
-    PRIMARY KEY CLUSTERED ([customer_id] ASC),
-    CONSTRAINT [fk_customers_salesperson] FOREIGN KEY ([assigned_salesperson_id]) REFERENCES [dbo].[salespersons] ([salesperson_id]),
-    CONSTRAINT [fk_customers_source] FOREIGN KEY ([source_id]) REFERENCES [dbo].[customer_sources] ([source_id]),
-    CONSTRAINT [fk_customers_status] FOREIGN KEY ([customer_status_id]) REFERENCES [dbo].[customer_statuses] ([customer_status_id]),
-    CONSTRAINT [uq_customers_phone] UNIQUE NONCLUSTERED ([customer_phone] ASC)
+    [customer_seq] INT IDENTITY(1, 1) NOT NULL,
+
+    [customer_id] AS (
+        CONVERT(
+            VARCHAR(6),
+            'CUS' + RIGHT(
+                '000' + CONVERT(VARCHAR(3), [customer_seq]),
+                3
+            )
+        )
+    ) PERSISTED NOT NULL,
+
+    [customer_name] VARCHAR(50) NOT NULL,
+    [customer_phone] VARCHAR(20) NOT NULL,
+    [customer_email] VARCHAR(100) NULL,
+    [customer_national_id] VARCHAR(10) NOT NULL,
+    [customer_type] NVARCHAR(50) NULL,
+
+    [customer_status_id] TINYINT NOT NULL,
+    [source_id] TINYINT NOT NULL,
+    [assigned_salesperson_id] VARCHAR(6) NULL,
+
+    [customer_preferred_model] NVARCHAR(100) NULL,
+    [customer_budget_min] DECIMAL(12, 0) NULL,
+    [customer_budget_max] DECIMAL(12, 0) NULL,
+    [customer_preferred_year_from] SMALLINT NULL,
+    [customer_preferred_year_to] SMALLINT NULL,
+    [customer_preferred_color] NVARCHAR(50) NULL,
+    [customer_payment_method] NVARCHAR(50) NULL,
+
+    [customer_loan_assistance_required] BIT NOT NULL
+        CONSTRAINT [df_customers_loan_assistance_required] DEFAULT ((0)),
+
+    [customer_trade_in_required] BIT NOT NULL
+        CONSTRAINT [df_customers_trade_in_required] DEFAULT ((0)),
+
+    [customer_note] NVARCHAR(MAX) NULL,
+
+    [customer_created_at] DATETIME2(0) NOT NULL
+        CONSTRAINT [df_customers_created_at] DEFAULT (SYSDATETIME()),
+
+    [updated_at] DATETIME2(0) NOT NULL
+        CONSTRAINT [df_customers_updated_at] DEFAULT (SYSDATETIME()),
+
+    [customer_deleted_at] DATETIME2(0) NULL,
+
+    [customer_is_deleted] BIT NOT NULL
+        CONSTRAINT [df_customers_is_deleted] DEFAULT ((0)),
+
+    CONSTRAINT [pk_customers]
+        PRIMARY KEY CLUSTERED ([customer_id] ASC),
+
+    CONSTRAINT [fk_customers_salesperson]
+        FOREIGN KEY ([assigned_salesperson_id])
+        REFERENCES [dbo].[salespersons] ([salesperson_id]),
+
+    CONSTRAINT [fk_customers_source]
+        FOREIGN KEY ([source_id])
+        REFERENCES [dbo].[customer_sources] ([source_id]),
+
+    CONSTRAINT [fk_customers_status]
+        FOREIGN KEY ([customer_status_id])
+        REFERENCES [dbo].[customer_statuses] ([customer_status_id]),
+
+    CONSTRAINT [uq_customers_phone]
+        UNIQUE NONCLUSTERED ([customer_phone] ASC),
+
+    CONSTRAINT [ck_customers_budget_range]
+        CHECK (
+            [customer_budget_min] IS NULL
+            OR [customer_budget_max] IS NULL
+            OR [customer_budget_min] <= [customer_budget_max]
+        ),
+
+    CONSTRAINT [ck_customers_preferred_year_range]
+        CHECK (
+            [customer_preferred_year_from] IS NULL
+            OR [customer_preferred_year_to] IS NULL
+            OR [customer_preferred_year_from] <= [customer_preferred_year_to]
+        ),
+
+    CONSTRAINT [ck_customers_deleted_state]
+        CHECK (
+            ([customer_is_deleted] = 0 AND [customer_deleted_at] IS NULL)
+            OR
+            ([customer_is_deleted] = 1)
+        )
 );
-
-
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'電子郵件信箱', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'customers', @level2type = N'COLUMN', @level2name = N'customer_email';
-
-
+EXECUTE sys.sp_addextendedproperty
+    @name = N'MS_Description',
+    @value = N'客戶主檔表',
+    @level0type = N'SCHEMA',
+    @level0name = N'dbo',
+    @level1type = N'TABLE',
+    @level1name = N'customers';
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'客戶主檔表', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'customers';
-
-
+EXECUTE sys.sp_addextendedproperty
+    @name = N'MS_Description',
+    @value = N'內部自增流水號',
+    @level0type = N'SCHEMA',
+    @level0name = N'dbo',
+    @level1type = N'TABLE',
+    @level1name = N'customers',
+    @level2type = N'COLUMN',
+    @level2name = N'customer_seq';
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'客戶編號（計算欄位，格式如：CUS001）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'customers', @level2type = N'COLUMN', @level2name = N'customer_id';
-
-
+EXECUTE sys.sp_addextendedproperty
+    @name = N'MS_Description',
+    @value = N'客戶編號（計算欄位，格式如：CUS001）',
+    @level0type = N'SCHEMA',
+    @level0name = N'dbo',
+    @level1type = N'TABLE',
+    @level1name = N'customers',
+    @level2type = N'COLUMN',
+    @level2name = N'customer_id';
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'客戶狀態 ID（外鍵）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'customers', @level2type = N'COLUMN', @level2name = N'customer_status_id';
-
-
+EXECUTE sys.sp_addextendedproperty
+    @name = N'MS_Description',
+    @value = N'客戶姓名或公司名稱',
+    @level0type = N'SCHEMA',
+    @level0name = N'dbo',
+    @level1type = N'TABLE',
+    @level1name = N'customers',
+    @level2type = N'COLUMN',
+    @level2name = N'customer_name';
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'內部自增流水號', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'customers', @level2type = N'COLUMN', @level2name = N'customer_seq';
-
-
+EXECUTE sys.sp_addextendedproperty
+    @name = N'MS_Description',
+    @value = N'行動電話或主要聯絡電話',
+    @level0type = N'SCHEMA',
+    @level0name = N'dbo',
+    @level1type = N'TABLE',
+    @level1name = N'customers',
+    @level2type = N'COLUMN',
+    @level2name = N'customer_phone';
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'客戶喜好偏好備註', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'customers', @level2type = N'COLUMN', @level2name = N'note';
-
-
+EXECUTE sys.sp_addextendedproperty
+    @name = N'MS_Description',
+    @value = N'電子郵件信箱',
+    @level0type = N'SCHEMA',
+    @level0name = N'dbo',
+    @level1type = N'TABLE',
+    @level1name = N'customers',
+    @level2type = N'COLUMN',
+    @level2name = N'customer_email';
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'客戶來源 ID（外鍵）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'customers', @level2type = N'COLUMN', @level2name = N'source_id';
-
-
+EXECUTE sys.sp_addextendedproperty
+    @name = N'MS_Description',
+    @value = N'身分證、居留證或其他證件號碼',
+    @level0type = N'SCHEMA',
+    @level0name = N'dbo',
+    @level1type = N'TABLE',
+    @level1name = N'customers',
+    @level2type = N'COLUMN',
+    @level2name = N'customer_national_id';
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'客戶姓名或公司名稱', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'customers', @level2type = N'COLUMN', @level2name = N'customer_name';
-
-
+EXECUTE sys.sp_addextendedproperty
+    @name = N'MS_Description',
+    @value = N'客戶類型；正式版可改為 customer_type_id',
+    @level0type = N'SCHEMA',
+    @level0name = N'dbo',
+    @level1type = N'TABLE',
+    @level1name = N'customers',
+    @level2type = N'COLUMN',
+    @level2name = N'customer_type';
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'建立時間', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'customers', @level2type = N'COLUMN', @level2name = N'created_at';
-
-
+EXECUTE sys.sp_addextendedproperty
+    @name = N'MS_Description',
+    @value = N'客戶狀態 ID（外鍵）',
+    @level0type = N'SCHEMA',
+    @level0name = N'dbo',
+    @level1type = N'TABLE',
+    @level1name = N'customers',
+    @level2type = N'COLUMN',
+    @level2name = N'customer_status_id';
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'負責/指派的業務人員代號（外鍵）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'customers', @level2type = N'COLUMN', @level2name = N'assigned_salesperson_id';
-
-
+EXECUTE sys.sp_addextendedproperty
+    @name = N'MS_Description',
+    @value = N'客戶來源 ID（外鍵）',
+    @level0type = N'SCHEMA',
+    @level0name = N'dbo',
+    @level1type = N'TABLE',
+    @level1name = N'customers',
+    @level2type = N'COLUMN',
+    @level2name = N'source_id';
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'行動電話（主要聯絡手機）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'customers', @level2type = N'COLUMN', @level2name = N'customer_phone';
-
-
+EXECUTE sys.sp_addextendedproperty
+    @name = N'MS_Description',
+    @value = N'負責或指派的業務人員代號（外鍵）',
+    @level0type = N'SCHEMA',
+    @level0name = N'dbo',
+    @level1type = N'TABLE',
+    @level1name = N'customers',
+    @level2type = N'COLUMN',
+    @level2name = N'assigned_salesperson_id';
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'資料最後更新時間', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'customers', @level2type = N'COLUMN', @level2name = N'updated_at';
+EXECUTE sys.sp_addextendedproperty
+    @name = N'MS_Description',
+    @value = N'客戶偏好車型',
+    @level0type = N'SCHEMA',
+    @level0name = N'dbo',
+    @level1type = N'TABLE',
+    @level1name = N'customers',
+    @level2type = N'COLUMN',
+    @level2name = N'customer_preferred_model';
+GO
 
+EXECUTE sys.sp_addextendedproperty
+    @name = N'MS_Description',
+    @value = N'最低預算，改成數值以利查詢與排序',
+    @level0type = N'SCHEMA',
+    @level0name = N'dbo',
+    @level1type = N'TABLE',
+    @level1name = N'customers',
+    @level2type = N'COLUMN',
+    @level2name = N'customer_budget_min';
+GO
 
+EXECUTE sys.sp_addextendedproperty
+    @name = N'MS_Description',
+    @value = N'最高預算，與最低預算拆開儲存',
+    @level0type = N'SCHEMA',
+    @level0name = N'dbo',
+    @level1type = N'TABLE',
+    @level1name = N'customers',
+    @level2type = N'COLUMN',
+    @level2name = N'customer_budget_max';
+GO
+
+EXECUTE sys.sp_addextendedproperty
+    @name = N'MS_Description',
+    @value = N'偏好年份起始值',
+    @level0type = N'SCHEMA',
+    @level0name = N'dbo',
+    @level1type = N'TABLE',
+    @level1name = N'customers',
+    @level2type = N'COLUMN',
+    @level2name = N'customer_preferred_year_from';
+GO
+
+EXECUTE sys.sp_addextendedproperty
+    @name = N'MS_Description',
+    @value = N'偏好年份結束值',
+    @level0type = N'SCHEMA',
+    @level0name = N'dbo',
+    @level1type = N'TABLE',
+    @level1name = N'customers',
+    @level2type = N'COLUMN',
+    @level2name = N'customer_preferred_year_to';
+GO
+
+EXECUTE sys.sp_addextendedproperty
+    @name = N'MS_Description',
+    @value = N'偏好車色，可儲存中文或複合描述',
+    @level0type = N'SCHEMA',
+    @level0name = N'dbo',
+    @level1type = N'TABLE',
+    @level1name = N'customers',
+    @level2type = N'COLUMN',
+    @level2name = N'customer_preferred_color';
+GO
+
+EXECUTE sys.sp_addextendedproperty
+    @name = N'MS_Description',
+    @value = N'付款方式，暫時保留文字型別',
+    @level0type = N'SCHEMA',
+    @level0name = N'dbo',
+    @level1type = N'TABLE',
+    @level1name = N'customers',
+    @level2type = N'COLUMN',
+    @level2name = N'customer_payment_method';
+GO
+
+EXECUTE sys.sp_addextendedproperty
+    @name = N'MS_Description',
+    @value = N'是否需要貸款協助；0 為否，1 為是',
+    @level0type = N'SCHEMA',
+    @level0name = N'dbo',
+    @level1type = N'TABLE',
+    @level1name = N'customers',
+    @level2type = N'COLUMN',
+    @level2name = N'customer_loan_assistance_required';
+GO
+
+EXECUTE sys.sp_addextendedproperty
+    @name = N'MS_Description',
+    @value = N'是否需要舊換新；0 為否，1 為是',
+    @level0type = N'SCHEMA',
+    @level0name = N'dbo',
+    @level1type = N'TABLE',
+    @level1name = N'customers',
+    @level2type = N'COLUMN',
+    @level2name = N'customer_trade_in_required';
+GO
+
+EXECUTE sys.sp_addextendedproperty
+    @name = N'MS_Description',
+    @value = N'客戶偏好與補充備註',
+    @level0type = N'SCHEMA',
+    @level0name = N'dbo',
+    @level1type = N'TABLE',
+    @level1name = N'customers',
+    @level2type = N'COLUMN',
+    @level2name = N'customer_note';
+GO
+
+EXECUTE sys.sp_addextendedproperty
+    @name = N'MS_Description',
+    @value = N'系統實際建立資料的日期與時間',
+    @level0type = N'SCHEMA',
+    @level0name = N'dbo',
+    @level1type = N'TABLE',
+    @level1name = N'customers',
+    @level2type = N'COLUMN',
+    @level2name = N'customer_created_at';
+GO
+
+EXECUTE sys.sp_addextendedproperty
+    @name = N'MS_Description',
+    @value = N'資料最後更新時間',
+    @level0type = N'SCHEMA',
+    @level0name = N'dbo',
+    @level1type = N'TABLE',
+    @level1name = N'customers',
+    @level2type = N'COLUMN',
+    @level2name = N'updated_at';
+GO
+
+EXECUTE sys.sp_addextendedproperty
+    @name = N'MS_Description',
+    @value = N'軟刪除發生的日期與時間',
+    @level0type = N'SCHEMA',
+    @level0name = N'dbo',
+    @level1type = N'TABLE',
+    @level1name = N'customers',
+    @level2type = N'COLUMN',
+    @level2name = N'customer_deleted_at';
+GO
+
+EXECUTE sys.sp_addextendedproperty
+    @name = N'MS_Description',
+    @value = N'軟刪除狀態；0 為正常，1 為已刪除',
+    @level0type = N'SCHEMA',
+    @level0name = N'dbo',
+    @level1type = N'TABLE',
+    @level1name = N'customers',
+    @level2type = N'COLUMN',
+    @level2name = N'customer_is_deleted';
 GO
 
 
@@ -1359,7 +1641,7 @@ GO
 /* ==================== 14_orders ==================== */
 CREATE TABLE [dbo].[orders] (
     [order_seq]      INT             IDENTITY (1, 1) NOT NULL,
-    [order_id]       AS              (CONVERT([varchar](12),'ORD'+right(replicate('0',9)+CONVERT([varchar](19),[order_seq]),(9)))) PERSISTED NOT NULL,
+    [order_id] AS (CONVERT([varchar](6), 'ORD' + right(replicate('0', 3) + CONVERT([varchar](19), [order_seq]), (3)))) PERSISTED NOT NULL,
     [customer_id]    VARCHAR (6)     NOT NULL,
     [vehicle_id]     VARCHAR (6)     NOT NULL,
     [salesperson_id] VARCHAR (6)     NOT NULL,
@@ -1435,7 +1717,7 @@ EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'訂單履�
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'訂單合約編號（計算欄位，格式如：ORD000000001）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'orders', @level2type = N'COLUMN', @level2name = N'order_id';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'訂單合約編號（計算欄位，格式如：ORD001）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'orders', @level2type = N'COLUMN', @level2name = N'order_id';
 
 
 GO
@@ -1654,7 +1936,7 @@ CREATE TABLE [dbo].[accounting_sales] (
             'ACS' + RIGHT(REPLICATE('0', 9) + CONVERT(VARCHAR(19), [accounting_sales_pk]), 9)
         )
     ) PERSISTED NOT NULL,
-    [order_id] VARCHAR(12) NOT NULL,
+    [order_id] VARCHAR(6) NOT NULL,
     [accounting_scope] VARCHAR(20) NOT NULL
         CONSTRAINT [df_accounting_sales_scope] DEFAULT ('SALES'),
     [source_type] VARCHAR(30) NOT NULL,
@@ -1998,7 +2280,7 @@ CREATE TABLE [dbo].[documents] (
     [document_id]    AS            (CONVERT([varchar](6),'DOC'+right('000'+CONVERT([varchar](3),[document_seq]),(3)))) PERSISTED NOT NULL,
     [vehicle_id]     VARCHAR (6)   NULL,
     [customer_id]    VARCHAR (6)   NULL,
-    [order_id]       VARCHAR (12)  NULL,
+    [order_id]       VARCHAR (6)   NULL,
     [procurement_id] VARCHAR (12)  NULL,
     [employee_id]    VARCHAR (6)   NOT NULL,
     [doc_type]       VARCHAR (50)  NOT NULL,
@@ -2478,14 +2760,14 @@ SELECT
     c.[customer_phone]                         AS [phone],
     c.[customer_email]                         AS [email],
     cs.[source_name]                           AS [customerSource],
-    CAST(NULL AS DECIMAL(14,2))                AS [budgetMin],
-    CAST(NULL AS DECIMAL(14,2))                AS [budgetMax],
+    c.[customer_budget_min]                    AS [budgetMin],
+    c.[customer_budget_max]                    AS [budgetMax],
     CAST(NULL AS VARCHAR(50))                  AS [preferredBrand],
-    CAST(NULL AS VARCHAR(50))                  AS [preferredModel],
+    c.[customer_preferred_model]               AS [preferredModel],
     cst.[status_name]                          AS [customerStatus],
-    c.[created_at]                             AS [createdAt],
+    c.[customer_created_at]                    AS [createdAt],
     c.[updated_at]                             AS [updatedAt],
-    c.[note]                                   AS [note]
+    c.[customer_note]                          AS [note]
 FROM [dbo].[customers] c
 INNER JOIN [dbo].[customer_sources] cs
     ON cs.[source_id] = c.[source_id]
