@@ -13,9 +13,6 @@ const state = {
   salespersons: [],
   rowViewModels: [],
   salespersonMap: new Map(),
-  salespersonFormMode: "create",
-  editingSalespersonId: null,
-  lastTriggerButton: null,
 };
 
 const currencyFormatter = new Intl.NumberFormat("zh-TW", {
@@ -364,13 +361,6 @@ function renderSalespersonRows() {
       className: "erp-btn-sm is-secondary",
     });
 
-    const editButton = createActionButton({
-      text: "編輯",
-      action: "edit-salesperson",
-      salespersonId: row.salespersonId,
-      className: "erp-btn-sm is-secondary",
-    });
-
     const assignmentButton = createActionButton({
       text: row.acceptingAssignments ? "停用分配" : "啟用分配",
       action: "toggle-assignment-status",
@@ -386,7 +376,6 @@ function renderSalespersonRows() {
       : "允許將新客戶分配給此業務";
 
     actionWrapper.appendChild(viewButton);
-    actionWrapper.appendChild(editButton);
     actionWrapper.appendChild(assignmentButton);
     actionCell.appendChild(actionWrapper);
 
@@ -776,12 +765,6 @@ function bindTableEvents() {
       return;
     }
 
-    if (button.dataset.action === "edit-salesperson") {
-      if (blockDemoWriteAction()) return;
-      await openEditSalespersonModal(salespersonId, button);
-      return;
-    }
-
     if (button.dataset.action === "toggle-assignment-status") {
       await handleAssignmentStatusToggle(button, salespersonId);
     }
@@ -789,28 +772,7 @@ function bindTableEvents() {
 }
 
 function bindEvents() {
-  bindModalEvents();
   bindTableEvents();
-}
-
-async function applyQueryMode() {
-  const params = new URLSearchParams(window.location.search);
-  const mode = params.get("mode");
-  const salespersonId = params.get("id");
-
-  if (mode !== "edit" || !salespersonId) {
-    return;
-  }
-
-  const editButton = document.querySelector(
-    `[data-action="edit-salesperson"][data-salesperson-id="${salespersonId}"]`,
-  );
-
-  await openEditSalespersonModal(
-    salespersonId,
-    editButton ||
-      document.getElementById("openCreateSalespersonButton"),
-  );
 }
 
 async function initializeSalesCenterPage() {
@@ -842,24 +804,8 @@ async function initializeSalesCenterPage() {
 document.addEventListener("DOMContentLoaded", async () => {
   bindEvents();
 
-  if (isDemoMode) {
-    const createButton = document.getElementById("openCreateSalespersonButton");
-    if (createButton) {
-      createButton.addEventListener(
-        "click",
-        (event) => {
-          event.preventDefault();
-          event.stopImmediatePropagation();
-          blockDemoWriteAction();
-        },
-        true,
-      );
-    }
-  }
-
   try {
     await initializeSalesCenterPage();
-    await applyQueryMode();
   } catch (error) {
     console.error("業務中心資料載入失敗：", error);
 
