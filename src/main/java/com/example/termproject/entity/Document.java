@@ -2,38 +2,63 @@ package com.example.termproject.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import org.hibernate.annotations.Generated; // ✨ 1. 加入此 import
 import java.time.LocalDateTime;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @Entity
 @Table(name = "documents")
 @Data
 public class Document {
-    @Id
-    private String documentId; // 對應 [document_id]
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "document_seq")
+    private Integer documentSeq;
+
+    // ✨ 2. 在 document_id 上加上 @Generated
+    @Generated
+    @Column(name = "document_id", insertable = false, updatable = false)
+    private String documentId;
+
+    @Column(name = "vehicle_id", length = 6)
     private String vehicleId;
+
+    @Column(name = "customer_id", length = 6)
     private String customerId;
+
+    @Column(name = "order_id", length = 12)
     private String orderId;
+
+    @Column(name = "procurement_id", length = 12)
     private String procurementId;
+
+    @Column(name = "employee_id", nullable = false, length = 6)
     private String employeeId;
-    
-    @Column(name = "doc_type") // 修正欄位名稱對應
+
+    @Column(name = "doc_type", nullable = false, length = 50)
     private String docType;
-    
-    @Column(name = "file_path")
+
+    @Column(name = "file_path", nullable = false, length = 255)
     private String filePath;
-    
+
+    @Column(name = "note", length = 500)
     private String note;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
+
+    @Column(name = "sign_date", nullable = false)
     private LocalDateTime signDate;
+
+    @Column(name = "customer_sign", nullable = false)
     private Integer customerSign;
+
+    @Column(name = "sale_sign", nullable = false)
     private Integer saleSign;
 
-    // 關聯到訂單 (用於前端顯示)
-    @OneToOne
-    @JoinColumn(name = "order_id", insertable = false, updatable = false)
-    @JsonIgnoreProperties("document") 
-    private Order order;
+    // ✨ 3. 在 createdAt/updatedAt 上加上 @Generated
+    @Generated
+    @Column(name = "created_at", insertable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    @Generated
+    @Column(name = "updated_at", insertable = false, updatable = false)
+    private LocalDateTime updatedAt;
 }
