@@ -10,7 +10,7 @@ public record FollowUpResponse(
         String followUpId,
         String customerId,
         String opportunityId,
-        String employeeId,
+        String salespersonId,
         LocalDateTime scheduledAt,
         String followUpType,
         String purpose,

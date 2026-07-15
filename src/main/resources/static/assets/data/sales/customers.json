@@ -1,7 +1,7 @@
 {
   "customers": [
     {
-      "customerId": "C001",
+      "customerId": "CUS001",
       "name": "林冠宇",
       "phone": "0911-111-111",
       "email": "guanyu.lin@example.com",
@@ -15,7 +15,7 @@
       "note": ""
     },
     {
-      "customerId": "C002",
+      "customerId": "CUS002",
       "name": "陳品妤",
       "phone": "0912-222-222",
       "email": "pinyu.chen@example.com",
@@ -29,7 +29,7 @@
       "note": ""
     },
     {
-      "customerId": "C003",
+      "customerId": "CUS003",
       "name": "王柏翔",
       "phone": "0913-333-333",
       "email": "boxiang.wang@example.com",
@@ -43,7 +43,7 @@
       "note": "歷史上有第二次商機。"
     },
     {
-      "customerId": "C004",
+      "customerId": "CUS004",
       "name": "吳采庭",
       "phone": "0914-444-444",
       "email": "caiting.wu@example.com",
@@ -57,7 +57,7 @@
       "note": "曾重新分配業務。"
     },
     {
-      "customerId": "C005",
+      "customerId": "CUS005",
       "name": "張家豪",
       "phone": "0915-555-555",
       "email": "jiahao.chang@example.com",
@@ -71,7 +71,7 @@
       "note": ""
     },
     {
-      "customerId": "C006",
+      "customerId": "CUS006",
       "name": "李宜珊",
       "phone": "0916-666-666",
       "email": null,
@@ -85,7 +85,7 @@
       "note": "尚未提供 Email。"
     },
     {
-      "customerId": "C007",
+      "customerId": "CUS007",
       "name": "黃建成",
       "phone": "0917-777-777",
       "email": "jiancheng.huang@example.com",
@@ -99,7 +99,7 @@
       "note": "長時間未追蹤。"
     },
     {
-      "customerId": "C008",
+      "customerId": "CUS008",
       "name": "周雅雯",
       "phone": "0918-888-888",
       "email": "yawen.chou@example.com",
@@ -113,7 +113,7 @@
       "note": ""
     },
     {
-      "customerId": "C009",
+      "customerId": "CUS009",
       "name": "鄭凱文",
       "phone": "0919-999-999",
       "email": "kaiwen.zheng@example.com",
@@ -127,7 +127,7 @@
       "note": "已成交客戶。"
     },
     {
-      "customerId": "C010",
+      "customerId": "CUS010",
       "name": "許庭瑜",
       "phone": "0920-101-101",
       "email": "tingyu.hsu@example.com",
@@ -141,7 +141,7 @@
       "note": "已流失客戶。"
     },
     {
-      "customerId": "C011",
+      "customerId": "CUS011",
       "name": "蔡宗翰",
       "phone": "0921-202-202",
       "email": "zonghan.tsai@example.com",
@@ -155,7 +155,7 @@
       "note": "曾由離職業務轉移。"
     },
     {
-      "customerId": "C012",
+      "customerId": "CUS012",
       "name": "郭欣怡",
       "phone": "0922-303-303",
       "email": "xinyi.kuo@example.com",
@@ -169,7 +169,7 @@
       "note": ""
     },
     {
-      "customerId": "C013",
+      "customerId": "CUS013",
       "name": "楊博鈞",
       "phone": "0923-404-404",
       "email": "bojun.yang@example.com",
@@ -183,7 +183,7 @@
       "note": ""
     },
     {
-      "customerId": "C014",
+      "customerId": "CUS014",
       "name": "林詩涵",
       "phone": "0924-505-505",
       "email": "shihan.lin@example.com",
@@ -197,7 +197,7 @@
       "note": "尚未分配。"
     },
     {
-      "customerId": "C015",
+      "customerId": "CUS015",
       "name": "陳柏宇",
       "phone": "0925-606-606",
       "email": null,
@@ -211,7 +211,7 @@
       "note": "尚無活動紀錄。"
     },
     {
-      "customerId": "C016",
+      "customerId": "CUS016",
       "name": "吳美玲",
       "phone": "0926-707-707",
       "email": "meiling.wu@example.com",
@@ -225,7 +225,7 @@
       "note": "目前無有效分配。"
     },
     {
-      "customerId": "C017",
+      "customerId": "CUS017",
       "name": "劉俊傑",
       "phone": "0917-887-661",
       "email": "劉俊傑@example.com",
@@ -239,7 +239,7 @@
       "note": ""
     },
     {
-      "customerId": "C018",
+      "customerId": "CUS018",
       "name": "吳思涵",
       "phone": "0918-998-994",
       "email": "吳思涵@example.com",
@@ -253,7 +253,7 @@
       "note": ""
     },
     {
-      "customerId": "C019",
+      "customerId": "CUS019",
       "name": "徐子軒",
       "phone": "0919-109-327",
       "email": "徐子軒@example.com",
@@ -267,7 +267,7 @@
       "note": ""
     },
     {
-      "customerId": "C020",
+      "customerId": "CUS020",
       "name": "蘇郁涵",
       "phone": "0910-220-660",
       "email": "蘇郁涵@example.com",
@@ -281,7 +281,7 @@
       "note": ""
     },
     {
-      "customerId": "C021",
+      "customerId": "CUS021",
       "name": "丁健祐",
       "phone": "0911-331-993",
       "email": "丁健祐@example.com",
@@ -295,7 +295,7 @@
       "note": ""
     },
     {
-      "customerId": "C022",
+      "customerId": "CUS022",
       "name": "葉祐銘",
       "phone": "0912-442-326",
       "email": "葉祐銘@example.com",
@@ -309,7 +309,7 @@
       "note": ""
     },
     {
-      "customerId": "C023",
+      "customerId": "CUS023",
       "name": "鄭雨欣",
       "phone": "0913-553-659",
       "email": "鄭雨欣@example.com",
@@ -323,7 +323,7 @@
       "note": ""
     },
     {
-      "customerId": "C024",
+      "customerId": "CUS024",
       "name": "何昀庭",
       "phone": "0914-664-992",
       "email": "何昀庭@example.com",
@@ -337,7 +337,7 @@
       "note": ""
     },
     {
-      "customerId": "C025",
+      "customerId": "CUS025",
       "name": "簡韻君",
       "phone": "0915-775-325",
       "email": "簡韻君@example.com",
@@ -351,7 +351,7 @@
       "note": ""
     },
     {
-      "customerId": "C026",
+      "customerId": "CUS026",
       "name": "馬宜庭",
       "phone": "0916-886-658",
       "email": "馬宜庭@example.com",
@@ -365,7 +365,7 @@
       "note": ""
     },
     {
-      "customerId": "C027",
+      "customerId": "CUS027",
       "name": "邱郁恩",
       "phone": "0917-997-991",
       "email": "邱郁恩@example.com",
@@ -379,7 +379,7 @@
       "note": ""
     },
     {
-      "customerId": "C028",
+      "customerId": "CUS028",
       "name": "顏傅康",
       "phone": "0918-108-324",
       "email": "顏傅康@example.com",
@@ -393,7 +393,7 @@
       "note": ""
     },
     {
-      "customerId": "C029",
+      "customerId": "CUS029",
       "name": "馮培翔",
       "phone": "0919-219-657",
       "email": "馮培翔@example.com",
@@ -407,7 +407,7 @@
       "note": ""
     },
     {
-      "customerId": "C030",
+      "customerId": "CUS030",
       "name": "賈政宸",
       "phone": "0910-330-990",
       "email": "賈政宸@example.com",
@@ -421,7 +421,7 @@
       "note": ""
     },
     {
-      "customerId": "C031",
+      "customerId": "CUS031",
       "name": "樂昊恩",
       "phone": "0911-441-323",
       "email": "樂昊恩@example.com",
@@ -435,7 +435,7 @@
       "note": ""
     },
     {
-      "customerId": "C032",
+      "customerId": "CUS032",
       "name": "聞昊軒",
       "phone": "0912-552-656",
       "email": "聞昊軒@example.com",
@@ -449,7 +449,7 @@
       "note": ""
     },
     {
-      "customerId": "C033",
+      "customerId": "CUS033",
       "name": "卓家緯",
       "phone": "0913-663-989",
       "email": "卓家緯@example.com",
@@ -463,7 +463,7 @@
       "note": ""
     },
     {
-      "customerId": "C034",
+      "customerId": "CUS034",
       "name": "段旺恩",
       "phone": "0914-774-322",
       "email": "段旺恩@example.com",
@@ -477,7 +477,7 @@
       "note": ""
     },
     {
-      "customerId": "C035",
+      "customerId": "CUS035",
       "name": "羅晨紘",
       "phone": "0915-885-655",
       "email": "羅晨紘@example.com",
@@ -491,7 +491,7 @@
       "note": ""
     },
     {
-      "customerId": "C036",
+      "customerId": "CUS036",
       "name": "邱梓謙",
       "phone": "0916-996-988",
       "email": "邱梓謙@example.com",
@@ -505,7 +505,7 @@
       "note": ""
     },
     {
-      "customerId": "C037",
+      "customerId": "CUS037",
       "name": "曾琦馨",
       "phone": "0917-107-321",
       "email": null,
@@ -519,7 +519,7 @@
       "note": ""
     },
     {
-      "customerId": "C038",
+      "customerId": "CUS038",
       "name": "許立承",
       "phone": "0918-218-654",
       "email": null,
@@ -533,7 +533,7 @@
       "note": ""
     },
     {
-      "customerId": "C039",
+      "customerId": "CUS039",
       "name": "邱昀庭",
       "phone": "0919-329-987",
       "email": null,
@@ -547,7 +547,7 @@
       "note": ""
     },
     {
-      "customerId": "C040",
+      "customerId": "CUS040",
       "name": "鄒汝昇",
       "phone": "0910-440-320",
       "email": null,
@@ -561,7 +561,7 @@
       "note": ""
     },
     {
-      "customerId": "C041",
+      "customerId": "CUS041",
       "name": "成振瑋",
       "phone": "0911-551-653",
       "email": null,
@@ -575,7 +575,7 @@
       "note": ""
     },
     {
-      "customerId": "C042",
+      "customerId": "CUS042",
       "name": "古宇庭",
       "phone": "0912-662-986",
       "email": null,
@@ -589,7 +589,7 @@
       "note": ""
     },
     {
-      "customerId": "C043",
+      "customerId": "CUS043",
       "name": "楊欣昂",
       "phone": "0913-773-319",
       "email": null,
@@ -603,7 +603,7 @@
       "note": ""
     },
     {
-      "customerId": "C044",
+      "customerId": "CUS044",
       "name": "邱柏翔",
       "phone": "0914-884-652",
       "email": null,
@@ -617,7 +617,7 @@
       "note": ""
     },
     {
-      "customerId": "C045",
+      "customerId": "CUS045",
       "name": "陳昀昀",
       "phone": "0915-995-985",
       "email": null,
@@ -631,7 +631,7 @@
       "note": ""
     },
     {
-      "customerId": "C046",
+      "customerId": "CUS046",
       "name": "馬子恆",
       "phone": "0916-106-318",
       "email": null,
@@ -645,7 +645,7 @@
       "note": ""
     },
     {
-      "customerId": "C047",
+      "customerId": "CUS047",
       "name": "劉奕均",
       "phone": "0917-217-651",
       "email": null,
@@ -659,7 +659,7 @@
       "note": ""
     },
     {
-      "customerId": "C048",
+      "customerId": "CUS048",
       "name": "楊昀昀",
       "phone": "0918-328-984",
       "email": null,
@@ -673,7 +673,7 @@
       "note": ""
     },
     {
-      "customerId": "C049",
+      "customerId": "CUS049",
       "name": "黃聖軒",
       "phone": "0919-439-317",
       "email": null,
@@ -687,7 +687,7 @@
       "note": ""
     },
     {
-      "customerId": "C050",
+      "customerId": "CUS050",
       "name": "何昀恩",
       "phone": "0910-550-650",
       "email": null,
@@ -701,7 +701,7 @@
       "note": ""
     },
     {
-      "customerId": "C051",
+      "customerId": "CUS051",
       "name": "王柏軒",
       "phone": "0911-661-983",
       "email": null,
@@ -715,7 +715,7 @@
       "note": ""
     },
     {
-      "customerId": "C052",
+      "customerId": "CUS052",
       "name": "簡昀庭",
       "phone": "0912-772-316",
       "email": null,
@@ -729,7 +729,7 @@
       "note": ""
     },
     {
-      "customerId": "C053",
+      "customerId": "CUS053",
       "name": "馬昀昀",
       "phone": "0913-883-649",
       "email": null,
@@ -743,7 +743,7 @@
       "note": ""
     },
     {
-      "customerId": "C054",
+      "customerId": "CUS054",
       "name": "吳郁昀",
       "phone": "0914-994-982",
       "email": null,
@@ -757,7 +757,7 @@
       "note": ""
     },
     {
-      "customerId": "C055",
+      "customerId": "CUS055",
       "name": "徐昀庭",
       "phone": "0915-105-315",
       "email": null,
@@ -771,7 +771,7 @@
       "note": ""
     },
     {
-      "customerId": "C056",
+      "customerId": "CUS056",
       "name": "葉昀昀",
       "phone": "0916-216-648",
       "email": null,

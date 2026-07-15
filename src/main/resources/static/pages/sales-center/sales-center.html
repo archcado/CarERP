@@ -198,6 +198,25 @@
         background-color: #ebe1d9;
         border-radius: 20px;
       }
+
+      /* 金額 KPI 使用獨立的響應式字級，避免長金額超出卡片。 */
+      .erp-kpi-card,
+      .erp-kpi-value-row {
+        min-width: 0;
+      }
+
+      .erp-kpi-value-amount {
+        font-size: clamp(1.75rem, 2.6vw, 3rem);
+        line-height: 1.1;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+
+      @media (max-width: 640px) {
+        .erp-kpi-value-amount {
+          font-size: clamp(1.5rem, 8vw, 2.25rem);
+        }
+      }
     </style>
     <link href="../../assets/css/layout.css" rel="stylesheet" />
     <link href="../../assets/css/components.css" rel="stylesheet" />
@@ -232,25 +251,10 @@
               <h3 class="erp-main-page-title">業務中心</h3>
               <p class="erp-main-page-desc">管理業務人員與銷售績效</p>
             </div>
-            <div class="flex flex-wrap items-center gap-3">
-              <button
-                id="openCreateSalespersonButton"
-                class="erp-btn-primary is-lg"
-                type="button"
-                aria-haspopup="dialog"
-                aria-controls="salespersonModal"
-              >
-                <span
-                  class="material-symbols-outlined text-[18px]"
-                  data-icon="add"
-                  >add</span
-                >
-                新增業務
-              </button>
-            </div>
+            <!-- 業務帳號新增與編輯統一由帳號管理中心處理。 -->
           </div>
           <!-- KPI Grid -->
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-6">
             <div class="erp-kpi-card">
               <div class="erp-kpi-head">
                 <p class="erp-kpi-title">總業務人數</p>
@@ -265,25 +269,29 @@
             </div>
             <div class="erp-kpi-card">
               <div class="erp-kpi-head">
-                <p class="erp-kpi-title">本月成交車輛</p>
+                <p class="erp-kpi-title">本月成交商機</p>
                 <div class="erp-kpi-icon">
                   <span class="material-symbols-outlined">directions_car</span>
                 </div>
               </div>
               <div class="erp-kpi-value-row">
                 <span id="monthlyWonVehiclesKpi" class="erp-kpi-value">—</span>
-                <span class="erp-kpi-unit">輛</span>
+                <span class="erp-kpi-unit">筆</span>
               </div>
             </div>
             <div class="erp-kpi-card">
               <div class="erp-kpi-head">
-                <p class="erp-kpi-title">本月成交金額</p>
+                <p class="erp-kpi-title">本月成交商機金額</p>
                 <div class="erp-kpi-icon">
                   <span class="material-symbols-outlined">payments</span>
                 </div>
               </div>
               <div class="erp-kpi-value-row">
-                <span id="monthlyWonAmountKpi" class="erp-kpi-value">—</span>
+                <span
+                  id="monthlyWonAmountKpi"
+                  class="erp-kpi-value erp-kpi-value-amount"
+                  >—</span
+                >
               </div>
             </div>
             <div class="erp-kpi-card">
@@ -335,12 +343,12 @@
                     <th
                       class="py-4 px-6 font-label-md text-label-md text-on-primary-fixed-variant whitespace-nowrap"
                     >
-                      本月成交訂單
+                      本月成交商機
                     </th>
                     <th
                       class="py-4 px-6 font-label-md text-label-md text-on-primary-fixed-variant whitespace-nowrap"
                     >
-                      本月成交金額
+                      本月成交商機金額
                     </th>
                     <th
                       class="py-4 px-6 font-label-md text-label-md text-on-primary-fixed-variant whitespace-nowrap text-center"
@@ -360,7 +368,12 @@
       </div>
     </main>
 
-    <!-- 新增／編輯業務人員彈窗 -->
+    <!--
+      帳號新增與編輯統一由帳號管理中心處理。
+      舊表單暫存於 template，不會建立可操作 DOM，也不會綁定事件。
+    -->
+    <template id="retiredSalespersonFormTemplate">
+    <!-- 新增／編輯業務人員彈窗（已停用） -->
     <div
       id="salespersonModal"
       class="hidden fixed inset-0 z-[100] bg-sidebar-bg/40 backdrop-blur-md items-center justify-center p-4"
@@ -527,6 +540,7 @@
         </div>
       </div>
     </div>
+    </template>
     <script type="module" src="./sales-center.js"></script>
     <script src="../../assets/js/page-transition.js"></script>
   </body>

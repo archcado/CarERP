@@ -1,7 +1,5 @@
 package com.example.termproject.dto;
 
-import java.time.LocalDate;
-
 /**
  * PUT 更新用 DTO。
  *
@@ -13,9 +11,6 @@ public record UpdateSalespersonRequest(
         String nationalId,
         String employeePhone,
         String employeeEmail,
-        LocalDate hireDate,
-        LocalDate birthDate,
-        String avatarUrl,
         String note,
         Integer maxActiveOpportunities,
         Boolean acceptingAssignments) {

@@ -1,8 +1,5 @@
 package com.example.termproject.repo.projection;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-
 public interface SalespersonListProjection {
     String getSalespersonId();
 
@@ -14,8 +11,6 @@ public interface SalespersonListProjection {
 
     String getEmployeePhone();
 
-    String getPositionCode();
-
     String getPositionName();
 
     String getEmploymentStatus();
@@ -23,14 +18,6 @@ public interface SalespersonListProjection {
     Integer getMaxActiveOpportunities();
 
     Boolean getAcceptingAssignments();
-
-    LocalDate getHireDate();
-
-    LocalDate getBirthDate();
-
-    String getAvatarUrl();
-
-    LocalDateTime getTerminatedAt();
 
     String getNote();
 }

@@ -237,7 +237,6 @@ public class FollowUpRepository {
                 SELECT COUNT(1)
                 FROM dbo.follow_up_priorities
                 WHERE priority_code = ?
-                  AND is_active = 1
                 """,
                 Integer.class,
                 priorityCode);
@@ -363,7 +362,7 @@ public class FollowUpRepository {
         jdbcTemplate.update(
                 CREATE_ACTIVITY_SQL,
                 followUp.customerId(),
-                followUp.employeeId(),
+                followUp.salespersonId(),
                 followUp.opportunityId(),
                 followUp.followUpType(),
                 completionSummary,

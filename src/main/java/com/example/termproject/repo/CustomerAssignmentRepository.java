@@ -26,7 +26,7 @@ public class CustomerAssignmentRepository {
                 e.employee_name AS salesperson_name,
                 a.assignment_source_code,
                 a.assigned_at,
-               a.unassigned_at AS ended_at,
+                a.unassigned_at,
                 a.is_current,
                 a.note
             FROM dbo.customer_assignments AS a
@@ -40,18 +40,21 @@ public class CustomerAssignmentRepository {
                 c.customer_id,
                 c.customer_name,
                 c.customer_phone,
-                c.source_code,
-                c.preferred_brand,
-                c.preferred_model,
-                c.created_at
+                cs.source_name AS customer_source,
+                CAST(NULL AS VARCHAR(100)) AS preferred_brand,
+                c.customer_preferred_model AS preferred_model,
+                c.customer_created_at AS created_at
             FROM dbo.customers AS c
-            WHERE NOT EXISTS (
+            LEFT JOIN dbo.customer_sources AS cs
+                ON cs.source_id = c.source_id
+            WHERE c.customer_is_deleted = 0
+              AND NOT EXISTS (
                 SELECT 1
-                FROM dbo.customer_assignments AS a
-                WHERE a.customer_id = c.customer_id
-                  AND a.is_current = 1
+                FROM dbo.customer_assignments AS ca
+                WHERE ca.customer_id = c.customer_id
+                  AND ca.is_current = 1
             )
-            ORDER BY c.created_at ASC, c.customer_id ASC
+            ORDER BY c.customer_created_at ASC, c.customer_id ASC
             """;
 
     private static final String INSERT_SQL = """
@@ -81,7 +84,7 @@ public class CustomerAssignmentRepository {
                         rs.getString("customer_id"),
                         rs.getString("customer_name"),
                         rs.getString("customer_phone"),
-                        rs.getString("source_code"),
+                        rs.getString("customer_source"),
                         rs.getString("preferred_brand"),
                         rs.getString("preferred_model"),
                         toLocalDateTime(rs.getTimestamp("created_at"))));
@@ -206,7 +209,7 @@ public class CustomerAssignmentRepository {
                     rs.getString("salesperson_name"),
                     rs.getString("assignment_source_code"),
                     toLocalDateTime(rs.getTimestamp("assigned_at")),
-                    toLocalDateTime(rs.getTimestamp("ended_at")),
+                    toLocalDateTime(rs.getTimestamp("unassigned_at")),
                     rs.getBoolean("is_current"),
                     rs.getString("note"));
         }

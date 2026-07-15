@@ -20,15 +20,10 @@ public interface SalespersonRepository extends JpaRepository<Salesperson, String
 			    e.employee_name AS employeeName,
 			    e.employee_email AS employeeEmail,
 			    e.employee_phone AS employeePhone,
-			    ep.position_code AS positionCode,
 			    ep.position_name AS positionName,
 			    e.employment_status AS employmentStatus,
 			    s.max_active_opportunities AS maxActiveOpportunities,
 			    s.accepting_assignments AS acceptingAssignments,
-			    e.hire_date AS hireDate,
-			    e.birth_date AS birthDate,
-			    e.avatar_url AS avatarUrl,
-			    e.terminated_at AS terminatedAt,
 			    s.note AS note
 			FROM dbo.salespersons s
 			JOIN dbo.employees e ON e.employee_id = s.employee_id
@@ -45,15 +40,10 @@ public interface SalespersonRepository extends JpaRepository<Salesperson, String
 			    e.employee_email AS employeeEmail,
 			    e.employee_phone AS employeePhone,
 			    e.national_id AS nationalId,
-			    ep.position_code AS positionCode,
 			    ep.position_name AS positionName,
 			    e.employment_status AS employmentStatus,
 			    s.max_active_opportunities AS maxActiveOpportunities,
 			    s.accepting_assignments AS acceptingAssignments,
-			    e.hire_date AS hireDate,
-			    e.birth_date AS birthDate,
-			    e.avatar_url AS avatarUrl,
-			    e.terminated_at AS terminatedAt,
 			    s.note AS note,
 			    s.created_at AS createdAt,
 			    s.updated_at AS updatedAt

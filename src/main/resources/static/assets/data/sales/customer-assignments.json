@@ -2,7 +2,7 @@
   "customerAssignments": [
     {
       "assignmentId": "A001",
-      "customerId": "C001",
+      "customerId": "CUS001",
       "assignedAt": "2026-05-08T10:00:00+08:00",
       "isCurrent": true,
       "note": "",
@@ -12,7 +12,7 @@
     },
     {
       "assignmentId": "A002",
-      "customerId": "C002",
+      "customerId": "CUS002",
       "assignedAt": "2026-05-15T10:00:00+08:00",
       "isCurrent": true,
       "note": "",
@@ -22,7 +22,7 @@
     },
     {
       "assignmentId": "A003",
-      "customerId": "C003",
+      "customerId": "CUS003",
       "assignedAt": "2026-05-22T10:00:00+08:00",
       "isCurrent": true,
       "note": "",
@@ -32,7 +32,7 @@
     },
     {
       "assignmentId": "A004",
-      "customerId": "C004",
+      "customerId": "CUS004",
       "assignedAt": "2026-05-01T10:00:00+08:00",
       "isCurrent": true,
       "note": "",
@@ -42,7 +42,7 @@
     },
     {
       "assignmentId": "A005",
-      "customerId": "C005",
+      "customerId": "CUS005",
       "assignedAt": "2026-05-08T10:00:00+08:00",
       "isCurrent": true,
       "note": "",
@@ -52,7 +52,7 @@
     },
     {
       "assignmentId": "A006",
-      "customerId": "C006",
+      "customerId": "CUS006",
       "assignedAt": "2026-05-15T10:00:00+08:00",
       "isCurrent": true,
       "note": "",
@@ -62,7 +62,7 @@
     },
     {
       "assignmentId": "A007",
-      "customerId": "C007",
+      "customerId": "CUS007",
       "assignedAt": "2026-05-22T10:00:00+08:00",
       "isCurrent": true,
       "note": "",
@@ -72,7 +72,7 @@
     },
     {
       "assignmentId": "A008",
-      "customerId": "C008",
+      "customerId": "CUS008",
       "assignedAt": "2026-05-01T10:00:00+08:00",
       "isCurrent": true,
       "note": "",
@@ -82,7 +82,7 @@
     },
     {
       "assignmentId": "A009",
-      "customerId": "C009",
+      "customerId": "CUS009",
       "assignedAt": "2026-05-08T10:00:00+08:00",
       "isCurrent": true,
       "note": "",
@@ -92,7 +92,7 @@
     },
     {
       "assignmentId": "A010",
-      "customerId": "C010",
+      "customerId": "CUS010",
       "assignedAt": "2026-05-15T10:00:00+08:00",
       "isCurrent": true,
       "note": "",
@@ -102,7 +102,7 @@
     },
     {
       "assignmentId": "A011",
-      "customerId": "C011",
+      "customerId": "CUS011",
       "assignedAt": "2026-05-22T10:00:00+08:00",
       "isCurrent": true,
       "note": "",
@@ -112,7 +112,7 @@
     },
     {
       "assignmentId": "A012",
-      "customerId": "C012",
+      "customerId": "CUS012",
       "assignedAt": "2026-05-01T10:00:00+08:00",
       "isCurrent": true,
       "note": "",
@@ -122,7 +122,7 @@
     },
     {
       "assignmentId": "A013",
-      "customerId": "C013",
+      "customerId": "CUS013",
       "assignedAt": "2026-05-08T10:00:00+08:00",
       "isCurrent": true,
       "note": "",
@@ -132,7 +132,7 @@
     },
     {
       "assignmentId": "A014",
-      "customerId": "C014",
+      "customerId": "CUS014",
       "assignedAt": "2026-05-15T10:00:00+08:00",
       "isCurrent": true,
       "note": "",
@@ -142,7 +142,7 @@
     },
     {
       "assignmentId": "A015",
-      "customerId": "C015",
+      "customerId": "CUS015",
       "assignedAt": "2026-05-22T10:00:00+08:00",
       "isCurrent": true,
       "note": "",
@@ -152,7 +152,7 @@
     },
     {
       "assignmentId": "A016",
-      "customerId": "C016",
+      "customerId": "CUS016",
       "assignedAt": "2026-05-01T10:00:00+08:00",
       "isCurrent": true,
       "note": "",
@@ -162,7 +162,7 @@
     },
     {
       "assignmentId": "A017",
-      "customerId": "C017",
+      "customerId": "CUS017",
       "assignedAt": "2026-05-08T10:00:00+08:00",
       "isCurrent": true,
       "note": "",
@@ -172,7 +172,7 @@
     },
     {
       "assignmentId": "A018",
-      "customerId": "C018",
+      "customerId": "CUS018",
       "assignedAt": "2026-05-15T10:00:00+08:00",
       "isCurrent": true,
       "note": "",
@@ -182,7 +182,7 @@
     },
     {
       "assignmentId": "A019",
-      "customerId": "C019",
+      "customerId": "CUS019",
       "assignedAt": "2026-05-22T10:00:00+08:00",
       "isCurrent": true,
       "note": "",
@@ -192,7 +192,7 @@
     },
     {
       "assignmentId": "A020",
-      "customerId": "C020",
+      "customerId": "CUS020",
       "assignedAt": "2026-05-01T10:00:00+08:00",
       "isCurrent": true,
       "note": "",
@@ -202,7 +202,7 @@
     },
     {
       "assignmentId": "A021",
-      "customerId": "C021",
+      "customerId": "CUS021",
       "assignedAt": "2026-05-08T10:00:00+08:00",
       "isCurrent": true,
       "note": "",
@@ -212,7 +212,7 @@
     },
     {
       "assignmentId": "A022",
-      "customerId": "C022",
+      "customerId": "CUS022",
       "assignedAt": "2026-05-15T10:00:00+08:00",
       "isCurrent": true,
       "note": "",
@@ -222,7 +222,7 @@
     },
     {
       "assignmentId": "A023",
-      "customerId": "C023",
+      "customerId": "CUS023",
       "assignedAt": "2026-05-22T10:00:00+08:00",
       "isCurrent": true,
       "note": "",
@@ -232,7 +232,7 @@
     },
     {
       "assignmentId": "A024",
-      "customerId": "C024",
+      "customerId": "CUS024",
       "assignedAt": "2026-05-01T10:00:00+08:00",
       "isCurrent": true,
       "note": "",
@@ -242,7 +242,7 @@
     },
     {
       "assignmentId": "A025",
-      "customerId": "C025",
+      "customerId": "CUS025",
       "assignedAt": "2026-05-08T10:00:00+08:00",
       "isCurrent": true,
       "note": "",
@@ -252,7 +252,7 @@
     },
     {
       "assignmentId": "A026",
-      "customerId": "C026",
+      "customerId": "CUS026",
       "assignedAt": "2026-05-15T10:00:00+08:00",
       "isCurrent": true,
       "note": "",
@@ -262,7 +262,7 @@
     },
     {
       "assignmentId": "A027",
-      "customerId": "C027",
+      "customerId": "CUS027",
       "assignedAt": "2026-05-22T10:00:00+08:00",
       "isCurrent": true,
       "note": "",
@@ -272,7 +272,7 @@
     },
     {
       "assignmentId": "A028",
-      "customerId": "C028",
+      "customerId": "CUS028",
       "assignedAt": "2026-05-01T10:00:00+08:00",
       "isCurrent": true,
       "note": "",
@@ -282,7 +282,7 @@
     },
     {
       "assignmentId": "A029",
-      "customerId": "C029",
+      "customerId": "CUS029",
       "assignedAt": "2026-05-08T10:00:00+08:00",
       "isCurrent": true,
       "note": "",
@@ -292,7 +292,7 @@
     },
     {
       "assignmentId": "A030",
-      "customerId": "C030",
+      "customerId": "CUS030",
       "assignedAt": "2026-05-15T10:00:00+08:00",
       "isCurrent": true,
       "note": "",
@@ -302,7 +302,7 @@
     },
     {
       "assignmentId": "A031",
-      "customerId": "C031",
+      "customerId": "CUS031",
       "assignedAt": "2026-05-22T10:00:00+08:00",
       "isCurrent": true,
       "note": "",
@@ -312,7 +312,7 @@
     },
     {
       "assignmentId": "A032",
-      "customerId": "C032",
+      "customerId": "CUS032",
       "assignedAt": "2026-05-01T10:00:00+08:00",
       "isCurrent": true,
       "note": "",
@@ -322,7 +322,7 @@
     },
     {
       "assignmentId": "A033",
-      "customerId": "C033",
+      "customerId": "CUS033",
       "assignedAt": "2026-05-08T10:00:00+08:00",
       "isCurrent": true,
       "note": "",
@@ -332,7 +332,7 @@
     },
     {
       "assignmentId": "A034",
-      "customerId": "C034",
+      "customerId": "CUS034",
       "assignedAt": "2026-05-15T10:00:00+08:00",
       "isCurrent": true,
       "note": "",
@@ -342,7 +342,7 @@
     },
     {
       "assignmentId": "A035",
-      "customerId": "C035",
+      "customerId": "CUS035",
       "assignedAt": "2026-05-22T10:00:00+08:00",
       "isCurrent": true,
       "note": "",
@@ -352,7 +352,7 @@
     },
     {
       "assignmentId": "A036",
-      "customerId": "C036",
+      "customerId": "CUS036",
       "assignedAt": "2026-05-01T10:00:00+08:00",
       "isCurrent": true,
       "note": "",

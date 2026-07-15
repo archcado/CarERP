@@ -1,21 +1,18 @@
 import {
   getSalespersons,
-  getSalespersonSalesSummary,
-  getSalesCenterSummary,
+  getSalesPerformanceSummary,
 } from "../../assets/js/services/sales-data-service.js";
 
 const SALESPERSON_API_URL =
   "http://localhost:8080/api/sales/salespersons";
 const queryParams = new URLSearchParams(window.location.search);
 const isDemoMode = queryParams.get("demo") === "1";
+const PERFORMANCE_PERIOD = "2026-06";
 
 const state = {
   salespersons: [],
   rowViewModels: [],
   salespersonMap: new Map(),
-  salespersonFormMode: "create",
-  editingSalespersonId: null,
-  lastTriggerButton: null,
 };
 
 const currencyFormatter = new Intl.NumberFormat("zh-TW", {
@@ -36,15 +33,6 @@ function formatCurrency(value) {
   }
 
   return currencyFormatter.format(value);
-}
-
-function normalizeDateForInput(value) {
-  if (!value) return "";
-
-  const dateValue = new Date(value);
-  if (Number.isNaN(dateValue.getTime())) return "";
-
-  return dateValue.toISOString().slice(0, 10);
 }
 
 function normalizeString(value) {
@@ -112,9 +100,6 @@ function normalizeSalespersonDetail(item) {
   return {
     ...normalizeSalespersonListItem(item),
     positionId: item.positionId ?? null,
-    hireDate: item.hireDate ?? null,
-    birthDate: item.birthDate ?? null,
-    avatarUrl: item.avatarUrl ?? "",
     note: item.note ?? "",
     createdAt: item.createdAt ?? null,
     updatedAt: item.updatedAt ?? null,
@@ -196,19 +181,10 @@ function buildSalespersonRowViewModel(salesperson, summary) {
     employmentStatus: salesperson.employmentStatus,
     maxActiveOpportunities: salesperson.maxActiveOpportunities,
     acceptingAssignments: salesperson.acceptingAssignments,
-    currentCustomerCount: summary?.currentAssignedCustomerCount ?? 0,
-    monthlyClosedDealCount: summary?.monthlyWonOpportunityCount ?? 0,
-    monthlyClosedAmount: summary?.monthlyWonAmount ?? 0,
+    currentCustomerCount: summary?.currentCustomerCount ?? 0,
+    monthlyWonOpportunityCount: summary?.monthlyWonOpportunityCount ?? 0,
+    monthlyWonOpportunityAmount: summary?.monthlyWonOpportunityAmount ?? 0,
   };
-}
-
-async function getSalesSummarySafely(salespersonId) {
-  try {
-    return await getSalespersonSalesSummary(salespersonId);
-  } catch (error) {
-    console.warn(`無法取得業務 ${salespersonId} 的業績摘要：`, error);
-    return null;
-  }
 }
 
 function normalizeDemoSalesperson(item) {
@@ -221,9 +197,6 @@ function normalizeDemoSalesperson(item) {
     email: item.email ?? "",
     maxActiveOpportunities: item.maxActiveOpportunities ?? 0,
     acceptingAssignments: Boolean(item.acceptingAssignments),
-    hireDate: item.hireDate ?? null,
-    birthDate: item.birthDate ?? null,
-    avatarUrl: item.avatarUrl ?? "",
     note: item.note ?? "",
   };
 }
@@ -240,17 +213,12 @@ function blockDemoWriteAction() {
   return true;
 }
 
-async function buildSalespersonRowViewModels(salespersons) {
-  const summaries = await Promise.all(
-    salespersons.map((salesperson) =>
-      getSalesSummarySafely(salesperson.salespersonId),
-    ),
-  );
-
+function buildSalespersonRowViewModels(salespersons, performanceSummary) {
   const summaryMap = new Map(
-    summaries
-      .filter(Boolean)
-      .map((summary) => [summary.salespersonId, summary]),
+    (performanceSummary.salespersons || []).map((summary) => [
+      summary.salespersonId,
+      summary,
+    ]),
   );
 
   return salespersons.map((salesperson) =>
@@ -263,26 +231,35 @@ async function buildSalespersonRowViewModels(salespersons) {
 
 async function getSalesCenterSummarySafely() {
   try {
-    return await getSalesCenterSummary();
+    return await getSalesPerformanceSummary(PERFORMANCE_PERIOD);
   } catch (error) {
     console.warn("無法取得業務中心 KPI 摘要：", error);
 
     return {
-      monthlyWonVehicleCount: 0,
-      monthlyWonAmount: 0,
+      period: PERFORMANCE_PERIOD,
+      summary: {
+        totalSalespersonCount: 0,
+        monthlyWonOpportunityCount: 0,
+        monthlyWonOpportunityAmount: 0,
+        monthlyTotalCommission: null,
+      },
+      salespersons: [],
     };
   }
 }
 
 function updateSalesCenterKpis(summary, totalSalespersonCount) {
-  setText("totalSalespersonsKpi", String(totalSalespersonCount));
+  setText(
+    "totalSalespersonsKpi",
+    String(summary?.totalSalespersonCount ?? totalSalespersonCount ?? 0),
+  );
   setText(
     "monthlyWonVehiclesKpi",
-    String(summary?.monthlyWonVehicleCount ?? 0),
+    String(summary?.monthlyWonOpportunityCount ?? 0),
   );
   setText(
     "monthlyWonAmountKpi",
-    formatCurrency(summary?.monthlyWonAmount ?? 0),
+    formatCurrency(summary?.monthlyWonOpportunityAmount ?? 0),
   );
   setText("monthlyCommissionKpi", "—");
 }
@@ -364,12 +341,12 @@ function renderSalespersonRows() {
     const wonCountCell = document.createElement("td");
     wonCountCell.className =
       "py-4 px-6 font-body-sm text-body-sm text-on-surface";
-    wonCountCell.textContent = `${row.monthlyClosedDealCount} 輛`;
+    wonCountCell.textContent = `${row.monthlyWonOpportunityCount} 筆`;
 
     const amountCell = document.createElement("td");
     amountCell.className =
       "py-4 px-6 font-body-sm text-body-sm text-on-surface";
-    amountCell.textContent = formatCurrency(row.monthlyClosedAmount);
+    amountCell.textContent = formatCurrency(row.monthlyWonOpportunityAmount);
 
     const actionCell = document.createElement("td");
     actionCell.className = "py-4 px-6 text-right";
@@ -380,13 +357,6 @@ function renderSalespersonRows() {
     const viewButton = createActionButton({
       text: "查看客戶",
       action: "view-customers",
-      salespersonId: row.salespersonId,
-      className: "erp-btn-sm is-secondary",
-    });
-
-    const editButton = createActionButton({
-      text: "編輯",
-      action: "edit-salesperson",
       salespersonId: row.salespersonId,
       className: "erp-btn-sm is-secondary",
     });
@@ -406,7 +376,6 @@ function renderSalespersonRows() {
       : "允許將新客戶分配給此業務";
 
     actionWrapper.appendChild(viewButton);
-    actionWrapper.appendChild(editButton);
     actionWrapper.appendChild(assignmentButton);
     actionCell.appendChild(actionWrapper);
 
@@ -570,9 +539,7 @@ async function openEditSalespersonModal(
   businessIdInput.value = salesperson.salespersonId;
   businessIdInput.readOnly = true;
   businessNameInput.value = salesperson.name || "";
-  birthdayInput.value = normalizeDateForInput(
-    salesperson.birthDate,
-  );
+  birthdayInput.value = "";
 
   /*
    * 目前明細 API 未回傳 nationalId。
@@ -595,7 +562,6 @@ function buildCreateRequest(formData) {
     nationalId: normalizeString(formData.idNumber) || null,
     employeePhone: normalizeString(formData.mobilePhone) || null,
     employeeEmail: normalizeString(formData.email) || null,
-    birthDate: normalizeString(formData.birthday) || null,
     note: normalizeString(formData.remarks) || null,
     maxActiveOpportunities: 20,
     acceptingAssignments: true,
@@ -624,7 +590,6 @@ function buildUpdateRequest(formData) {
     employeeName: normalizeString(formData.businessName),
     employeePhone: normalizeString(formData.mobilePhone),
     employeeEmail: normalizeString(formData.email),
-    birthDate: normalizeString(formData.birthday) || null,
     note: normalizeString(formData.remarks),
   };
 
@@ -800,12 +765,6 @@ function bindTableEvents() {
       return;
     }
 
-    if (button.dataset.action === "edit-salesperson") {
-      if (blockDemoWriteAction()) return;
-      await openEditSalespersonModal(salespersonId, button);
-      return;
-    }
-
     if (button.dataset.action === "toggle-assignment-status") {
       await handleAssignmentStatusToggle(button, salespersonId);
     }
@@ -813,40 +772,21 @@ function bindTableEvents() {
 }
 
 function bindEvents() {
-  bindModalEvents();
   bindTableEvents();
-}
-
-async function applyQueryMode() {
-  const params = new URLSearchParams(window.location.search);
-  const mode = params.get("mode");
-  const salespersonId = params.get("id");
-
-  if (mode !== "edit" || !salespersonId) {
-    return;
-  }
-
-  const editButton = document.querySelector(
-    `[data-action="edit-salesperson"][data-salesperson-id="${salespersonId}"]`,
-  );
-
-  await openEditSalespersonModal(
-    salespersonId,
-    editButton ||
-      document.getElementById("openCreateSalespersonButton"),
-  );
 }
 
 async function initializeSalesCenterPage() {
   renderTableMessage("正在載入業務人員資料……");
 
-  const [salespersons, summary] = await Promise.all([
+  const [salespersons, performanceSummary] = await Promise.all([
     getSalespersonsForCurrentMode(),
     getSalesCenterSummarySafely(),
   ]);
 
-  const rowViewModels =
-    await buildSalespersonRowViewModels(salespersons);
+  const rowViewModels = buildSalespersonRowViewModels(
+    salespersons,
+    performanceSummary,
+  );
 
   state.salespersons = salespersons;
   state.salespersonMap = new Map(
@@ -857,38 +797,24 @@ async function initializeSalesCenterPage() {
   );
   state.rowViewModels = rowViewModels;
 
-  updateSalesCenterKpis(summary, salespersons.length);
+  updateSalesCenterKpis(performanceSummary.summary, salespersons.length);
   renderSalespersonRows();
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
   bindEvents();
 
-  if (isDemoMode) {
-    const createButton = document.getElementById("openCreateSalespersonButton");
-    if (createButton) {
-      createButton.addEventListener(
-        "click",
-        (event) => {
-          event.preventDefault();
-          event.stopImmediatePropagation();
-          blockDemoWriteAction();
-        },
-        true,
-      );
-    }
-  }
-
   try {
     await initializeSalesCenterPage();
-    await applyQueryMode();
   } catch (error) {
     console.error("業務中心資料載入失敗：", error);
 
     updateSalesCenterKpis(
       {
-        monthlyWonVehicleCount: 0,
-        monthlyWonAmount: 0,
+        totalSalespersonCount: 0,
+        monthlyWonOpportunityCount: 0,
+        monthlyWonOpportunityAmount: 0,
+        monthlyTotalCommission: null,
       },
       0,
     );

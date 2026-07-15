@@ -1,5 +1,8 @@
 const DATA_BASE_URL = new URL("../../data/sales/", import.meta.url);
 const CUSTOMER_ASSIGNMENT_API_URL = "/api/sales/customer-assignments";
+const SALESPERSON_API_URL = "/api/sales/salespersons";
+const SALES_PERFORMANCE_API_URL = "/api/sales/performance-summary";
+const SALES_ACTIVITY_API_URL = "/api/sales/activities";
 
 // 統計期間：所有銷售頁面使用一致的分析期間
 const ANALYSIS_PERIOD = Object.freeze({
@@ -35,6 +38,7 @@ const DATASET_CONFIG = Object.freeze({
 
 const datasetCache = new Map();
 const loadingPromiseCache = new Map();
+const performanceSummaryPromiseCache = new Map();
 let integrityValidationPromise = null;
 const CUSTOMER_ASSIGNMENTS_WORKING_KEY =
   "zhifu-erp.sales.customer-assignments.v2";
@@ -208,9 +212,134 @@ function normalizeAssignmentApiResponse(assignment) {
   };
 }
 
+function isDemoModeEnabled() {
+  if (typeof window === "undefined" || !window.location) {
+    return false;
+  }
+  const searchParams = new URLSearchParams(window.location.search || "");
+  return searchParams.get("demo") === "1";
+}
+
+function normalizeEmploymentStatus(status) {
+  const normalized = String(status ?? "").trim().toLowerCase();
+  if (normalized === "active" || normalized === "inactive" || normalized === "resigned") {
+    return normalized;
+  }
+  return normalized || "inactive";
+}
+
+function normalizeSalespersonApiResponse(item) {
+  const salespersonId = String(item?.salespersonId ?? "");
+  const employeeId = String(item?.employeeId ?? "");
+  return {
+    salespersonId,
+    salespersonCode: salespersonId,
+    employeeId,
+    employeeCode: employeeId,
+    name: item?.employeeName ?? "",
+    phone: item?.employeePhone ?? "",
+    email: item?.employeeEmail ?? "",
+    employmentStatus: normalizeEmploymentStatus(item?.employmentStatus),
+    maxActiveOpportunities: item?.maxActiveOpportunities ?? 0,
+    acceptingAssignments: Boolean(item?.acceptingAssignments),
+    note: item?.note ?? "",
+    positionName: item?.positionName ?? "",
+    createdAt: item?.createdAt ?? null,
+    updatedAt: item?.updatedAt ?? null,
+  };
+}
+
+function normalizeSalespersonCustomerApiResponse(item) {
+  return {
+    customerId: item?.customerId ?? "",
+    name: item?.name ?? "",
+    phone: item?.phone ?? "",
+    email: item?.email ?? "",
+    customerSource: item?.customerSource ?? "",
+    budgetMin: item?.budgetMin ?? null,
+    budgetMax: item?.budgetMax ?? null,
+    preferredBrand: item?.preferredBrand ?? null,
+    preferredModel: item?.preferredModel ?? null,
+    customerStatus: item?.customerStatus ?? "",
+    createdAt: item?.createdAt ?? null,
+    updatedAt: item?.updatedAt ?? null,
+    note: item?.note ?? "",
+    opportunityId: item?.opportunityId ?? null,
+    stage: item?.stage ?? null,
+    opportunityStatus: item?.opportunityStatus ?? null,
+    expectedAmount: item?.expectedAmount ?? null,
+    quotedAmount: item?.quotedAmount ?? null,
+    lastContactAt: item?.lastContactAt ?? null,
+    latestActivityType: item?.latestActivityType ?? null,
+    latestActivitySummary: item?.latestActivitySummary ?? null,
+    latestActivityResult: item?.latestActivityResult ?? null,
+    followUpId: item?.followUpId ?? null,
+    nextFollowUpAt: item?.nextFollowUpAt ?? null,
+    followUpType: item?.followUpType ?? null,
+    followUpPurpose: item?.followUpPurpose ?? null,
+    followUpPriority: item?.followUpPriority ?? null,
+    followUpStatus: item?.followUpStatus ?? null,
+  };
+}
+
+function normalizeSalesActivityApiResponse(item) {
+  return {
+    activityId: item?.activityId ?? "",
+    salespersonId: item?.salespersonId ?? "",
+    employeeId: item?.employeeId ?? "",
+    salespersonName: item?.salespersonName ?? "",
+    customerId: item?.customerId ?? "",
+    customerName: item?.customerName ?? "",
+    opportunityId: item?.opportunityId ?? null,
+    activityTypeCode: item?.activityTypeCode ?? null,
+    activityTypeName: item?.activityTypeName ?? null,
+    activityType: item?.activityTypeCode ?? null,
+    activityAt: item?.activityAt ?? null,
+    activityDate: item?.activityAt ?? null,
+    summary: item?.summary ?? "",
+    description: item?.summary ?? "",
+    result: item?.result ?? null,
+    note: item?.note ?? null,
+    nextFollowUpAt: null,
+  };
+}
+
+function appendSalesActivityQueryParams(searchParams, filters = {}) {
+  const appendIfPresent = (key, value) => {
+    if (value === undefined || value === null) return;
+    const normalized = String(value).trim();
+    if (!normalized) return;
+    searchParams.set(key, normalized);
+  };
+
+  appendIfPresent("salespersonId", filters.salespersonId);
+  appendIfPresent("customerId", filters.customerId);
+  appendIfPresent("activityType", filters.activityType);
+  appendIfPresent("from", filters.from);
+  appendIfPresent("to", filters.to);
+
+  if (filters.page !== undefined && filters.page !== null && `${filters.page}` !== "") {
+    searchParams.set("page", String(filters.page));
+  }
+  if (filters.size !== undefined && filters.size !== null && `${filters.size}` !== "") {
+    searchParams.set("size", String(filters.size));
+  }
+}
+
+function extractArrayPayload(payload, datasetName) {
+  if (Array.isArray(payload)) {
+    return payload;
+  }
+  if (payload && typeof payload === "object" && Array.isArray(payload.value)) {
+    return payload.value;
+  }
+  throw new Error(`Invalid dataset shape: ${datasetName} must be an array.`);
+}
+
 export function clearSalesDataCache() {
   datasetCache.clear();
   loadingPromiseCache.clear();
+  performanceSummaryPromiseCache.clear();
   integrityValidationPromise = null;
 }
 
@@ -297,8 +426,8 @@ function validateWorkingAssignments(
 
 async function loadCustomerAssignmentsWithWorkingCopy() {
   const payload = await fetchApiJson(CUSTOMER_ASSIGNMENT_API_URL);
-  assertArray(payload, "customerAssignments(API)");
-  return payload.map(normalizeAssignmentApiResponse);
+  const assignments = extractArrayPayload(payload, "customerAssignments(API)");
+  return assignments.map(normalizeAssignmentApiResponse);
 }
 
 function createAssignmentId(existingAssignments) {
@@ -805,6 +934,14 @@ export async function validateSalesDataIntegrity() {
 }
 
 async function ensureIntegrity() {
+  if (!isDemoModeEnabled()) {
+    return {
+      isValid: true,
+      checkedAt: new Date().toISOString(),
+      mode: "api",
+    };
+  }
+
   if (!integrityValidationPromise) {
     integrityValidationPromise = validateSalesDataIntegrity().catch((error) => {
       integrityValidationPromise = null;
@@ -842,13 +979,53 @@ function getLatestActivityByCustomer(activities) {
 }
 
 export async function getSalespersons() {
-  await ensureIntegrity();
-  return deepClone(await loadDataset("employees"));
+  const payload = await fetchApiJson(SALESPERSON_API_URL);
+  const salespersons = extractArrayPayload(payload, "salespersons(API)");
+  return salespersons.map(normalizeSalespersonApiResponse);
 }
 
 export async function getCustomers() {
-  await ensureIntegrity();
-  return deepClone(await loadDataset("customers"));
+  const [salespersons, unassignedCustomers] = await Promise.all([
+    getSalespersons(),
+    getUnassignedCustomers(),
+  ]);
+  const assignedCustomersBySalesperson = await Promise.all(
+    salespersons.map((salesperson) =>
+      getCustomersBySalespersonId(salesperson.salespersonId),
+    ),
+  );
+  const customersById = new Map();
+  const putCustomer = (item) => {
+    if (!item?.customerId) return;
+    customersById.set(item.customerId, {
+      customerId: item.customerId,
+      name: item.name ?? "",
+      phone: item.phone ?? "",
+      email: item.email ?? "",
+      customerSource: item.customerSource ?? "",
+      budgetMin: item.budgetMin ?? null,
+      budgetMax: item.budgetMax ?? null,
+      preferredBrand: item.preferredBrand ?? null,
+      preferredModel: item.preferredModel ?? null,
+      customerStatus: item.customerStatus ?? "active",
+      createdAt: item.createdAt ?? null,
+      updatedAt: item.updatedAt ?? null,
+      note: item.note ?? "",
+    });
+  };
+
+  for (const customers of assignedCustomersBySalesperson) {
+    for (const customer of customers) {
+      putCustomer(customer);
+    }
+  }
+
+  for (const customer of unassignedCustomers) {
+    if (customersById.has(customer.customerId)) continue;
+    putCustomer(customer);
+  }
+
+  return [...customersById.values()];
 }
 
 export async function getSalesOpportunities() {
@@ -864,9 +1041,25 @@ export async function getCustomerAssignments() {
   return deepClone(await loadCustomerAssignmentsWithWorkingCopy());
 }
 
-export async function getSalesActivities() {
-  await ensureIntegrity();
-  return deepClone(await loadDataset("salesActivities"));
+export async function getSalesActivities(filters = {}) {
+  if (isDemoModeEnabled()) {
+    await ensureIntegrity();
+    return deepClone(await loadDataset("salesActivities"));
+  }
+
+  const searchParams = new URLSearchParams();
+  appendSalesActivityQueryParams(searchParams, filters);
+  const query = searchParams.toString();
+  const apiPath = query
+    ? `${SALES_ACTIVITY_API_URL}?${query}`
+    : SALES_ACTIVITY_API_URL;
+
+  const payload = await fetchApiJson(apiPath);
+  if (!payload || typeof payload !== "object" || !Array.isArray(payload.items)) {
+    throw new Error("Invalid activity list payload from API.");
+  }
+
+  return payload.items.map(normalizeSalesActivityApiResponse);
 }
 
 export async function getCustomerFollowUps() {
@@ -915,10 +1108,20 @@ export async function getOpportunitiesByStage(stageCode) {
 }
 
 export async function getSalespersonById(salespersonId) {
-  const salespersons = await getSalespersons();
-  return (
-    salespersons.find((item) => item.salespersonId === salespersonId) || null
-  );
+  if (!salespersonId || typeof salespersonId !== "string") {
+    return null;
+  }
+  try {
+    const payload = await fetchApiJson(
+      `${SALESPERSON_API_URL}/${encodeURIComponent(salespersonId)}`,
+    );
+    return normalizeSalespersonApiResponse(payload);
+  } catch (error) {
+    if (error instanceof Error && /404/.test(error.message)) {
+      return null;
+    }
+    throw error;
+  }
 }
 
 export async function getCustomerById(customerId) {
@@ -947,19 +1150,17 @@ export async function getCurrentAssignmentByCustomerId(customerId) {
 }
 
 export async function getCustomersBySalespersonId(salespersonId) {
-  const [customers, assignments] = await Promise.all([
-    getCustomers(),
-    getCustomerAssignments(),
-  ]);
-  const customerIdSet = new Set(
-    assignments
-      .filter(
-        (item) =>
-          item.salespersonId === salespersonId && item.isCurrent,
-      )
-      .map((item) => item.customerId),
+  if (!salespersonId || typeof salespersonId !== "string") {
+    return [];
+  }
+  const payload = await fetchApiJson(
+    `${SALESPERSON_API_URL}/${encodeURIComponent(salespersonId)}/customers`,
   );
-  return customers.filter((item) => customerIdSet.has(item.customerId));
+  const customers = extractArrayPayload(
+    payload,
+    "salespersonCustomers(API)",
+  );
+  return customers.map(normalizeSalespersonCustomerApiResponse);
 }
 
 export async function getOpportunitiesBySalespersonId(salespersonId) {
@@ -970,7 +1171,7 @@ export async function getOpportunitiesBySalespersonId(salespersonId) {
 }
 
 export async function getActivitiesByCustomerId(customerId) {
-  const activities = await getSalesActivities();
+  const activities = await getSalesActivities({ customerId });
   return sortByDateAsc(
     activities.filter((item) => item.customerId === customerId),
     "activityAt",
@@ -981,12 +1182,15 @@ export async function getUnassignedCustomers() {
   const payload = await fetchApiJson(
     `${CUSTOMER_ASSIGNMENT_API_URL}/unassigned`,
   );
-  assertArray(payload, "unassignedCustomers(API)");
-  return payload.map((customer) => ({
+  const unassignedCustomers = extractArrayPayload(
+    payload,
+    "unassignedCustomers(API)",
+  );
+  return unassignedCustomers.map((customer) => ({
     customerId: customer.customerId,
     name: customer.name,
     phone: customer.phone,
-    email: null,
+    email: customer.email ?? null,
     customerSource: customer.customerSource,
     preferredBrand: customer.preferredBrand,
     preferredModel: customer.preferredModel,
@@ -1100,7 +1304,7 @@ async function assignCustomerToSalespersonLegacy({
 
 export async function reassignCustomerToSalesperson({
   customerId,
-  targetSalespersonId,
+  newSalespersonId,
   note = "",
 }) {
   const currentAssignment = await getCurrentAssignmentByCustomerId(customerId);
@@ -1113,7 +1317,7 @@ export async function reassignCustomerToSalesperson({
     {
       method: "PUT",
       body: JSON.stringify({
-        targetSalespersonId,
+        newSalespersonId,
         reason: note || "管理員重新分配",
       }),
     },
@@ -1127,7 +1331,7 @@ export async function reassignCustomerToSalesperson({
 
 async function reassignCustomerToSalespersonLegacy({
   customerId,
-  targetSalespersonId,
+  newSalespersonId,
   assignmentSource = "manager",
   note = "",
 }) {
@@ -1138,9 +1342,9 @@ async function reassignCustomerToSalespersonLegacy({
       "reassignCustomerToSalesperson requires a valid customerId.",
     );
   }
-  if (!targetSalespersonId || typeof targetSalespersonId !== "string") {
+  if (!newSalespersonId || typeof newSalespersonId !== "string") {
     throw new Error(
-      "reassignCustomerToSalesperson requires a valid targetSalespersonId.",
+      "reassignCustomerToSalesperson requires a valid newSalespersonId.",
     );
   }
 
@@ -1161,19 +1365,19 @@ async function reassignCustomerToSalespersonLegacy({
   }
 
   const targetSalesperson = salespersons.find(
-    (item) => item.salespersonId === targetSalespersonId,
+    (item) => item.salespersonId === newSalespersonId,
   );
   if (!targetSalesperson) {
-    throw new Error(`Salesperson not found: ${targetSalespersonId}`);
+    throw new Error(`Salesperson not found: ${newSalespersonId}`);
   }
   if (targetSalesperson.employmentStatus !== "active") {
     throw new Error(
-      `Inactive salesperson cannot receive reassignment: ${targetSalespersonId}`,
+      `Inactive salesperson cannot receive reassignment: ${newSalespersonId}`,
     );
   }
   if (targetSalesperson.acceptingAssignments === false) {
     throw new Error(
-      `Salesperson is not accepting assignments: ${targetSalespersonId}`,
+      `Salesperson is not accepting assignments: ${newSalespersonId}`,
     );
   }
 
@@ -1193,9 +1397,9 @@ async function reassignCustomerToSalespersonLegacy({
       `No current assignment found for customer ${customerId}; use assignCustomerToSalesperson instead.`,
     );
   }
-  if (currentAssignment.salespersonId === targetSalespersonId) {
+  if (currentAssignment.salespersonId === newSalespersonId) {
     throw new Error(
-      `New assignee is the same as current assignee: ${customerId} -> ${targetSalespersonId}`,
+      `New assignee is the same as current assignee: ${customerId} -> ${newSalespersonId}`,
     );
   }
 
@@ -1208,7 +1412,7 @@ async function reassignCustomerToSalespersonLegacy({
   const newAssignment = {
     assignmentId: createAssignmentId(assignments),
     customerId,
-    salespersonId: targetSalespersonId,
+    salespersonId: newSalespersonId,
     assignedAt: now,
     unassignedAt: null,
     isCurrent: true,
@@ -1250,131 +1454,145 @@ export async function resetCustomerAssignmentDemoData() {
   };
 }
 
-export async function getSalespersonSalesSummary(salespersonId) {
-  const salesperson = await getSalespersonById(salespersonId);
-  if (!salesperson) {
-    throw new Error(`Salesperson not found: ${salespersonId}`);
+function resolveAnalysisPeriod(period) {
+  if (typeof period === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(period)) {
+    return period;
+  }
+  const year = ANALYSIS_PERIOD.startDate.getFullYear();
+  const month = `${ANALYSIS_PERIOD.startDate.getMonth() + 1}`.padStart(2, "0");
+  return `${year}-${month}`;
+}
+
+function parseRequiredNumber(value, fieldName) {
+  const numericValue = Number(value);
+  if (!Number.isFinite(numericValue)) {
+    throw new Error(`Invalid numeric field "${fieldName}" in performance summary.`);
+  }
+  return numericValue;
+}
+
+function normalizeSalesPerformanceSummaryPayload(payload, period) {
+  if (!payload || typeof payload !== "object") {
+    throw new Error("Invalid performance summary payload.");
   }
 
-  const [currentCustomers, ownOpportunities, allOpportunities, activities] =
-    await Promise.all([
-    getCustomersBySalespersonId(salespersonId),
-    getOpportunitiesBySalespersonId(salespersonId),
-    getSalesOpportunities(),
-    getSalesActivities(),
-    ]);
-  const now = ANALYSIS_PERIOD.endDate;
+  const summaryPayload = payload.summary;
+  const salespersonsPayload = payload.salespersons;
 
-  // 使用固定的分析期間而非系統日期
-  const analysisPeriodEnd = ANALYSIS_PERIOD.endDate;
-  const openOpportunities = ownOpportunities.filter(
-    (item) => item.status === "open",
+  if (!summaryPayload || typeof summaryPayload !== "object") {
+    throw new Error("Invalid performance summary shape: summary is required.");
+  }
+
+  if (!Array.isArray(salespersonsPayload)) {
+    throw new Error("Invalid performance summary shape: salespersons must be an array.");
+  }
+
+  const summary = {
+    totalSalespersonCount: parseRequiredNumber(
+      summaryPayload.totalSalespersonCount,
+      "summary.totalSalespersonCount",
+    ),
+    monthlyWonOpportunityCount: parseRequiredNumber(
+      summaryPayload.monthlyWonOpportunityCount,
+      "summary.monthlyWonOpportunityCount",
+    ),
+    monthlyWonOpportunityAmount: parseRequiredNumber(
+      summaryPayload.monthlyWonOpportunityAmount,
+      "summary.monthlyWonOpportunityAmount",
+    ),
+    monthlyTotalCommission:
+      summaryPayload.monthlyTotalCommission === null ||
+      summaryPayload.monthlyTotalCommission === undefined
+        ? null
+        : parseRequiredNumber(
+            summaryPayload.monthlyTotalCommission,
+            "summary.monthlyTotalCommission",
+          ),
+  };
+
+  const salespersons = salespersonsPayload.map((item) => ({
+    salespersonId: String(item?.salespersonId ?? ""),
+    employeeId: String(item?.employeeId ?? ""),
+    employeeName: item?.employeeName ?? "",
+    acceptingAssignments: Boolean(item?.acceptingAssignments),
+    currentCustomerCount: parseRequiredNumber(
+      item?.currentCustomerCount,
+      "salespersons.currentCustomerCount",
+    ),
+    monthlyWonOpportunityCount: parseRequiredNumber(
+      item?.monthlyWonOpportunityCount,
+      "salespersons.monthlyWonOpportunityCount",
+    ),
+    monthlyWonOpportunityAmount: parseRequiredNumber(
+      item?.monthlyWonOpportunityAmount,
+      "salespersons.monthlyWonOpportunityAmount",
+    ),
+  }));
+
+  return {
+    period: typeof payload.period === "string" && payload.period ? payload.period : period,
+    summary,
+    salespersons,
+  };
+}
+
+export async function getSalesPerformanceSummary(period) {
+  const resolvedPeriod = resolveAnalysisPeriod(period);
+  if (performanceSummaryPromiseCache.has(resolvedPeriod)) {
+    return deepClone(await performanceSummaryPromiseCache.get(resolvedPeriod));
+  }
+
+  const loadingPromise = (async () => {
+    const payload = await fetchApiJson(
+      `${SALES_PERFORMANCE_API_URL}?period=${encodeURIComponent(resolvedPeriod)}`,
+    );
+    return normalizeSalesPerformanceSummaryPayload(payload, resolvedPeriod);
+  })();
+
+  performanceSummaryPromiseCache.set(resolvedPeriod, loadingPromise);
+  try {
+    return deepClone(await loadingPromise);
+  } finally {
+    performanceSummaryPromiseCache.delete(resolvedPeriod);
+  }
+}
+
+export async function getSalespersonSalesSummary(salespersonId, period) {
+  const performanceSummary = await getSalesPerformanceSummary(period);
+  const salesperson = performanceSummary.salespersons.find(
+    (item) => item.salespersonId === salespersonId,
   );
-  const wonThisMonth = ownOpportunities.filter((item) => {
-    if (item.status !== "won" || item.closedAt === null) return false;
-    return isCurrentMonth(
-      parseDate(item.closedAt, "opportunity.closedAt"),
-      analysisPeriodEnd,
-    );
-  });
 
-  const monthlyWonAmount = wonThisMonth.reduce((sum, item) => {
-    return sum + getOpportunityDealAmount(item);
-  }, 0);
-
-  const opportunitiesByCustomer = new Map();
-  for (const opportunity of allOpportunities) {
-    const list = opportunitiesByCustomer.get(opportunity.customerId) || [];
-    list.push(opportunity);
-    opportunitiesByCustomer.set(opportunity.customerId, list);
-  }
-
-  const ownOpportunitiesByCustomer = new Map();
-  for (const opportunity of ownOpportunities) {
-    const list = ownOpportunitiesByCustomer.get(opportunity.customerId) || [];
-    list.push(opportunity);
-    ownOpportunitiesByCustomer.set(opportunity.customerId, list);
-  }
-
-  const latestActivityByCustomer = getLatestActivityByCustomer(activities);
-  const overdueCustomerIds = new Set();
-
-  for (const customer of currentCustomers) {
-    const customerId = customer.customerId;
-    const ownCustomerOpportunities =
-      ownOpportunitiesByCustomer.get(customerId) || [];
-    const fallbackCustomerOpportunities =
-      opportunitiesByCustomer.get(customerId) || [];
-    const candidateOpportunities =
-      ownCustomerOpportunities.length > 0
-        ? ownCustomerOpportunities
-        : fallbackCustomerOpportunities;
-    const primaryOpportunity = selectPrimaryOpportunity(candidateOpportunities);
-
-    if (!primaryOpportunity || primaryOpportunity.status !== "open") {
-      continue;
-    }
-
-    const latestActivity = latestActivityByCustomer.get(customerId);
-    if (!latestActivity || !latestActivity.nextFollowUpAt) {
-      continue;
-    }
-
-    const nextFollowUpDate = parseDate(
-      latestActivity.nextFollowUpAt,
-      "activity.nextFollowUpAt",
-    );
-
-    if (nextFollowUpDate < now) {
-      overdueCustomerIds.add(customerId);
-    }
+  if (!salesperson) {
+    throw new Error(`Salesperson not found in performance summary: ${salespersonId}`);
   }
 
   return {
     employeeId: salesperson.employeeId,
-    salespersonId,
-    currentAssignedCustomerCount: currentCustomers.length,
-    openOpportunityCount: openOpportunities.length,
-    monthlyWonOpportunityCount: wonThisMonth.length,
-    monthlyWonAmount,
-    overdueFollowUpCustomerCount: overdueCustomerIds.size,
-    monthlyCommissionAmount: null,
+    salespersonId: salesperson.salespersonId,
+    currentAssignedCustomerCount: salesperson.currentCustomerCount,
+    openOpportunityCount: null,
+    monthlyWonOpportunityCount: salesperson.monthlyWonOpportunityCount,
+    monthlyWonAmount: salesperson.monthlyWonOpportunityAmount,
+    overdueFollowUpCustomerCount: null,
+    monthlyCommissionAmount: performanceSummary.summary.monthlyTotalCommission,
     commissionDataAvailable: false,
+    period: performanceSummary.period,
   };
 }
 
-export async function getSalesCenterSummary() {
-  const [salespersons, opportunities] = await Promise.all([
-    getSalespersons(),
-    getSalesOpportunities(),
-  ]);
-
-  // 使用固定的分析期間而非系統日期
-  const analysisPeriodEnd = ANALYSIS_PERIOD.endDate;
-  const totalEmployeeCount = salespersons.length;
-  const activeEmployeeCount = salespersons.filter(
-    (item) => item.employmentStatus === "active",
-  ).length;
-
-  const wonThisMonth = opportunities.filter((item) => {
-    if (item.status !== "won" || item.closedAt === null) return false;
-    return isCurrentMonth(
-      parseDate(item.closedAt, "opportunity.closedAt"),
-      analysisPeriodEnd,
-    );
-  });
-
-  const monthlyWonAmount = wonThisMonth.reduce((sum, item) => {
-    return sum + getOpportunityDealAmount(item);
-  }, 0);
-
+export async function getSalesCenterSummary(period) {
+  const performanceSummary = await getSalesPerformanceSummary(period);
   return {
-    totalEmployeeCount,
-    activeEmployeeCount,
-    monthlyWonVehicleCount: wonThisMonth.length,
-    monthlyWonAmount,
-    monthlyCommissionAmount: null,
+    totalEmployeeCount: performanceSummary.summary.totalSalespersonCount,
+    activeEmployeeCount: performanceSummary.summary.totalSalespersonCount,
+    monthlyWonVehicleCount: performanceSummary.summary.monthlyWonOpportunityCount,
+    monthlyWonOpportunityCount: performanceSummary.summary.monthlyWonOpportunityCount,
+    monthlyWonAmount: performanceSummary.summary.monthlyWonOpportunityAmount,
+    monthlyWonOpportunityAmount: performanceSummary.summary.monthlyWonOpportunityAmount,
+    monthlyCommissionAmount: performanceSummary.summary.monthlyTotalCommission,
     commissionDataAvailable: false,
+    period: performanceSummary.period,
   };
 }
 
@@ -1484,6 +1702,7 @@ const SalesDataService = {
   getOpportunitiesByStage,
   getActivitiesByCustomerId,
   getUnassignedCustomers,
+  getSalesPerformanceSummary,
   getSalespersonSalesSummary,
   getSalesCenterSummary,
   getSalesFunnelSummary,

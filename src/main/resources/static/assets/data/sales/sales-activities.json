@@ -2,7 +2,7 @@
   "salesActivities": [
     {
       "activityId": "ACT0001",
-      "customerId": "C001",
+      "customerId": "CUS001",
       "opportunityId": "OPP001",
       "activityType": "phoneCall",
       "description": "待跟進",
@@ -16,7 +16,7 @@
     },
     {
       "activityId": "ACT0002",
-      "customerId": "C002",
+      "customerId": "CUS002",
       "opportunityId": "OPP002",
       "activityType": "phoneCall",
       "description": "待跟進",
@@ -30,7 +30,7 @@
     },
     {
       "activityId": "ACT0003",
-      "customerId": "C003",
+      "customerId": "CUS003",
       "opportunityId": "OPP003",
       "activityType": "message",
       "description": "車型討論",
@@ -44,7 +44,7 @@
     },
     {
       "activityId": "ACT0004",
-      "customerId": "C003",
+      "customerId": "CUS003",
       "opportunityId": "OPP003",
       "activityType": "message",
       "description": "車型討論",
@@ -58,7 +58,7 @@
     },
     {
       "activityId": "ACT0005",
-      "customerId": "C004",
+      "customerId": "CUS004",
       "opportunityId": "OPP004",
       "activityType": "message",
       "description": "需求確認",
@@ -72,7 +72,7 @@
     },
     {
       "activityId": "ACT0006",
-      "customerId": "C005",
+      "customerId": "CUS005",
       "opportunityId": "OPP005",
       "activityType": "vehicleViewing",
       "description": "試乘測試",
@@ -86,7 +86,7 @@
     },
     {
       "activityId": "ACT0007",
-      "customerId": "C005",
+      "customerId": "CUS005",
       "opportunityId": "OPP005",
       "activityType": "vehicleViewing",
       "description": "試乘測試",
@@ -100,7 +100,7 @@
     },
     {
       "activityId": "ACT0008",
-      "customerId": "C006",
+      "customerId": "CUS006",
       "opportunityId": "OPP006",
       "activityType": "vehicleViewing",
       "description": "試乘測試",
@@ -114,7 +114,7 @@
     },
     {
       "activityId": "ACT0009",
-      "customerId": "C007",
+      "customerId": "CUS007",
       "opportunityId": "OPP007",
       "activityType": "quotation",
       "description": "方案提交",
@@ -128,7 +128,7 @@
     },
     {
       "activityId": "ACT0010",
-      "customerId": "C007",
+      "customerId": "CUS007",
       "opportunityId": "OPP007",
       "activityType": "quotation",
       "description": "方案提交",
@@ -142,7 +142,7 @@
     },
     {
       "activityId": "ACT0011",
-      "customerId": "C008",
+      "customerId": "CUS008",
       "opportunityId": "OPP008",
       "activityType": "quotation",
       "description": "報價",
@@ -156,7 +156,7 @@
     },
     {
       "activityId": "ACT0012",
-      "customerId": "C008",
+      "customerId": "CUS008",
       "opportunityId": "OPP008",
       "activityType": "quotation",
       "description": "報價",
@@ -170,7 +170,7 @@
     },
     {
       "activityId": "ACT0013",
-      "customerId": "C009",
+      "customerId": "CUS009",
       "opportunityId": "OPP009",
       "activityType": "quotation",
       "description": "方案提交",
@@ -184,7 +184,7 @@
     },
     {
       "activityId": "ACT0014",
-      "customerId": "C009",
+      "customerId": "CUS009",
       "opportunityId": "OPP009",
       "activityType": "quotation",
       "description": "方案提交",
@@ -198,7 +198,7 @@
     },
     {
       "activityId": "ACT0015",
-      "customerId": "C010",
+      "customerId": "CUS010",
       "opportunityId": "OPP010",
       "activityType": "contractDiscussion",
       "description": "簽署程序",
@@ -212,7 +212,7 @@
     },
     {
       "activityId": "ACT0016",
-      "customerId": "C011",
+      "customerId": "CUS011",
       "opportunityId": "OPP011",
       "activityType": "contractDiscussion",
       "description": "簽署程序",
@@ -226,7 +226,7 @@
     },
     {
       "activityId": "ACT0017",
-      "customerId": "C011",
+      "customerId": "CUS011",
       "opportunityId": "OPP011",
       "activityType": "contractDiscussion",
       "description": "簽署程序",
@@ -240,7 +240,7 @@
     },
     {
       "activityId": "ACT0018",
-      "customerId": "C012",
+      "customerId": "CUS012",
       "opportunityId": "OPP012",
       "activityType": "followUp",
       "description": "交車完成",
@@ -254,7 +254,7 @@
     },
     {
       "activityId": "ACT0019",
-      "customerId": "C013",
+      "customerId": "CUS013",
       "opportunityId": "OPP013",
       "activityType": "phoneCall",
       "description": "待跟進",
@@ -268,7 +268,7 @@
     },
     {
       "activityId": "ACT0020",
-      "customerId": "C014",
+      "customerId": "CUS014",
       "opportunityId": "OPP014",
       "activityType": "phoneCall",
       "description": "初次聯絡",
@@ -282,7 +282,7 @@
     },
     {
       "activityId": "ACT0021",
-      "customerId": "C015",
+      "customerId": "CUS015",
       "opportunityId": "OPP015",
       "activityType": "phoneCall",
       "description": "初次聯絡",
@@ -296,7 +296,7 @@
     },
     {
       "activityId": "ACT0022",
-      "customerId": "C016",
+      "customerId": "CUS016",
       "opportunityId": "OPP016",
       "activityType": "message",
       "description": "需求確認",
@@ -310,7 +310,7 @@
     },
     {
       "activityId": "ACT0023",
-      "customerId": "C016",
+      "customerId": "CUS016",
       "opportunityId": "OPP016",
       "activityType": "message",
       "description": "需求確認",
@@ -324,7 +324,7 @@
     },
     {
       "activityId": "ACT0024",
-      "customerId": "C017",
+      "customerId": "CUS017",
       "opportunityId": "OPP017",
       "activityType": "message",
       "description": "需求確認",
@@ -338,7 +338,7 @@
     },
     {
       "activityId": "ACT0025",
-      "customerId": "C018",
+      "customerId": "CUS018",
       "opportunityId": "OPP018",
       "activityType": "vehicleViewing",
       "description": "試乘測試",
@@ -352,7 +352,7 @@
     },
     {
       "activityId": "ACT0026",
-      "customerId": "C018",
+      "customerId": "CUS018",
       "opportunityId": "OPP018",
       "activityType": "vehicleViewing",
       "description": "試乘測試",
@@ -366,7 +366,7 @@
     },
     {
       "activityId": "ACT0027",
-      "customerId": "C019",
+      "customerId": "CUS019",
       "opportunityId": "OPP019",
       "activityType": "vehicleViewing",
       "description": "到店賞車",
@@ -380,7 +380,7 @@
     },
     {
       "activityId": "ACT0028",
-      "customerId": "C019",
+      "customerId": "CUS019",
       "opportunityId": "OPP019",
       "activityType": "vehicleViewing",
       "description": "到店賞車",
@@ -394,7 +394,7 @@
     },
     {
       "activityId": "ACT0029",
-      "customerId": "C020",
+      "customerId": "CUS020",
       "opportunityId": "OPP020",
       "activityType": "quotation",
       "description": "報價",
@@ -408,7 +408,7 @@
     },
     {
       "activityId": "ACT0030",
-      "customerId": "C021",
+      "customerId": "CUS021",
       "opportunityId": "OPP021",
       "activityType": "quotation",
       "description": "方案提交",
@@ -422,7 +422,7 @@
     },
     {
       "activityId": "ACT0031",
-      "customerId": "C021",
+      "customerId": "CUS021",
       "opportunityId": "OPP021",
       "activityType": "quotation",
       "description": "方案提交",
@@ -436,7 +436,7 @@
     },
     {
       "activityId": "ACT0032",
-      "customerId": "C022",
+      "customerId": "CUS022",
       "opportunityId": "OPP022",
       "activityType": "quotation",
       "description": "報價",
@@ -450,7 +450,7 @@
     },
     {
       "activityId": "ACT0033",
-      "customerId": "C022",
+      "customerId": "CUS022",
       "opportunityId": "OPP022",
       "activityType": "quotation",
       "description": "報價",
@@ -464,7 +464,7 @@
     },
     {
       "activityId": "ACT0034",
-      "customerId": "C023",
+      "customerId": "CUS023",
       "opportunityId": "OPP023",
       "activityType": "contractDiscussion",
       "description": "合約簽署",
@@ -478,7 +478,7 @@
     },
     {
       "activityId": "ACT0035",
-      "customerId": "C023",
+      "customerId": "CUS023",
       "opportunityId": "OPP023",
       "activityType": "contractDiscussion",
       "description": "合約簽署",
@@ -492,7 +492,7 @@
     },
     {
       "activityId": "ACT0036",
-      "customerId": "C024",
+      "customerId": "CUS024",
       "opportunityId": "OPP024",
       "activityType": "contractDiscussion",
       "description": "簽署程序",
@@ -506,7 +506,7 @@
     },
     {
       "activityId": "ACT0037",
-      "customerId": "C024",
+      "customerId": "CUS024",
       "opportunityId": "OPP024",
       "activityType": "contractDiscussion",
       "description": "簽署程序",
@@ -520,7 +520,7 @@
     },
     {
       "activityId": "ACT0038",
-      "customerId": "C025",
+      "customerId": "CUS025",
       "opportunityId": "OPP025",
       "activityType": "phoneCall",
       "description": "待跟進",
@@ -534,7 +534,7 @@
     },
     {
       "activityId": "ACT0039",
-      "customerId": "C026",
+      "customerId": "CUS026",
       "opportunityId": "OPP026",
       "activityType": "message",
       "description": "需求確認",
@@ -548,7 +548,7 @@
     },
     {
       "activityId": "ACT0040",
-      "customerId": "C026",
+      "customerId": "CUS026",
       "opportunityId": "OPP026",
       "activityType": "message",
       "description": "需求確認",
@@ -562,7 +562,7 @@
     },
     {
       "activityId": "ACT0041",
-      "customerId": "C027",
+      "customerId": "CUS027",
       "opportunityId": "OPP027",
       "activityType": "message",
       "description": "車型討論",
@@ -576,7 +576,7 @@
     },
     {
       "activityId": "ACT0042",
-      "customerId": "C028",
+      "customerId": "CUS028",
       "opportunityId": "OPP028",
       "activityType": "vehicleViewing",
       "description": "試乘測試",
@@ -590,7 +590,7 @@
     },
     {
       "activityId": "ACT0043",
-      "customerId": "C028",
+      "customerId": "CUS028",
       "opportunityId": "OPP028",
       "activityType": "vehicleViewing",
       "description": "試乘測試",
@@ -604,7 +604,7 @@
     },
     {
       "activityId": "ACT0044",
-      "customerId": "C029",
+      "customerId": "CUS029",
       "opportunityId": "OPP029",
       "activityType": "vehicleViewing",
       "description": "試乘測試",
@@ -618,7 +618,7 @@
     },
     {
       "activityId": "ACT0045",
-      "customerId": "C030",
+      "customerId": "CUS030",
       "opportunityId": "OPP030",
       "activityType": "quotation",
       "description": "方案提交",
@@ -632,7 +632,7 @@
     },
     {
       "activityId": "ACT0046",
-      "customerId": "C030",
+      "customerId": "CUS030",
       "opportunityId": "OPP030",
       "activityType": "quotation",
       "description": "方案提交",
@@ -646,7 +646,7 @@
     },
     {
       "activityId": "ACT0047",
-      "customerId": "C031",
+      "customerId": "CUS031",
       "opportunityId": "OPP031",
       "activityType": "quotation",
       "description": "方案提交",
@@ -660,7 +660,7 @@
     },
     {
       "activityId": "ACT0048",
-      "customerId": "C031",
+      "customerId": "CUS031",
       "opportunityId": "OPP031",
       "activityType": "quotation",
       "description": "方案提交",
@@ -674,7 +674,7 @@
     },
     {
       "activityId": "ACT0049",
-      "customerId": "C032",
+      "customerId": "CUS032",
       "opportunityId": "OPP032",
       "activityType": "quotation",
       "description": "方案提交",
@@ -688,7 +688,7 @@
     },
     {
       "activityId": "ACT0050",
-      "customerId": "C033",
+      "customerId": "CUS033",
       "opportunityId": "OPP033",
       "activityType": "contractDiscussion",
       "description": "簽署程序",
@@ -702,7 +702,7 @@
     },
     {
       "activityId": "ACT0051",
-      "customerId": "C033",
+      "customerId": "CUS033",
       "opportunityId": "OPP033",
       "activityType": "contractDiscussion",
       "description": "簽署程序",
@@ -716,7 +716,7 @@
     },
     {
       "activityId": "ACT0052",
-      "customerId": "C034",
+      "customerId": "CUS034",
       "opportunityId": "OPP034",
       "activityType": "contractDiscussion",
       "description": "合約簽署",
@@ -730,7 +730,7 @@
     },
     {
       "activityId": "ACT0053",
-      "customerId": "C034",
+      "customerId": "CUS034",
       "opportunityId": "OPP034",
       "activityType": "contractDiscussion",
       "description": "合約簽署",
@@ -744,7 +744,7 @@
     },
     {
       "activityId": "ACT0054",
-      "customerId": "C035",
+      "customerId": "CUS035",
       "opportunityId": "OPP035",
       "activityType": "followUp",
       "description": "交車",
@@ -758,7 +758,7 @@
     },
     {
       "activityId": "ACT0055",
-      "customerId": "C036",
+      "customerId": "CUS036",
       "opportunityId": "OPP036",
       "activityType": "followUp",
       "description": "交車完成",
@@ -772,7 +772,7 @@
     },
     {
       "activityId": "ACT0056",
-      "customerId": "C036",
+      "customerId": "CUS036",
       "opportunityId": "OPP036",
       "activityType": "followUp",
       "description": "交車完成",

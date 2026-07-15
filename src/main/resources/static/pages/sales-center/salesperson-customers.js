@@ -177,24 +177,16 @@ function normalizeSalespersonDetail(item) {
   }
 
   return {
-    salespersonId: item.salespersonId || "",
-    employeeId: item.employeeId || "",
-    employeeCode: item.salespersonId || "",
-    name: item.employeeName || "",
-    email: item.employeeEmail || "",
-    phone: item.employeePhone || "",
-    positionCode: item.positionCode || "",
-    positionName: item.positionName || "",
-    employmentStatus: item.employmentStatus || "",
+    salespersonId: String(item.salespersonId ?? "").trim().toUpperCase(),
+    employeeId: String(item.employeeId ?? "").trim().toUpperCase(),
+    name: item.employeeName ?? "",
+    email: item.employeeEmail ?? "",
+    phone: item.employeePhone ?? "",
+    positionName: item.positionName ?? "",
+    employmentStatus: String(item.employmentStatus ?? "").trim().toUpperCase(),
     maxActiveOpportunities: item.maxActiveOpportunities ?? null,
     acceptingAssignments: item.acceptingAssignments ?? null,
-    hireDate: item.hireDate || null,
-    birthDate: item.birthDate || null,
-    avatarUrl: item.avatarUrl || "",
-    terminatedAt: item.terminatedAt || null,
-    note: item.note || "",
-    createdAt: item.createdAt || null,
-    updatedAt: item.updatedAt || null,
+    note: item.note ?? "",
   };
 }
 
@@ -226,7 +218,7 @@ function applyCustomerWorkspacePayload(items) {
       opportunitiesById.set(item.opportunityId, {
         opportunityId: item.opportunityId,
         customerId: item.customerId,
-        ownerSalespersonId: item.salespersonId || item.employeeId || null,
+        ownerSalespersonId: item.salespersonId || null,
         stage: item.stage || null,
         status: item.opportunityStatus || null,
         expectedAmount: item.expectedAmount,
@@ -238,8 +230,8 @@ function applyCustomerWorkspacePayload(items) {
       activitiesByCustomerId.set(item.customerId, {
         activityId: `LATEST-${item.customerId}`,
         customerId: item.customerId,
-        salespersonId: item.salespersonId || item.employeeId || null,
-        employeeId: item.salespersonId || item.employeeId || null,
+        salespersonId: item.salespersonId || null,
+        employeeId: item.employeeId || null,
         opportunityId: item.opportunityId || null,
         activityType: item.latestActivityType || null,
         activityAt: item.lastContactAt,
@@ -259,8 +251,7 @@ function normalizeFollowUps(items) {
     followUpId: item.followUpId,
     customerId: item.customerId,
     opportunityId: item.opportunityId,
-    employeeId: item.employeeId,
-    salespersonId: item.employeeId || item.salespersonId,
+    salespersonId: item.salespersonId,
     scheduledAt: item.scheduledAt,
     followUpType: item.followUpType,
     purpose: item.purpose,
@@ -615,6 +606,11 @@ function showDataLoadError() {
   setText("resultCount", "資料載入失敗");
 }
 
+function showCustomerLoadError() {
+  updatePageMessage("客戶資料載入失敗", "error");
+  setText("resultCount", "客戶資料載入失敗");
+}
+
 function showInvalidSalespersonState() {
   updatePageMessage("找不到指定業務資料", "warning");
   setText("resultCount", "找不到指定業務資料");
@@ -793,29 +789,72 @@ async function initializePageData() {
 
   state.salespersonId = requestedSalespersonId;
 
-  const [salespersonPayload, customerItems, followUps, dictionaries] =
-    await Promise.all([
-      requestJson(`${getSalespersonApiBase(requestedSalespersonId)}`),
-      requestJson(`${getSalespersonApiBase(requestedSalespersonId)}/customers`),
-      loadCustomerFollowUps(requestedSalespersonId),
-      getSalesDictionaries(),
-    ]);
+  let salespersonPayload = null;
+  try {
+    salespersonPayload = await requestJson(
+      `${getSalespersonApiBase(requestedSalespersonId)}`,
+    );
+  } catch (error) {
+    error.loadTarget = "salesperson";
+    throw error;
+  }
 
   const salesperson = normalizeSalespersonDetail(salespersonPayload);
+  const isValid = Boolean(
+    salesperson &&
+    salesperson.salespersonId === requestedSalespersonId,
+  );
 
-  if (!salesperson) {
+  if (!isValid) {
     state.hasValidSalesperson = false;
     resetForInvalidSalesperson();
     showInvalidSalespersonState();
     return;
   }
 
-  if (salesperson.employmentStatus !== "active") {
+  if (salesperson.employmentStatus !== "ACTIVE") {
     state.hasValidSalesperson = false;
     resetForInvalidSalesperson();
     updatePageMessage("此業務人員目前無法使用，請返回業務清單。", "warning");
     return;
   }
+
+  state.hasValidSalesperson = true;
+  state.salesperson = salesperson;
+  initializeSalespersonContext();
+
+  const [customerItemsResult, followUpsResult, dictionariesResult] =
+    await Promise.allSettled([
+      requestJson(`${getSalespersonApiBase(requestedSalespersonId)}/customers`),
+      loadCustomerFollowUps(requestedSalespersonId),
+      getSalesDictionaries(),
+    ]);
+
+  if (followUpsResult.status === "fulfilled") {
+    state.followUps = followUpsResult.value;
+  }
+
+  if (customerItemsResult.status !== "fulfilled") {
+    const error = customerItemsResult.reason;
+    error.loadTarget = "customers";
+    throw error;
+  }
+
+  if (followUpsResult.status !== "fulfilled") {
+    const error = followUpsResult.reason;
+    error.loadTarget = "followUps";
+    throw error;
+  }
+
+  if (dictionariesResult.status !== "fulfilled") {
+    const error = dictionariesResult.reason;
+    error.loadTarget = "dictionaries";
+    throw error;
+  }
+
+  const customerItems = customerItemsResult.value;
+  const followUps = followUpsResult.value;
+  const dictionaries = dictionariesResult.value;
 
   const dictionaryStageMap = new Map(
     (dictionaries.salesStages || []).map((item) => [item.code, item]),
@@ -852,8 +891,6 @@ async function initializePageData() {
 
   populateStageFilterOptions(normalizedSalesStages);
 
-  state.hasValidSalesperson = true;
-  state.salesperson = salesperson;
   applyCustomerWorkspacePayload(Array.isArray(customerItems) ? customerItems : []);
   state.followUps = followUps;
   state.localActivities = [];
@@ -3298,12 +3335,26 @@ document.addEventListener("DOMContentLoaded", async () => {
     console.error(error);
     state.isLoading = false;
     state.loadError = error;
-    state.hasValidSalesperson = false;
-    state.filteredCustomers = [];
-    resetForInvalidSalesperson();
-    if (error?.status === 404) {
+    if (error?.status === 404 && error?.loadTarget === "salesperson") {
+      state.hasValidSalesperson = false;
+      state.filteredCustomers = [];
+      resetForInvalidSalesperson();
       updatePageMessage("找不到指定業務資料", "warning");
+    } else if (error?.loadTarget === "customers") {
+      state.hasValidSalesperson = Boolean(state.salesperson);
+      state.assignedCustomers = [];
+      state.opportunities = [];
+      state.activities = [];
+      state.localActivities = [];
+      state.followUps = [];
+      state.customers = [];
+      state.filteredCustomers = [];
+      showCustomerLoadError();
+      initializeSalespersonContext();
     } else {
+      state.hasValidSalesperson = false;
+      state.filteredCustomers = [];
+      resetForInvalidSalesperson();
       showDataLoadError();
     }
     renderCustomerTable();

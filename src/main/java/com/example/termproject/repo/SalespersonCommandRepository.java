@@ -1,6 +1,5 @@
 package com.example.termproject.repo;
 
-import java.time.LocalDate;
 import java.util.Optional;
 
 import org.springframework.dao.EmptyResultDataAccessException;
@@ -20,7 +19,7 @@ public class SalespersonCommandRepository {
         String sql = """
                 SELECT TOP (1) position_id
                 FROM dbo.employee_positions
-                WHERE UPPER(position_code) = 'SALES'
+                WHERE position_name LIKE N'%銷售%'
                 ORDER BY position_id
                 """;
 
@@ -121,10 +120,7 @@ public class SalespersonCommandRepository {
             String nationalId,
             String employeePhone,
             String employeeEmail,
-            Short positionId,
-            LocalDate hireDate,
-            LocalDate birthDate,
-            String avatarUrl) {
+            Short positionId) {
 
         String sql = """
                 INSERT INTO dbo.employees (
@@ -132,13 +128,10 @@ public class SalespersonCommandRepository {
                     national_id,
                     employee_phone,
                     employee_email,
-                    position_id,
-                    hire_date,
-                    birth_date,
-                    avatar_url
+                    position_id
                 )
                 OUTPUT INSERTED.employee_id
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?)
                 """;
 
         return jdbcTemplate.queryForObject(
@@ -148,10 +141,7 @@ public class SalespersonCommandRepository {
                 nationalId,
                 employeePhone,
                 employeeEmail,
-                positionId,
-                hireDate,
-                birthDate,
-                avatarUrl);
+                positionId);
     }
 
     public String insertSalesperson(
@@ -185,10 +175,7 @@ public class SalespersonCommandRepository {
             String employeeName,
             String nationalId,
             String employeePhone,
-            String employeeEmail,
-            LocalDate hireDate,
-            LocalDate birthDate,
-            String avatarUrl) {
+            String employeeEmail) {
 
         String sql = """
                 UPDATE e
@@ -197,9 +184,6 @@ public class SalespersonCommandRepository {
                     e.national_id = ?,
                     e.employee_phone = ?,
                     e.employee_email = ?,
-                    e.hire_date = ?,
-                    e.birth_date = ?,
-                    e.avatar_url = ?,
                     e.updated_at = SYSDATETIME()
                 FROM dbo.employees AS e
                 INNER JOIN dbo.salespersons AS s
@@ -213,9 +197,6 @@ public class SalespersonCommandRepository {
                 nationalId,
                 employeePhone,
                 employeeEmail,
-                hireDate,
-                birthDate,
-                avatarUrl,
                 salespersonId);
     }
 

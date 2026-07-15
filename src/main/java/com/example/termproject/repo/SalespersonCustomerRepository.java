@@ -32,15 +32,15 @@ public class SalespersonCustomerRepository {
                 c.customer_name,
                 c.customer_phone,
                 c.customer_email,
-                c.source_code,
-                c.budget_min,
-                c.budget_max,
-                c.preferred_brand,
-                c.preferred_model,
-                c.customer_status_code,
-                c.created_at AS customer_created_at,
+                src.source_name AS customer_source,
+                c.customer_budget_min AS budget_min,
+                c.customer_budget_max AS budget_max,
+                CAST(NULL AS NVARCHAR(100)) AS preferred_brand,
+                c.customer_preferred_model AS preferred_model,
+                status.status_name AS customer_status,
+                c.customer_created_at AS customer_created_at,
                 c.updated_at AS customer_updated_at,
-                c.note AS customer_note,
+                c.customer_note AS customer_note,
 
                 opportunity.opportunity_id,
                 opportunity.stage_code,
@@ -62,6 +62,10 @@ public class SalespersonCustomerRepository {
             FROM dbo.customer_assignments AS a
             INNER JOIN dbo.customers AS c
                 ON c.customer_id = a.customer_id
+            INNER JOIN dbo.customer_sources AS src
+                ON src.source_id = c.source_id
+            INNER JOIN dbo.customer_statuses AS status
+                ON status.customer_status_id = c.customer_status_id
 
             OUTER APPLY (
                 SELECT TOP (1)
@@ -154,12 +158,12 @@ public class SalespersonCustomerRepository {
                     resultSet.getString("customer_name"),
                     resultSet.getString("customer_phone"),
                     resultSet.getString("customer_email"),
-                    resultSet.getString("source_code"),
+                    resultSet.getString("customer_source"),
                     resultSet.getBigDecimal("budget_min"),
                     resultSet.getBigDecimal("budget_max"),
                     resultSet.getString("preferred_brand"),
                     resultSet.getString("preferred_model"),
-                    resultSet.getString("customer_status_code"),
+                    resultSet.getString("customer_status"),
                     toLocalDateTime(resultSet.getTimestamp("customer_created_at")),
                     toLocalDateTime(resultSet.getTimestamp("customer_updated_at")),
                     resultSet.getString("customer_note"),
