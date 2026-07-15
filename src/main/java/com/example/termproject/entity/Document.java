@@ -26,7 +26,7 @@ public class Document {
     @Column(name = "customer_id", length = 6)
     private String customerId;
 
-    @Column(name = "order_id", length = 12)
+    @Column(name = "order_id", length = 6)
     private String orderId;
 
     @Column(name = "procurement_id", length = 12)
