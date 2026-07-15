@@ -71,7 +71,15 @@ function createBaseViewState() {
     activeEmployeeCount: null,
     completedDealCount: null,
     overallConversionRate: null,
+    cohortCount: null,
+    cohortWonCount: null,
     largestDropStage: null,
+    totalLostCount: null,
+    lostStageCounts: [],
+    topLostStages: [],
+    stageDropOffs: [],
+    largestStageDropOff: null,
+    topStageDropOffs: [],
     stages: FUNNEL_STAGES.map((label) => ({ label, count: null })),
   };
 }
@@ -118,18 +126,36 @@ function renderLargestDropKpi(viewState) {
   const element = document.getElementById("funnelLargestDropStageKpi");
   if (!element) return;
 
-  const largestLostStage = viewState.largestDropStage;
-  if (!largestLostStage) {
+  const titleElement = element
+    .closest(".funnel-kpi-card")
+    ?.querySelector(".erp-kpi-title");
+  if (titleElement) {
+    titleElement.textContent = "最大落差區間";
+  }
+
+  const topStageDropOffs = Array.isArray(viewState.topStageDropOffs)
+    ? viewState.topStageDropOffs
+    : [];
+  const largestStageDropOff = viewState.largestStageDropOff;
+  if (!largestStageDropOff) {
     element.className =
       "funnel-kpi-stage funnel-kpi-text-value funnel-kpi-stage--pending";
-    element.textContent = "尚無流失資料";
+    element.textContent = "尚無階段落差";
     return;
   }
 
   element.className = "funnel-kpi-stage funnel-kpi-text-value";
+  if (topStageDropOffs.length > 1) {
+    element.innerHTML = `
+      <span class="funnel-kpi-stage__label">${topStageDropOffs.length} 個區間並列</span>
+      <span class="funnel-kpi-stage__count">各 ${largestStageDropOff.dropCount} 件</span>
+    `;
+    return;
+  }
+
   element.innerHTML = `
-    <span class="funnel-kpi-stage__label">${largestLostStage.label}</span>
-    <span class="funnel-kpi-stage__count">${largestLostStage.lossCount} 件</span>
+    <span class="funnel-kpi-stage__label">${largestStageDropOff.fromLabel}－${largestStageDropOff.toLabel}</span>
+    <span class="funnel-kpi-stage__count">${largestStageDropOff.dropCount} 件</span>
   `;
 }
 
@@ -141,17 +167,114 @@ function renderFunnelStages(viewState) {
   });
 }
 
+function createCalculationText(label, value) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "space-y-1";
+
+  const labelElement = document.createElement("p");
+  labelElement.className =
+    "font-label-md text-label-md text-on-surface-variant";
+  labelElement.textContent = label;
+
+  const valueElement = document.createElement("p");
+  valueElement.className = "font-body-sm text-body-sm text-on-surface";
+  valueElement.textContent = value;
+
+  wrapper.append(labelElement, valueElement);
+  return wrapper;
+}
+
+function createStageDropOffCalculation(stageDropOffs) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "space-y-1";
+
+  const labelElement = document.createElement("p");
+  labelElement.className =
+    "font-label-md text-label-md text-on-surface-variant";
+  labelElement.textContent = "階段落差分布";
+  wrapper.appendChild(labelElement);
+
+  if (stageDropOffs.length === 0) {
+    const emptyElement = document.createElement("p");
+    emptyElement.className = "font-body-sm text-body-sm text-on-surface";
+    emptyElement.textContent = "各相鄰階段目前沒有數量落差";
+    wrapper.appendChild(emptyElement);
+    return wrapper;
+  }
+
+  stageDropOffs.forEach((dropOff) => {
+    const valueElement = document.createElement("p");
+    valueElement.className = "font-body-sm text-body-sm text-on-surface";
+    valueElement.textContent =
+      `${dropOff.fromLabel}－${dropOff.toLabel}：` +
+      `${dropOff.fromCount} − ${dropOff.toCount} = ${dropOff.dropCount} 件`;
+    wrapper.appendChild(valueElement);
+  });
+
+  return wrapper;
+}
+
+function renderConversionCalculation(viewState) {
+  const element = document.getElementById("conversionAnalysisList");
+  if (!element) return;
+
+  element.replaceChildren();
+
+  if (viewState.mode !== DISPLAY_MODES.ready) {
+    element.classList.add("is-hidden");
+    return;
+  }
+
+  const title = document.createElement("p");
+  title.className = "font-label-md text-label-md text-on-surface mb-3";
+  title.textContent = "實際計算過程";
+
+  const content = document.createElement("div");
+  content.className = "space-y-3";
+
+  const cohortCount = Number(viewState.cohortCount) || 0;
+  const cohortWonCount = Number(viewState.cohortWonCount) || 0;
+  const conversionText =
+    cohortCount > 0
+      ? `同期成交 ${cohortWonCount} 件 ÷ 有效商機 ${cohortCount} 件 = ${formatPercentValue(
+          viewState.overallConversionRate,
+        )}`
+      : "本期沒有可計算的有效商機";
+
+  const stageDropOffs = Array.isArray(viewState.stageDropOffs)
+    ? viewState.stageDropOffs
+    : [];
+
+  content.append(
+    createCalculationText("同期商機成交率", conversionText),
+    createStageDropOffCalculation(stageDropOffs),
+  );
+
+  element.append(title, content);
+  element.classList.remove("is-hidden");
+}
+
 function renderAnalysisPanel(viewState) {
   setText(
     "overallConversionRate",
     formatPercentValue(viewState.overallConversionRate),
   );
+  const topStageDropOffs = Array.isArray(viewState.topStageDropOffs)
+    ? viewState.topStageDropOffs
+    : [];
   const largestDropText =
-    viewState.largestDropStage && viewState.largestDropStage.label
-      ? viewState.largestDropStage.label
-      : "尚無流失資料";
+    topStageDropOffs.length > 1
+      ? `${topStageDropOffs.length} 個區間並列`
+      : viewState.largestStageDropOff
+        ? `${viewState.largestStageDropOff.fromLabel}－${viewState.largestStageDropOff.toLabel}`
+        : "尚無階段落差";
+  const largestDropValue = document.getElementById("largestDropStage");
+  const largestDropLabel = largestDropValue?.previousElementSibling;
+  if (largestDropLabel) {
+    largestDropLabel.textContent = "最大落差區間";
+  }
   setText("largestDropStage", largestDropText);
-  setHidden("conversionAnalysisList", true);
+  renderConversionCalculation(viewState);
 }
 
 function renderKpis(viewState) {
@@ -165,7 +288,7 @@ function renderFunnelViewState(viewState) {
   state.dataConnected = Boolean(viewState.dataConnected);
   const statsText =
     state.dataConnected && viewState.mode === DISPLAY_MODES.ready
-      ? "2026/06 建立之有效商機目前階段分布（非累積漏斗）"
+      ? "2026/06 建立之有效商機各階段累積到達數"
       : "尚未接入銷售階段歷程資料";
   setText("funnelStatsScope", statsText);
   renderStateMessage(viewState);
@@ -190,6 +313,14 @@ function buildViewStateByQuery() {
       activeEmployeeCount: 0,
       completedDealCount: 0,
       overallConversionRate: 0,
+      cohortCount: 0,
+      cohortWonCount: 0,
+      totalLostCount: 0,
+      lostStageCounts: [],
+      topLostStages: [],
+      stageDropOffs: [],
+      largestStageDropOff: null,
+      topStageDropOffs: [],
       stages: FUNNEL_STAGES.map((label) => ({ label, count: 0 })),
     };
   }
@@ -204,6 +335,14 @@ function buildViewStateByQuery() {
       activeEmployeeCount: 0,
       completedDealCount: 0,
       overallConversionRate: 0,
+      cohortCount: 0,
+      cohortWonCount: 0,
+      totalLostCount: 0,
+      lostStageCounts: [],
+      topLostStages: [],
+      stageDropOffs: [],
+      largestStageDropOff: null,
+      topStageDropOffs: [],
       stages: FUNNEL_STAGES.map((label) => ({ label, count: 0 })),
     };
   }
@@ -247,7 +386,15 @@ function loadFunnelViewState(scope) {
       activeEmployeeCount: summary.activeEmployeeCount,
       completedDealCount: summary.completedDealCount,
       overallConversionRate: summary.overallConversionRate,
+      cohortCount: summary.cohortCount,
+      cohortWonCount: summary.cohortWonCount,
       largestDropStage: summary.largestDropStage,
+      totalLostCount: summary.totalLostCount,
+      lostStageCounts: summary.lostStageCounts,
+      topLostStages: summary.topLostStages,
+      stageDropOffs: summary.stageDropOffs,
+      largestStageDropOff: summary.largestStageDropOff,
+      topStageDropOffs: summary.topStageDropOffs,
       stages: Object.keys(summary.stageCounts).map((stageCode) => {
         const stageLabelOrder = [
           "已分配客戶",
