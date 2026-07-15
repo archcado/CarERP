@@ -150,19 +150,19 @@ document.addEventListener("DOMContentLoaded", function () {
     let vehicleCard = document.getElementById("orderModalVehicleCard");
 
     // 客戶預設狀態
-    customerCard.innerHTML = `
-      <div class="text-center text-on-surface-variant py-4">
-        <span class="material-symbols-outlined">person_search</span>
-        <p>請輸入客戶姓名後點擊一鍵帶入</p>
-      </div>
-    `;
+    // customerCard.innerHTML = `
+    //   <div class="text-center text-on-surface-variant py-4">
+    //     <span class="material-symbols-outlined">person_search</span>
+    //     <p>請輸入客戶姓名後點擊一鍵帶入</p>
+    //   </div>
+    // `;
     // 車子預設狀態
-    vehicleCard.innerHTML = `
-    <div class="text-center text-on-surface-variant py-4">
-        <span class="material-symbols-outlined">car_tag</span>
-        <p>請輸入車牌號碼後點擊一鍵帶入</p>
-      </div>
-    `
+    // vehicleCard.innerHTML = `
+    // <div class="text-center text-on-surface-variant py-4">
+    //     <span class="material-symbols-outlined">car_tag</span>
+    //     <p>請輸入車牌號碼後點擊一鍵帶入</p>
+    //   </div>
+    // `
 });
 
 //列印的事件綁定
@@ -180,3 +180,55 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('contractDay').textContent = String(day).padStart(2, '0');
 });
 
+// ==========================================
+// 新增訂單 Modal：一鍵帶入邏輯 (全域函數)
+// ==========================================
+
+window.orderModalFillCustomer = function () {
+    const inputValue = document.getElementById("orderModalCustomerInput").value;
+
+    if (!inputValue) {
+        alert("請先輸入客戶姓名！");
+        return;
+    }
+
+    // ✨隱藏空狀態，顯示資料狀態
+    document.getElementById("customerEmptyState").classList.add("hidden");
+    document.getElementById("customerDataState").classList.remove("hidden");
+
+    let fakeCustomerData = {
+        name: "測試客戶",
+        phone: "0900000000",
+        email: "test@example.com",
+        sales: "王大明"
+    };
+
+    // 填入資料
+    document.getElementById("addOrderCustomerName").textContent = fakeCustomerData.name;
+    document.getElementById("addOrderCustomerPhone").textContent = "聯絡電話：" + fakeCustomerData.phone;
+    document.getElementById("addOrderCustomerEmail").textContent = "電子郵件：" + fakeCustomerData.email;
+    document.getElementById("addOrderSales").textContent = "業務：" + fakeCustomerData.sales;
+};
+
+window.orderModalFillVehicle = function () {
+    const inputValue = document.getElementById("orderModalPlateInput").value;
+
+    if (!inputValue) {
+        alert("請先輸入車籍資料！");
+        return;
+    }
+
+    // ✨ 隱藏空狀態，顯示資料狀態
+    document.getElementById("vehicleEmptyState").classList.add("hidden");
+    document.getElementById("vehicleDataState").classList.remove("hidden");
+
+    let fakeVehicleData = {
+        title: "Toyota",
+        plate: inputValue,
+        model: "Altis"
+    };
+
+    document.getElementById("addOrderVehicleTitle").textContent = fakeVehicleData.title;
+    document.getElementById("addOrderVehicleVin").textContent = "車牌：" + fakeVehicleData.plate;
+    document.getElementById("addOrderVehicleModel").textContent = "型號：" + fakeVehicleData.model;
+};
