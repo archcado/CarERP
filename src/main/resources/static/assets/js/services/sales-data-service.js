@@ -3,6 +3,7 @@ const CUSTOMER_ASSIGNMENT_API_URL = "/api/sales/customer-assignments";
 const SALESPERSON_API_URL = "/api/sales/salespersons";
 const SALES_PERFORMANCE_API_URL = "/api/sales/performance-summary";
 const SALES_ACTIVITY_API_URL = "/api/sales/activities";
+const SALES_OPPORTUNITY_API_URL = "/api/sales/opportunities";
 
 // 統計期間：所有銷售頁面使用一致的分析期間
 const ANALYSIS_PERIOD = Object.freeze({
@@ -302,6 +303,42 @@ function normalizeSalesActivityApiResponse(item) {
     note: item?.note ?? null,
     nextFollowUpAt: null,
   };
+}
+
+function normalizeSalesOpportunityApiResponse(item) {
+  return {
+    opportunityId: item?.opportunityId ?? "",
+    customerId: item?.customerId ?? "",
+    ownerSalespersonId: item?.ownerSalespersonId ?? "",
+    stage:
+      normalizeSalesStageCode(item?.stage) ||
+      (typeof item?.stage === "string" ? item.stage : ""),
+    status: item?.status ?? "",
+    expectedAmount: item?.expectedAmount ?? null,
+    quotedAmount: item?.quotedAmount ?? null,
+    probability: item?.probability ?? 0,
+    expectedCloseDate: item?.expectedCloseDate ?? null,
+    completedAt: item?.completedAt ?? null,
+    lostAt: item?.lostAt ?? null,
+    lostStage: item?.lostStage ?? null,
+    closedAt: item?.closedAt ?? null,
+    lostReasonCode: item?.lostReasonCode ?? null,
+    note: item?.note ?? "",
+    createdAt: item?.createdAt ?? null,
+  };
+}
+
+function appendSalesOpportunityQueryParams(searchParams, filters = {}) {
+  const appendIfPresent = (key, value) => {
+    if (value === undefined || value === null) return;
+    const normalized = String(value).trim();
+    if (!normalized) return;
+    searchParams.set(key, normalized);
+  };
+
+  appendIfPresent("salespersonId", filters.salespersonId);
+  appendIfPresent("stage", filters.stage);
+  appendIfPresent("status", filters.status);
 }
 
 function appendSalesActivityQueryParams(searchParams, filters = {}) {
@@ -1028,13 +1065,32 @@ export async function getCustomers() {
   return [...customersById.values()];
 }
 
-export async function getSalesOpportunities() {
-  await ensureIntegrity();
-  const opportunities = await loadDataset("salesOpportunities");
-  return deepClone(opportunities.map((item) => ({
-      ...item,
-      stage: normalizeSalesStageCode(item.stage) || item.stage,
-    })));
+export async function getSalesOpportunities(filters = {}) {
+  if (isDemoModeEnabled()) {
+    await ensureIntegrity();
+    const opportunities = await loadDataset("salesOpportunities");
+    return deepClone(
+      opportunities.map((item) => ({
+        ...item,
+        stage: normalizeSalesStageCode(item.stage) || item.stage,
+      })),
+    );
+  }
+
+  const searchParams = new URLSearchParams();
+  appendSalesOpportunityQueryParams(searchParams, filters);
+  const query = searchParams.toString();
+  const apiPath = query
+    ? `${SALES_OPPORTUNITY_API_URL}?${query}`
+    : SALES_OPPORTUNITY_API_URL;
+
+  const payload = await fetchApiJson(apiPath);
+  const opportunities = extractArrayPayload(
+    payload,
+    "salesOpportunities(API)",
+  );
+
+  return opportunities.map(normalizeSalesOpportunityApiResponse);
 }
 
 export async function getCustomerAssignments() {

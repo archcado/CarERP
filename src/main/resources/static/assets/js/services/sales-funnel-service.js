@@ -84,6 +84,13 @@ export function calculateCompletedDealCount(opportunities, period) {
  * @returns {number|null} 轉換率百分比（0-100），或 null 若 cohort 為 0
  */
 export function calculateCohortConversionRate(opportunities, period) {
+  return calculateCohortConversionMetrics(opportunities, period).rate;
+}
+
+/**
+ * 回傳同期商機成交率的實際分子、分母與計算結果。
+ */
+export function calculateCohortConversionMetrics(opportunities, period) {
   // 篩選 cohort：createdAt 在期間內，status 不為 cancelled
   const cohort = opportunities.filter((opp) => {
     if (EXCLUDED_STATUSES.has(opp.status)) return false;
@@ -91,7 +98,11 @@ export function calculateCohortConversionRate(opportunities, period) {
   });
 
   if (cohort.length === 0) {
-    return null;
+    return {
+      cohortCount: 0,
+      cohortWonCount: 0,
+      rate: null,
+    };
   }
 
   // 計算 cohort 中的成交數（必須是 cohort 的子集）
@@ -102,7 +113,11 @@ export function calculateCohortConversionRate(opportunities, period) {
   }).length;
 
   const rate = (wonInCohort / cohort.length) * 100;
-  return Math.round(rate * 10) / 10; // 一位小數
+  return {
+    cohortCount: cohort.length,
+    cohortWonCount: wonInCohort,
+    rate: Math.round(rate * 10) / 10,
+  };
 }
 
 /**
@@ -163,11 +178,59 @@ export function calculateStageCounts(opportunities, period) {
 }
 
 /**
+ * 依六階段累積到達數，計算相鄰階段的落差與最大落差區間。
+ * 落差代表尚未進入下一階段的商機數，不等同已流失商機數。
+ */
+export function calculateStageDropOffMetrics(stageCounts) {
+  const allStageDropOffs = STAGE_ORDER.slice(0, -1).map(
+    (fromStageCode, index) => {
+      const toStageCode = STAGE_ORDER[index + 1];
+      const fromCount = Number(stageCounts[fromStageCode]) || 0;
+      const toCount = Number(stageCounts[toStageCode]) || 0;
+
+      return {
+        fromStageCode,
+        toStageCode,
+        fromLabel: STAGE_LABELS[fromStageCode] || fromStageCode,
+        toLabel: STAGE_LABELS[toStageCode] || toStageCode,
+        fromCount,
+        toCount,
+        dropCount: Math.max(0, fromCount - toCount),
+      };
+    },
+  );
+  const stageDropOffs = allStageDropOffs.filter(
+    (item) => item.dropCount > 0,
+  );
+  const maxDropCount = stageDropOffs.reduce(
+    (maximum, item) => Math.max(maximum, item.dropCount),
+    0,
+  );
+  const topStageDropOffs = stageDropOffs.filter(
+    (item) => item.dropCount === maxDropCount,
+  );
+
+  return {
+    stageDropOffs,
+    largestStageDropOff: topStageDropOffs[0] || null,
+    topStageDropOffs,
+  };
+}
+
+/**
  * 計算流失最多階段
  * 只統計：status=lost，lostAt 在期間內，lostStage 為有效階段
  * 若多個階段並列，選擇階段序號最小（最靠前）的
  */
 export function calculateLargestLostStage(opportunities, period) {
+  return calculateLostOpportunityMetrics(opportunities, period)
+    .largestLostStage;
+}
+
+/**
+ * 回傳統計期間流失商機總數與流失最多階段。
+ */
+export function calculateLostOpportunityMetrics(opportunities, period) {
   const lostInPeriod = opportunities.filter((opp) => {
     if (opp.status !== "lost") return false;
     if (!opp.lostAt) return false;
@@ -177,7 +240,12 @@ export function calculateLargestLostStage(opportunities, period) {
   });
 
   if (lostInPeriod.length === 0) {
-    return null;
+    return {
+      totalLostCount: 0,
+      largestLostStage: null,
+      lostStageCounts: [],
+      topLostStages: [],
+    };
   }
 
   // 按 lostStage 分組計數
@@ -207,10 +275,26 @@ export function calculateLargestLostStage(opportunities, period) {
     }
   });
 
+  const lostStageCounts = STAGE_ORDER
+    .filter((stage) => stageLossCount[stage] > 0)
+    .map((stage) => ({
+      code: stage,
+      label: STAGE_LABELS[stage] || stage,
+      lossCount: stageLossCount[stage],
+    }));
+  const topLostStages = lostStageCounts.filter(
+    (stage) => stage.lossCount === maxCount,
+  );
+
   return {
-    code: largestStage,
-    label: STAGE_LABELS[largestStage] || largestStage,
-    lossCount: maxCount,
+    totalLostCount: lostInPeriod.length,
+    largestLostStage: {
+      code: largestStage,
+      label: STAGE_LABELS[largestStage] || largestStage,
+      lossCount: maxCount,
+    },
+    lostStageCounts,
+    topLostStages,
   };
 }
 
@@ -239,13 +323,29 @@ export function getAssignedCustomerCount(salespersonId, assignments) {
  * 產生全體漏斗摘要
  */
 export function buildOverallFunnelSummary(opportunities, employees, period) {
+  const conversionMetrics = calculateCohortConversionMetrics(
+    opportunities,
+    period,
+  );
+  const lostMetrics = calculateLostOpportunityMetrics(opportunities, period);
+  const stageCounts = calculateStageCounts(opportunities, period);
+  const dropOffMetrics = calculateStageDropOffMetrics(stageCounts);
+
   return {
     scope: "all",
     activeEmployeeCount: calculateActiveSalespersonCount(employees),
     completedDealCount: calculateCompletedDealCount(opportunities, period),
-    overallConversionRate: calculateCohortConversionRate(opportunities, period),
-    largestDropStage: calculateLargestLostStage(opportunities, period),
-    stageCounts: calculateStageCounts(opportunities, period),
+    overallConversionRate: conversionMetrics.rate,
+    cohortCount: conversionMetrics.cohortCount,
+    cohortWonCount: conversionMetrics.cohortWonCount,
+    largestDropStage: lostMetrics.largestLostStage,
+    totalLostCount: lostMetrics.totalLostCount,
+    lostStageCounts: lostMetrics.lostStageCounts,
+    topLostStages: lostMetrics.topLostStages,
+    stageCounts,
+    stageDropOffs: dropOffMetrics.stageDropOffs,
+    largestStageDropOff: dropOffMetrics.largestStageDropOff,
+    topStageDropOffs: dropOffMetrics.topStageDropOffs,
   };
 }
 
@@ -266,6 +366,16 @@ export function buildSalespersonFunnelSummary(
     (opportunity) =>
       opportunity.ownerSalespersonId === salespersonId,
   );
+  const conversionMetrics = calculateCohortConversionMetrics(
+    salespersonOpportunities,
+    period,
+  );
+  const lostMetrics = calculateLostOpportunityMetrics(
+    salespersonOpportunities,
+    period,
+  );
+  const stageCounts = calculateStageCounts(salespersonOpportunities, period);
+  const dropOffMetrics = calculateStageDropOffMetrics(stageCounts);
 
   return {
     scope: "salesperson",
@@ -278,15 +388,17 @@ export function buildSalespersonFunnelSummary(
       salespersonOpportunities,
       period,
     ),
-    overallConversionRate: calculateCohortConversionRate(
-      salespersonOpportunities,
-      period,
-    ),
-    largestDropStage: calculateLargestLostStage(
-      salespersonOpportunities,
-      period,
-    ),
-    stageCounts: calculateStageCounts(salespersonOpportunities, period),
+    overallConversionRate: conversionMetrics.rate,
+    cohortCount: conversionMetrics.cohortCount,
+    cohortWonCount: conversionMetrics.cohortWonCount,
+    largestDropStage: lostMetrics.largestLostStage,
+    totalLostCount: lostMetrics.totalLostCount,
+    lostStageCounts: lostMetrics.lostStageCounts,
+    topLostStages: lostMetrics.topLostStages,
+    stageCounts,
+    stageDropOffs: dropOffMetrics.stageDropOffs,
+    largestStageDropOff: dropOffMetrics.largestStageDropOff,
+    topStageDropOffs: dropOffMetrics.topStageDropOffs,
   };
 }
 
