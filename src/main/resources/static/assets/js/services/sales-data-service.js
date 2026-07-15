@@ -985,13 +985,17 @@ export async function getSalespersons() {
 }
 
 export async function getCustomers() {
-  const [assignments, unassignedCustomers] = await Promise.all([
-    getCustomerAssignments(),
+  const [salespersons, unassignedCustomers] = await Promise.all([
+    getSalespersons(),
     getUnassignedCustomers(),
   ]);
-
+  const assignedCustomersBySalesperson = await Promise.all(
+    salespersons.map((salesperson) =>
+      getCustomersBySalespersonId(salesperson.salespersonId),
+    ),
+  );
   const customersById = new Map();
-  unassignedCustomers.forEach((item) => {
+  const putCustomer = (item) => {
     if (!item?.customerId) return;
     customersById.set(item.customerId, {
       customerId: item.customerId,
@@ -1008,28 +1012,18 @@ export async function getCustomers() {
       updatedAt: item.updatedAt ?? null,
       note: item.note ?? "",
     });
-  });
+  };
 
-  assignments.forEach((item) => {
-    if (!item?.customerId || customersById.has(item.customerId)) {
-      return;
+  for (const customers of assignedCustomersBySalesperson) {
+    for (const customer of customers) {
+      putCustomer(customer);
     }
-    customersById.set(item.customerId, {
-      customerId: item.customerId,
-      name: item.customerName ?? item.customerId,
-      phone: null,
-      email: null,
-      customerSource: null,
-      budgetMin: null,
-      budgetMax: null,
-      preferredBrand: null,
-      preferredModel: null,
-      customerStatus: "active",
-      createdAt: item.assignedAt ?? null,
-      updatedAt: item.assignedAt ?? null,
-      note: item.note ?? "",
-    });
-  });
+  }
+
+  for (const customer of unassignedCustomers) {
+    if (customersById.has(customer.customerId)) continue;
+    putCustomer(customer);
+  }
 
   return [...customersById.values()];
 }
@@ -1196,7 +1190,7 @@ export async function getUnassignedCustomers() {
     customerId: customer.customerId,
     name: customer.name,
     phone: customer.phone,
-    email: null,
+    email: customer.email ?? null,
     customerSource: customer.customerSource,
     preferredBrand: customer.preferredBrand,
     preferredModel: customer.preferredModel,
