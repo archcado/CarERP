@@ -1,6 +1,6 @@
 package com.example.termproject.service;
 
-import com.example.termproject.entity.Order;
+import com.example.termproject.entity.Orders;
 import com.example.termproject.repo.OrderRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -16,17 +16,17 @@ public class OrderService {
     private OrderRepository orderRepository;
 
     @Transactional(readOnly = true) // 查詢時設定 readOnly=true 可以優化效能
-    public List<Order> getAllOrders() {
+    public List<Orders> getAllOrders() {
         return orderRepository.findAll();
     }
 
     @Transactional(readOnly = true)
-    public Optional<Order> getOrderById(String orderId) {
+    public Optional<Orders> getOrderById(String orderId) {
         return orderRepository.findByOrderId(orderId);
     }
 
     @Transactional // 寫入時務必加上，確保交易完整性
-    public Order createOrder(Order order) {
+    public Orders createOrder(Orders order) {
         return orderRepository.saveAndFlush(order);
     }
 }
