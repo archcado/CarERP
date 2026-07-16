@@ -10,11 +10,6 @@ const ACCOUNTING_TYPES = {
   DEPOSIT_REVENUE: "其他入帳",
 };
 
-const ACCOUNTING_STATUS_LABELS = {
-  PENDING_REVIEW: "待覆核",
-  CONFIRMED: "已確認",
-  VOIDED: "已作廢",
-};
 
 const accountingState = { records: [], filteredRecords: [] };
 
@@ -38,23 +33,6 @@ function bindEvents() {
     if (event.key === "Enter") applyFilters();
   });
   search?.addEventListener("input", applyFilters);
-
-  document.addEventListener("click", (event) => {
-    const viewButton = event.target.closest("[data-view-accounting-id]");
-    if (viewButton) {
-      openRecordModal(viewButton.dataset.viewAccountingId ?? "");
-      return;
-    }
-
-    const closeButton = event.target.closest("[data-close-accounting-modal]");
-    if (closeButton) {
-      closeModal(closeButton.dataset.closeAccountingModal);
-      return;
-    }
-
-    const modal = event.target.closest("#accountingRecordModal, #cancelledDepositModal");
-    if (modal && event.target === modal) closeModal(modal.id);
-  });
 }
 
 function disableUnavailableWriteActions() {
@@ -272,7 +250,15 @@ function renderRow(record) {
       </td>
       <td class="py-3 px-4 font-semibold text-gold-accent accounting-money-cell">${formatMoney(record.recognizedAmount)}</td>
       <td class="py-3 px-4 whitespace-nowrap">${escapeHtml(formatDate(record.transactionDate))}</td>
-      <td class="py-3 px-4 text-center accounting-table-action"><button class="erp-btn-sm is-secondary inline-flex items-center justify-center" data-view-accounting-id="${escapeHtml(record.salesAccountingId)}" type="button">查看</button></td>
+      <td class="py-3 px-4 text-center accounting-table-action">
+        <a
+          class="erp-btn-sm is-secondary inline-flex items-center justify-center"
+          href="./accounting-detailed.html?id=${encodeURIComponent(record.salesAccountingId)}"
+          aria-label="查看帳務明細 ${escapeHtml(record.salesAccountingId)}"
+        >
+          查看
+        </a>
+      </td>
     </tr>`;
 }
 
@@ -323,30 +309,6 @@ function renderResultInfo(records) {
       ? `顯示 1 - ${records.length} 筆，共 ${records.length} 筆銷售帳務（成交 ${sales} 筆、其他入帳 ${other} 筆）`
       : "目前沒有符合條件的帳務資料",
   );
-}
-
-function openRecordModal(accountingId) {
-  const record = accountingState.records.find((item) => item.salesAccountingId === accountingId);
-  if (!record) return;
-
-  const vehicle = record.vehicleSnapshot;
-  const isDeposit = record.accountingType === "DEPOSIT_REVENUE";
-  setText("accountingRecordModalSubtitle", `${record.salesAccountingId}｜${record.orderId}｜${ACCOUNTING_TYPES[record.accountingType] || record.sourceType}`);
-
-  const body = getElement("accountingRecordModalBody");
-  if (body) {
-    body.innerHTML = isDeposit
-      ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-5">${detailItem("客戶", record.customerName)}${detailItem("經手人員", `${record.handledByEmployeeName || "—"}｜${record.handledByEmployeeId || "—"}`)}${detailItem("原訂金", formatCurrency(record.originalDepositAmount))}${detailItem("退款金額", formatCurrency(record.refundedAmount))}${detailItem("實際入帳", formatCurrency(record.recognizedAmount), true)}${detailItem("入帳日期", formatDate(record.transactionDate))}</div>`
-      : `<div class="grid grid-cols-1 md:grid-cols-2 gap-5">${detailItem("車輛", [vehicle.brand, vehicle.model].filter(Boolean).join(" ") || "—")}${detailItem("車牌", vehicle.plateNumber || "—")}${detailItem("經手人員", `${record.handledByEmployeeName || "—"}｜${record.handledByEmployeeId || "—"}`)}${detailItem("業務人員", `${record.salespersonName || "—"}｜${record.salespersonId || "—"}`)}${detailItem("成交收入", formatCurrency(record.recognizedAmount), true)}${detailItem("車輛毛利", formatCurrency(record.grossProfit), true)}${detailItem("貢獻利益", formatCurrency(record.contributionProfit), true)}${detailItem("付款狀態", record.paymentStatus || "—")}${detailItem("帳務狀態", ACCOUNTING_STATUS_LABELS[record.accountingStatus] || record.accountingStatus || "—")}${detailItem("入帳日期", formatDate(record.transactionDate))}</div>`;
-  }
-
-  const orderLink = getElement("accountingRecordOrderLink");
-  if (orderLink) orderLink.href = `../order-management/order-management.html?order=${encodeURIComponent(normalizeOrderId(record.orderId))}`;
-  openModal("accountingRecordModal");
-}
-
-function detailItem(label, value, emphasized = false) {
-  return `<div class="rounded-xl border border-surface-border bg-surface-container-low p-4"><p class="font-label-sm text-label-sm text-on-surface-variant">${escapeHtml(label)}</p><p class="mt-2 font-body-md text-body-md ${emphasized ? "font-semibold text-gold-accent" : "text-on-surface"}">${escapeHtml(value || "—")}</p></div>`;
 }
 
 function exportCsv() {
@@ -405,20 +367,6 @@ function renderLoadError(error) {
   setText("accountingResultInfo", `載入失敗：${error.message}`);
 }
 
-function openModal(id) {
-  const modal = getElement(id);
-  if (!modal) return;
-  modal.classList.remove("hidden");
-  modal.classList.add("flex");
-  document.body.classList.add("overflow-hidden");
-}
-function closeModal(id) {
-  const modal = getElement(id);
-  if (!modal) return;
-  modal.classList.add("hidden");
-  modal.classList.remove("flex");
-  document.body.classList.remove("overflow-hidden");
-}
 function normalizeOrderId(value) { return String(value ?? "").replace(/^ORD-/, "ORD"); }
 function getMonthKey(value) { const m = String(value ?? "").match(/^(\d{4})-(\d{2})/); return m ? `${m[1]}-${m[2]}` : ""; }
 function formatMonthLabel(value) { const m = String(value ?? "").match(/^(\d{4})-(\d{2})$/); return m ? `${m[1]} 年 ${Number(m[2])} 月` : value; }
