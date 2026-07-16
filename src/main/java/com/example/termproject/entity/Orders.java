@@ -44,6 +44,9 @@ public class Orders {
     @Column (name = "deposit_amount", nullable = false, precision = 12, scale = 2) // 總共 12 位數，小數點後佔 2 位，DECIMAL (12, 2)
     private BigDecimal depositAmount = BigDecimal.ZERO; // 預設DEFAULT ((0.00))
 
+    @Column (name = "total_amount", nullable = false, precision = 14, scale = 2)
+    private BigDecimal totalAmount;
+    
     @Column (name = "payment_method", nullable = false,length = 30)
     private String paymentMethod;
 
