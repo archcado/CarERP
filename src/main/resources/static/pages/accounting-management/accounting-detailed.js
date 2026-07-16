@@ -78,7 +78,8 @@ function mapSalesDetail(source) {
     handledByEmployeeName: pick(record, ["handledByEmployeeName"]),
     reviewedByEmployeeId: pick(record, ["reviewedByEmployeeId"]),
     reviewedByEmployeeName: pick(record, ["reviewedByEmployeeName"]),
-    saleAmount: toAmount(pick(record, ["recognizedRevenue", "saleAmount", "recognizedAmount"])),
+    orderTotalAmount: toAmount(pick(record, ["orderTotalAmount", "totalAmount"])),
+    recognizedRevenue: toAmount(pick(record, ["recognizedRevenue", "recognizedAmount", "saleAmount"])),
     totalCashReceipts: toAmount(pick(record, ["totalCashReceipts"])),
     totalCashRefunds: toAmount(pick(record, ["totalCashRefunds"])),
     netCashReceived: toAmount(pick(record, ["netCashReceived"])),
@@ -129,9 +130,9 @@ function compareEntryDate(left, right) {
 function renderAccountingDetail(record, entries) {
   const vehicle = record.vehicleSnapshot;
   const vehicleName = [vehicle.brand, vehicle.model].filter(Boolean).join(" ") || "未命名車輛";
-  const grossProfit = record.grossProfit || record.saleAmount - record.acquisitionCost - record.preparationCost;
+  const grossProfit = record.grossProfit || record.recognizedRevenue - record.acquisitionCost - record.preparationCost;
   const contributionProfit = record.contributionProfit || grossProfit - record.commissionAmount;
-  const grossMargin = record.grossMarginRate || (record.saleAmount > 0 ? (grossProfit / record.saleAmount) * 100 : 0);
+  const grossMargin = record.grossMarginRate || (record.recognizedRevenue > 0 ? (grossProfit / record.recognizedRevenue) * 100 : 0);
 
   document.title = `智富車庫 ERP - ${record.salesAccountingId} 銷售帳務明細`;
   setText("detail-title", `${vehicleName} 銷售損益明細`);
@@ -188,7 +189,7 @@ function renderAmountStructure(record) {
   setText("kpi-purchase", formatCurrency(record.acquisitionCost));
   setText("kpi-prep", formatCurrency(record.preparationCost));
   setText("kpi-commission", formatCurrency(record.commissionAmount));
-  setText("kpi-price", formatCurrency(record.saleAmount));
+  setText("kpi-price", formatCurrency(record.orderTotalAmount));
   setText("kpi-salesperson", `${record.salespersonName || "未指派"}｜${record.salespersonId || "—"}`);
 }
 

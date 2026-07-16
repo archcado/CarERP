@@ -23,6 +23,7 @@ public record AccountingSalesResponse(
         String handledByEmployeeName,
         String reviewedByEmployeeId,
         String reviewedByEmployeeName,
+        BigDecimal orderTotalAmount,
         BigDecimal recognizedRevenue,
         BigDecimal totalCashReceipts,
         BigDecimal totalCashRefunds,
