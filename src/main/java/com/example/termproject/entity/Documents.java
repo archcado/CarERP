@@ -25,7 +25,7 @@ public class Documents {
     @Column (name = "document_seq")
     private Integer documentSeq;
 
-    @Column (name = "document_id", nullable = false, insertable = false, updatable = false)
+    @Column (name = "document_id", nullable = false, insertable = false, updatable = false, length = 6)
     private String documentId;
 
     @Column (name = "vehicle_id", length = 6)
@@ -59,7 +59,7 @@ public class Documents {
     private LocalDateTime updatedAt;
 
     @Column (name = "sign_date", nullable = false)
-    private LocalDateTime signDate = LocalDateTime.now(); // 新增時自動抓取 Java 伺服器的當前時間
+    private LocalDateTime signDate; // 本來想放預設值，先拿掉!抓時間的動作到Service寫
 
     @Column (name = "customer_sign", nullable = false)
     private Integer customerSign;

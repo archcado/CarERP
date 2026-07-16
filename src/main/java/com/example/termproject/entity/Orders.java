@@ -6,6 +6,8 @@ import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -45,8 +47,9 @@ public class Orders {
     @Column (name = "payment_method", nullable = false,length = 30)
     private String paymentMethod;
 
+    @Enumerated(EnumType.STRING)
     @Column (name = "order_status", nullable = false, length = 20)
-    private String orderStatus = "PENDING"; //DEFAULT狀態直接寫後面
+    private OrderStatus orderStatus = OrderStatus.PENDING; //做成enum，預設值是PENDING待處理
 
     @Column (name = "delivery_date")
     private LocalDate deliveryDate;
@@ -58,5 +61,5 @@ public class Orders {
     private LocalDateTime createdAt;
     
     @Column (name = "updated_at",nullable = false, insertable = false, updatable = false)
-    private String updatedAt;
+    private LocalDateTime updatedAt;
 }
