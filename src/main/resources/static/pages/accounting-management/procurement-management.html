@@ -7,7 +7,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>智富車庫 ERP - 採購帳務</title>
+<title>智富車庫 ERP - 採購案件管理</title>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
@@ -455,8 +455,8 @@
 <main class="erp-page-c erp-page-container" data-page-transition="">
 <div class="erp-main-page-header flex flex-col xl:flex-row xl:items-end justify-between gap-6">
 <div>
-<h1 class="erp-main-page-title">採購帳務</h1>
-<p class="erp-main-page-desc">管理已建檔車輛的採購成本與收車帳務</p>
+<h1 class="erp-main-page-title">採購案件管理</h1>
+<p class="erp-main-page-desc">管理已建檔車輛的收購來源、採購成本與案件狀態</p>
 </div>
 <div class="flex flex-wrap items-center gap-3 procurement-header-actions">
 <!-- 應該可以不用再匯出吧 -->
@@ -466,14 +466,14 @@
                 >
                 匯出資料
               </button> -->
-<button class="erp-btn-primary is-lg" data-modal-open="procurementModal" id="addProcurementButton" type="button"><span class="material-symbols-outlined text-[18px]">add</span> 新增採購帳務</button>
+<button class="erp-btn-primary is-lg" data-modal-open="procurementModal" id="addProcurementButton" type="button" hidden disabled title="採購案件寫入 API 尚未完成"><span class="material-symbols-outlined text-[18px]">add</span> 新增採購案件</button>
 </div>
 </div>
 <section class="erp-page-filter bg-surface-elevated rounded-xl border border-surface-border ambient-shadow">
 <div class="flex flex-wrap items-center gap-3">
 <!-- Search Input -->
 <div class="erp-header-search-wrapper w-full sm:w-64">
-<input class="erp-header-search" id="procurementSearchInput" placeholder="搜尋帳務編號、廠牌、車型、車牌或 VIN" type="text"/>
+<input class="erp-header-search" id="procurementSearchInput" placeholder="搜尋案件編號、廠牌、車型、車牌或 VIN" type="text"/>
 <span class="material-symbols-outlined erp-search-icon erp-header-search-icon">search</span>
 </div>
 <!-- Month Dropdown -->
@@ -485,7 +485,7 @@
 </div>
 <!-- Procurement Status Dropdown -->
 <div class="relative w-full sm:w-auto">
-<select aria-label="目前車況" class="erp-filter-control w-full sm:w-40" id="procurementConditionFilter"><option value="">全部車況</option><option value="NORMAL">車況正常</option><option value="PENDING_INSPECTION">待檢查</option><option value="PREPARING">整備中</option></select>
+<select aria-label="車輛狀態" class="erp-filter-control w-full sm:w-40" id="procurementConditionFilter"><option value="">全部車輛狀態</option><option value="STOCK">在庫</option><option value="PREPARING">整備中</option><option value="SOLD">已售出</option></select>
 <span class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">expand_more</span>
 </div>
 <!-- Spacer -->
@@ -500,13 +500,13 @@
 <section class="bg-surface-elevated ambient-shadow rounded-xl border border-surface-border overflow-hidden erp-table-card">
 <div class="px-6 py-4 border-b border-surface-border flex flex-col md:flex-row md:items-center justify-between gap-4">
 <div>
-<h2 class="font-headline-md text-headline-md text-primary">採購帳務明細</h2>
-<p class="font-body-sm text-body-sm text-on-surface-variant">檢視已建檔車輛的採購價格、成本與採購日期</p>
+<h2 class="font-headline-md text-headline-md text-primary">採購案件明細</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">檢視已建檔車輛的採購來源、價格、日期與案件狀態</p>
 <p class="font-body-sm text-body-sm text-on-surface-variant">
                 金額單位：NT$
               </p>
 </div>
-<button class="erp-btn-secondary is-md" id="procurementExportButton" type="button"><span class="material-symbols-outlined text-[18px]">download</span> 匯出帳務報表</button>
+<button class="erp-btn-secondary is-md" id="procurementExportButton" type="button"><span class="material-symbols-outlined text-[18px]">download</span> 匯出採購案件</button>
 </div>
 <div class="erp-table-responsive erp-table-container">
 <table class="w-full text-left border-collapse erp-table" style="table-layout:auto">
@@ -524,7 +524,7 @@
 <tbody class="font-body-sm text-body-sm text-on-surface erp-table-body" id="procurementTableBody">
 <tr>
 <td class="px-6 py-12 text-center text-on-surface-variant" colspan="7">
-                    正在載入採購帳務資料...
+                    正在從 API 載入採購案件...
                   </td>
 </tr>
 </tbody>
@@ -802,7 +802,8 @@
 </div>
 </div>
 <div class="erp-action-toast" id="erp-action-toast"></div>
-<script src="../../assets/js/vehicle-data.js"></script><script src="./procurement-management.js"></script>
+<script src="../../assets/js/accounting-api-service.js"></script>
+<script src="./procurement-management.js"></script>
 <script src="../../assets/js/page-transition.js"></script>
 </body>
 </html>

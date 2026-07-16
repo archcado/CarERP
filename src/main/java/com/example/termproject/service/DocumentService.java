@@ -1,6 +1,6 @@
 package com.example.termproject.service;
 
-import com.example.termproject.entity.Document;
+import com.example.termproject.entity.Documents;
 import com.example.termproject.repo.DocumentRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -16,7 +16,7 @@ public class DocumentService {
     private DocumentRepository documentRepository;
 
    @Transactional
-public Document createDocument(Document document) {
+public Documents createDocument(Documents document) {
     // 1. 必填檢查：vehicleId 不能為空
     if (document.getVehicleId() == null || document.getVehicleId().trim().isEmpty()) {
         throw new IllegalArgumentException("錯誤：文件必須關聯一台車輛");
@@ -54,7 +54,7 @@ public Document createDocument(Document document) {
 }
 
     @Transactional(readOnly = true)
-    public List<Document> getDocumentsByOrderId(String orderId) {
+    public List<Documents> getDocumentsByOrderId(String orderId) {
         return documentRepository.findByOrderId(orderId);
     }
 }
