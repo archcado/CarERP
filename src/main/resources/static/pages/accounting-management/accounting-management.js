@@ -96,8 +96,8 @@ function mapSalesAccountingApiRecord(source) {
     handledByEmployeeName: pick(record, ["handledByEmployeeName"]),
     reviewedByEmployeeId: pick(record, ["reviewedByEmployeeId"]),
     reviewedByEmployeeName: pick(record, ["reviewedByEmployeeName"]),
-    recognizedAmount: toAmount(pick(record, ["recognizedRevenue", "recognizedAmount", "saleAmount"])),
-    saleAmount: toAmount(pick(record, ["recognizedRevenue", "saleAmount", "recognizedAmount"])),
+    orderTotalAmount: toAmount(pick(record, ["orderTotalAmount", "totalAmount"])),
+    recognizedRevenue: toAmount(pick(record, ["recognizedRevenue", "recognizedAmount", "saleAmount"])),
     totalCashReceipts: toAmount(pick(record, ["totalCashReceipts"])),
     totalCashRefunds: toAmount(pick(record, ["totalCashRefunds"])),
     netCashReceived: toAmount(pick(record, ["netCashReceived"])),
@@ -215,7 +215,7 @@ function renderRow(record) {
   const vehicle = record.vehicleSnapshot;
   const vehicleName = [vehicle.brand, vehicle.model].filter(Boolean).join(" ");
   const handlerDetail = isDeposit
-    ? `保留訂金 <strong>${formatMoney(record.recognizedAmount)}</strong>`
+    ? `保留訂金 <strong>${formatMoney(record.recognizedRevenue)}</strong>`
     : `業務獎金 <strong>${formatMoney(record.commissionAmount)}</strong>`;
 
   const content = isDeposit
@@ -248,7 +248,7 @@ function renderRow(record) {
           <span class="accounting-sales-bonus">${handlerDetail}</span>
         </div>
       </td>
-      <td class="py-3 px-4 font-semibold text-gold-accent accounting-money-cell">${formatMoney(record.recognizedAmount)}</td>
+      <td class="py-3 px-4 font-semibold text-gold-accent accounting-money-cell">${formatMoney(record.recognizedRevenue)}</td>
       <td class="py-3 px-4 whitespace-nowrap">${escapeHtml(formatDate(record.transactionDate))}</td>
       <td class="py-3 px-4 text-center accounting-table-action">
         <a
@@ -270,7 +270,7 @@ function renderTotals(records) {
       result.preparation += record.preparationCost;
       result.commission += record.commissionAmount;
     }
-    result.revenue += record.recognizedAmount;
+    result.revenue += record.recognizedRevenue;
     return result;
   }, { acquisition: 0, preparation: 0, commission: 0, revenue: 0 });
 
@@ -284,14 +284,15 @@ function renderOverview(records, selectedMonth) {
   const active = records.filter((record) => record.accountingStatus !== "VOIDED");
   const sales = active.filter((record) => record.accountingType === "VEHICLE_SALE");
   const deposits = active.filter((record) => record.accountingType === "DEPOSIT_REVENUE");
-  const salesRevenue = sales.reduce((sum, record) => sum + record.recognizedAmount, 0);
-  const otherRevenue = deposits.reduce((sum, record) => sum + record.recognizedAmount, 0);
+  const orderTotalAmount = sales.reduce((sum, record) => sum + record.orderTotalAmount, 0);
+  const recognizedSalesRevenue = sales.reduce((sum, record) => sum + record.recognizedRevenue, 0);
+  const otherRevenue = deposits.reduce((sum, record) => sum + record.recognizedRevenue, 0);
   const grossProfit = sales.reduce((sum, record) => sum + record.grossProfit, 0);
-  const grossMargin = salesRevenue > 0 ? (grossProfit / salesRevenue) * 100 : 0;
+  const grossMargin = recognizedSalesRevenue > 0 ? (grossProfit / recognizedSalesRevenue) * 100 : 0;
 
   setText("kpi-purchased-count", String(active.length));
   setText("kpi-sold-count", String(deposits.length));
-  setText("kpi-purchase-total", formatCompactCurrency(salesRevenue));
+  setText("kpi-purchase-total", formatCompactCurrency(orderTotalAmount));
   setText("kpi-sales-total", formatCompactCurrency(otherRevenue));
   setText("kpi-gross-profit", formatCompactCurrency(grossProfit));
   setText("kpi-gross-margin", `${grossMargin.toFixed(1)}%`);
@@ -319,7 +320,7 @@ function exportCsv() {
 
   const rows = [[
     "銷售帳務編號", "訂單編號", "來源類型", "帳務狀態", "交易日期", "客戶",
-    "車輛編號", "車牌", "車輛", "經手人員", "認列收入", "收車成本", "整備成本",
+    "車輛編號", "車牌", "車輛", "經手人員", "訂單成交金額", "認列收入", "收車成本", "整備成本",
     "業務獎金", "毛利", "貢獻利益", "付款狀態",
   ], ...accountingState.filteredRecords.map((record) => [
     record.salesAccountingId,
@@ -332,7 +333,8 @@ function exportCsv() {
     record.vehicleSnapshot.plateNumber,
     [record.vehicleSnapshot.brand, record.vehicleSnapshot.model].filter(Boolean).join(" "),
     `${record.handledByEmployeeName || ""}｜${record.handledByEmployeeId || ""}`,
-    record.recognizedAmount,
+    record.orderTotalAmount,
+    record.recognizedRevenue,
     record.acquisitionCost,
     record.preparationCost,
     record.commissionAmount,
