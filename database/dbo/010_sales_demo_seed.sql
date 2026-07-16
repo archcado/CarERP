@@ -170,6 +170,51 @@ BEGIN TRY
         SET @i += 1;
     END;
 
+    /* ---------- 3. 五位業務的登入帳號 ---------- */
+    MERGE [dbo].[roles] AS target
+    USING (VALUES
+        ('SALES', N'業務人員', N'業務與客戶管理權限', 1)
+    ) AS source ([role_code], [role_name], [description], [is_active])
+      ON target.[role_code] = source.[role_code]
+    WHEN MATCHED THEN UPDATE SET
+        target.[role_name] = CONVERT(VARCHAR(50), source.[role_name]),
+        target.[description] = CONVERT(VARCHAR(200), source.[description]),
+        target.[is_active] = source.[is_active]
+    WHEN NOT MATCHED THEN
+      INSERT ([role_code], [role_name], [description], [is_active])
+      VALUES (source.[role_code], CONVERT(VARCHAR(50), source.[role_name]),
+              CONVERT(VARCHAR(200), source.[description]), source.[is_active]);
+
+    CREATE TABLE #sales_account_seed (
+        [seed_order] INT NOT NULL PRIMARY KEY,
+        [account] VARCHAR(100) NOT NULL UNIQUE,
+        [password_hash] VARCHAR(255) NOT NULL
+    );
+
+    INSERT INTO #sales_account_seed ([seed_order], [account], [password_hash])
+    VALUES
+    (1, 'sales01', '$2a$10$vGjEhajokw1v6qOpvSqMDOpmXNBI7XQG1YpD0nYF5Mb56Kbx4Sode'),
+    (2, 'sales02', '$2a$10$VjfryZCWGh3BQl1OXT85G.bzWBdZvV2oMn7zOwGNlANNbQLYGrdZS'),
+    (3, 'sales03', '$2a$10$sez68/hxI0AMKmkpfcYQr.mJ1vOA0hj1XkczzpQhz3jAgLYpTMKWO'),
+    (4, 'sales04', '$2a$10$ZsbI0RXTqEFASBJr7mk5oeQAv5jK21aMAEV6jhSV0JeohOdkP4eC6'),
+    (5, 'sales05', '$2a$10$4i7CTU4T.H7AXvS4yY.ZBeT8aZo18IKZb6frg9ovSRFIn.yqkFdv2');
+
+    INSERT INTO [dbo].[user_accounts]
+        ([employee_id], [account], [password], [role_id], [is_active])
+    SELECT
+        em.[employee_id],
+        account_seed.[account],
+        account_seed.[password_hash],
+        role_row.[role_id],
+        1
+    FROM #sales_account_seed account_seed
+    INNER JOIN #employee_seed employee_seed
+        ON employee_seed.[seed_order] = account_seed.[seed_order]
+    INNER JOIN #employee_map em
+        ON em.[source_salesperson_id] = employee_seed.[source_salesperson_id]
+    INNER JOIN [dbo].[roles] role_row
+        ON role_row.[role_code] = 'SALES';
+
     CREATE TABLE #salesperson_map (
         [source_salesperson_id] VARCHAR(6) NOT NULL PRIMARY KEY,
         [salesperson_id] VARCHAR(6) NOT NULL
@@ -612,6 +657,13 @@ BEGIN TRY
         THROW 52101, N'Seed 驗證失敗：dbo.employees 筆數不符。', 1;
     IF (SELECT COUNT(*) FROM [dbo].[salespersons]) <> 5
         THROW 52102, N'Seed 驗證失敗：dbo.salespersons 筆數不符。', 1;
+    IF (
+        SELECT COUNT(*)
+        FROM [dbo].[user_accounts] ua
+        INNER JOIN [dbo].[roles] r ON r.[role_id] = ua.[role_id]
+        WHERE r.[role_code] = 'SALES'
+    ) <> 5
+        THROW 52108, N'Seed 驗證失敗：五位業務登入帳號未完整建立。', 1;
     IF (SELECT COUNT(*) FROM [dbo].[customers]) <> 56
         THROW 52103, N'Seed 驗證失敗：dbo.customers 筆數不符。', 1;
     IF (SELECT COUNT(*) FROM [dbo].[customer_assignments]) <> 36

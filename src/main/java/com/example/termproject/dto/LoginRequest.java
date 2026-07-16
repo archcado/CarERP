@@ -1,12 +1,12 @@
 package com.example.termproject.dto;
 
+import lombok.Getter;
+import lombok.Setter;
 
-import lombok.Data;
-
-@Data
+@Getter
+@Setter
 public class LoginRequest {
 
     private String account;
     private String password;
-
 }

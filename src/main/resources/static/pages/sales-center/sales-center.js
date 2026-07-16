@@ -8,6 +8,7 @@ const SALESPERSON_API_URL =
 const queryParams = new URLSearchParams(window.location.search);
 const isDemoMode = queryParams.get("demo") === "1";
 const PERFORMANCE_PERIOD = "2026-06";
+const SALES_PROFILE_API_URL = "http://localhost:8080/api/sales/me";
 
 const state = {
   salespersons: [],
@@ -81,6 +82,19 @@ async function requestJson(url, options = {}) {
   }
 
   return responseBody;
+}
+
+async function redirectSalesUserToOwnWorkspace() {
+  const currentUser = window.CurrentUser?.getCurrentUser();
+  if (currentUser?.role !== "SALES") return false;
+
+  const profile = await requestJson(SALES_PROFILE_API_URL);
+  if (!profile?.salespersonId) {
+    throw new Error("登入帳號尚未綁定業務 ID");
+  }
+
+  window.location.replace(buildCustomersPageUrl(profile.salespersonId));
+  return true;
 }
 
 function normalizeSalespersonListItem(item) {
@@ -802,9 +816,9 @@ async function initializeSalesCenterPage() {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-  bindEvents();
-
   try {
+    if (await redirectSalesUserToOwnWorkspace()) return;
+    bindEvents();
     await initializeSalesCenterPage();
   } catch (error) {
     console.error("業務中心資料載入失敗：", error);
