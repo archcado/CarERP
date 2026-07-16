@@ -1,15 +1,15 @@
 ﻿﻿/* ============================================================================
-   CarERP V4 - 訂單、採購與帳務 Demo Seed
-   檔名：020_order_accounting_demo_seed.sql
+   CarERP V5 - 訂單、採購與帳務 Demo Seed
+   檔名：020_procurement_accounting_demo_seed.sql
 
    依賴與執行順序：
-   1. 000_rebuild_carerp_schema_v4.sql
+   1. 000_rebuild_carerp_schema_v5.sql
    2. 010_sales_demo_seed.sql
    3. 015_vehicle_demo_seed.sql
-   4. 020_order_accounting_demo_seed.sql
+   4. 020_procurement_accounting_demo_seed.sql
 
    資料來源原則：
-   - Schema、欄位、FK、狀態碼：以 V4 重建腳本為準。
+   - Schema、欄位、FK、狀態碼：以 V5 重建腳本為準。
    - 客戶、業務、成交商機與報價：以 010_sales_demo_seed.sql 為準。
    - 車籍、VIN、車牌與展示價格：以 015_vehicle_demo_seed.sql 為準。
    - 本腳本不新增車籍，只引用 VEH014、VEH019、VEH026。
@@ -80,14 +80,14 @@ BEGIN TRY
        OR OBJECT_ID(N'dbo.accounting_sales_entries', N'U') IS NULL
        OR OBJECT_ID(N'dbo.sales_commissions', N'U') IS NULL
     BEGIN
-        THROW 54000, N'Seed 中止：缺少必要資料表，請先執行 V4 重建腳本。', 1;
+        THROW 54000, N'Seed 中止：缺少必要資料表，請先執行 V5 重建腳本。', 1;
     END;
 
     IF OBJECT_ID(N'dbo.vw_purchase_accounting_summary_v3', N'V') IS NULL
        OR OBJECT_ID(N'dbo.vw_sales_accounting_summary_v3', N'V') IS NULL
        OR OBJECT_ID(N'dbo.vw_sales_accounting_ledger_v3', N'V') IS NULL
     BEGIN
-        THROW 54001, N'Seed 中止：缺少帳務 View，請確認 V4 重建腳本已完整執行。', 1;
+        THROW 54001, N'Seed 中止：缺少帳務 View，請確認 V5 重建腳本已完整執行。', 1;
     END;
 
     IF NOT EXISTS
@@ -501,7 +501,7 @@ BEGIN TRY
         '2026-06-25',
         1345000.00,
         120000.00,
-        'BANK_LOAN',
+        'LOAN',
         'DEALER',
         N'北城車業',
         'DEALER_TRANSFER',
@@ -524,7 +524,7 @@ BEGIN TRY
         '2026-06-25',
         1300000.00,
         150000.00,
-        'BANK_TRANSFER',
+        'CASH',
         'INDIVIDUAL',
         N'吳俊傑',
         'DIRECT_PURCHASE',
@@ -547,7 +547,7 @@ BEGIN TRY
         '2026-06-25',
         1345000.00,
         180000.00,
-        'BANK_TRANSFER',
+        'CREDIT',
         'DEALER',
         N'新都汽車',
         'DEALER_TRANSFER',
@@ -557,6 +557,16 @@ BEGIN TRY
     IF (SELECT COUNT(*) FROM @case_seed) <> 3
     BEGIN
         THROW 54009, N'Seed 驗證失敗：成交案例應為 3 筆。', 1;
+    END;
+
+    IF EXISTS
+    (
+        SELECT 1
+        FROM @case_seed
+        WHERE [payment_method] NOT IN ('CASH', 'LOAN', 'CREDIT')
+    )
+    BEGIN
+        THROW 54026, N'Seed 驗證失敗：付款方式僅允許 CASH、LOAN、CREDIT。', 1;
     END;
 
     IF EXISTS
