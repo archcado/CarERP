@@ -68,6 +68,7 @@ WITH [entry_summary] AS (
         acs.[accounting_sales_pk],
         acs.[accounting_sales_id],
         acs.[order_id],
+        o.[total_amount] AS [order_total_amount],
         acs.[source_type],
         ast.[status_code] AS [accounting_status],
         acs.[transaction_date],
@@ -160,7 +161,8 @@ SELECT
         WHEN sb.[net_cash_received] = sb.[recognized_revenue] AND sb.[recognized_revenue] > 0 THEN 'PAID'
         WHEN sb.[net_cash_received] > sb.[recognized_revenue] THEN 'OVERPAID'
         ELSE 'NOT_APPLICABLE'
-    END AS [payment_status]
+    END AS [payment_status],
+    CAST(sb.[order_total_amount] AS DECIMAL(14,2)) AS [order_total_amount]
 FROM [sales_base] sb;
 GO
 
