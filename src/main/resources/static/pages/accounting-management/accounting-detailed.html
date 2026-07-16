@@ -945,9 +945,9 @@
           <!-- 明細與總計 -->
           <section class="bg-surface-elevated rounded-xl ambient-shadow border border-surface-border overflow-hidden" data-detail-content hidden>
             <div class="px-6 py-5 border-b border-surface-border">
-              <h2 class="font-headline-md text-headline-md text-primary">損益明細</h2>
+              <h2 class="font-headline-md text-headline-md text-primary">帳務流水</h2>
               <p class="font-body-sm text-body-sm text-on-surface-variant">
-                依時間序列出收車、整備、抽成與成交等每一筆收支記錄，金額單位：NT$
+                直接顯示 accounting_sales_entries 的收入認列與現金異動，金額單位：NT$
               </p>
             </div>
             <div class="erp-table-responsive erp-table-container ledger-table-scroll">
@@ -956,10 +956,10 @@
                   <tr class="border-b border-surface-border erp-table-header">
                     <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">日期</th>
                     <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">項目</th>
-                    <th class="py-3 px-4 font-label-md text-label-md text-primary text-right whitespace-nowrap">支出</th>
-                    <th class="py-3 px-4 font-label-md text-label-md text-primary text-right whitespace-nowrap">收入</th>
-                    <th class="py-3 px-4 font-label-md text-label-md text-primary text-right whitespace-nowrap">金額</th>
-                    <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">經手人</th>
+                    <th class="py-3 px-4 font-label-md text-label-md text-primary text-right whitespace-nowrap">收入認列</th>
+                    <th class="py-3 px-4 font-label-md text-label-md text-primary text-right whitespace-nowrap">現金異動</th>
+                    <th class="py-3 px-4 font-label-md text-label-md text-primary text-right whitespace-nowrap">累計現金</th>
+                    <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">付款方式</th>
                     <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">備註</th>
                   </tr>
                 </thead>
@@ -967,7 +967,7 @@
                 <tbody id="ledger-body" class="font-body-sm text-body-sm text-on-surface erp-table-body"></tbody>
                 <tfoot>
                   <tr class="border-t-2 border-primary-container font-body-sm text-body-sm text-on-surface">
-                    <td class="py-3 px-4 font-semibold" colspan="2">總計</td>
+                    <td class="py-3 px-4 font-semibold" colspan="2">流水總計</td>
                     <td class="py-3 px-4 text-right font-semibold ledger-expense whitespace-nowrap" id="total-expense">NT$ 0</td>
                     <td class="py-3 px-4 text-right font-semibold ledger-income whitespace-nowrap" id="total-income">NT$ 0</td>
                     <td class="py-3 px-4 text-right font-semibold text-gold-accent whitespace-nowrap" id="total-balance">NT$ 0</td>
@@ -981,6 +981,7 @@
       </div>
     </div>
 
+    <script src="../../assets/js/accounting-api-service.js"></script>
     <script src="./accounting-detailed.js"></script>
     <script src="../../assets/js/page-transition.js"></script>
   </body>
