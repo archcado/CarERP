@@ -21,7 +21,7 @@ public interface OrderRepository extends JpaRepository<Orders, Integer> {
     Optional<Orders> findByOrderId(String orderId);
 
     //情境2：客戶姓名查詢->搜尋框，一對多
-    //Containing = LIKE '%關鍵字%'->有問題
+    //用Query手寫查詢邏輯
     //List<Orders> findByCustomerNameContaining(String customerName);
 
     //情境3：業務姓名查詢->搜尋框(用id查，前端再改為姓名)，一對多
