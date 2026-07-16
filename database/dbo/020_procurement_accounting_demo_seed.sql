@@ -14,7 +14,7 @@
    - 車籍、VIN、車牌與展示價格：以 015_vehicle_demo_seed.sql 為準。
    - 本腳本不新增車籍，只引用 VEH014、VEH019、VEH026。
    - vehicles.price 為展示售價，不作為採購成本或成交收入。
-   - 銷售收入取自 won + dealCompleted 商機的 quoted_amount。
+   - 訂單 total_amount 為正式合約成交價；Demo 初始值由 won + dealCompleted 商機報價明確帶入。
    - 採購成本、整備成本及佣金為帳務 Demo 的固定可解釋數值。
 
    建立資料鏈：
@@ -88,6 +88,23 @@ BEGIN TRY
        OR OBJECT_ID(N'dbo.vw_sales_accounting_ledger_v3', N'V') IS NULL
     BEGIN
         THROW 54001, N'Seed 中止：缺少帳務 View，請確認 V4 重建腳本已完整執行。', 1;
+    END;
+
+    IF NOT EXISTS
+    (
+        SELECT 1
+        FROM sys.columns AS c
+        INNER JOIN sys.types AS t
+                ON t.[user_type_id] = c.[user_type_id]
+        WHERE c.[object_id] = OBJECT_ID(N'dbo.orders')
+          AND c.[name] = N'total_amount'
+          AND t.[name] = N'decimal'
+          AND c.[precision] = 14
+          AND c.[scale] = 2
+          AND c.[is_nullable] = 0
+    )
+    BEGIN
+        THROW 54024, N'Seed 中止：dbo.orders.total_amount 必須為 DECIMAL(14,2) NOT NULL。', 1;
     END;
 
     /* ------------------------------------------------------------------------
@@ -433,6 +450,7 @@ BEGIN TRY
         [maintenance_start_date] DATE NOT NULL,
         [maintenance_complete_date] DATE NOT NULL,
         [order_delivery_date] DATE NOT NULL,
+        [total_amount] DECIMAL(14,2) NOT NULL,
         [deposit_amount] DECIMAL(12,2) NOT NULL,
         [payment_method] VARCHAR(30) NOT NULL,
         [seller_type] VARCHAR(20) NULL,
@@ -457,6 +475,7 @@ BEGIN TRY
         [maintenance_start_date],
         [maintenance_complete_date],
         [order_delivery_date],
+        [total_amount],
         [deposit_amount],
         [payment_method],
         [seller_type],
@@ -480,6 +499,7 @@ BEGIN TRY
         '2026-05-15',
         '2026-05-18',
         '2026-06-25',
+        1345000.00,
         120000.00,
         'BANK_LOAN',
         'DEALER',
@@ -502,6 +522,7 @@ BEGIN TRY
         '2026-05-20',
         '2026-05-24',
         '2026-06-25',
+        1300000.00,
         150000.00,
         'BANK_TRANSFER',
         'INDIVIDUAL',
@@ -524,6 +545,7 @@ BEGIN TRY
         '2026-05-27',
         '2026-05-30',
         '2026-06-25',
+        1345000.00,
         180000.00,
         'BANK_TRANSFER',
         'DEALER',
@@ -566,6 +588,7 @@ BEGIN TRY
         [maintenance_start_date] DATE NOT NULL,
         [maintenance_complete_date] DATE NOT NULL,
         [order_delivery_date] DATE NOT NULL,
+        [total_amount] DECIMAL(14,2) NOT NULL,
         [deposit_amount] DECIMAL(12,2) NOT NULL,
         [payment_method] VARCHAR(30) NOT NULL,
         [seller_type] VARCHAR(20) NULL,
@@ -589,6 +612,7 @@ BEGIN TRY
         [maintenance_start_date],
         [maintenance_complete_date],
         [order_delivery_date],
+        [total_amount],
         [deposit_amount],
         [payment_method],
         [seller_type],
@@ -610,6 +634,7 @@ BEGIN TRY
         seed.[maintenance_start_date],
         seed.[maintenance_complete_date],
         seed.[order_delivery_date],
+        seed.[total_amount],
         seed.[deposit_amount],
         seed.[payment_method],
         seed.[seller_type],
@@ -651,14 +676,16 @@ BEGIN TRY
         SELECT 1
         FROM #case_context
         WHERE [quoted_amount] <= 0
+           OR [total_amount] <= 0
            OR [purchase_price] <= 0
            OR [maintenance_cost] <= 0
            OR [commission_amount] < 0
            OR [deposit_amount] < 0
-           OR [purchase_price] + [maintenance_cost] >= [quoted_amount]
+           OR [deposit_amount] > [total_amount]
+           OR [purchase_price] + [maintenance_cost] >= [total_amount]
     )
     BEGIN
-        THROW 54012, N'Seed 中止：成交價、採購成本、整備成本、訂金或佣金資料不符合規則。', 1;
+        THROW 54012, N'Seed 中止：報價、訂單成交價、採購成本、整備成本、訂金或佣金資料不符合規則。', 1;
     END;
 
     /* ------------------------------------------------------------------------
@@ -747,6 +774,7 @@ BEGIN TRY
         [customer_id],
         [vehicle_id],
         [salesperson_id],
+        [total_amount],
         [deposit_amount],
         [payment_method],
         [order_status],
@@ -759,6 +787,7 @@ BEGIN TRY
         context.[customer_id],
         context.[vehicle_id],
         context.[salesperson_id],
+        context.[total_amount],
         context.[deposit_amount],
         context.[payment_method],
         'COMPLETED',
@@ -1106,7 +1135,7 @@ BEGIN TRY
         'SALES',
         'SALES_REVENUE',
         context.[order_delivery_date],
-        context.[quoted_amount],
+        sales_order.[total_amount],
         NULL,
         accounting_sale.[accounting_sales_id] + '-REVENUE',
         0,
@@ -1154,7 +1183,7 @@ BEGIN TRY
         'SALES',
         'SALES_RECEIPT',
         DATEADD(DAY, 1, context.[order_delivery_date]),
-        context.[quoted_amount],
+        sales_order.[total_amount],
         sales_order.[payment_method],
         accounting_sale.[accounting_sales_id] + '-RECEIPT',
         0,
@@ -1281,10 +1310,11 @@ BEGIN TRY
            OR sales_order.[order_status] <> 'COMPLETED'
            OR sales_order.[delivery_date] <> context.[order_delivery_date]
            OR sales_order.[payment_method] <> context.[payment_method]
+           OR ABS(sales_order.[total_amount] - context.[total_amount]) > 0.01
            OR ABS(sales_order.[deposit_amount] - context.[deposit_amount]) > 0.01
     )
     BEGIN
-        THROW 54016, N'Seed 驗證失敗：成交訂單關聯或金額內容不一致。', 1;
+        THROW 54016, N'Seed 驗證失敗：成交訂單關聯、成交金額或訂金內容不一致。', 1;
     END;
 
     /* 6-4. 車輛成交後必須為 SOLD */
@@ -1411,13 +1441,13 @@ BEGIN TRY
         WHERE ABS
               (
                   summary.[recognized_revenue]
-                  - context.[quoted_amount]
+                  - sales_order.[total_amount]
               ) > 0.01
            OR ABS
               (
                   summary.[gross_profit]
                   - (
-                        context.[quoted_amount]
+                        sales_order.[total_amount]
                         - context.[purchase_price]
                         - context.[maintenance_cost]
                     )
@@ -1426,7 +1456,7 @@ BEGIN TRY
               (
                   summary.[contribution_profit]
                   - (
-                        context.[quoted_amount]
+                        sales_order.[total_amount]
                         - context.[purchase_price]
                         - context.[maintenance_cost]
                         - context.[commission_amount]
@@ -1534,6 +1564,7 @@ SELECT
     [customer_id],
     [vehicle_id],
     [salesperson_id],
+    [total_amount],
     [deposit_amount],
     [payment_method],
     [order_status],
