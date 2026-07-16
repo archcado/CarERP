@@ -5,12 +5,14 @@
    依賴與執行順序：
    1. 000_rebuild_carerp_schema_v5.sql
    2. 010_sales_demo_seed.sql
-   3. 015_vehicle_demo_seed.sql
-   4. 020_procurement_accounting_demo_seed.sql
+   3. 012_local_auth_demo_seed.sql
+   4. 015_vehicle_demo_seed.sql
+   5. 020_procurement_accounting_demo_seed.sql
 
    資料來源原則：
    - Schema、欄位、FK、狀態碼：以 V5 重建腳本為準。
    - 客戶、業務、成交商機與報價：以 010_sales_demo_seed.sql 為準。
+   - 管理員、採購、財務與業務登入帳號：以 012_local_auth_demo_seed.sql 為準。
    - 車籍、VIN、車牌與展示價格：以 015_vehicle_demo_seed.sql 為準。
    - 本腳本不新增車籍，只引用 VEH014、VEH019、VEH026。
    - vehicles.price 為展示售價，不作為採購成本或成交收入。
@@ -207,159 +209,41 @@ BEGIN TRY
         );
 
     /* ------------------------------------------------------------------------
-       2. 補充非業務職務、員工與帳務 Demo 帳號
-       010_sales_demo_seed.sql 只建立五位銷售人員；
-       本腳本補充採購與財務人員，但不建立 salesperson 紀錄。
+       2. 解析並驗證 012 已建立的採購、財務人員與登入帳號
+       本腳本不再建立 employee_positions、employees 或 user_accounts。
        ------------------------------------------------------------------------ */
-    MERGE [dbo].[employee_positions] AS target
-    USING
-    (
-        VALUES
-        (CONVERT(VARCHAR(50), N'採購專員'), CONVERT(VARCHAR(200), N'負責車源洽談、估價與採購流程')),
-        (CONVERT(VARCHAR(50), N'財務專員'), CONVERT(VARCHAR(200), N'負責帳務建檔、收付款與覆核'))
-    ) AS source
-    (
-        [position_name],
-        [description]
-    )
-       ON target.[position_name] = source.[position_name]
-    WHEN MATCHED THEN
-        UPDATE SET
-            target.[description] = source.[description]
-    WHEN NOT MATCHED THEN
-        INSERT
-        (
-            [position_name],
-            [description]
-        )
-        VALUES
-        (
-            source.[position_name],
-            source.[description]
-        );
-
-    DECLARE @procurement_position_id TINYINT =
-    (
-        SELECT TOP (1) [position_id]
-        FROM [dbo].[employee_positions]
-        WHERE [position_name] = CONVERT(VARCHAR(50), N'採購專員')
-    );
-
-    DECLARE @finance_position_id TINYINT =
-    (
-        SELECT TOP (1) [position_id]
-        FROM [dbo].[employee_positions]
-        WHERE [position_name] = CONVERT(VARCHAR(50), N'財務專員')
-    );
-
-    IF @procurement_position_id IS NULL OR @finance_position_id IS NULL
-    BEGIN
-        THROW 54002, N'Seed 中止：採購或財務職務建立失敗。', 1;
-    END;
-
-    IF NOT EXISTS
-    (
-        SELECT 1
-        FROM [dbo].[employees]
-        WHERE [national_id] = 'P000000001'
-    )
-    BEGIN
-        IF EXISTS
-        (
-            SELECT 1
-            FROM [dbo].[employees]
-            WHERE [employee_email] = 'procurement.demo@carerp.test'
-        )
-        BEGIN
-            THROW 54003, N'Seed 中止：採購 Demo Email 已被其他員工使用。', 1;
-        END;
-
-        INSERT INTO [dbo].[employees]
-        (
-            [employee_name],
-            [national_id],
-            [employee_phone],
-            [employee_email],
-            [position_id],
-            [employment_status],
-            [note],
-            [created_at],
-            [updated_at]
-        )
-        VALUES
-        (
-            CONVERT(VARCHAR(50), N'林志豪'),
-            'P000000001',
-            '0900000006',
-            'procurement.demo@carerp.test',
-            @procurement_position_id,
-            'ACTIVE',
-            CONVERT(VARCHAR(500), N'採購與車源 Demo 專用員工'),
-            CAST('2026-05-01T09:00:00' AS DATETIME),
-            CAST('2026-05-01T09:00:00' AS DATETIME)
-        );
-    END;
-
-    IF NOT EXISTS
-    (
-        SELECT 1
-        FROM [dbo].[employees]
-        WHERE [national_id] = 'F000000001'
-    )
-    BEGIN
-        IF EXISTS
-        (
-            SELECT 1
-            FROM [dbo].[employees]
-            WHERE [employee_email] = 'finance.demo@carerp.test'
-        )
-        BEGIN
-            THROW 54004, N'Seed 中止：財務 Demo Email 已被其他員工使用。', 1;
-        END;
-
-        INSERT INTO [dbo].[employees]
-        (
-            [employee_name],
-            [national_id],
-            [employee_phone],
-            [employee_email],
-            [position_id],
-            [employment_status],
-            [note],
-            [created_at],
-            [updated_at]
-        )
-        VALUES
-        (
-            CONVERT(VARCHAR(50), N'陳雅雯'),
-            'F000000001',
-            '0900000007',
-            'finance.demo@carerp.test',
-            @finance_position_id,
-            'ACTIVE',
-            CONVERT(VARCHAR(500), N'財務與帳務 Demo 專用員工'),
-            CAST('2026-05-01T09:00:00' AS DATETIME),
-            CAST('2026-05-01T09:00:00' AS DATETIME)
-        );
-    END;
-
     DECLARE @procurement_employee_id VARCHAR(6) =
     (
-        SELECT TOP (1) [employee_id]
-        FROM [dbo].[employees]
-        WHERE [national_id] = 'P000000001'
+        SELECT TOP (1) employee.[employee_id]
+        FROM [dbo].[employees] employee
+        INNER JOIN [dbo].[employee_positions] position
+                ON position.[position_id] = employee.[position_id]
+        WHERE employee.[national_id] = 'P000000001'
+          AND employee.[employee_email] = 'procurement.demo@carerp.test'
+          AND employee.[employee_name] = CONVERT(VARCHAR(50), N'林志豪')
+          AND employee.[employment_status] = 'ACTIVE'
+          AND position.[position_name] =
+              CONVERT(VARCHAR(50), N'採購專員')
     );
 
     DECLARE @finance_employee_id VARCHAR(6) =
     (
-        SELECT TOP (1) [employee_id]
-        FROM [dbo].[employees]
-        WHERE [national_id] = 'F000000001'
+        SELECT TOP (1) employee.[employee_id]
+        FROM [dbo].[employees] employee
+        INNER JOIN [dbo].[employee_positions] position
+                ON position.[position_id] = employee.[position_id]
+        WHERE employee.[national_id] = 'F000000001'
+          AND employee.[employee_email] = 'finance.demo@carerp.test'
+          AND employee.[employee_name] = CONVERT(VARCHAR(50), N'陳雅雯')
+          AND employee.[employment_status] = 'ACTIVE'
+          AND position.[position_name] =
+              CONVERT(VARCHAR(50), N'財務專員')
     );
 
-    IF @procurement_employee_id IS NULL OR @finance_employee_id IS NULL
+    IF @procurement_employee_id IS NULL
+       OR @finance_employee_id IS NULL
     BEGIN
-        THROW 54005, N'Seed 中止：採購或財務 Demo 員工解析失敗。', 1;
+        THROW 54002, N'Seed 中止：找不到 012 建立的採購或財務 Demo 員工。', 1;
     END;
 
     DECLARE @accounting_role_id TINYINT =
@@ -372,63 +256,47 @@ BEGIN TRY
 
     IF @accounting_role_id IS NULL
     BEGIN
-        THROW 54006, N'Seed 中止：找不到啟用中的 ACCOUNTING 角色。', 1;
+        THROW 54003, N'Seed 中止：找不到啟用中的 ACCOUNTING 角色。', 1;
     END;
 
-    IF NOT EXISTS
+    DECLARE @procurement_user_id BIGINT =
     (
-        SELECT 1
-        FROM [dbo].[user_accounts]
-        WHERE [employee_id] = @finance_employee_id
-          AND [account] = 'finance.demo'
-    )
-    BEGIN
-        IF EXISTS
-        (
-            SELECT 1
-            FROM [dbo].[user_accounts]
-            WHERE [employee_id] = @finance_employee_id
-               OR [account] = 'finance.demo'
-        )
-        BEGIN
-            THROW 54007, N'Seed 中止：finance.demo 帳號或財務員工已有其他帳號關聯。', 1;
-        END;
-
-        INSERT INTO [dbo].[user_accounts]
-        (
-            [employee_id],
-            [account],
-            [password],
-            [role_id],
-            [is_active],
-            [last_login_at],
-            [created_at],
-            [updated_at]
-        )
-        VALUES
-        (
-            @finance_employee_id,
-            'finance.demo',
-            'demo123',
-            @accounting_role_id,
-            1,
-            NULL,
-            CAST('2026-05-01T09:00:00' AS DATETIME2(0)),
-            CAST('2026-05-01T09:00:00' AS DATETIME2(0))
-        );
-    END;
+        SELECT TOP (1) account.[user_id]
+        FROM [dbo].[user_accounts] account
+        WHERE account.[employee_id] = @procurement_employee_id
+          AND account.[account] = 'procurement.demo'
+          AND account.[role_id] = @accounting_role_id
+          AND account.[is_active] = 1
+    );
 
     DECLARE @created_by_user_id BIGINT =
     (
-        SELECT TOP (1) [user_id]
-        FROM [dbo].[user_accounts]
-        WHERE [employee_id] = @finance_employee_id
-          AND [account] = 'finance.demo'
+        SELECT TOP (1) account.[user_id]
+        FROM [dbo].[user_accounts] account
+        WHERE account.[employee_id] = @finance_employee_id
+          AND account.[account] = 'finance.demo'
+          AND account.[role_id] = @accounting_role_id
+          AND account.[is_active] = 1
     );
 
-    IF @created_by_user_id IS NULL
+    IF @procurement_user_id IS NULL
+       OR @created_by_user_id IS NULL
     BEGIN
-        THROW 54008, N'Seed 中止：找不到 finance.demo 的 user_id。', 1;
+        THROW 54004, N'Seed 中止：採購或財務 Demo 登入帳號不完整，請先執行 012_local_auth_demo_seed.sql。', 1;
+    END;
+
+    IF EXISTS
+    (
+        SELECT 1
+        FROM [dbo].[salespersons]
+        WHERE [employee_id] IN
+        (
+            @procurement_employee_id,
+            @finance_employee_id
+        )
+    )
+    BEGIN
+        THROW 54005, N'Seed 中止：採購或財務 Demo 員工不應具有 salesperson 紀錄。', 1;
     END;
 
     /* ------------------------------------------------------------------------
