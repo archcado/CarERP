@@ -4,6 +4,7 @@ CREATE TABLE [dbo].[orders] (
     [customer_id]    VARCHAR (6)     NOT NULL,
     [vehicle_id]     VARCHAR (6)     NOT NULL,
     [salesperson_id] VARCHAR (6)     NOT NULL,
+    [total_amount]   DECIMAL (14, 2) NOT NULL,
     [deposit_amount] DECIMAL (12, 2) DEFAULT ((0.00)) NOT NULL,
     [payment_method] VARCHAR (30)    NOT NULL,
     [order_status]   VARCHAR (20)    DEFAULT ('PENDING') NOT NULL,
@@ -17,6 +18,11 @@ CREATE TABLE [dbo].[orders] (
     CONSTRAINT [fk_orders_vehicle] FOREIGN KEY ([vehicle_id]) REFERENCES [dbo].[vehicles] ([vehicle_id]),
     CONSTRAINT [uq_orders_vehicle] UNIQUE NONCLUSTERED ([vehicle_id] ASC)
 );
+
+
+GO
+
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'訂單合約正式成交金額；不同於車輛建議售價與帳務實際收付款金額', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'orders', @level2type = N'COLUMN', @level2name = N'total_amount';
 
 
 GO

@@ -878,7 +878,7 @@
 <h1 class="erp-main-page-title">訂單帳務管理</h1>
 <p class="erp-main-page-desc">彙整已成交訂單與其他可入帳款項，供財務核對銷售損益、其他入帳與相關費用</p>
 </div>
-<div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3"><button class="erp-btn-primary is-lg" id="openCancelledDepositModalButton" type="button"><span class="material-symbols-outlined text-[18px]">add</span> 新增其他入帳</button><a class="erp-btn-secondary is-lg" href="../order-management/order-management.html"><span class="material-symbols-outlined text-[18px]">receipt_long</span> 前往訂單管理</a></div>
+<div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3"><button class="erp-btn-primary is-lg" id="openCancelledDepositModalButton" type="button" hidden disabled title="其他入帳寫入 API 尚未完成"><span class="material-symbols-outlined text-[18px]">add</span> 新增其他入帳</button><a class="erp-btn-secondary is-lg" href="../order-management/order-management.html"><span class="material-symbols-outlined text-[18px]">receipt_long</span> 前往訂單管理</a></div>
 </div>
 <section aria-label="銷售帳務建立規則" class="accounting-order-flow-note">
 <div class="accounting-order-flow-note-main">
@@ -1150,7 +1150,8 @@
 <button class="erp-btn-secondary is-md" data-close-accounting-modal="accountingRecordModal" type="button">關閉</button>
 </div>
 </div>
-</div><script src="./accounting-management.js"></script>
+</div><script src="../../assets/js/accounting-api-service.js"></script>
+<script src="./accounting-management.js"></script>
 <script src="../../assets/js/page-transition.js"></script>
 </body>
 </html>
