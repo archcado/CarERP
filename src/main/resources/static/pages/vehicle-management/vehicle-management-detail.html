@@ -249,7 +249,7 @@
         </div>
       </div>
 
-      <section class="erp-kpi-grid-responsive">
+      <section class="erp-kpi-grid-responsive grid grid-cols-1 md:grid-cols-2">
         <article class="erp-kpi-card">
           <div class="erp-kpi-head">
             <p class="erp-kpi-title">建議售價</p> <span class="erp-kpi-icon"> <span
@@ -266,15 +266,6 @@
           </div>
           <div class="erp-kpi-value-row">
             <p class="erp-kpi-value erp-kpi-value-fluid" id="kpi-purchase-price">NT$ 0</p> 
-          </div>
-        </article>
-        <article class="erp-kpi-card">
-          <div class="erp-kpi-head">
-            <p class="erp-kpi-title">預估毛利</p> <span class="erp-kpi-icon"> <span
-                class="material-symbols-outlined">monitoring</span> </span>
-          </div>
-          <div class="erp-kpi-value-row">
-            <p class="erp-kpi-value erp-kpi-value-fluid" id="kpi-profit">NT$ 0</p> 
           </div>
         </article>
       </section>
@@ -561,12 +552,24 @@ const vehicleId = urlParams.get("id");
 // 當前車輛資料
 let currentVehicle = null;
 
+function getSuggestedPrice(vehicle) {
+    const value = Number(
+        vehicle?.suggestedPrice ??
+        vehicle?.price
+    );
+
+    return Number.isFinite(value) ? value : null;
+}
+
 // ===============================
 // 金額格式
 // ===============================
 
 function formatMoney(amount){
-    const value = Number(amount) || 0;
+    const value = Number(amount);
+    if (!Number.isFinite(value)) {
+        return "資料不足";
+    }
     return `NT$ ${(value / 10000).toLocaleString("zh-TW",{
         maximumFractionDigits:1
     })} 萬`;
@@ -747,31 +750,18 @@ function fillVehicleInfo(vehicle){
     // KPI 修正版 (對齊後端 DTO 實際欄位)
     // ===========================
 
-    document.getElementById(
-        "kpi-sale-price"
-    ).textContent =
-    formatMoney(
-        vehicle.suggestPrice // 修正處：suggestedPrice -> suggestPrice
-    );
+    const suggestedPrice = getSuggestedPrice(vehicle);
+    const rawPurchasePrice = vehicle.purchasePrice;
+    const hasPurchasePrice =
+        rawPurchasePrice !== null &&
+        rawPurchasePrice !== undefined &&
+        Number.isFinite(Number(rawPurchasePrice));
 
-    document.getElementById(
-        "kpi-purchase-price"
-    ).textContent =
-    formatMoney(
-        vehicle.Price // 修正處：purchasePrice -> Price
-    );
+    document.getElementById("kpi-sale-price").textContent =
+        suggestedPrice !== null ? formatMoney(suggestedPrice) : "資料不足";
 
-    // 預估毛利初始帶入 (後續會由 updateTotal 依據整備金額進行動態扣減計算)
-    const initProfit = vehicle.estimatedProfit !== undefined 
-        ? vehicle.estimatedProfit 
-        : (Number(vehicle.suggestPrice || 0) - Number(vehicle.Price || 0));
-
-    document.getElementById(
-        "kpi-profit"
-    ).textContent =
-    formatMoney(
-        initProfit
-    );
+    document.getElementById("kpi-purchase-price").textContent =
+        hasPurchasePrice ? formatMoney(rawPurchasePrice) : "尚未建立";
 
 
     // 車況 Badge
@@ -1040,7 +1030,6 @@ function renderMaintenanceRows(records){
 
 // ===============================
 // 更新整備總金額
-// + 更新預估毛利
 // ===============================
 
 function updateTotal(){
@@ -1050,15 +1039,12 @@ function updateTotal(){
 
 
 
-    Array.from(tbody.rows)
-    .forEach(row=>{
-
-
-        total += Number(
-            row.dataset.costRaw || 0
-        );
-
-
+    Array.from(tbody.rows).forEach(row=>{
+        const status = String(row.dataset.status || "").toUpperCase();
+        if (status === "CANCELLED") {
+            return;
+        }
+        total += Number(row.dataset.costRaw || 0);
     });
 
 
@@ -1078,67 +1064,6 @@ function updateTotal(){
         formatCurrency(total);
 
     }
-
-
-
-
-
-
-
-    /*
-    
-    毛利計算 (修正欄位名稱，避免 0-0-整備費 的情況)
-
-    建議售價 (suggestPrice)
-    -
-    收車價格 (buyPrice)
-    -
-    整備費 (total)
-
-    */
-
-
-
-    const salePrice =
-    Number(
-        currentVehicle?.suggestPrice || 0 // 修正處：suggestedPrice -> suggestPrice
-    );
-
-
-
-    const purchasePrice =
-    Number(
-        currentVehicle?.buyPrice || 0 // 修正處：purchasePrice -> buyPrice
-    );
-
-
-
-
-    const profit =
-    salePrice
-    -
-    purchasePrice
-    -
-    total;
-
-
-
-
-    const profitEl =
-    document.getElementById(
-        "kpi-profit"
-    );
-
-
-
-    if(profitEl){
-
-        profitEl.textContent =
-        formatMoney(profit);
-
-    }
-
-
 }
 
 

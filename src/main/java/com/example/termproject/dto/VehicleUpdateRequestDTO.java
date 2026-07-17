@@ -3,6 +3,7 @@ package com.example.termproject.dto;
 import java.math.BigDecimal;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -28,7 +29,8 @@ public class VehicleUpdateRequestDTO {
     private Integer mileage;
     private String note;
     @PositiveOrZero
-    private Integer price;
+    @JsonAlias("price")
+    private Integer suggestedPrice;
     private BigDecimal purchasePrice;
     private String currentStatus;     // 修改時傳入的新狀態
     private List<String> imageUrls;   // 修改後整套新相簿網址清單 (若不變可傳既有清單)

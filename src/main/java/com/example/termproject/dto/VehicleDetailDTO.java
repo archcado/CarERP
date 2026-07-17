@@ -36,8 +36,7 @@ public class VehicleDetailDTO {
 
 
     /**
-     * 原本售價欄位
-     * 如果目前 vehicles.price 是售價，可以保留
+     * 相容舊前端欄位名稱，值與 suggestedPrice 同步。
      */
     private Integer price;
 
@@ -83,11 +82,7 @@ public class VehicleDetailDTO {
 
 
     /**
-     * 建議售價
-     *
-     * 收車價格
-     * + 整備費用
-     * + 20000
+     * 車輛建議售價（對應 vehicles.suggested_price）
      */
     private BigDecimal suggestedPrice;
 

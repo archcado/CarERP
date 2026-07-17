@@ -67,8 +67,8 @@ public class Vehicles {
     @Column(name = "note", length = 500)
     private String note;
     
-    @Column(name = "price", nullable = false)
-    private Integer price;
+    @Column(name = "suggested_price", nullable = false)
+    private Integer suggestedPrice;
 
     @Column(name = "created_at", insertable = false, updatable = false)
     private LocalDateTime createdAt;

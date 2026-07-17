@@ -22,6 +22,8 @@ public class VehicleListItemDTO {
     // 1. 新增 mileage（里程數）提供前端使用
     private Integer mileage; 
 
+    private Integer suggestedPrice;
+
     private Integer price;
 
     // 採購價格由 procurements 提供，車輛清單 DTO 暫保留欄位但不從 vehicles 映射
@@ -49,7 +51,8 @@ public class VehicleListItemDTO {
         dto.setManufactureYear(vehicle.getManufactureYear());
         dto.setLicensePlate(vehicle.getLicensePlate());
         dto.setMileage(vehicle.getMileage());
-        dto.setPrice(vehicle.getPrice());
+        dto.setSuggestedPrice(vehicle.getSuggestedPrice());
+        dto.setPrice(vehicle.getSuggestedPrice());
 
         dto.setCurrentStatus(
                 vehicle.getCurrentStatus() != null
