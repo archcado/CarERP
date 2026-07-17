@@ -10,17 +10,17 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.example.termproject.dto.SalespersonCustomerResponse;
 import com.example.termproject.repo.SalespersonCustomerRepository;
-import com.example.termproject.repo.SalespersonRepository;
+import com.example.termproject.repo.SalespersonRepo;
 
 @Service
 @Transactional(readOnly = true)
 public class SalespersonCustomerService {
 
-    private final SalespersonRepository salespersonRepository;
+    private final SalespersonRepo salespersonRepository;
     private final SalespersonCustomerRepository salespersonCustomerRepository;
 
     public SalespersonCustomerService(
-            SalespersonRepository salespersonRepository,
+            SalespersonRepo salespersonRepository,
             SalespersonCustomerRepository salespersonCustomerRepository) {
 
         this.salespersonRepository = salespersonRepository;

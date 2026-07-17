@@ -1,22 +1,22 @@
 package com.example.termproject.repo;
 
-import com.example.termproject.entity.UserAccount;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import java.util.Optional;
+import com.example.termproject.entity.UserAccount;
+
 @Repository
-public interface UserAccountRepo extends JpaRepository<UserAccount, Integer> {
+public interface UserAccountRepo
+        extends JpaRepository<UserAccount, Long> {
 
-    Optional<UserAccount> findByAccountId(String accountId);
-
+    @EntityGraph(attributePaths = {
+            "employee",
+            "role"
+    })
     Optional<UserAccount> findByLoginAccount(String loginAccount);
-
-    Optional<UserAccount> findByLoginAccountAndPasswordHashAndAccountStatus(
-            String loginAccount,
-            String passwordHash,
-            String accountStatus
-    );
 
     boolean existsByLoginAccount(String loginAccount);
 }

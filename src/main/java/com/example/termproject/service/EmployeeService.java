@@ -1,46 +1,46 @@
-package com.example.termproject.service;
+// package com.example.termproject.service;
 
-import java.util.Optional;
+// import java.util.Optional;
 
-import org.springframework.stereotype.Service;
+// import org.springframework.stereotype.Service;
 
-import com.example.termproject.entity.Employees;
-import com.example.termproject.repo.EmployeeRepo;
+// import com.example.termproject.entity.Employees;
+// import com.example.termproject.repo.EmployeeRepo;
 
-@Service
-public class EmployeeService {
+// @Service
+// public class EmployeeService {
 
-    private final EmployeeRepo employeeRepo;
+//     private final EmployeeRepo employeeRepo;
 
-    public EmployeeService(EmployeeRepo employeeRepo) {
-        this.employeeRepo = employeeRepo;
-    }
+//     public EmployeeService(EmployeeRepo employeeRepo) {
+//         this.employeeRepo = employeeRepo;
+//     }
 
-    public boolean login(String account, String password) {
-        Optional<Employees> opt = employeeRepo.findByAccount(account);
+//     public boolean login(String account, String password) {
+//         Optional<Employees> opt = employeeRepo.findByAccount(account);
 
-        if (opt.isEmpty()) {
-            return false;
-        }
+//         if (opt.isEmpty()) {
+//             return false;
+//         }
 
-        Employees emp = opt.get();
+//         Employees emp = opt.get();
 
-        return password.equals(emp.getPasswordHash());
-    }
+//         return password.equals(emp.getPasswordHash());
+//     }
 
-    public Optional<Employees> loginAndGetEmployee(String account, String password) {
-        Optional<Employees> opt = employeeRepo.findByAccount(account);
+//     public Optional<Employees> loginAndGetEmployee(String account, String password) {
+//         Optional<Employees> opt = employeeRepo.findByAccount(account);
 
-        if (opt.isEmpty()) {
-            return Optional.empty();
-        }
+//         if (opt.isEmpty()) {
+//             return Optional.empty();
+//         }
 
-        Employees emp = opt.get();
+//         Employees emp = opt.get();
 
-        if (!password.equals(emp.getPasswordHash())) {
-            return Optional.empty();
-        }
+//         if (!password.equals(emp.getPasswordHash())) {
+//             return Optional.empty();
+//         }
 
-        return Optional.of(emp);
-    }
-}
+//         return Optional.of(emp);
+//     }
+// }

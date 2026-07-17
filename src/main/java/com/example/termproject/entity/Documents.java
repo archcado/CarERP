@@ -37,7 +37,7 @@ public class Documents {
     @Column (name = "order_id", length = 6)
     private String orderId;
 
-    @Column (name = "procurement_id", length = 6)
+    @Column (name = "procurement_id", length = 12)
     private String procurementId;
 
     @Column (name = "employee_id", nullable = false, length = 6)
