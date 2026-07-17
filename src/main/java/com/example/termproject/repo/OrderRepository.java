@@ -37,7 +37,7 @@ public interface OrderRepository extends JpaRepository<Orders, Integer> {
     // JOIN
     @Query("SELECT o FROM Orders o JOIN CustomerForOrder c ON o.customerId = c.customerId " +
             "WHERE c.customerName LIKE CONCAT('%', :customerName, '%')")
-    List<Orders> searchCustomerNameByCustomerForOrder(@Param("customerName") String customerName);
+    List<Orders> orderSearchCustomerNameByCustomerForOrder(@Param("customerName") String customerName);
 
     // 情境3：業務姓名查詢->搜尋框(用id查，前端再改為姓名)，一對多
     List<Orders> findBySalespersonId(String salespersonId);
