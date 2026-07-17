@@ -98,7 +98,9 @@ BEGIN TRY
     MERGE [dbo].[employee_positions] AS target
     USING (VALUES
     (N'資深銷售顧問', N'銷售部職位'),
-    (N'銷售顧問', N'銷售部職位')
+    (N'銷售顧問', N'銷售部職位'),
+    (N'系統管理員', N'系統管理職位'),
+    (N'帳務人員', N'帳務部職位')
     ) AS source ([position_name], [description])
       ON target.[position_name] = CONVERT(VARCHAR(50), source.[position_name])
     WHEN MATCHED THEN
@@ -170,6 +172,87 @@ BEGIN TRY
         SET @i += 1;
     END;
 
+    /* ---------- 3. 本機管理員與帳務員工 ---------- */
+    INSERT INTO [dbo].[employees]
+        ([employee_name], [national_id], [employee_phone], [employee_email], [position_id], [employment_status], [note])
+    SELECT N'系統管理員', 'A100000001', '0900000101', 'admin@carerp.test', ep.[position_id], 'ACTIVE', N'Local auth demo'
+    FROM [dbo].[employee_positions] ep
+    WHERE ep.[position_name] = CONVERT(VARCHAR(50), N'系統管理員');
+
+    INSERT INTO [dbo].[employees]
+        ([employee_name], [national_id], [employee_phone], [employee_email], [position_id], [employment_status], [note])
+    SELECT N'帳務人員', 'A200000002', '0900000102', 'accounting@carerp.test', ep.[position_id], 'ACTIVE', N'Local auth demo'
+    FROM [dbo].[employee_positions] ep
+    WHERE ep.[position_name] = CONVERT(VARCHAR(50), N'帳務人員');
+
+    /* ---------- 4. 七個本機登入帳號 ---------- */
+    MERGE [dbo].[roles] AS target
+    USING (VALUES
+        ('ADMIN', N'系統管理員', N'全部系統權限', 1),
+        ('ACCOUNTING', N'帳務人員', N'帳務與訂單權限', 1),
+        ('SALES', N'業務人員', N'業務與客戶管理權限', 1)
+    ) AS source ([role_code], [role_name], [description], [is_active])
+      ON target.[role_code] = source.[role_code]
+    WHEN MATCHED THEN UPDATE SET
+        target.[role_name] = CONVERT(VARCHAR(50), source.[role_name]),
+        target.[description] = CONVERT(VARCHAR(200), source.[description]),
+        target.[is_active] = source.[is_active]
+    WHEN NOT MATCHED THEN
+      INSERT ([role_code], [role_name], [description], [is_active])
+      VALUES (source.[role_code], CONVERT(VARCHAR(50), source.[role_name]),
+              CONVERT(VARCHAR(200), source.[description]), source.[is_active]);
+
+    CREATE TABLE #sales_account_seed (
+        [seed_order] INT NOT NULL PRIMARY KEY,
+        [account] VARCHAR(100) NOT NULL UNIQUE,
+        [password_hash] VARCHAR(255) NOT NULL
+    );
+
+    INSERT INTO #sales_account_seed ([seed_order], [account], [password_hash])
+    VALUES
+    (1, 'sales01', '$2a$10$vGjEhajokw1v6qOpvSqMDOpmXNBI7XQG1YpD0nYF5Mb56Kbx4Sode'),
+    (2, 'sales02', '$2a$10$VjfryZCWGh3BQl1OXT85G.bzWBdZvV2oMn7zOwGNlANNbQLYGrdZS'),
+    (3, 'sales03', '$2a$10$sez68/hxI0AMKmkpfcYQr.mJ1vOA0hj1XkczzpQhz3jAgLYpTMKWO'),
+    (4, 'sales04', '$2a$10$ZsbI0RXTqEFASBJr7mk5oeQAv5jK21aMAEV6jhSV0JeohOdkP4eC6'),
+    (5, 'sales05', '$2a$10$4i7CTU4T.H7AXvS4yY.ZBeT8aZo18IKZb6frg9ovSRFIn.yqkFdv2');
+
+    INSERT INTO [dbo].[user_accounts]
+        ([employee_id], [account], [password], [role_id], [is_active])
+    SELECT
+        em.[employee_id],
+        account_seed.[account],
+        account_seed.[password_hash],
+        role_row.[role_id],
+        1
+    FROM #sales_account_seed account_seed
+    INNER JOIN #employee_seed employee_seed
+        ON employee_seed.[seed_order] = account_seed.[seed_order]
+    INNER JOIN #employee_map em
+        ON em.[source_salesperson_id] = employee_seed.[source_salesperson_id]
+    INNER JOIN [dbo].[roles] role_row
+        ON role_row.[role_code] = 'SALES';
+
+    MERGE [dbo].[user_accounts] AS target
+    USING (
+        SELECT e.[employee_id], v.[account], v.[password_hash], r.[role_id]
+        FROM (VALUES
+            ('admin@carerp.test', 'admin', '$2a$10$NbHoQiFZBLG/N6G3hcqz/uV0fxvRc/KC1g1YmjXj4XaATXujzwXWq', 'ADMIN'),
+            ('accounting@carerp.test', 'accounting', '$2a$10$84/cPFVcrUXVc8NAI7Co/.LDhp9juu2YZ3n73ryLWfGSRf1MUDEB.', 'ACCOUNTING')
+        ) v ([employee_email], [account], [password_hash], [role_code])
+        INNER JOIN [dbo].[employees] e ON e.[employee_email] = v.[employee_email]
+        INNER JOIN [dbo].[roles] r ON r.[role_code] = v.[role_code]
+    ) AS source ([employee_id], [account], [password_hash], [role_id])
+      ON target.[account] = source.[account]
+    WHEN MATCHED THEN UPDATE SET
+        target.[employee_id] = source.[employee_id],
+        target.[password] = source.[password_hash],
+        target.[role_id] = source.[role_id],
+        target.[is_active] = 1,
+        target.[updated_at] = SYSDATETIME()
+    WHEN NOT MATCHED THEN
+      INSERT ([employee_id], [account], [password], [role_id], [is_active])
+      VALUES (source.[employee_id], source.[account], source.[password_hash], source.[role_id], 1);
+
     CREATE TABLE #salesperson_map (
         [source_salesperson_id] VARCHAR(6) NOT NULL PRIMARY KEY,
         [salesperson_id] VARCHAR(6) NOT NULL
@@ -181,7 +264,7 @@ BEGIN TRY
     INNER JOIN #employee_map em ON em.[source_salesperson_id] = es.[source_salesperson_id]
     INNER JOIN [dbo].[salespersons] s ON s.[employee_id] = em.[employee_id];
 
-    /* ---------- 4. 客戶 ---------- */
+    /* ---------- 5. 客戶 ---------- */
     CREATE TABLE #customer_seed (
         [seed_order] INT NOT NULL PRIMARY KEY,
         [source_customer_id] VARCHAR(6) NOT NULL UNIQUE,
@@ -297,7 +380,7 @@ BEGIN TRY
     FROM #customer_seed cs
     INNER JOIN [dbo].[customers] c ON c.[customer_phone] = cs.[customer_phone];
 
-    /* ---------- 5. 客戶分配 ---------- */
+    /* ---------- 6. 客戶分配 ---------- */
     CREATE TABLE #assignment_seed (
         [seed_order] INT NOT NULL PRIMARY KEY,
         [source_assignment_id] VARCHAR(6) NOT NULL,
@@ -365,7 +448,7 @@ BEGIN TRY
         SET @i += 1;
     END;
 
-    /* ---------- 6. 銷售商機 ---------- */
+    /* ---------- 7. 銷售商機 ---------- */
     CREATE TABLE #opportunity_seed (
         [seed_order] INT NOT NULL PRIMARY KEY,
         [source_opportunity_id] VARCHAR(6) NOT NULL UNIQUE,
@@ -456,7 +539,7 @@ BEGIN TRY
     INNER JOIN #customer_map cm ON cm.[source_customer_id] = os.[source_customer_id]
     INNER JOIN [dbo].[sales_opportunities] o ON o.[customer_id] = cm.[customer_id];
 
-    /* ---------- 7. 銷售活動 ---------- */
+    /* ---------- 8. 銷售活動 ---------- */
     CREATE TABLE #activity_seed (
         [seed_order] INT NOT NULL PRIMARY KEY,
         [source_activity_id] VARCHAR(10) NOT NULL,
@@ -607,11 +690,34 @@ BEGIN TRY
         SET @i += 1;
     END;
 
-    /* ---------- 9. 交易內驗證 ---------- */
-    IF (SELECT COUNT(*) FROM [dbo].[employees]) <> 5
-        THROW 52101, N'Seed 驗證失敗：dbo.employees 筆數不符。', 1;
+    /* ---------- 10. 交易內驗證 ---------- */
+    IF (SELECT COUNT(*) FROM [dbo].[employees]) <> 7
+        THROW 52101, N'Seed 驗證失敗：dbo.employees 應為 5 位業務加 1 位管理員及 1 位帳務人員，共 7 筆。', 1;
     IF (SELECT COUNT(*) FROM [dbo].[salespersons]) <> 5
         THROW 52102, N'Seed 驗證失敗：dbo.salespersons 筆數不符。', 1;
+    IF (
+        SELECT COUNT(*)
+        FROM [dbo].[user_accounts] ua
+        INNER JOIN [dbo].[roles] r ON r.[role_id] = ua.[role_id]
+        WHERE r.[role_code] = 'SALES'
+    ) <> 5
+        THROW 52108, N'Seed 驗證失敗：五位業務登入帳號未完整建立。', 1;
+    IF NOT EXISTS (
+        SELECT 1
+        FROM [dbo].[user_accounts] ua
+        INNER JOIN [dbo].[roles] r ON r.[role_id] = ua.[role_id]
+        WHERE ua.[account] = 'admin' AND r.[role_code] = 'ADMIN' AND ua.[is_active] = 1
+    )
+        THROW 52109, N'Seed 驗證失敗：admin 管理員帳號未正確建立。', 1;
+    IF NOT EXISTS (
+        SELECT 1
+        FROM [dbo].[user_accounts] ua
+        INNER JOIN [dbo].[roles] r ON r.[role_id] = ua.[role_id]
+        WHERE ua.[account] = 'accounting' AND r.[role_code] = 'ACCOUNTING' AND ua.[is_active] = 1
+    )
+        THROW 52110, N'Seed 驗證失敗：accounting 帳務帳號未正確建立。', 1;
+    IF (SELECT COUNT(*) FROM [dbo].[user_accounts]) <> 7
+        THROW 52111, N'Seed 驗證失敗：dbo.user_accounts 應共 7 筆。', 1;
     IF (SELECT COUNT(*) FROM [dbo].[customers]) <> 56
         THROW 52103, N'Seed 驗證失敗：dbo.customers 筆數不符。', 1;
     IF (SELECT COUNT(*) FROM [dbo].[customer_assignments]) <> 36
@@ -639,9 +745,10 @@ BEGIN CATCH
 END CATCH;
 GO
 
-/* ---------- 10. 執行結果 ---------- */
+/* ---------- 11. 執行結果 ---------- */
 SELECT 'employees' AS [table_name], COUNT(*) AS [row_count] FROM [dbo].[employees]
 UNION ALL SELECT 'salespersons', COUNT(*) FROM [dbo].[salespersons]
+UNION ALL SELECT 'user_accounts', COUNT(*) FROM [dbo].[user_accounts]
 UNION ALL SELECT 'customers', COUNT(*) FROM [dbo].[customers]
 UNION ALL SELECT 'customer_assignments', COUNT(*) FROM [dbo].[customer_assignments]
 UNION ALL SELECT 'sales_opportunities', COUNT(*) FROM [dbo].[sales_opportunities]
@@ -666,4 +773,17 @@ SELECT TOP (20)
     c.[customer_budget_min], c.[customer_budget_max], c.[assigned_salesperson_id]
 FROM [dbo].[customers] c
 ORDER BY c.[customer_id];
+GO
+
+
+SELECT
+    ua.[account],
+    e.[employee_id],
+    e.[employee_name],
+    r.[role_code],
+    ua.[is_active]
+FROM [dbo].[user_accounts] ua
+INNER JOIN [dbo].[employees] e ON e.[employee_id] = ua.[employee_id]
+INNER JOIN [dbo].[roles] r ON r.[role_id] = ua.[role_id]
+ORDER BY r.[role_code], ua.[account];
 GO

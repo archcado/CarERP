@@ -1,43 +1,33 @@
 package com.example.termproject.controller;
 
-import jakarta.servlet.http.HttpSession;
-
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import com.example.termproject.dto.ApiResponse;
-import com.example.termproject.dto.UserSessionInfo;
+import com.example.termproject.dto.LoginRequest;
+import com.example.termproject.dto.LoginResponse;
+import com.example.termproject.service.AuthService;
+
+import lombok.RequiredArgsConstructor;
 
 @RestController
-@CrossOrigin(origins = "http://127.0.0.1:5500", allowCredentials = "true")
+@RequestMapping("/api/auth")
+@RequiredArgsConstructor
 public class AuthController {
 
-    @GetMapping("/api/me")
-    public ResponseEntity<ApiResponse<UserSessionInfo>> me(HttpSession session) {
-        String account = (String) session.getAttribute("loginUser");
-        String employeeName = (String) session.getAttribute("employeeName");
-        String roleName = (String) session.getAttribute("roleName");
+    private final AuthService authService;
 
-        if (account == null) {
-            return ResponseEntity
-                    .status(HttpStatus.UNAUTHORIZED)
-                    .body(ApiResponse.fail("尚未登入"));
-        }
+    @PostMapping("/login")
+    public ResponseEntity<ApiResponse<LoginResponse>> login(
+            @RequestBody LoginRequest request) {
 
-        UserSessionInfo user = new UserSessionInfo(account, employeeName, roleName);
+        LoginResponse response = authService.login(request);
 
         return ResponseEntity.ok(
-                ApiResponse.success("已登入", user)
-        );
-    }
-
-    @PostMapping("/api/logout")
-    public ResponseEntity<ApiResponse<String>> logout(HttpSession session) {
-        session.invalidate();
-
-        return ResponseEntity.ok(
-                ApiResponse.success("登出成功", null)
+                ApiResponse.success("登入成功", response)
         );
     }
 }

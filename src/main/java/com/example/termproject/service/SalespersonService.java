@@ -14,7 +14,7 @@ import com.example.termproject.dto.SalespersonDetailResponse;
 import com.example.termproject.dto.SalespersonListResponse;
 import com.example.termproject.dto.UpdateSalespersonRequest;
 import com.example.termproject.repo.SalespersonCommandRepository;
-import com.example.termproject.repo.SalespersonRepository;
+import com.example.termproject.repo.SalespersonRepo;
 import com.example.termproject.repo.projection.SalespersonDetailProjection;
 import com.example.termproject.repo.projection.SalespersonListProjection;
 
@@ -24,11 +24,11 @@ public class SalespersonService {
 
     private static final int DEFAULT_MAX_ACTIVE_OPPORTUNITIES = 20;
 
-    private final SalespersonRepository salespersonRepository;
+    private final SalespersonRepo salespersonRepository;
     private final SalespersonCommandRepository salespersonCommandRepository;
 
     public SalespersonService(
-            SalespersonRepository salespersonRepository,
+            SalespersonRepo salespersonRepository,
             SalespersonCommandRepository salespersonCommandRepository) {
 
         this.salespersonRepository = salespersonRepository;
