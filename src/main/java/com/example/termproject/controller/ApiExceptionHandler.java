@@ -2,6 +2,7 @@ package com.example.termproject.controller;
 
 import com.example.termproject.exception.DuplicateVinException;
 import com.example.termproject.exception.InvalidVehicleStatusException;
+import com.example.termproject.exception.VehicleDeletionConflictException;
 import com.example.termproject.exception.VehicleNotFoundException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -83,6 +84,13 @@ public class ApiExceptionHandler {
             InvalidVehicleStatusException ex) {
         return ResponseEntity.badRequest().body(
                 new ApiErrorResponse(HttpStatus.BAD_REQUEST.value(), ex.getMessage()));
+    }
+
+    @ExceptionHandler(VehicleDeletionConflictException.class)
+    public ResponseEntity<ApiErrorResponse> handleVehicleDeletionConflictException(
+            VehicleDeletionConflictException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(
+                new ApiErrorResponse(HttpStatus.CONFLICT.value(), ex.getMessage()));
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

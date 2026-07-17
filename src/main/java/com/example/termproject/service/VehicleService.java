@@ -4,12 +4,16 @@ import com.example.termproject.dto.*;
 import com.example.termproject.entity.*;
 import com.example.termproject.exception.DuplicateVinException;
 import com.example.termproject.exception.InvalidVehicleStatusException;
+import com.example.termproject.exception.VehicleDeletionConflictException;
 import com.example.termproject.exception.VehicleNotFoundException;
+import com.example.termproject.repo.VehicleDependencyQueryRepository;
 import com.example.termproject.repo.VehicleRepo;
+import com.example.termproject.repo.VehicleDependencySummary;
 import com.example.termproject.repo.VehicleMaintenanceRepo;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +28,7 @@ public class VehicleService {
 
     private final VehicleRepo vehicleRepo;
     private final VehicleMaintenanceRepo maintenanceRepo;
+    private final VehicleDependencyQueryRepository dependencyQueryRepository;
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -207,7 +212,18 @@ public class VehicleService {
     public void delete(String vehicleId) {
         Vehicles vehicle = vehicleRepo.findByVehicleId(vehicleId)
                 .orElseThrow(() -> new VehicleNotFoundException(vehicleId));
-        vehicleRepo.delete(vehicle); // CascadeType.ALL 會一併自動清空關聯的照片與整備紀錄
+
+        VehicleDependencySummary dependencySummary = dependencyQueryRepository.findByVehicleId(vehicleId);
+        if (dependencySummary.hasDependencies()) {
+            throw VehicleDeletionConflictException.withDependencies(vehicleId, dependencySummary);
+        }
+
+        try {
+            vehicleRepo.delete(vehicle);
+            vehicleRepo.flush();
+        } catch (DataIntegrityViolationException ex) {
+            throw VehicleDeletionConflictException.fromConstraintGuard(vehicleId);
+        }
     }
 
     // ── ⭐ 以下為擴充的「整備紀錄」獨立 CRUD 功能 ──
