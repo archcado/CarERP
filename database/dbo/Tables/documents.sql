@@ -4,7 +4,7 @@ CREATE TABLE [dbo].[documents] (
     [vehicle_id]     VARCHAR (6)   NULL,
     [customer_id]    VARCHAR (6)   NULL,
     [order_id]       VARCHAR (6)   NULL,
-    [procurement_id] VARCHAR (6)   NULL,
+    [procurement_id] VARCHAR (12)   NULL,
     [employee_id]    VARCHAR (6)   NOT NULL,
     [doc_type]       VARCHAR (50)  NOT NULL,
     [file_path]      VARCHAR (255) NOT NULL,
@@ -22,6 +22,14 @@ CREATE TABLE [dbo].[documents] (
     CONSTRAINT [fk_documents_vehicle] FOREIGN KEY ([vehicle_id]) REFERENCES [dbo].[vehicles] ([vehicle_id])
 );
 
+
+CREATE UNIQUE NONCLUSTERED INDEX [uq_documents_order]
+ON [dbo].[documents] ([order_id])
+WHERE [order_id] IS NOT NULL;
+
+CREATE UNIQUE NONCLUSTERED INDEX [uq_documents_procurement]
+ON [dbo].[documents] ([procurement_id])
+WHERE [procurement_id] IS NOT NULL;
 
 GO
 

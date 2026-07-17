@@ -2353,6 +2353,17 @@ CREATE TABLE [dbo].[documents] (
     CONSTRAINT [fk_documents_vehicle] FOREIGN KEY ([vehicle_id]) REFERENCES [dbo].[vehicles] ([vehicle_id])
 );
 
+GO
+CREATE UNIQUE NONCLUSTERED INDEX [uq_documents_order]
+ON [dbo].[documents] ([order_id])
+WHERE [order_id] IS NOT NULL;
+
+
+GO
+CREATE UNIQUE NONCLUSTERED INDEX [uq_documents_procurement]
+ON [dbo].[documents] ([procurement_id])
+WHERE [procurement_id] IS NOT NULL;
+
 
 GO
 
@@ -2386,7 +2397,7 @@ EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'若為車�
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'合約、證件影像與文件實體檔案路徑管理表', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'每張訂單或採購案僅對應一筆正式合約紀錄，保存雙方簽署狀態與合約檔案路徑，作為交易雙方權益保障之存證', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents';
 
 
 GO
