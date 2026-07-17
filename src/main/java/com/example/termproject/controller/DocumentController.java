@@ -20,8 +20,5 @@ public class DocumentController {
         return ResponseEntity.ok(documentService.createDocument(document));
     }
 
-    @GetMapping("/order/{orderId}")
-    public ResponseEntity<List<Documents>> getDocumentsByOrderId(@PathVariable String orderId) {
-        return ResponseEntity.ok(documentService.getDocumentsByOrderId(orderId));
-    }
+    
 }
