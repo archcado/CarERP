@@ -13,7 +13,7 @@ public interface VehicleRepo extends JpaRepository<Vehicles, Integer> {
     // 1. 檢查車身號碼 (VIN) 是否已存在資料庫中
     boolean existsByVin(String vin);
 
-    // 2. 透過 SQL Server 自動生成的 vehicleId 尋找車輛
+    // 2. 透過 SQL Server 自動生成的 vehicleId (業務編號，如 VH0001) 尋找車輛
     Optional<Vehicles> findByVehicleId(String vehicleId);
 
     // 3. 撈取狀態「不等於」某狀態的車輛，並依流水號降冪排序（用於販售中清單：STOCK 或 PREPARING）
