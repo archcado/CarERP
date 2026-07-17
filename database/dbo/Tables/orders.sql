@@ -4,6 +4,7 @@ CREATE TABLE [dbo].[orders] (
     [customer_id]    VARCHAR (6)     NOT NULL,
     [vehicle_id]     VARCHAR (6)     NOT NULL,
     [salesperson_id] VARCHAR (6)     NOT NULL,
+    [total_amount]   DECIMAL (14, 2) NOT NULL,
     [deposit_amount] DECIMAL (12, 2) DEFAULT ((0.00)) NOT NULL,
     [payment_method] VARCHAR (30)    NOT NULL,
     [order_status]   VARCHAR (20)    DEFAULT ('PENDING') NOT NULL,
@@ -21,12 +22,17 @@ CREATE TABLE [dbo].[orders] (
 
 GO
 
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'訂單合約正式成交金額；不同於車輛建議售價與帳務實際收付款金額', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'orders', @level2type = N'COLUMN', @level2name = N'total_amount';
+
+
+GO
+
 EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'已收定金/押金金額', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'orders', @level2type = N'COLUMN', @level2name = N'deposit_amount';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'付款管道與模式（如：CASH:現金全額, LOAN:全額貸款、PARTIAL_LOAN:部分貸款）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'orders', @level2type = N'COLUMN', @level2name = N'payment_method';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'付款管道與模式（如：CASH:現金付款, LOAN:銀行貸款、CREDIT:信用卡付款）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'orders', @level2type = N'COLUMN', @level2name = N'payment_method';
 
 
 GO
@@ -71,7 +77,7 @@ EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'最後修�
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'訂單履行狀態（PENDING:審核中, PROCESSING:過戶代辦中, COMPLETED:已交車結案, CANCELLED:解約）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'orders', @level2type = N'COLUMN', @level2name = N'order_status';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'訂單履行狀態（PENDING:待處理, COMPLETED:已完成, CANCELLED:已取消）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'orders', @level2type = N'COLUMN', @level2name = N'order_status';
 
 
 GO

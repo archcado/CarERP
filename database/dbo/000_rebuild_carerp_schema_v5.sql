@@ -1,12 +1,13 @@
 ﻿/* ============================================================================
-   CarERP Schema V3 aligned master DDL
+   CarERP Schema V5 aligned master DDL
    整併原則：
    1. 同名資料表以 *_v3.sql 定義為唯一正式版本。
    2. 舊版業務表不重複建立。
-   3. 核心表的鍵值型別配合 V3 外鍵需求：
+   3. 核心表的鍵值型別配合 V4 外鍵需求：
       - employee/customer/vehicle/salesperson/opportunity：VARCHAR(6)
-      - order/procurement/maintenance：VARCHAR(12)
-   4. 建立 31 張資料表與 10 個 View。
+      - order：VARCHAR(6)
+      - procurement/maintenance：VARCHAR(12)
+   4. 建立 32 張資料表與 10 個 View。
    5. 結尾執行外鍵、欄位型別與物件數量驗證；驗證失敗即 THROW。
    ============================================================================ */
 
@@ -298,6 +299,53 @@ GO
 -- USE CarERP 已由總檔統一處理
 GO
 -- 原始檔測試查詢已移除
+
+
+/* ==================== 05A_vehicle_images ==================== */
+CREATE TABLE [dbo].[vehicle_images] (
+    [image_id] BIGINT IDENTITY(1,1) NOT NULL,
+    [vehicle_id] VARCHAR(6) NOT NULL,
+    [image_url] NVARCHAR(500) NOT NULL,
+    [is_main] BIT NOT NULL
+        CONSTRAINT [df_vehicle_images_is_main] DEFAULT ((0)),
+    [display_order] INT NOT NULL
+        CONSTRAINT [df_vehicle_images_display_order] DEFAULT ((0)),
+    [created_at] DATETIME2(0) NOT NULL
+        CONSTRAINT [df_vehicle_images_created_at] DEFAULT (SYSDATETIME()),
+    CONSTRAINT [pk_vehicle_images]
+        PRIMARY KEY CLUSTERED ([image_id]),
+    CONSTRAINT [fk_vehicle_images_vehicle]
+        FOREIGN KEY ([vehicle_id])
+        REFERENCES [dbo].[vehicles] ([vehicle_id]),
+    CONSTRAINT [ck_vehicle_images_display_order]
+        CHECK ([display_order] >= 0)
+);
+GO
+
+CREATE INDEX [ix_vehicle_images_vehicle_order]
+ON [dbo].[vehicle_images] ([vehicle_id], [display_order], [image_id]);
+GO
+
+-- 每輛車最多只能有一張主圖。
+CREATE UNIQUE INDEX [uq_vehicle_images_main]
+ON [dbo].[vehicle_images] ([vehicle_id])
+WHERE [is_main] = 1;
+GO
+
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'車輛圖片資料表，一輛車可對應多張圖片', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicle_images';
+GO
+
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'關聯車輛編號（外鍵）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicle_images', @level2type = N'COLUMN', @level2name = N'vehicle_id';
+GO
+
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'圖片儲存位置或公開存取網址', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicle_images', @level2type = N'COLUMN', @level2name = N'image_url';
+GO
+
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'是否為車輛主圖；每輛車最多一張主圖', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicle_images', @level2type = N'COLUMN', @level2name = N'is_main';
+GO
+
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'圖片顯示順序，數值越小越優先', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicle_images', @level2type = N'COLUMN', @level2name = N'display_order';
+GO
 
 
 /* ==================== 06_salespersons ==================== */
@@ -1645,6 +1693,7 @@ CREATE TABLE [dbo].[orders] (
     [customer_id]    VARCHAR (6)     NOT NULL,
     [vehicle_id]     VARCHAR (6)     NOT NULL,
     [salesperson_id] VARCHAR (6)     NOT NULL,
+    [total_amount]   DECIMAL (14, 2) NOT NULL,
     [deposit_amount] DECIMAL (12, 2) DEFAULT ((0.00)) NOT NULL,
     [payment_method] VARCHAR (30)    NOT NULL,
     [order_status]   VARCHAR (20)    DEFAULT ('PENDING') NOT NULL,
@@ -1662,12 +1711,17 @@ CREATE TABLE [dbo].[orders] (
 
 GO
 
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'訂單合約正式成交金額；不同於車輛建議售價與帳務實際收付款金額', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'orders', @level2type = N'COLUMN', @level2name = N'total_amount';
+
+
+GO
+
 EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'已收定金/押金金額', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'orders', @level2type = N'COLUMN', @level2name = N'deposit_amount';
 
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'付款管道與模式（如：CASH:現金全額, LOAN:全額貸款、PARTIAL_LOAN:部分貸款）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'orders', @level2type = N'COLUMN', @level2name = N'payment_method';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'付款管道與模式（如：CASH:現金付款, LOAN:銀行貸款、CREDIT:信用卡付款）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'orders', @level2type = N'COLUMN', @level2name = N'payment_method';
 
 
 GO
@@ -1712,7 +1766,7 @@ EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'最後修�
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'訂單履行狀態（PENDING:審核中, PROCESSING:過戶代辦中, COMPLETED:已交車結案, CANCELLED:解約）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'orders', @level2type = N'COLUMN', @level2name = N'order_status';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'訂單履行狀態（PENDING:待處理, COMPLETED:已完成, CANCELLED:已取消）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'orders', @level2type = N'COLUMN', @level2name = N'order_status';
 
 
 GO
@@ -2457,6 +2511,15 @@ WITH [entry_summary] AS (
         acs.[accounting_sales_pk],
         acs.[accounting_sales_id],
         acs.[order_id],
+        o.[total_amount] AS [order_total_amount],
+        CASE UPPER(LTRIM(RTRIM(o.[payment_method])))
+            WHEN 'CASH' THEN 'CASH'
+            WHEN 'LOAN' THEN 'LOAN'
+            WHEN 'BANK_LOAN' THEN 'LOAN'
+            WHEN 'CREDIT' THEN 'CREDIT'
+            WHEN 'LEASE' THEN 'CREDIT'
+            ELSE UPPER(LTRIM(RTRIM(o.[payment_method])))
+        END AS [order_payment_method_code],
         acs.[source_type],
         ast.[status_code] AS [accounting_status],
         acs.[transaction_date],
@@ -2549,7 +2612,9 @@ SELECT
         WHEN sb.[net_cash_received] = sb.[recognized_revenue] AND sb.[recognized_revenue] > 0 THEN 'PAID'
         WHEN sb.[net_cash_received] > sb.[recognized_revenue] THEN 'OVERPAID'
         ELSE 'NOT_APPLICABLE'
-    END AS [payment_status]
+    END AS [payment_status],
+    CAST(sb.[order_total_amount] AS DECIMAL(14,2)) AS [order_total_amount],
+    sb.[order_payment_method_code] AS [order_payment_method_code]
 FROM [sales_base] sb;
 GO
 
@@ -2724,7 +2789,7 @@ FROM [purchase_base] pb;
 GO
 
 /* ============================================================================
-   業務查詢 View（依目前 31 張表結構調整的相容版本）
+   業務查詢 View（依目前 32 張表結構調整的相容版本）
    ============================================================================ */
 
 CREATE OR ALTER VIEW [dbo].[vw_sales_employees_frontend]
@@ -2897,7 +2962,7 @@ GO
 
 /* ============================================================
    建置結果確認
-   預期資料表數量：31
+   預期資料表數量：32
    預期 View 數量：10
    ============================================================ */
 SELECT COUNT(*) AS [table_count]
@@ -2928,21 +2993,21 @@ GO
 
 
 /* ============================================================================
-   Schema V3 關聯完整性驗證
+   Schema V4 關聯完整性驗證
    ============================================================================ */
 USE [CarERP];
 GO
 
 -- 1. 物件數量必須符合整併規格。
-IF (SELECT COUNT(*) FROM sys.tables WHERE [is_ms_shipped] = 0) <> 31
+IF (SELECT COUNT(*) FROM sys.tables WHERE [is_ms_shipped] = 0) <> 32
 BEGIN
-    THROW 51001, N'V3 驗證失敗：資料表數量不是 31。', 1;
+    THROW 51001, N'V4 驗證失敗：資料表數量不是 32。', 1;
 END;
 GO
 
 IF (SELECT COUNT(*) FROM sys.views WHERE [is_ms_shipped] = 0) <> 10
 BEGIN
-    THROW 51002, N'V3 驗證失敗：View 數量不是 10。', 1;
+    THROW 51002, N'V4 驗證失敗：View 數量不是 10。', 1;
 END;
 GO
 
@@ -2960,7 +3025,7 @@ BEGIN
     FROM sys.foreign_keys
     WHERE [is_disabled] = 1 OR [is_not_trusted] = 1;
 
-    THROW 51003, N'V3 驗證失敗：存在停用或未受信任的外鍵。', 1;
+    THROW 51003, N'V4 驗證失敗：存在停用或未受信任的外鍵。', 1;
 END;
 GO
 
@@ -3004,31 +3069,50 @@ BEGIN
        OR pc.[precision] <> rc.[precision]
        OR pc.[scale] <> rc.[scale];
 
-    THROW 51004, N'V3 驗證失敗：外鍵兩端欄位型別或長度不一致。', 1;
+    THROW 51004, N'V4 驗證失敗：外鍵兩端欄位型別或長度不一致。', 1;
 END;
 GO
 
--- 4. 必要的 V3 主物件必須存在。
+-- 4. 必要的 V4 主物件必須存在。
 IF OBJECT_ID(N'dbo.salespersons', N'U') IS NULL
  OR OBJECT_ID(N'dbo.customer_assignments', N'U') IS NULL
  OR OBJECT_ID(N'dbo.sales_opportunities', N'U') IS NULL
  OR OBJECT_ID(N'dbo.sales_activities', N'U') IS NULL
  OR OBJECT_ID(N'dbo.customer_follow_ups', N'U') IS NULL
  OR OBJECT_ID(N'dbo.procurements', N'U') IS NULL
+ OR OBJECT_ID(N'dbo.vehicle_images', N'U') IS NULL
  OR OBJECT_ID(N'dbo.vehicle_maintenance', N'U') IS NULL
  OR OBJECT_ID(N'dbo.accounting_sales', N'U') IS NULL
  OR OBJECT_ID(N'dbo.accounting_purchases', N'U') IS NULL
 BEGIN
-    THROW 51005, N'V3 驗證失敗：缺少必要的 V3 資料表。', 1;
+    THROW 51005, N'V4 驗證失敗：缺少必要的 V4 資料表。', 1;
 END;
 GO
 
--- 5. 顯示最終驗證結果與全部 FK 關係。
+-- 5. 訂單正式成交金額欄位必須存在，且型別必須為 DECIMAL(14,2)。
+IF NOT EXISTS (
+    SELECT 1
+    FROM sys.columns AS c
+    INNER JOIN sys.types AS t
+        ON t.[user_type_id] = c.[user_type_id]
+    WHERE c.[object_id] = OBJECT_ID(N'dbo.orders')
+      AND c.[name] = N'total_amount'
+      AND t.[name] = N'decimal'
+      AND c.[precision] = 14
+      AND c.[scale] = 2
+      AND c.[is_nullable] = 0
+)
+BEGIN
+    THROW 51006, N'V4 驗證失敗：dbo.orders.total_amount 必須為 DECIMAL(14,2) NOT NULL。', 1;
+END;
+GO
+
+-- 6. 顯示最終驗證結果與全部 FK 關係。
 SELECT
     (SELECT COUNT(*) FROM sys.tables WHERE [is_ms_shipped] = 0) AS [table_count],
     (SELECT COUNT(*) FROM sys.views WHERE [is_ms_shipped] = 0) AS [view_count],
     (SELECT COUNT(*) FROM sys.foreign_keys) AS [foreign_key_count],
-    N'PASS' AS [v3_schema_validation];
+    N'PASS' AS [v4_schema_validation];
 GO
 
 SELECT
