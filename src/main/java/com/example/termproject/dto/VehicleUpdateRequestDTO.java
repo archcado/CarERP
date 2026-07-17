@@ -3,6 +3,8 @@ package com.example.termproject.dto;
 import java.math.BigDecimal;
 import java.util.List;
 
+import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -15,6 +17,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class VehicleUpdateRequestDTO {
     private String vehicleId;
+    @Size(max = 17)
     private String vin;
     private String licensePlate;
     private String brand;
@@ -24,6 +27,7 @@ public class VehicleUpdateRequestDTO {
     private Integer displacement;
     private Integer mileage;
     private String note;
+    @PositiveOrZero
     private Integer price;
     private BigDecimal purchasePrice;
     private String currentStatus;     // 修改時傳入的新狀態

@@ -122,16 +122,34 @@ public class VehicleService {
                 .orElseThrow(() -> new IllegalArgumentException("找不到欲修改的車籍資料: " + vehicleId));
 
         // 1. 更新基本屬性
-        vehicle.setBrand(request.getBrand());
-        vehicle.setModelName(request.getModelName());
-        vehicle.setManufactureYear(request.getManufactureYear());
-        vehicle.setLicensePlate(request.getLicensePlate());
-        vehicle.setMileage(request.getMileage());
-        vehicle.setDisplacement(request.getDisplacement());
-        vehicle.setColor(request.getColor());
-        vehicle.setVin(request.getVin());
+        if (request.getBrand() != null) {
+            vehicle.setBrand(request.getBrand());
+        }
+        if (request.getModelName() != null) {
+            vehicle.setModelName(request.getModelName());
+        }
+        if (request.getManufactureYear() != null) {
+            vehicle.setManufactureYear(request.getManufactureYear());
+        }
+        if (request.getLicensePlate() != null) {
+            vehicle.setLicensePlate(request.getLicensePlate());
+        }
+        if (request.getMileage() != null) {
+            vehicle.setMileage(request.getMileage());
+        }
+        if (request.getDisplacement() != null) {
+            vehicle.setDisplacement(request.getDisplacement());
+        }
+        if (request.getColor() != null) {
+            vehicle.setColor(request.getColor());
+        }
+        if (request.getVin() != null) {
+            vehicle.setVin(request.getVin());
+        }
         vehicle.setPrice(request.getPrice() != null ? request.getPrice() : vehicle.getPrice());
-        vehicle.setNote(request.getNote());
+        if (request.getNote() != null) {
+            vehicle.setNote(request.getNote());
+        }
 
         if (request.getCurrentStatus() != null) {
             vehicle.setCurrentStatus(parseVehicleStatus(request.getCurrentStatus()));
