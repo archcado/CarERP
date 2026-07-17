@@ -50,4 +50,12 @@ public interface OrderRepository extends JpaRepository<Orders, Integer> {
     // JPA 一看到 Between，就知道這在 SQL 裡需要兩個數值，所以用兩個變數接startDate/endDate
     List<Orders> findByCreatedAtBetween(LocalDateTime startDate, LocalDateTime endDate);
 
+    // 查看訂單詳細資料->join 客戶/車輛/業務資料，一次撈出組成 OrderDetailDTO 用的原始資料
+    @Query("SELECT o, c, v, s FROM Orders o " +
+           "JOIN CustomerForOrder c ON o.customerId = c.customerId " +
+           "JOIN Vehicles v ON o.vehicleId = v.vehicleId " +
+           "JOIN Salesperson s ON o.salespersonId = s.salespersonId " +
+           "WHERE o.orderId = :orderId")
+    Optional<Object[]> findOrderDetailRawByOrderId(@Param("orderId") String orderId);
+
 }

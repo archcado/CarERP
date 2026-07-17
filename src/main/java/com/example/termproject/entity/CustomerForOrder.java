@@ -30,4 +30,10 @@ public class CustomerForOrder {
 
     @Column (name = "customer_name",nullable = false, length = 50)
     private String customerName;
+
+    @Column (name = "customer_phone",nullable = false, length = 20)
+    private String customerPhone;
+
+    @Column (name = "customer_email", length = 100)
+    private String customerEmail;
 }
