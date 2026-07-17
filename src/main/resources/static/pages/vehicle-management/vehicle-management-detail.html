@@ -201,6 +201,7 @@
 <body class="antialiased h-screen overflow-hidden flex bg-surface">
   <script> window.currentPage = "vehicle"; </script>
   <script src="../../assets/js/current-user.js"></script>
+  <script src="../../assets/layouts/user-settings-menu.js"></script>
   <div data-sidebar></div>
   <script src="../../assets/layouts/sidebar.js"></script>
   <div class="erp-app-main flex flex-col min-w-0">
@@ -218,13 +219,23 @@
         </button>
         <span class="font-label-md text-label-md text-on-primary whitespace-nowrap">智富車庫 ERP</span>
       </div>
-      <div class="ml-auto flex items-center justify-end gap-4"> <button
-          class="text-on-primary-container hover:text-gold-accent transition-colors p-2"> <span
+      <div class="ml-auto flex items-center justify-end gap-4" data-user-settings> <!-- TODO: Restore the notification trigger when the notification center is implemented. --><button
+          type="button"
+          class="text-on-primary-container hover:text-gold-accent transition-colors p-2"
+          data-topbar-notification
+          hidden
+          aria-label="通知"> <span
             class="material-symbols-outlined">notifications</span> </button> <button
-          class="text-on-primary-container hover:text-gold-accent transition-colors p-2"> <span
+          type="button"
+          class="text-on-primary-container hover:text-gold-accent transition-colors p-2"
+          data-user-settings-trigger="gear"
+          aria-label="個人設定"> <span
             class="material-symbols-outlined">settings</span> </button>
         <div class="h-8 w-px bg-primary-container"></div>
-        <div class="flex items-center gap-3 cursor-pointer"> <img alt="使用者頭像"
+        <div
+          class="flex items-center gap-3 cursor-pointer"
+          data-user-settings-trigger="user"
+          aria-label="開啟個人設定"> <img alt="使用者頭像"
             class="w-10 h-10 rounded-full object-cover border border-primary-container"
             data-current-user-avatar
             src="../../assets/images/avatar-default.jpg" />

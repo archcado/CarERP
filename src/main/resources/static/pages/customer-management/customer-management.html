@@ -312,6 +312,7 @@
 
   <div data-sidebar></div>
   <script src="../../assets/js/current-user.js"></script>
+  <script src="../../assets/layouts/user-settings-menu.js"></script>
   <script src="../../assets/layouts/sidebar.js"></script>
 
   <main class="erp-app-main min-w-0 flex-1 h-screen min-h-0 flex flex-col overflow-hidden bg-surface relative">
@@ -326,26 +327,33 @@
         <span class="font-label-md text-label-md text-on-primary whitespace-nowrap">智富車庫 ERP</span>
       </div>
 
-      <div class="ml-auto flex items-center justify-end gap-4">
+      <div class="ml-auto flex items-center justify-end gap-4" data-user-settings>
+        <!-- TODO: Restore the notification trigger when the notification center is implemented. -->
         <button type="button"
           class="p-2 text-on-primary-container hover:text-gold-accent transition-colors rounded-full hover:bg-primary-container relative"
+          data-topbar-notification
+          hidden
           aria-label="通知">
           <span class="material-symbols-outlined">notifications</span>
           <span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full"></span>
         </button>
         <button type="button"
           class="p-2 text-on-primary-container hover:text-gold-accent transition-colors rounded-full hover:bg-primary-container"
-          aria-label="系統設定">
+          data-user-settings-trigger="gear"
+          aria-label="個人設定">
           <span class="material-symbols-outlined">settings</span>
         </button>
         <div class="hidden lg:block h-8 w-px bg-primary-container"></div>
         <button type="button"
-          class="hidden lg:flex items-center gap-3 hover:bg-primary-container p-1.5 rounded-full pr-4 transition-colors">
+          class="hidden lg:flex items-center gap-3 hover:bg-primary-container p-1.5 rounded-full pr-4 transition-colors"
+          data-user-settings-trigger="user"
+          aria-label="開啟個人設定">
           <img alt="Profile" class="w-10 h-10 rounded-full object-cover border border-primary-container"
-            src="../../assets/images/avatar-default.jpg" />
+            src="../../assets/images/avatar-default.jpg"
+            data-current-user-avatar />
           <div class="text-left hidden md:block">
-            <p class="text-label-md font-label-md text-on-primary">王大明</p>
-            <p class="text-[10px] font-label-sm text-on-primary-container">系統管理員</p>
+            <p class="text-label-md font-label-md text-on-primary"><span data-current-user-name></span></p>
+            <p class="text-[10px] font-label-sm text-on-primary-container"><span data-current-user-role></span></p>
           </div>
         </button>
       </div>

@@ -1359,6 +1359,16 @@ body.erp-sidebar-lock-scroll {
   border-radius: 50%;
 }
 
+/* TODO: Restore notification triggers when the notification center is implemented. */
+.erp-topbar-notification,
+[data-topbar-notification] {
+  display: none !important;
+}
+
+[data-user-settings] {
+  position: relative;
+}
+
 .erp-topbar-settings {
   position: relative;
   display: flex;
@@ -1369,11 +1379,21 @@ body.erp-sidebar-lock-scroll {
 button.erp-topbar-user {
   border: none;
   padding: 0;
+  background: transparent;
+  color: inherit;
   cursor: pointer;
+}
+
+[data-user-settings-trigger="user"] {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
 }
 
 .erp-topbar-icon-btn:focus-visible,
 .erp-topbar-user:focus-visible,
+[data-user-settings-trigger]:focus-visible,
 .erp-user-settings-menu-item:focus-visible,
 .erp-user-settings-modal-close:focus-visible,
 .erp-user-settings-modal-actions .erp-btn-primary:focus-visible,
@@ -1394,6 +1414,11 @@ button.erp-topbar-user {
   box-shadow: 0 10px 18px -14px rgba(20, 8, 4, 0.45);
   padding: 8px;
   z-index: 80;
+}
+
+.erp-user-settings-menu[hidden],
+.erp-user-settings-modal[hidden] {
+  display: none;
 }
 
 .erp-user-settings-menu-item {
