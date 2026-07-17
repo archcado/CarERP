@@ -32,6 +32,8 @@ public class VehicleDetailDTO {
 
     private String vin;
 
+    private String note;
+
 
     /**
      * 原本售價欄位

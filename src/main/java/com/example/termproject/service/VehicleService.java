@@ -2,6 +2,9 @@ package com.example.termproject.service;
 
 import com.example.termproject.dto.*;
 import com.example.termproject.entity.*;
+import com.example.termproject.exception.DuplicateVinException;
+import com.example.termproject.exception.InvalidVehicleStatusException;
+import com.example.termproject.exception.VehicleNotFoundException;
 import com.example.termproject.repo.VehicleRepo;
 import com.example.termproject.repo.VehicleMaintenanceRepo;
 import jakarta.persistence.EntityManager;
@@ -69,7 +72,7 @@ public class VehicleService {
      */
     public VehicleDetailDTO getByVehicleId(String vehicleId) {
         Vehicles vehicle = vehicleRepo.findByVehicleId(vehicleId)
-                .orElseThrow(() -> new IllegalArgumentException("找不到車籍編號為 " + vehicleId + " 的車輛"));
+                .orElseThrow(() -> new VehicleNotFoundException(vehicleId));
         return convertToDetailDTO(vehicle);
     }
 
@@ -78,6 +81,10 @@ public class VehicleService {
      */
     @Transactional
     public VehicleDetailDTO create(VehicleCreateRequestDTO request) {
+        if (vehicleRepo.existsByVin(request.getVin())) {
+            throw new DuplicateVinException(request.getVin());
+        }
+
         Vehicles vehicle = new Vehicles();
 
         // 1. 映射基本屬性
@@ -119,7 +126,7 @@ public class VehicleService {
     @Transactional
     public VehicleDetailDTO update(String vehicleId, VehicleUpdateRequestDTO request) {
         Vehicles vehicle = vehicleRepo.findByVehicleId(vehicleId)
-                .orElseThrow(() -> new IllegalArgumentException("找不到欲修改的車籍資料: " + vehicleId));
+                .orElseThrow(() -> new VehicleNotFoundException(vehicleId));
 
         // 1. 更新基本屬性
         if (request.getBrand() != null) {
@@ -144,6 +151,9 @@ public class VehicleService {
             vehicle.setColor(request.getColor());
         }
         if (request.getVin() != null) {
+            if (!request.getVin().equals(vehicle.getVin()) && vehicleRepo.existsByVin(request.getVin())) {
+                throw new DuplicateVinException(request.getVin());
+            }
             vehicle.setVin(request.getVin());
         }
         vehicle.setPrice(request.getPrice() != null ? request.getPrice() : vehicle.getPrice());
@@ -180,7 +190,7 @@ public class VehicleService {
     @Transactional
     public VehicleDetailDTO updateStatus(String vehicleId, VehicleStatusUpdateRequestDTO request) {
         Vehicles vehicle = vehicleRepo.findByVehicleId(vehicleId)
-                .orElseThrow(() -> new IllegalArgumentException("找不到車籍編號為 " + vehicleId + " 的車輛"));
+                .orElseThrow(() -> new VehicleNotFoundException(vehicleId));
 
         if (request.getCurrentStatus() != null) {
             vehicle.setCurrentStatus(parseVehicleStatus(request.getCurrentStatus()));
@@ -196,7 +206,7 @@ public class VehicleService {
     @Transactional
     public void delete(String vehicleId) {
         Vehicles vehicle = vehicleRepo.findByVehicleId(vehicleId)
-                .orElseThrow(() -> new IllegalArgumentException("找不到欲刪除的車籍編號: " + vehicleId));
+                .orElseThrow(() -> new VehicleNotFoundException(vehicleId));
         vehicleRepo.delete(vehicle); // CascadeType.ALL 會一併自動清空關聯的照片與整備紀錄
     }
 
@@ -207,6 +217,9 @@ public class VehicleService {
      */
 
     public VehicleMaintenanceDTO getMaintenance(String vehicleId, String maintenanceId) {
+        vehicleRepo.findByVehicleId(vehicleId)
+                .orElseThrow(() -> new VehicleNotFoundException(vehicleId));
+
         // 先找出該保養紀錄
         VehicleMaintenance record = maintenanceRepo.findByMaintenanceId(maintenanceId)
                 .orElseThrow(() -> new IllegalArgumentException("找不到該筆整備紀錄 ID: " + maintenanceId));
@@ -240,7 +253,7 @@ public class VehicleService {
     @Transactional
     public VehicleDetailDTO addMaintenance(String vehicleId, VehicleMaintenanceRequestDTO request) {
         Vehicles vehicle = vehicleRepo.findByVehicleId(vehicleId)
-                .orElseThrow(() -> new IllegalArgumentException("找不到要新增整備紀錄的車籍編號: " + vehicleId));
+                .orElseThrow(() -> new VehicleNotFoundException(vehicleId));
 
         VehicleMaintenance newRecord = VehicleMaintenance.builder()
                 .vehicle(vehicle)
@@ -266,7 +279,7 @@ public class VehicleService {
     @Transactional
     public VehicleDetailDTO updateMaintenance(String vehicleId, String maintenanceId, VehicleMaintenanceRequestDTO request) {
         Vehicles vehicle = vehicleRepo.findByVehicleId(vehicleId)
-                .orElseThrow(() -> new IllegalArgumentException("找不到此車籍編號: " + vehicleId));
+                .orElseThrow(() -> new VehicleNotFoundException(vehicleId));
 
         VehicleMaintenance record = maintenanceRepo.findByMaintenanceId(maintenanceId)
                 .orElseThrow(() -> new IllegalArgumentException("找不到該筆整備紀錄 ID: " + maintenanceId));
@@ -295,7 +308,7 @@ public class VehicleService {
     @Transactional
     public VehicleDetailDTO deleteMaintenance(String vehicleId, String maintenanceId) {
         Vehicles vehicle = vehicleRepo.findByVehicleId(vehicleId)
-                .orElseThrow(() -> new IllegalArgumentException("找不到此車籍編號: " + vehicleId));
+                .orElseThrow(() -> new VehicleNotFoundException(vehicleId));
 
         VehicleMaintenance record = maintenanceRepo.findByMaintenanceId(maintenanceId)
                 .orElseThrow(() -> new IllegalArgumentException("找不到該筆整備紀錄 ID: " + maintenanceId));
@@ -322,7 +335,7 @@ public class VehicleService {
         try {
             return VehicleStatus.valueOf(statusStr.toUpperCase().trim());
         } catch (IllegalArgumentException e) {
-            return VehicleStatus.STOCK;
+            throw new InvalidVehicleStatusException(statusStr);
         }
     }
 
@@ -353,6 +366,7 @@ public class VehicleService {
                 .displacement(vehicle.getDisplacement())
                 .color(vehicle.getColor())
                 .vin(vehicle.getVin())
+                .note(vehicle.getNote())
                 .price(vehicle.getPrice())
                 .currentStatus(statusStr)
                 .imageUrls(urls)
