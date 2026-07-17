@@ -1,5 +1,7 @@
 package com.example.termproject.service;
 
+import java.time.LocalDateTime;
+
 import com.example.termproject.dto.LoginRequest;
 import com.example.termproject.dto.LoginResponse;
 import com.example.termproject.entity.Employees;
@@ -21,7 +23,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
-    @Transactional(readOnly = true)
+    @Transactional
     public LoginResponse login(LoginRequest request) {
 
         if (request == null
@@ -73,6 +75,9 @@ public class AuthService {
         if (!Boolean.TRUE.equals(account.getRole().getActive())) {
             throw new LoginException("此角色已停用");
         }
+
+        account.setLastLoginAt(LocalDateTime.now());
+        account.setUpdatedAt(LocalDateTime.now());
 
         String roleCode = account.getRole().getRoleCode().trim().toUpperCase();
 

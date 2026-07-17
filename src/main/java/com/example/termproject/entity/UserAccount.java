@@ -1,5 +1,7 @@
 package com.example.termproject.entity;
 
+import java.time.LocalDateTime;
+
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -31,6 +33,15 @@ public class UserAccount {
 
     @Column(name = "is_active", nullable = false)
     private Boolean active;
+
+    @Column(name = "last_login_at")
+    private LocalDateTime lastLoginAt;
+
+    @Column(name = "created_at", insertable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    @Column(name = "updated_at", insertable = false)
+    private LocalDateTime updatedAt;
 
     public String getAccountStatus() {
         return Boolean.TRUE.equals(active) ? "ACTIVE" : "INACTIVE";
