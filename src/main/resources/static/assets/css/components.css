@@ -1327,6 +1327,10 @@ body.erp-sidebar-lock-scroll {
   flex-shrink: 0;
 }
 
+.erp-brand-icon {
+  color: #d9a15b;
+}
+
 .erp-topbar-icon-btn {
   display: flex;
   align-items: center;
