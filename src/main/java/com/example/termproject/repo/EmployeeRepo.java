@@ -8,9 +8,7 @@ import org.springframework.stereotype.Repository;
 import com.example.termproject.entity.Employees;
 
 @Repository
-public interface EmployeeRepo extends JpaRepository<Employees, Integer> {
-
-    Optional<Employees> findByAccount(String account);
+public interface EmployeeRepo extends JpaRepository<Employees, String> {
 
     Optional<Employees> findByEmployeeId(String employeeId);
 

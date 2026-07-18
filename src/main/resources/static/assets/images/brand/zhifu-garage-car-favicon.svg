@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title id="title">智富車庫 ERP</title>
+  <desc id="desc">黑金配色的跑車車頭品牌圖示</desc>
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F4D08A"/>
+      <stop offset="0.5" stop-color="#D9A15B"/>
+      <stop offset="1" stop-color="#A96C2D"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="64" height="64" rx="14" fill="#181412"/>
+  <rect x="4.5" y="4.5" width="55" height="55" rx="11" fill="none" stroke="url(#gold)" stroke-width="1.8"/>
+
+  <g fill="none" stroke="url(#gold)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17 30.5C22 22.5 27 19 33 19c6.5 0 11 3.8 15.5 11.5" stroke-width="2.7"/>
+    <path d="M9.5 37.5c4-5.3 9.8-7.8 17-7.8h11c7.2 0 13 2.5 17 7.8" stroke-width="2.8"/>
+    <path d="M10 38.5 12.5 49h39L54 38.5" stroke-width="2.5"/>
+    <path d="M13.5 39.5 20 38M44 38l6.5 1.5" stroke-width="2.3"/>
+    <path d="M23 39.5h18M23 43h18M23 46.5h18" stroke-width="2"/>
+    <path d="M16 49v2M48 49v2" stroke-width="3.5"/>
+  </g>
+</svg>

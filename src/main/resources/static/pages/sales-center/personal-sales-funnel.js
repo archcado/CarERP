@@ -653,7 +653,25 @@ async function loadSalespersons() {
   renderSalespersonFunnelTable();
 
   try {
-    const salespersons = await getSalespersons();
+    const currentUser = window.CurrentUser?.getCurrentUser();
+    let salespersons;
+    if (currentUser?.role === "SALES") {
+      const response = await fetch("/api/sales/me", {
+        headers: { Accept: "application/json" },
+      });
+      if (!response.ok) throw new Error("無法取得登入業務資料");
+      const profile = await response.json();
+      salespersons = [{
+        salespersonId: profile.salespersonId,
+        employeeId: profile.employeeId,
+        name: profile.employeeName,
+        employmentStatus: profile.employmentStatus,
+        maxActiveOpportunities: profile.maxActiveOpportunities,
+        acceptingAssignments: profile.acceptingAssignments,
+      }];
+    } else {
+      salespersons = await getSalespersons();
+    }
     state.salespersons = sortSalespersonsForFunnel(Array.isArray(salespersons) ? salespersons : []);
   } catch (error) {
     state.salespersonLoadError = error;
@@ -709,8 +727,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     // 呈現員工表格
     renderSalespersonFunnelTable();
 
-    // 初始化為全體漏斗
-    setFunnelScopeAll();
+    const currentUser = window.CurrentUser?.getCurrentUser();
+    if (currentUser?.role === "SALES" && state.salespersons[0]) {
+      document.getElementById("viewAllFunnelButton")?.classList.add("is-hidden");
+      setFunnelScopeSalesperson(state.salespersons[0].salespersonId);
+    } else {
+      setFunnelScopeAll();
+    }
   } catch (error) {
     console.error("[personal-sales-funnel] 初始化失敗", error);
     showDataLoadError();

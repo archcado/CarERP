@@ -1,5 +1,9 @@
 package com.example.termproject.controller;
 
+import com.example.termproject.exception.DuplicateVinException;
+import com.example.termproject.exception.InvalidVehicleStatusException;
+import com.example.termproject.exception.VehicleDeletionConflictException;
+import com.example.termproject.exception.VehicleNotFoundException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -8,6 +12,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
@@ -43,6 +48,49 @@ public class ApiExceptionHandler {
 
         return ResponseEntity.badRequest().body(
                 new ApiErrorResponse(HttpStatus.BAD_REQUEST.value(), message));
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiErrorResponse> handleMethodArgumentNotValidException(
+            MethodArgumentNotValidException ex) {
+
+        String message = ex.getBindingResult()
+                .getFieldErrors()
+                .stream()
+                .findFirst()
+                .map(err -> err.getField() + ": " + err.getDefaultMessage())
+                .orElse("Request body validation failed");
+
+        return ResponseEntity.badRequest().body(
+                new ApiErrorResponse(HttpStatus.BAD_REQUEST.value(), message));
+    }
+
+    @ExceptionHandler(VehicleNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleVehicleNotFoundException(
+            VehicleNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(
+                new ApiErrorResponse(HttpStatus.NOT_FOUND.value(), ex.getMessage()));
+    }
+
+    @ExceptionHandler(DuplicateVinException.class)
+    public ResponseEntity<ApiErrorResponse> handleDuplicateVinException(
+            DuplicateVinException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(
+                new ApiErrorResponse(HttpStatus.CONFLICT.value(), ex.getMessage()));
+    }
+
+    @ExceptionHandler(InvalidVehicleStatusException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidVehicleStatusException(
+            InvalidVehicleStatusException ex) {
+        return ResponseEntity.badRequest().body(
+                new ApiErrorResponse(HttpStatus.BAD_REQUEST.value(), ex.getMessage()));
+    }
+
+    @ExceptionHandler(VehicleDeletionConflictException.class)
+    public ResponseEntity<ApiErrorResponse> handleVehicleDeletionConflictException(
+            VehicleDeletionConflictException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(
+                new ApiErrorResponse(HttpStatus.CONFLICT.value(), ex.getMessage()));
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

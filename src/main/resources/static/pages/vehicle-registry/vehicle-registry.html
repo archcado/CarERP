@@ -7,6 +7,8 @@
   <meta charset="utf-8" />
   <meta content="width=device-width, initial-scale=1.0" name="viewport" />
   <title>智富車庫 ERP - 車籍資料</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/images/brand/zhifu-garage-car-favicon.svg" />
+  <link rel="alternate icon" type="image/x-icon" href="/favicon.ico" />
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"
     rel="stylesheet" />
@@ -54,7 +56,6 @@
             "primary-fixed": "#f9ddd2",
             "on-background": "#1d1b1a",
             "on-surface-variant": "#4f4541",
-            "on-surface": "#1d1b1a",
             "on-secondary-container": "#785a19",
             "surface-container-low": "#f9f2ef",
             "inverse-surface": "#33302e",
@@ -213,6 +214,25 @@
       transform: scale(1);
       pointer-events: auto;
     }
+
+    /* 表格標題固定 */
+    .erp-table-scroll {
+      max-height: 560px;
+      overflow-y: auto;
+      overflow-x: auto;
+    }
+
+    .erp-table-scroll table {
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    .erp-table-scroll thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background-color: #f9f2ef;
+    }
   </style>
   <link href="../../assets/css/layout.css" rel="stylesheet" />
   <link href="../../assets/css/components.css" rel="stylesheet" />
@@ -225,6 +245,7 @@
     window.currentPage = "registry";
   </script>
   <script src="../../assets/js/current-user.js"></script>
+  <script src="../../assets/layouts/user-settings-menu.js"></script>
   <div data-sidebar></div>
   <script src="../../assets/layouts/sidebar.js"></script>
 
@@ -246,21 +267,24 @@
         </button>
         <span class="font-label-md text-label-md text-on-primary whitespace-nowrap">智富車庫 ERP</span>
       </div>
-      <div class="erp-topbar-end">
-        <!-- Notifications -->
+      <div class="erp-topbar-end" data-user-settings>
+        <!-- TODO: Restore the notification trigger when the notification center is implemented. -->
         <button
           type="button"
           class="erp-topbar-icon-btn erp-topbar-notification"
+          data-topbar-notification
+          hidden
           aria-label="通知">
           <span class="material-symbols-outlined">notifications</span>
           <span class="erp-topbar-notification-badge" aria-hidden="true"></span>
         </button>
-
-        <!-- Settings (Desktop only) -->
+ 
+        <!-- Account settings -->
         <button
           type="button"
-          class="erp-topbar-icon-btn erp-topbar-settings hidden lg:flex"
-          aria-label="系統設定">
+          class="erp-topbar-icon-btn erp-topbar-settings"
+          data-user-settings-trigger="gear"
+          aria-label="個人設定">
           <span class="material-symbols-outlined">settings</span>
         </button>
 
@@ -268,7 +292,11 @@
         <div class="erp-topbar-divider hidden lg:block"></div>
 
         <!-- User Section (Desktop only) -->
-        <div class="erp-topbar-user hidden lg:flex">
+        <button
+          type="button"
+          class="erp-topbar-user hidden lg:flex"
+          data-user-settings-trigger="user"
+          aria-label="開啟個人設定">
           <img
             class="erp-topbar-avatar"
             data-current-user-avatar
@@ -282,7 +310,7 @@
               class="erp-topbar-user-role"
               data-current-user-role></span>
           </div>
-        </div>
+        </button>
       </div>
     </header>
 
@@ -313,7 +341,7 @@
               class="erp-filter-control font-body-sm text-body-sm text-on-surface cursor-pointer">
               <option value="all">全部狀態</option>
               <option value="selling">車況正常</option>
-              <option value="sold">待檢查</option>
+              <option value="sold">已成交</option>
               <option value="prep">整備中</option>
             </select>
             <span
@@ -325,7 +353,7 @@
       <!-- Data Table Card -->
       <div
         class="bg-surface-elevated rounded-xl ambient-shadow border border-surface-border overflow-hidden erp-table-card">
-        <div class="overflow-x-auto erp-table-responsive erp-table-container">
+        <div class="erp-table-scroll erp-table-responsive erp-table-container">
           <table class="w-full text-left border-collapse erp-table">
             <thead>
               <tr class="border-b border-surface-border bg-surface-container-low erp-table-header">
@@ -351,29 +379,45 @@
             </tbody>
           </table>
         </div>
+
+        <!-- 分頁列 -->
+        <div class="border-t border-surface-border px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 erp-pagination">
+          <p class="font-body-sm text-body-sm text-on-surface-variant" id="vehicleResultInfo">
+            共 0 筆資料
+          </p>
+          <div class="flex items-center gap-1 erp-pagination-pages">
+            <button type="button" id="vehiclePrevPageBtn"
+              class="p-2 rounded text-on-surface-variant flex items-center justify-center erp-page">
+              <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+            </button>
+            <span id="vehiclePaginationNumbers" class="flex items-center gap-1"></span>
+            <button type="button" id="vehicleNextPageBtn"
+              class="p-2 rounded text-on-surface-variant flex items-center justify-center erp-page">
+              <span class="material-symbols-outlined text-[20px]">chevron_right</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
     </div>
   </main>
 
 
-<div class="modal-overlay fixed inset-0 bg-sidebar-bg/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+  <!-- add Modal Form -->
+  <div class="modal-overlay fixed inset-0 bg-sidebar-bg/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
     id="addmodal">
     <div
-      class="modal-content bg-surface-elevated w-full max-w-4xl rounded-xl ambient-shadow border border-surface-border flex flex-col max-h-[90vh] overflow-hidden">
-      <div class="px-8 py-6 border-b border-surface-border flex items-center justify-between bg-surface-container-low">
-        <div>
-          <h3 class="font-headline-md text-headline-md text-primary">
-            新增車籍資料
-          </h3>
-          <p id="addNumberSub" class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
-            請填寫下方車籍欄位資訊
-          </p>
-        </div>
-        <button type="button" id="addModalCloseBtn" class="text-on-surface-variant hover:text-primary transition-colors p-1">
+      class="modal-content bg-surface-elevated w-full max-w-4xl rounded-xl ambient-shadow border border-surface-border flex flex-col max-h-[90vh]">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-6 py-4 border-b border-surface-border">
+        <h3 class="font-headline-md text-headline-md text-on-surface">
+          新增車籍資料
+        </h3>
+        <button type="button" id="addModalCloseBtn" class="text-on-surface-variant hover:text-on-surface transition-colors p-1">
           <span class="material-symbols-outlined">close</span>
         </button>
       </div>
+      <!-- Modal Body (Scrollable) -->
       <div class="p-6 overflow-y-auto custom-scrollbar flex-1">
         <form class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
 
@@ -472,7 +516,7 @@
                 class="w-full appearance-none px-3 py-2 border border-surface-border rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all cursor-pointer">
                 <option selected="" value="selling">車況正常</option>
                 <option value="prep">整備中</option>
-                <option value="sold">待檢查</option>
+                <option value="sold">已成交</option>
               </select>
             </div>
           </div>
@@ -486,6 +530,7 @@
         </form>
       </div>
 
+      <!-- Modal Footer -->
       <div
         class="px-6 py-4 border-t border-surface-border bg-surface-container-low flex justify-end gap-3 rounded-b-xl">
         <button type="button" id="addModalCancelBtn" class="erp-btn-secondary is-md">
@@ -498,25 +543,25 @@
     </div>
   </div>
 
+  <!-- edit Modal Form -->
   <div class="modal-overlay fixed inset-0 bg-sidebar-bg/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
     id="formModal">
     <div
-      class="modal-content bg-surface-elevated w-full max-w-4xl rounded-xl ambient-shadow border border-surface-border flex flex-col max-h-[90vh] overflow-hidden">
+      class="modal-content bg-surface-elevated w-full max-w-4xl rounded-xl ambient-shadow border border-surface-border flex flex-col max-h-[90vh]">
 
-      <div class="px-8 py-6 border-b border-surface-border flex items-center justify-between bg-surface-container-low">
-        <div>
-          <h3 class="font-headline-md text-headline-md text-primary">
-            編輯車籍資料
-          </h3>
-          <p id="editNumberSub" class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
-            修改並更新此車籍資料的詳細資訊
-          </p>
-        </div>
-        <button type="button" id="editModalCloseBtn" class="text-on-surface-variant hover:text-primary transition-colors p-1">
+
+
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-6 py-4 border-b border-surface-border">
+        <h3 class="font-headline-md text-headline-md text-on-surface">
+          編輯車籍資料
+        </h3>
+        <button type="button" id="editModalCloseBtn" class="text-on-surface-variant hover:text-on-surface transition-colors p-1">
           <span class="material-symbols-outlined">close</span>
         </button>
       </div>
       
+      <!-- Modal Body (Scrollable) -->
       <div class="p-6 overflow-y-auto custom-scrollbar flex-1">
         <form class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
 
@@ -574,11 +619,20 @@
             <div class="relative">
               <select id="editFuelType"
                 class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all appearance-none">
-                <option value="汽油">汽油</option>
-                <option value="柴油">柴油</option>
-                <option value="油電">油電</option>
-                <option value="電動車">電動車</option>
+                <option value="汽油">
+                  汽油
+                </option>
+                <option value="柴油">
+                  柴油
+                </option>
+                <option value="油電">
+                  油電
+                </option>
+                <option value="電動車">
+                  電動車
+                </option>
               </select>
+
             </div>
           </div>
 
@@ -597,8 +651,12 @@
             <div class="relative">
               <select id="editCertification"
                 class="w-full appearance-none px-3 py-2 border border-surface-border rounded">
-                <option value="可認證">可認證</option>
-                <option value="不可認證">不可認證</option>
+                <option value="可認證">
+                  可認證
+                </option>
+                <option value="不可認證">
+                  不可認證
+                </option>
               </select>
             </div>
           </div>
@@ -609,17 +667,19 @@
               <select id="editStatus" class="w-full appearance-none px-3 py-2 border border-surface-border rounded">
                 <option value="selling">車況正常</option>
                 <option value="prep">整備中</option>
-                <option value="sold">待檢查</option>
+                <option value="sold">已成交</option>
               </select>
             </div>
           </div>
 
           <div class="space-y-1.5 md:col-span-2">
             <label class="font-label-sm text-label-sm text-on-surface-variant">備註 / 車況紀錄</label>
-            <textarea id="editRemark" class="w-full px-3 py-2 border border-surface-border rounded" rows="3"></textarea>
+            <textarea id="editRemark" class="w-full px-3 py-2 border border-surface-border rounded" rows="3">
+              </textarea>
           </div>
         </form>
       </div>
+      <!-- Modal Footer -->
       <div
         class="px-6 py-4 border-t border-surface-border bg-surface-container-low flex justify-end gap-3 rounded-b-xl">
         <button type="button" id="editModalCancelBtn" class="erp-btn-secondary is-md">
@@ -632,13 +692,16 @@
     </div>
   </div>
 
+  <!-- view Modal Form -->
   <div
     class="fixed inset-0 z-50 hidden bg-sidebar-bg/60 backdrop-blur-sm items-center justify-center p-4 erp-modal-overlay"
     id="viewModal">
     <div
-      class="erp-modal-panel bg-surface-elevated w-full max-w-[720px] rounded-xl border border-surface-border flex flex-col max-h-[90vh] overflow-hidden">
+      class="erp-modal-panel bg-surface-elevated w-full max-w-[720px] rounded-xl border border-surface-border overflow-hidden flex flex-col max-h-[90vh]">
 
+      <!-- Header -->
       <div class="px-8 py-6 border-b border-surface-border flex items-center justify-between bg-surface-container-low">
+
         <div>
           <h3 class="font-headline-md text-headline-md text-primary">
             車籍資料詳情
@@ -646,12 +709,19 @@
           <p id="viewNumber" class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
           </p>
         </div>
+
         <button type="button" id="viewModalCloseBtn" class="text-on-surface-variant hover:text-primary">
-          <span class="material-symbols-outlined">close</span>
+          <span class="material-symbols-outlined">
+            close
+          </span>
         </button>
+
       </div>
 
+      <!-- Body -->
       <div class="p-8 overflow-y-auto flex-1 space-y-6">
+
+        <!-- 車輛基本資訊 -->
         <div>
           <div class="flex items-center gap-2 mb-4 pb-2 border-b border-surface-border">
             <span class="w-1 h-5 bg-secondary rounded-full"></span>
@@ -661,32 +731,56 @@
           </div>
           <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
             <div>
-              <p class="font-label-md text-label-md text-on-surface-variant">編號</p>
-              <p id="viewNumber2" class="font-body-md text-body-md text-on-surface font-semibold"></p>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                編號
+              </p>
+              <p id="viewNumber2" class="font-body-md text-body-md text-on-surface font-semibold">
+              </p>
             </div>
+
             <div>
-              <p class="font-label-md text-label-md text-on-surface-variant">車牌號碼</p>
-              <p id="viewPlate" class="font-body-md text-body-md text-on-surface font-semibold"></p>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                車牌號碼
+              </p>
+              <p id="viewPlate" class="font-body-md text-body-md text-on-surface font-semibold">
+              </p>
             </div>
+
             <div>
-              <p class="font-label-md text-label-md text-on-surface-variant">年份</p>
-              <p id="viewYear" class="font-body-md text-body-md text-on-surface"></p>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                年份
+              </p>
+              <p id="viewYear" class="font-body-md text-body-md text-on-surface">
+              </p>
             </div>
+
             <div>
-              <p class="font-label-md text-label-md text-on-surface-variant">廠牌</p>
-              <p id="viewBrand" class="font-body-md text-body-md text-on-surface"></p>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                廠牌
+              </p>
+              <p id="viewBrand" class="font-body-md text-body-md text-on-surface">
+              </p>
             </div>
+
             <div>
-              <p class="font-label-md text-label-md text-on-surface-variant">車型</p>
-              <p id="viewModel" class="font-body-md text-body-md text-on-surface"></p>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                車型
+              </p>
+              <p id="viewModel" class="font-body-md text-body-md text-on-surface">
+              </p>
             </div>
+
             <div>
-              <p class="font-label-md text-label-md text-on-surface-variant">車身顏色</p>
-              <p id="viewColor" class="font-body-md text-body-md text-on-surface"></p>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                車身顏色
+              </p>
+              <p id="viewColor" class="font-body-md text-body-md text-on-surface">
+              </p>
             </div>
           </div>
         </div>
 
+        <!-- 車況資訊 -->
         <div>
           <div class="flex items-center gap-2 mb-4 pb-2 border-b border-surface-border">
             <span class="w-1 h-5 bg-secondary rounded-full"></span>
@@ -695,25 +789,42 @@
             </h4>
           </div>
           <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+
             <div>
-              <p class="font-label-md text-label-md text-on-surface-variant">里程數</p>
-              <p id="viewMileage" class="font-body-md text-body-md text-on-surface"></p>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                里程數
+              </p>
+              <p id="viewMileage" class="font-body-md text-body-md text-on-surface">
+              </p>
             </div>
+
             <div>
-              <p class="font-label-md text-label-md text-on-surface-variant">燃料類型</p>
-              <p id="viewFuel" class="font-body-md text-body-md text-on-surface"></p>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                燃料類型
+              </p>
+              <p id="viewFuel" class="font-body-md text-body-md text-on-surface">
+              </p>
             </div>
+
             <div>
-              <p class="font-label-md text-label-md text-on-surface-variant">排氣量</p>
-              <p id="viewCC" class="font-body-md text-body-md text-on-surface"></p>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                排氣量
+              </p>
+              <p id="viewCC" class="font-body-md text-body-md text-on-surface">
+              </p>
             </div>
+
             <div>
-              <p class="font-label-md text-label-md text-on-surface-variant">車身號碼</p>
-              <p id="viewVin" class="font-body-md text-body-md text-on-surface"></p>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                車身號碼
+              </p>
+              <p id="viewVin" class="font-body-md text-body-md text-on-surface">
+              </p>
             </div>
           </div>
         </div>
 
+        <!-- 販售資訊 -->
         <div>
           <div class="flex items-center gap-2 mb-4 pb-2 border-b border-surface-border">
             <span class="w-1 h-5 bg-secondary rounded-full"></span>
@@ -721,22 +832,35 @@
               販售資訊
             </h4>
           </div>
+
           <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
             <div>
-              <p class="font-label-md text-label-md text-on-surface-variant">收車價格（NT$）</p>
-              <p id="viewPrice" class="font-body-md text-body-md text-gold-accent font-semibold"></p>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                收車價格（NT$）
+              </p>
+              <p id="viewPrice" class="font-body-md text-body-md text-gold-accent font-semibold">
+              </p>
+
             </div>
             <div>
-              <p class="font-label-md text-label-md text-on-surface-variant">認證狀態</p>
-              <span id="viewCertification" class="erp-badge is-success"></span>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                認證狀態
+              </p>
+              <span id="viewCertification" class="erp-badge is-success">
+              </span>
             </div>
+
             <div>
-              <p class="font-label-md text-label-md text-on-surface-variant">車輛狀態</p>
-              <span id="viewStatus" class="erp-badge is-success"></span>
+              <p class="font-label-md text-label-md text-on-surface-variant">
+                車輛狀態
+              </p>
+              <span id="viewStatus" class="erp-badge is-success">
+              </span>
             </div>
           </div>
         </div>
 
+        <!-- 備註 -->
         <div>
           <div class="flex items-center gap-2 mb-4 pb-2 border-b border-surface-border">
             <span class="w-1 h-5 bg-secondary rounded-full"></span>
@@ -744,14 +868,18 @@
               備註
             </h4>
           </div>
-          <p id="viewRemark" class="font-body-md text-body-md text-on-surface"></p>
+          <p id="viewRemark" class="font-body-md text-body-md text-on-surface">
+          </p>
         </div>
       </div>
 
+      <!-- Footer -->
       <div class="px-8 py-5 bg-surface-container-low border-t border-surface-border flex justify-end">
+
         <button type="button" id="viewModalCloseConfirmBtn" class="erp-btn-secondary is-lg">
           關閉
         </button>
+
       </div>
     </div>
   </div>
@@ -787,57 +915,15 @@
 
 
 <script>
-  // 暫存資料庫 -> 寫死的資料
-  let vehicles = [
-    {
-      id: 1,
-      number: "VH-001",
-      year: "2024",
-      plateNumber: "ABC-1234",
-      brand: "Toyota",
-      model: "Corolla Cross",
-      color: "白色",
-      mileage: 8000,
+  // 核心設定：後端 API 基礎路徑
+  const API_URL = '/api/vehicles';
 
-      vin: "JTDBR32E000000001",
-      fuelType: "汽油",
-      displacement: 1798,
+  // 分頁設定
+  const PAGE_SIZE = 10;
+  let vehicleFullList = [];   // 目前篩選/搜尋後的完整清單
+  let vehicleCurrentPage = 1;
 
-      price: 798000,
-
-      certification: "可認證",
-
-      status: "selling",
-
-      remark: "ACC環景、CarPlay"
-    },
-
-    {
-      id: 2,
-      number: "VH-002",
-      year: "2022",
-      plateNumber: "XYZ-9876",
-      brand: "Mercedes-Benz",
-      model: "GLC 300",
-      color: "黑色",
-      mileage: 24500,
-
-      vin: "WDC253000000002",
-      fuelType: "油電",
-      displacement: 1991,
-
-      price: 2150000,
-
-      certification: "不可認證",
-
-      status: "prep",
-
-      remark: "原廠保養紀錄"
-    }
-  ];
-
-
-  // 暫存資料庫 -> 顯示在列表中
+  // 金額格式化工具
   function formatCurrency(value) {
     const amount = Number(value);
     if (!Number.isFinite(amount)) {
@@ -846,736 +932,471 @@
     return `NT$ ${amount.toLocaleString("zh-TW")}`;
   }
 
-  function renderVehicleTable(data = vehicles) {
+  // ==========================================
+  // 1. 列表渲染邏輯 (改為接收後端 DTO 欄位 + 分頁)
+  // ==========================================
+  function renderVehicleTable(dtoList) {
+    vehicleFullList = dtoList || [];
+    const totalPages = Math.max(1, Math.ceil(vehicleFullList.length / PAGE_SIZE));
+    if (vehicleCurrentPage > totalPages) vehicleCurrentPage = totalPages;
+    renderVehiclePage();
+  }
 
-    const tbody =
-      document.getElementById("vehicleTableBody");
-
+  function renderVehiclePage() {
+    const tbody = document.getElementById("vehicleTableBody");
     tbody.innerHTML = "";
 
-    data.forEach(vehicle => {
+    if (!vehicleFullList.length) {
+      tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-8 text-center text-on-surface-variant">目前資料庫中無車籍紀錄</td></tr>`;
+      renderVehiclePagination();
+      return;
+    }
 
+    const startIdx = (vehicleCurrentPage - 1) * PAGE_SIZE;
+    const pageItems = vehicleFullList.slice(startIdx, startIdx + PAGE_SIZE);
+
+    pageItems.forEach(vehicle => {
       let statusText = "";
       let statusClass = "";
 
-      switch (vehicle.status) {
-
-        case "selling":
-          statusText = "車況正常";
+      // 映射後端 Java Enum (VehicleStatus) 到前端標籤
+      switch (vehicle.currentStatus) {
+        case "STOCK":
+          statusText = "車況正常"; // 在庫
           statusClass = "is-success";
           break;
-
-        case "prep":
+        case "PREPARING":
           statusText = "整備中";
           statusClass = "is-neutral";
           break;
-
-        case "sold":
-          statusText = "待檢查";
+        case "SOLD":
+          statusText = "已成交"; // 已成交
           statusClass = "is-warning";
           break;
+        default:
+          statusText = vehicle.currentStatus || "未知";
+          statusClass = "is-neutral";
       }
 
+      // 注意：data-id 綁定的是後端識別碼 vehicle.vehicleId (例如 VEH001)
       tbody.innerHTML += `
         <tr class="border-b border-surface-border hover:bg-surface-container-lowest transition-colors">
-
-            <td class="px-4 py-3 erp-col-number">
-                ${vehicle.number}
-            </td>
-
-            <td class="px-4 py-3 erp-col-year text-center">
-                ${vehicle.year}
-            </td>
-
-            <td class="px-4 py-3 font-medium erp-col-plate">
-                ${vehicle.plateNumber}
-            </td>
-
-            <td class="px-4 py-3 erp-col-brand">
-                ${vehicle.brand}
-            </td>
-
-            <td class="px-4 py-3 erp-col-model">
-                ${vehicle.model}
-            </td>
-
-            <td class="px-4 py-3 erp-col-mileage">
-                ${Number(vehicle.mileage).toLocaleString()}
-            </td>
-
-            <td class="px-4 py-3 font-medium erp-col-amount-lg">
-                ${formatCurrency(vehicle.price)}
-            </td>
-
+            <td class="px-4 py-3 erp-col-number">${vehicle.vehicleId || '生成中'}</td>
+            <td class="px-4 py-3 erp-col-year text-center">${vehicle.manufactureYear || '-'}</td>
+            <td class="px-4 py-3 font-medium erp-col-plate">${vehicle.licensePlate || '無'}</td>
+            <td class="px-4 py-3 erp-col-brand">${vehicle.brand}</td>
+            <td class="px-4 py-3 erp-col-model">${vehicle.modelName}</td>
+            <td class="px-4 py-3 erp-col-mileage">${vehicle.mileage ? Number(vehicle.mileage).toLocaleString() : 0}</td>
+            <td class="px-4 py-3 font-medium erp-col-amount-lg">${formatCurrency(vehicle.price || 0)}</td>
             <td class="px-4 py-3 erp-col-status">
                 <span class="erp-badge ${statusClass} inline-flex justify-center">
                     ${statusText}
                 </span>
             </td>
-
             <td class="px-4 py-3 text-right erp-col-action">
                 <div class="erp-table-actions justify-center">
-
-                    <button
-                        type="button"
-                        class="erp-btn-sm is-secondary"
-                        data-action="view"
-                        data-id="${vehicle.id}">
-                        查看
-                    </button>
-
-                    <button
-                        type="button"
-                        class="erp-btn-sm is-secondary"
-                        data-action="edit"
-                        data-id="${vehicle.id}">
-                        編輯
-                    </button>
-
-                    <button
-                        type="button"
-                        class="erp-btn-sm is-primary"
-                        data-action="delete"
-                        data-id="${vehicle.id}">
-                        刪除
-                    </button>
-
+                    <button type="button" class="erp-btn-sm is-secondary" data-action="view" data-id="${vehicle.vehicleId}">查看</button>
+                    <button type="button" class="erp-btn-sm is-secondary" data-action="edit" data-id="${vehicle.vehicleId}">編輯</button>
+                    <button type="button" class="erp-btn-sm is-primary" data-action="delete" data-id="${vehicle.vehicleId}">刪除</button>
                 </div>
             </td>
-
         </tr>
-        `;
-    });
-  }
-
-  // 儲存表單
-  function saveVehicle() {
-
-    const newId =
-      Math.max(...vehicles.map(v => v.id)) + 1;
-
-    const vehicle = {
-
-      id: newId,
-
-      number:
-        "VH-" +
-        String(newId).padStart(3, "0"),
-
-      year:
-        document.getElementById("addYear").value,
-
-      plateNumber:
-        document.getElementById("addPlateNumber").value,
-
-      brand:
-        document.getElementById("addBrand").value,
-
-      model:
-        document.getElementById("addModel").value,
-
-      color:
-        document.getElementById("addColor").value,
-
-      mileage:
-        document.getElementById("addMileage").value,
-
-      vin:
-        document.getElementById("addVin").value,
-
-      fuelType:
-        document.getElementById("addFuelType").value,
-
-      displacement:
-        document.getElementById("addDisplacement").value,
-
-      price:
-        Number(document.getElementById("addPrice").value) || 0,
-
-      certification:
-        document.getElementById("addCertification").value,
-
-      status:
-        document.getElementById("addStatus").value,
-
-      remark:
-        document.getElementById("addRemark").value
-    };
-
-    vehicles.push(vehicle);
-
-    renderVehicleTable();
-
-    closeaddModal();
-
-  }
-
-  // 查看表單
-  function viewVehicle(id) {
-
-    const vehicle =
-      vehicles.find(v => v.id === id);
-
-
-    if (!vehicle) {
-      return;
-    }
-
-    document.getElementById("viewNumber").innerText =
-      vehicle.number;
-
-    document.getElementById("viewNumber2").innerText =
-      vehicle.number;
-
-    document.getElementById("viewPlate").innerText =
-      vehicle.plateNumber;
-
-    document.getElementById("viewYear").innerText =
-      vehicle.year;
-
-    document.getElementById("viewBrand").innerText =
-      vehicle.brand;
-
-    document.getElementById("viewModel").innerText =
-      vehicle.model;
-
-    document.getElementById("viewColor").innerText =
-      vehicle.color;
-
-    document.getElementById("viewMileage").innerText =
-      Number(vehicle.mileage).toLocaleString() + " KM";
-
-    document.getElementById("viewFuel").innerText =
-      vehicle.fuelType;
-
-    document.getElementById("viewCC").innerText =
-      vehicle.displacement + " cc";
-
-    document.getElementById("viewVin").innerText =
-      vehicle.vin;
-
-    document.getElementById("viewPrice").innerText =
-      formatCurrency(vehicle.price);
-
-    const certificationBadge =
-      document.getElementById("viewCertification");
-
-    if (vehicle.certification === "可認證" || vehicle.certification === "yes") {
-
-      certificationBadge.innerText = "可認證";
-      certificationBadge.className = "erp-badge is-success";
-
-    } else {
-
-      certificationBadge.innerText = "不可認證";
-      certificationBadge.className = "erp-badge is-warning";
-
-    }
-
-
-    const statusBadge =
-      document.getElementById("viewStatus");
-
-    if (vehicle.status === "selling") {
-
-      statusBadge.innerText = "車況正常";
-      statusBadge.className = "erp-badge is-success";
-
-    }
-    else if (vehicle.status === "prep") {
-
-      statusBadge.innerText = "整備中";
-      statusBadge.className = "erp-badge is-neutral";
-
-    }
-    else {
-
-      statusBadge.innerText = "待檢查";
-      statusBadge.className = "erp-badge is-warning";
-
-    }
-
-    document.getElementById("viewRemark").innerText =
-      vehicle.remark;
-
-
-    openViewModal();
-
-  }
-
-  // Dropdown Logic - Safe handling for optional user menu
-  const userBtn = document.getElementById("userMenuBtn");
-  const userDropdown = document.getElementById("userDropdown");
-
-  if (userBtn && userDropdown) {
-    userBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      userDropdown.classList.toggle("active");
+      `;
     });
 
-    document.addEventListener("click", (e) => {
-      if (!userDropdown.contains(e.target) && e.target !== userBtn) {
-        userDropdown.classList.remove("active");
-      }
-    });
+    renderVehiclePagination();
   }
 
-  // Modal Logic
-  const addmodal = document.getElementById("addmodal");
+  function renderVehiclePagination() {
+    const total = vehicleFullList.length;
+    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    const startIdx = total === 0 ? 0 : (vehicleCurrentPage - 1) * PAGE_SIZE + 1;
+    const endIdx = Math.min(vehicleCurrentPage * PAGE_SIZE, total);
 
-  let openaddModal = function() {
-    console.warn("新增 Modal 無法開啟：元素不存在");
-  };
-
-  let closeaddModal = function() {};
-
-  if (addmodal) {
-    openaddModal = function() {
-      const form = document.querySelector("#addmodal form");
-      if (form) {
-        form.reset();
-      }
-      addmodal.classList.add("active");
-      document.body.style.overflow = "hidden"; // Prevent background scrolling
-    };
-
-    closeaddModal = function() {
-      addmodal.classList.remove("active");
-      document.body.style.overflow = "";
-    };
-
-    // Close modal on outside click
-    addmodal.addEventListener("click", (e) => {
-      if (e.target === addmodal) {
-        closeaddModal();
-      }
-    });
-  } else {
-    console.warn("新增 Modal 元素不存在");
-  }
-
-  // Modal Logic -> 可查看可編輯
-  const modal = document.getElementById("formModal");
-
-  let openModal = function() {
-    console.warn("編輯 Modal 無法開啟：元素不存在");
-  };
-
-  let closeModal = function() {};
-
-  if (modal) {
-    openModal = function() {
-      modal.classList.add("active");
-      document.body.style.overflow = "hidden"; // Prevent background scrolling
-    };
-
-    closeModal = function() {
-      modal.classList.remove("active");
-      document.body.style.overflow = "";
-    };
-
-    // Close modal on outside click
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) {
-        closeModal();
-      }
-    });
-
-    // Escape key to close modal
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && modal.classList.contains("active")) {
-        closeModal();
-      }
-    });
-  } else {
-    console.warn("編輯 Modal 元素不存在");
-  }
-
-  // view Modal Form -> 只能查看不能編輯
-  const viewModal = document.getElementById("viewModal");
-
-  let openViewModal = function() {
-    console.warn("查看 Modal 無法開啟：元素不存在");
-  };
-
-  let closeViewModal = function() {};
-
-  if (viewModal) {
-    openViewModal = function() {
-      viewModal.classList.remove("hidden");
-      viewModal.classList.add("flex");
-      document.body.style.overflow = "hidden";
-    };
-
-    closeViewModal = function() {
-      viewModal.classList.add("hidden");
-      viewModal.classList.remove("flex");
-      document.body.style.overflow = "";
-    };
-
-    viewModal.addEventListener("click", (e) => {
-      if (e.target === viewModal) {
-        closeViewModal();
-      }
-    });
-  } else {
-    console.warn("查看 Modal 元素不存在");
-  }
-
-  renderVehicleTable();
-
-  let editId = null;
-
-
-  // 編輯功能
-  function editVehicle(id) {
-
-    const vehicle =
-      vehicles.find(v => v.id === id);
-
-
-    if (!vehicle) {
-      return;
+    const infoEl = document.getElementById("vehicleResultInfo");
+    if (infoEl) {
+      infoEl.innerText = total === 0
+        ? "共 0 筆資料"
+        : `顯示第 ${startIdx}–${endIdx} 筆，共 ${total} 筆資料`;
     }
 
-    editId = id;
-
-    document.getElementById("editYear").value =
-      vehicle.year;
-
-
-    document.getElementById("editPlateNumber").value =
-      vehicle.plateNumber;
-
-
-    document.getElementById("editBrand").value =
-      vehicle.brand;
-
-
-    document.getElementById("editModel").value =
-      vehicle.model;
-
-
-    document.getElementById("editColor").value =
-      vehicle.color;
-
-
-    document.getElementById("editMileage").value =
-      vehicle.mileage;
-
-
-    document.getElementById("editVin").value =
-      vehicle.vin;
-
-
-    document.getElementById("editFuelType").value =
-      vehicle.fuelType;
-
-
-    document.getElementById("editDisplacement").value =
-      vehicle.displacement;
-
-
-    document.getElementById("editPrice").value =
-      vehicle.price;
-
-
-    document.getElementById("editCertification").value =
-      vehicle.certification;
-
-
-    document.getElementById("editStatus").value =
-      vehicle.status;
-
-
-    document.getElementById("editRemark").value =
-      vehicle.remark;
-
-
-
-    openModal();
-
-  }
-
-
-  // 編輯過後的儲存功能
-  function updateVehicle() {
-
-    const vehicle =
-      vehicles.find(
-        v => v.id === editId
-      );
-
-    if (!vehicle) {
-      return;
-    }
-
-    vehicle.year =
-      document.getElementById("editYear").value;
-
-    vehicle.plateNumber =
-      document.getElementById("editPlateNumber").value;
-
-    vehicle.brand =
-      document.getElementById("editBrand").value;
-
-    vehicle.model =
-      document.getElementById("editModel").value;
-
-    vehicle.color =
-      document.getElementById("editColor").value;
-
-    vehicle.mileage =
-      document.getElementById("editMileage").value;
-
-    vehicle.vin =
-      document.getElementById("editVin").value;
-
-    vehicle.fuelType =
-      document.getElementById("editFuelType").value;
-
-    vehicle.displacement =
-      document.getElementById("editDisplacement").value;
-
-    vehicle.price =
-      Number(document.getElementById("editPrice").value) || 0;
-
-    vehicle.certification =
-      document.getElementById("editCertification").value;
-
-    vehicle.status =
-      document.getElementById("editStatus").value;
-
-    vehicle.remark =
-      document.getElementById("editRemark").value;
-
-    renderVehicleTable();
-
-    closeModal();
-
-  }
-
-
-// 刪除車輛
-let deleteTargetId = null;
-
-function deleteVehicle(id) {
-  const vehicle = vehicles.find(v => v.id === id);
-  if (!vehicle) return;
-
-  deleteTargetId = id;
-  const deleteDesc = document.getElementById("deleteModalDesc");
-  if (deleteDesc) {
-    deleteDesc.innerText = `記錄 ${vehicle.number} 將被永久刪除且無法復原。`;
-  }
-
-  openDeleteModal();
-}
-
-function openDeleteModal() {
-  const modal = document.getElementById("deleteModal");
-  if (modal) {
-    modal.classList.add("active");
-    document.body.style.overflow = "hidden";
-  }
-}
-
-function closeDeleteModal() {
-  const modal = document.getElementById("deleteModal");
-  if (modal) {
-    modal.classList.remove("active");
-    document.body.style.overflow = "";
-  }
-  deleteTargetId = null;
-}
-
-function confirmDelete() {
-  if (!deleteTargetId) return;
-  vehicles = vehicles.filter(v => v.id !== deleteTargetId);
-  renderVehicleTable();
-  closeDeleteModal();
-}
-
-// 點擊背景關閉
-const deleteModal = document.getElementById("deleteModal");
-if (deleteModal) {
-  deleteModal.addEventListener("click", (e) => {
-    if (e.target === deleteModal) closeDeleteModal();
-  });
-}
-
-  // 篩選下拉式選單
-  function filterVehicles() {
-
-    const status =
-      document.getElementById("filterStatus").value;
-
-    if (status === "all") {
-
-      renderVehicleTable();
-      return;
-
-    }
-
-    const filteredVehicles =
-      vehicles.filter(
-        vehicle => vehicle.status === status
-      );
-
-    renderVehicleTable(filteredVehicles);
-
-  }
-
-  // 搜尋功能
-  const searchInput = document.querySelector(".erp-header-search");
-  if (searchInput) {
-    searchInput.addEventListener("input", (event) => {
-      const keyword = event.target.value.trim().toLowerCase();
-
-      if (!keyword) {
-        renderVehicleTable();
-        return;
+    const numbersEl = document.getElementById("vehiclePaginationNumbers");
+    if (numbersEl) {
+      let html = "";
+      for (let p = 1; p <= totalPages; p++) {
+        const activeClass = p === vehicleCurrentPage
+          ? "bg-gold-accent text-surface"
+          : "text-on-surface-variant hover:bg-surface-container-lowest";
+        html += `<button type="button" data-page="${p}" class="w-8 h-8 rounded font-label-md text-label-md flex items-center justify-center erp-page ${activeClass}">${p}</button>`;
       }
+      numbersEl.innerHTML = html;
+    }
 
-      const filteredVehicles = vehicles.filter((vehicle) => {
-        return (
-          (vehicle.number && vehicle.number.toLowerCase().includes(keyword)) ||
-          (vehicle.plateNumber && vehicle.plateNumber.toLowerCase().includes(keyword)) ||
-          (vehicle.vin && vehicle.vin.toLowerCase().includes(keyword)) ||
-          (vehicle.brand && vehicle.brand.toLowerCase().includes(keyword)) ||
-          (vehicle.model && vehicle.model.toLowerCase().includes(keyword))
-        );
+    const prevBtn = document.getElementById("vehiclePrevPageBtn");
+    const nextBtn = document.getElementById("vehicleNextPageBtn");
+    if (prevBtn) {
+      prevBtn.disabled = vehicleCurrentPage <= 1;
+      prevBtn.classList.toggle("opacity-50", vehicleCurrentPage <= 1);
+      prevBtn.classList.toggle("cursor-not-allowed", vehicleCurrentPage <= 1);
+    }
+    if (nextBtn) {
+      nextBtn.disabled = vehicleCurrentPage >= totalPages;
+      nextBtn.classList.toggle("opacity-50", vehicleCurrentPage >= totalPages);
+      nextBtn.classList.toggle("cursor-not-allowed", vehicleCurrentPage >= totalPages);
+    }
+  }
+
+  // 初始化：從後端 API 撈取所有車輛
+  async function fetchVehicles() {
+    try {
+      const response = await fetch(API_URL);
+      if (!response.ok) throw new Error("撈取列表失敗");
+      const data = await response.json();
+      vehicleCurrentPage = 1;
+      renderVehicleTable(data);
+    } catch (error) {
+      console.error("API 連線錯誤:", error);
+    }
+  }
+
+  // ==========================================
+  // 2. 儲存表單 (POST 傳送給後端 VehicleCreateRequestDTO)
+  // ==========================================
+  async function saveVehicle() {
+    // 打包結構，完全對齊後端接收的 DTO 屬性名稱
+    const payload = {
+      vin: document.getElementById("addVin").value.trim(),
+      licensePlate: document.getElementById("addPlateNumber").value.trim(),
+      brand: document.getElementById("addBrand").value.trim(),
+      modelName: document.getElementById("addModel").value.trim(),
+      manufactureYear: parseInt(document.getElementById("addYear").value, 10),
+      color: document.getElementById("addColor").value.trim(),
+      displacement: parseInt(document.getElementById("addDisplacement").value, 10) || 0,
+      mileage: parseInt(document.getElementById("addMileage").value, 10) || 0,
+      note: document.getElementById("addRemark").value.trim(),
+      price: parseInt(document.getElementById("addPrice").value, 10) || 0
+    };
+
+    try {
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
       });
 
-      renderVehicleTable(filteredVehicles);
+      if (response.ok) {
+        alert('🎉 車籍資料已成功存入資料庫！');
+        closeaddModal();
+        fetchVehicles(); // 動態重新整理
+      } else {
+        const errMsg = await response.text();
+        alert(`新增失敗: ${errMsg}`);
+      }
+    } catch (error) {
+      alert('無法連線到後端伺服器');
+    }
+  }
+
+  // ==========================================
+  // 3. 查看詳細表單 (GET /api/vehicles/{vehicleId})
+  // ==========================================
+  async function viewVehicle(vehicleId) {
+    try {
+      const response = await fetch(`${API_URL}/${vehicleId}`);
+      if (!response.ok) throw new Error("找不到該車輛詳細資料");
+      const vehicle = await response.json();
+
+      document.getElementById("viewNumber").innerText = vehicle.vehicleId;
+      document.getElementById("viewNumber2").innerText = vehicle.vehicleId;
+      document.getElementById("viewPlate").innerText = vehicle.licensePlate || "無";
+      document.getElementById("viewYear").innerText = vehicle.manufactureYear;
+      document.getElementById("viewBrand").innerText = vehicle.brand;
+      document.getElementById("viewModel").innerText = vehicle.modelName;
+      document.getElementById("viewColor").innerText = vehicle.color || "無";
+      document.getElementById("viewMileage").innerText = Number(vehicle.mileage).toLocaleString() + " KM";
+      document.getElementById("viewFuel").innerText = "-"; // 若後端有補欄位可自行對接
+      document.getElementById("viewCC").innerText = (vehicle.displacement || 0) + " cc";
+      document.getElementById("viewVin").innerText = vehicle.vin;
+      document.getElementById("viewPrice").innerText = formatCurrency(vehicle.price || 0); 
+
+      const certificationBadge = document.getElementById("viewCertification");
+      if (certificationBadge) {
+        certificationBadge.innerText = "基本規格";
+        certificationBadge.className = "erp-badge is-success";
+      }
+
+      const statusBadge = document.getElementById("viewStatus");
+      if (statusBadge) {
+        if (vehicle.currentStatus === "STOCK") {
+          statusBadge.innerText = "車況正常";
+          statusBadge.className = "erp-badge is-success";
+        } else if (vehicle.currentStatus === "PREPARING") {
+          statusBadge.innerText = "整備中";
+          statusBadge.className = "erp-badge is-neutral";
+        } else {
+          statusBadge.innerText = "已成交";
+          statusBadge.className = "erp-badge is-warning";
+        }
+      }
+
+      document.getElementById("viewRemark").innerText = vehicle.note || "無備註";
+      openViewModal();
+    } catch (error) {
+      alert("載入車輛詳情失敗：" + error.message);
+    }
+  }
+
+  // ==========================================
+  // 4. 編輯與更新表單 (PUT /api/vehicles/{vehicleId})
+  // ==========================================
+  let editVehicleId = null; // 改用識別碼追蹤
+
+  async function editVehicle(vehicleId) {
+    try {
+      const response = await fetch(`${API_URL}/${vehicleId}`);
+      if (!response.ok) throw new Error("載入資料失敗");
+      const vehicle = await response.json();
+
+      editVehicleId = vehicleId;
+
+      document.getElementById("editYear").value = vehicle.manufactureYear || "";
+      document.getElementById("editPlateNumber").value = vehicle.licensePlate || "";
+      document.getElementById("editBrand").value = vehicle.brand || "";
+      document.getElementById("editModel").value = vehicle.modelName || "";
+      document.getElementById("editColor").value = vehicle.color || "";
+      document.getElementById("editMileage").value = vehicle.mileage || 0;
+      document.getElementById("editVin").value = vehicle.vin || "";
+      document.getElementById("editDisplacement").value = vehicle.displacement || 0;
+      document.getElementById("editRemark").value = vehicle.note || "";
+      document.getElementById("editPrice").value = vehicle.price || '';
+
+      // 映射下拉選單狀態
+      const statusSelect = document.getElementById("editStatus");
+      if (statusSelect) {
+        if (vehicle.currentStatus === "STOCK") statusSelect.value = "selling";
+        else if (vehicle.currentStatus === "PREPARING") statusSelect.value = "prep";
+        else statusSelect.value = "sold";
+      }
+
+      openModal();
+    } catch (error) {
+      alert("編輯載入失敗");
+    }
+  }
+
+  async function updateVehicle() {
+    if (!editVehicleId) return;
+
+    // 修改主表單 DTO 資料
+    const updatePayload = {
+      licensePlate: document.getElementById("editPlateNumber").value.trim(),
+      brand: document.getElementById("editBrand").value.trim(),
+      modelName: document.getElementById("editModel").value.trim(),
+      manufactureYear: parseInt(document.getElementById("editYear").value, 10),
+      color: document.getElementById("editColor").value.trim(),
+      displacement: parseInt(document.getElementById("editDisplacement").value, 10) || 0,
+      mileage: parseInt(document.getElementById("editMileage").value, 10) || 0,
+      note: document.getElementById("editRemark").value.trim(),
+      price: parseInt(document.getElementById("editPrice").value, 10) || 0
+    };
+
+    try {
+      // Step A: 更新主表單
+      const mainResponse = await fetch(`${API_URL}/${editVehicleId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updatePayload)
+      });
+
+      if (!mainResponse.ok) throw new Error("主資料更新失敗");
+
+      // Step B: 更新狀態切換 (配合後端 PATCH /api/vehicles/{id}/status)
+      const frontendStatus = document.getElementById("editStatus").value;
+      let mappedStatus = "STOCK";
+      if (frontendStatus === "prep") mappedStatus = "PREPARING";
+      else if (frontendStatus === "sold") mappedStatus = "SOLD";
+
+      await fetch(`${API_URL}/${editVehicleId}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ currentStatus: mappedStatus })
+      });
+
+      alert("修改成功");
+      closeModal();
+      fetchVehicles();
+    } catch (error) {
+      alert(error.message);
+    }
+  }
+
+  // ==========================================
+  // 5. 刪除車輛 (DELETE /api/vehicles/{vehicleId})
+  // ==========================================
+  let deleteTargetVehicleId = null;
+
+  function deleteVehicle(vehicleId) {
+    deleteTargetVehicleId = vehicleId;
+    const deleteDesc = document.getElementById("deleteModalDesc");
+    if (deleteDesc) {
+      deleteDesc.innerText = `記錄 ${vehicleId} 將被永久刪除且無法復原。`;
+    }
+    openDeleteModal();
+  }
+
+  async function confirmDelete() {
+    if (!deleteTargetVehicleId) return;
+    try {
+      const response = await fetch(`${API_URL}/${deleteTargetVehicleId}`, {
+        method: 'DELETE'
+      });
+      if (response.ok) {
+        closeDeleteModal();
+        fetchVehicles();
+      } else {
+        alert("刪除失敗");
+      }
+    } catch (error) {
+      alert("通訊失敗");
+    }
+  }
+
+  // ==========================================
+  // 6. 篩選與搜尋 (改為向後端動態請求)
+  // ==========================================
+  async function filterVehicles() {
+    const uiStatus = document.getElementById("filterStatus").value;
+    
+    if (uiStatus === "all") {
+      vehicleCurrentPage = 1;
+      fetchVehicles();
+      return;
+    }
+
+    let mappedStatus = "STOCK";
+    if (uiStatus === "prep") mappedStatus = "PREPARING";
+    else if (uiStatus === "sold") mappedStatus = "SOLD";
+
+    try {
+      const response = await fetch(`${API_URL}/status?status=${mappedStatus}`);
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      vehicleCurrentPage = 1;
+      renderVehicleTable(data);
+    } catch (error) {
+      console.error("篩選失敗");
+    }
+  }
+
+  // 前端即時搜尋框優化
+  const searchInput = document.querySelector(".erp-header-search");
+  if (searchInput) {
+    searchInput.addEventListener("input", async (event) => {
+      const keyword = event.target.value.trim().toLowerCase();
+      if (!keyword) {
+        vehicleCurrentPage = 1;
+        fetchVehicles();
+        return;
+      }
+      try {
+        const response = await fetch(API_URL);
+        const allVehicles = await response.json();
+        const filtered = allVehicles.filter(v => 
+          (v.vehicleId && v.vehicleId.toLowerCase().includes(keyword)) ||
+          (v.licensePlate && v.licensePlate.toLowerCase().includes(keyword)) ||
+          (v.vin && v.vin.toLowerCase().includes(keyword)) ||
+          (v.brand && v.brand.toLowerCase().includes(keyword)) ||
+          (v.modelName && v.modelName.toLowerCase().includes(keyword))
+        );
+        vehicleCurrentPage = 1;
+        renderVehicleTable(filtered);
+      } catch (e) {}
     });
   }
 
   // ==========================================
-  // 按鈕事件綁定 - 使用事件委派與 ID 選擇器
+  // 下拉菜單與彈窗控制基底 (保持原前端控制機制)
   // ==========================================
-
-  // 新增按鈕
-  const addVehicleBtn = document.getElementById("addVehicleBtn");
-  if (addVehicleBtn) {
-    addVehicleBtn.addEventListener("click", () => {
-      openaddModal();
-    });
+  const userBtn = document.getElementById("userMenuBtn");
+  const userDropdown = document.getElementById("userDropdown");
+  if (userBtn && userDropdown) {
+    userBtn.addEventListener("click", (e) => { e.stopPropagation(); userDropdown.classList.toggle("active"); });
+    document.addEventListener("click", (e) => { if (!userDropdown.contains(e.target) && e.target !== userBtn) userDropdown.classList.remove("active"); });
   }
 
-  // 新增 Modal 內按鈕
-  const addModalCloseBtn = document.getElementById("addModalCloseBtn");
-  if (addModalCloseBtn) {
-    addModalCloseBtn.addEventListener("click", () => {
-      closeaddModal();
-    });
-  }
+  const addmodal = document.getElementById("addmodal");
+  let openaddModal = function() { if(addmodal){ const f = document.querySelector("#addmodal form"); if(f) f.reset(); addmodal.classList.add("active"); document.body.style.overflow="hidden";} };
+  let closeaddModal = function() { if(addmodal) { addmodal.classList.remove("active"); document.body.style.overflow=""; } };
+  if(addmodal) addmodal.addEventListener("click", (e) => { if (e.target === addmodal) closeaddModal(); });
 
-  const addModalCancelBtn = document.getElementById("addModalCancelBtn");
-  if (addModalCancelBtn) {
-    addModalCancelBtn.addEventListener("click", () => {
-      closeaddModal();
-    });
-  }
+  const modal = document.getElementById("formModal");
+  let openModal = function() { if(modal){ modal.classList.add("active"); document.body.style.overflow="hidden";} };
+  let closeModal = function() { if(modal){ modal.classList.remove("active"); document.body.style.overflow="";} };
+  if(modal) modal.addEventListener("click", (e) => { if(e.target === modal) closeModal(); });
 
-  const addFormSubmitBtn = document.getElementById("addFormSubmitBtn");
-  if (addFormSubmitBtn) {
-    addFormSubmitBtn.addEventListener("click", (e) => {
-      e.preventDefault();
-      saveVehicle();
-    });
-  }
+  const viewModal = document.getElementById("viewModal");
+  let openViewModal = function() { if(viewModal){ viewModal.classList.remove("hidden"); viewModal.classList.add("flex"); document.body.style.overflow="hidden";} };
+  let closeViewModal = function() { if(viewModal){ viewModal.classList.add("hidden"); viewModal.classList.remove("flex"); document.body.style.overflow="";} };
+  if(viewModal) viewModal.addEventListener("click", (e) => { if (e.target === viewModal) closeViewModal(); });
 
-  // 編輯 Modal 內按鈕
-  const editModalCloseBtn = document.getElementById("editModalCloseBtn");
-  if (editModalCloseBtn) {
-    editModalCloseBtn.addEventListener("click", () => {
-      closeModal();
-    });
-  }
+  const deleteModal = document.getElementById("deleteModal");
+  function openDeleteModal() { if(deleteModal){ deleteModal.classList.add("active"); document.body.style.overflow="hidden"; } }
+  function closeDeleteModal() { if(deleteModal){ deleteModal.classList.remove("active"); document.body.style.overflow=""; } deleteTargetVehicleId = null; }
+  if(deleteModal) deleteModal.addEventListener("click", (e) => { if(e.target === deleteModal) closeDeleteModal(); });
 
-  const editModalCancelBtn = document.getElementById("editModalCancelBtn");
-  if (editModalCancelBtn) {
-    editModalCancelBtn.addEventListener("click", () => {
-      closeModal();
-    });
-  }
+  // ==========================================
+  // 事件指派與初始載入
+  // ==========================================
+  if (document.getElementById("addVehicleBtn")) document.getElementById("addVehicleBtn").addEventListener("click", openaddModal);
+  if (document.getElementById("addModalCloseBtn")) document.getElementById("addModalCloseBtn").addEventListener("click", closeaddModal);
+  if (document.getElementById("addModalCancelBtn")) document.getElementById("addModalCancelBtn").addEventListener("click", closeaddModal);
+  if (document.getElementById("addFormSubmitBtn")) document.getElementById("addFormSubmitBtn").addEventListener("click", (e) => { e.preventDefault(); saveVehicle(); });
+  if (document.getElementById("editModalCloseBtn")) document.getElementById("editModalCloseBtn").addEventListener("click", closeModal);
+  if (document.getElementById("editModalCancelBtn")) document.getElementById("editModalCancelBtn").addEventListener("click", closeModal);
+  if (document.getElementById("editFormSubmitBtn")) document.getElementById("editFormSubmitBtn").addEventListener("click", (e) => { e.preventDefault(); updateVehicle(); });
+  if (document.getElementById("viewModalCloseBtn")) document.getElementById("viewModalCloseBtn").addEventListener("click", closeViewModal);
+  if (document.getElementById("viewModalCloseConfirmBtn")) document.getElementById("viewModalCloseConfirmBtn").addEventListener("click", closeViewModal);
+  if (document.getElementById("deleteModalCancelBtn")) document.getElementById("deleteModalCancelBtn").addEventListener("click", closeDeleteModal);
+  if (document.getElementById("deleteModalConfirmBtn")) document.getElementById("deleteModalConfirmBtn").addEventListener("click", confirmDelete);
 
-  const editFormSubmitBtn = document.getElementById("editFormSubmitBtn");
-  if (editFormSubmitBtn) {
-    editFormSubmitBtn.addEventListener("click", (e) => {
-      e.preventDefault();
-      updateVehicle();
-    });
-  }
+  // 分頁按鈕事件
+  document.getElementById("vehiclePrevPageBtn")?.addEventListener("click", () => {
+    if (vehicleCurrentPage > 1) {
+      vehicleCurrentPage--;
+      renderVehiclePage();
+    }
+  });
+  document.getElementById("vehicleNextPageBtn")?.addEventListener("click", () => {
+    const totalPages = Math.max(1, Math.ceil(vehicleFullList.length / PAGE_SIZE));
+    if (vehicleCurrentPage < totalPages) {
+      vehicleCurrentPage++;
+      renderVehiclePage();
+    }
+  });
+  document.getElementById("vehiclePaginationNumbers")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-page]");
+    if (!btn) return;
+    vehicleCurrentPage = parseInt(btn.dataset.page, 10);
+    renderVehiclePage();
+  });
 
-  // 查看 Modal 內按鈕
-  const viewModalCloseBtn = document.getElementById("viewModalCloseBtn");
-  if (viewModalCloseBtn) {
-    viewModalCloseBtn.addEventListener("click", () => {
-      closeViewModal();
-    });
-  }
-
-  const viewModalCloseConfirmBtn = document.getElementById("viewModalCloseConfirmBtn");
-  if (viewModalCloseConfirmBtn) {
-    viewModalCloseConfirmBtn.addEventListener("click", () => {
-      closeViewModal();
-    });
-  }
-
-  // 刪除 Modal 內按鈕
-  const deleteModalCancelBtn = document.getElementById("deleteModalCancelBtn");
-  if (deleteModalCancelBtn) {
-    deleteModalCancelBtn.addEventListener("click", () => {
-      closeDeleteModal();
-    });
-  }
-
-  const deleteModalConfirmBtn = document.getElementById("deleteModalConfirmBtn");
-  if (deleteModalConfirmBtn) {
-    deleteModalConfirmBtn.addEventListener("click", () => {
-      confirmDelete();
-    });
-  }
-
-  // 表格操作按鈕 - 事件委派
   const vehicleTableBody = document.getElementById("vehicleTableBody");
   if (vehicleTableBody) {
     vehicleTableBody.addEventListener("click", (event) => {
       const button = event.target.closest("[data-action]");
-
-      if (!button) {
-        return;
-      }
-
+      if (!button) return;
       const action = button.dataset.action;
-      const vehicleId = parseInt(button.dataset.id, 10);
+      const vId = button.dataset.id; // 這裏拿到的是字串型態的 vehicleId
+      if (!vId) return;
 
-      if (!vehicleId) {
-        console.error("操作按鈕缺少 data-id");
-        return;
-      }
-
-      switch (action) {
-        case "view":
-          viewVehicle(vehicleId);
-          break;
-
-        case "edit":
-          editVehicle(vehicleId);
-          break;
-
-        case "delete":
-          deleteVehicle(vehicleId);
-          break;
-
-        default:
-          console.warn("未知的車籍操作", action);
-      }
+      if (action === "view") viewVehicle(vId);
+      else if (action === "edit") editVehicle(vId);
+      else if (action === "delete") deleteVehicle(vId);
     });
   }
 
+  // 網頁開檔第一件事：去資料庫把真實資料全抓下來
+  fetchVehicles();
 </script>
 </body>
 
