@@ -1,14 +1,26 @@
 ﻿/* ============================================================================
-   CarERP Schema V4 aligned master DDL
+   CarERP Schema V6 aligned master DDL
+
+   V6 核心修正：
+   1. dbo.vehicles.price 正式更名為 dbo.vehicles.suggested_price。
+   2. suggested_price 為 INT NOT NULL，並限制不得小於 0。
+   3. dbo.procurements.purchase_price 保留不變，仍屬採購成本欄位。
+   4. 維持 32 張資料表與 10 個 View，不將 Demo Seed 混入 Schema DDL。
+   5. 已依 010_sales_demo_seed.sql 的 INSERT 欄位進行相容性檢查。
+   6. 建議執行順序：
+      - 000_rebuild_carerp_schema_v6.sql
+      - 010_sales_demo_seed.sql
+      - 015_vehicle_demo_seed_v6.sql
+      - 其他 Order／Accounting Demo Seed
+
    整併原則：
    1. 同名資料表以 *_v3.sql 定義為唯一正式版本。
    2. 舊版業務表不重複建立。
-   3. 核心表的鍵值型別配合 V4 外鍵需求：
+   3. 核心表的鍵值型別配合跨模組外鍵需求：
       - employee/customer/vehicle/salesperson/opportunity：VARCHAR(6)
       - order：VARCHAR(6)
       - procurement/maintenance：VARCHAR(12)
-   4. 建立 32 張資料表與 10 個 View。
-   5. 結尾執行外鍵、欄位型別與物件數量驗證；驗證失敗即 THROW。
+   4. 結尾執行外鍵、欄位型別、價格欄位與物件數量驗證；驗證失敗即 THROW。
    ============================================================================ */
 
 USE [master];
@@ -214,12 +226,25 @@ CREATE TABLE [dbo].[vehicles] (
     [note]             VARCHAR (500) NULL,
     [created_at]       DATETIME      DEFAULT (getdate()) NOT NULL,
     [updated_at]       DATETIME      DEFAULT (getdate()) NOT NULL,
-    [price]            INT           NOT NULL,
+    [suggested_price]  INT           NOT NULL,
     PRIMARY KEY CLUSTERED ([vehicle_id] ASC),
-    CONSTRAINT [uq_vehicles_vin] UNIQUE NONCLUSTERED ([vin] ASC)
+    CONSTRAINT [uq_vehicles_vin] UNIQUE NONCLUSTERED ([vin] ASC),
+    CONSTRAINT [ck_vehicles_suggested_price]
+        CHECK ([suggested_price] >= 0)
 );
 
 
+GO
+
+EXECUTE sp_addextendedproperty
+    @name = N'MS_Description',
+    @value = N'車輛建議售價，供車籍管理、車輛展示與業務報價參考',
+    @level0type = N'SCHEMA',
+    @level0name = N'dbo',
+    @level1type = N'TABLE',
+    @level1name = N'vehicles',
+    @level2type = N'COLUMN',
+    @level2name = N'suggested_price';
 GO
 
 EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'備註（如車況重大瑕疵說明）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicles', @level2type = N'COLUMN', @level2name = N'note';
@@ -2353,6 +2378,17 @@ CREATE TABLE [dbo].[documents] (
     CONSTRAINT [fk_documents_vehicle] FOREIGN KEY ([vehicle_id]) REFERENCES [dbo].[vehicles] ([vehicle_id])
 );
 
+GO
+CREATE UNIQUE NONCLUSTERED INDEX [uq_documents_order]
+ON [dbo].[documents] ([order_id])
+WHERE [order_id] IS NOT NULL;
+
+
+GO
+CREATE UNIQUE NONCLUSTERED INDEX [uq_documents_procurement]
+ON [dbo].[documents] ([procurement_id])
+WHERE [procurement_id] IS NOT NULL;
+
 
 GO
 
@@ -2386,7 +2422,7 @@ EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'若為車�
 
 GO
 
-EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'合約、證件影像與文件實體檔案路徑管理表', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents';
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'每張訂單或採購案僅對應一筆正式合約紀錄，保存雙方簽署狀態與合約檔案路徑，作為交易雙方權益保障之存證', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'documents';
 
 
 GO
@@ -2511,6 +2547,15 @@ WITH [entry_summary] AS (
         acs.[accounting_sales_pk],
         acs.[accounting_sales_id],
         acs.[order_id],
+        o.[total_amount] AS [order_total_amount],
+        CASE UPPER(LTRIM(RTRIM(o.[payment_method])))
+            WHEN 'CASH' THEN 'CASH'
+            WHEN 'LOAN' THEN 'LOAN'
+            WHEN 'BANK_LOAN' THEN 'LOAN'
+            WHEN 'CREDIT' THEN 'CREDIT'
+            WHEN 'LEASE' THEN 'CREDIT'
+            ELSE UPPER(LTRIM(RTRIM(o.[payment_method])))
+        END AS [order_payment_method_code],
         acs.[source_type],
         ast.[status_code] AS [accounting_status],
         acs.[transaction_date],
@@ -2603,7 +2648,9 @@ SELECT
         WHEN sb.[net_cash_received] = sb.[recognized_revenue] AND sb.[recognized_revenue] > 0 THEN 'PAID'
         WHEN sb.[net_cash_received] > sb.[recognized_revenue] THEN 'OVERPAID'
         ELSE 'NOT_APPLICABLE'
-    END AS [payment_status]
+    END AS [payment_status],
+    CAST(sb.[order_total_amount] AS DECIMAL(14,2)) AS [order_total_amount],
+    sb.[order_payment_method_code] AS [order_payment_method_code]
 FROM [sales_base] sb;
 GO
 
@@ -2982,7 +3029,7 @@ GO
 
 
 /* ============================================================================
-   Schema V4 關聯完整性驗證
+   Schema V6 關聯完整性驗證
    ============================================================================ */
 USE [CarERP];
 GO
@@ -2990,13 +3037,13 @@ GO
 -- 1. 物件數量必須符合整併規格。
 IF (SELECT COUNT(*) FROM sys.tables WHERE [is_ms_shipped] = 0) <> 32
 BEGIN
-    THROW 51001, N'V4 驗證失敗：資料表數量不是 32。', 1;
+    THROW 51001, N'V6 驗證失敗：資料表數量不是 32。', 1;
 END;
 GO
 
 IF (SELECT COUNT(*) FROM sys.views WHERE [is_ms_shipped] = 0) <> 10
 BEGIN
-    THROW 51002, N'V4 驗證失敗：View 數量不是 10。', 1;
+    THROW 51002, N'V6 驗證失敗：View 數量不是 10。', 1;
 END;
 GO
 
@@ -3014,7 +3061,7 @@ BEGIN
     FROM sys.foreign_keys
     WHERE [is_disabled] = 1 OR [is_not_trusted] = 1;
 
-    THROW 51003, N'V4 驗證失敗：存在停用或未受信任的外鍵。', 1;
+    THROW 51003, N'V6 驗證失敗：存在停用或未受信任的外鍵。', 1;
 END;
 GO
 
@@ -3058,11 +3105,11 @@ BEGIN
        OR pc.[precision] <> rc.[precision]
        OR pc.[scale] <> rc.[scale];
 
-    THROW 51004, N'V4 驗證失敗：外鍵兩端欄位型別或長度不一致。', 1;
+    THROW 51004, N'V6 驗證失敗：外鍵兩端欄位型別或長度不一致。', 1;
 END;
 GO
 
--- 4. 必要的 V4 主物件必須存在。
+-- 4. 必要的 V6 主物件必須存在。
 IF OBJECT_ID(N'dbo.salespersons', N'U') IS NULL
  OR OBJECT_ID(N'dbo.customer_assignments', N'U') IS NULL
  OR OBJECT_ID(N'dbo.sales_opportunities', N'U') IS NULL
@@ -3074,7 +3121,7 @@ IF OBJECT_ID(N'dbo.salespersons', N'U') IS NULL
  OR OBJECT_ID(N'dbo.accounting_sales', N'U') IS NULL
  OR OBJECT_ID(N'dbo.accounting_purchases', N'U') IS NULL
 BEGIN
-    THROW 51005, N'V4 驗證失敗：缺少必要的 V4 資料表。', 1;
+    THROW 51005, N'V6 驗證失敗：缺少必要的 V6 資料表。', 1;
 END;
 GO
 
@@ -3092,16 +3139,65 @@ IF NOT EXISTS (
       AND c.[is_nullable] = 0
 )
 BEGIN
-    THROW 51006, N'V4 驗證失敗：dbo.orders.total_amount 必須為 DECIMAL(14,2) NOT NULL。', 1;
+    THROW 51006, N'V6 驗證失敗：dbo.orders.total_amount 必須為 DECIMAL(14,2) NOT NULL。', 1;
 END;
 GO
 
--- 6. 顯示最終驗證結果與全部 FK 關係。
+-- 6. 車輛模組必須只保留 suggested_price，不得再存在舊 price 欄位。
+IF COL_LENGTH(N'dbo.vehicles', N'price') IS NOT NULL
+BEGIN
+    THROW 51007, N'V6 驗證失敗：dbo.vehicles 不得再存在舊 price 欄位。', 1;
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT 1
+    FROM sys.columns AS c
+    INNER JOIN sys.types AS t
+        ON t.[user_type_id] = c.[user_type_id]
+    WHERE c.[object_id] = OBJECT_ID(N'dbo.vehicles')
+      AND c.[name] = N'suggested_price'
+      AND t.[name] = N'int'
+      AND c.[is_nullable] = 0
+)
+BEGIN
+    THROW 51008, N'V6 驗證失敗：dbo.vehicles.suggested_price 必須為 INT NOT NULL。', 1;
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT 1
+    FROM sys.check_constraints
+    WHERE [parent_object_id] = OBJECT_ID(N'dbo.vehicles')
+      AND [name] = N'ck_vehicles_suggested_price'
+      AND [is_disabled] = 0
+      AND [is_not_trusted] = 0
+)
+BEGIN
+    THROW 51009, N'V6 驗證失敗：缺少有效的 ck_vehicles_suggested_price。', 1;
+END;
+GO
+
+-- 7. 010_sales_demo_seed.sql 所需核心資料表必須存在。
+IF OBJECT_ID(N'dbo.employees', N'U') IS NULL
+ OR OBJECT_ID(N'dbo.salespersons', N'U') IS NULL
+ OR OBJECT_ID(N'dbo.user_accounts', N'U') IS NULL
+ OR OBJECT_ID(N'dbo.customers', N'U') IS NULL
+ OR OBJECT_ID(N'dbo.customer_assignments', N'U') IS NULL
+ OR OBJECT_ID(N'dbo.sales_opportunities', N'U') IS NULL
+ OR OBJECT_ID(N'dbo.sales_activities', N'U') IS NULL
+ OR OBJECT_ID(N'dbo.customer_follow_ups', N'U') IS NULL
+BEGIN
+    THROW 51010, N'V6 驗證失敗：缺少 010_sales_demo_seed.sql 所需核心資料表。', 1;
+END;
+GO
+
+-- 8. 顯示最終驗證結果與全部 FK 關係。
 SELECT
     (SELECT COUNT(*) FROM sys.tables WHERE [is_ms_shipped] = 0) AS [table_count],
     (SELECT COUNT(*) FROM sys.views WHERE [is_ms_shipped] = 0) AS [view_count],
     (SELECT COUNT(*) FROM sys.foreign_keys) AS [foreign_key_count],
-    N'PASS' AS [v4_schema_validation];
+    N'PASS' AS [v6_schema_validation];
 GO
 
 SELECT

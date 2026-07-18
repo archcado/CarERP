@@ -11,7 +11,9 @@ import com.example.termproject.entity.Salesperson;
 import com.example.termproject.repo.projection.SalespersonDetailProjection;
 import com.example.termproject.repo.projection.SalespersonListProjection;
 
-public interface SalespersonRepository extends JpaRepository<Salesperson, String> {
+public interface SalespersonRepo extends JpaRepository<Salesperson, String> {
+
+	Optional<Salesperson> findByEmployeeId(String employeeId);
 
 	@Query(value = """
 			SELECT

@@ -1,191 +1,179 @@
-/**
- * Current User Management
- * 目前登入者資料共用模組
- * 
- * 所有頁面與 Topbar 使用同一份登入者資訊，確保不同模組不會顯示矛盾的角色
- */
-
 (function () {
-  // 定義共用登入者資料常數 Key
+  "use strict";
+
   const CURRENT_USER_KEY = "carErpCurrentUser";
+  const LOGIN_PATH = "/pages/login/login.html";
+  const DASHBOARD_PATH = "/pages/dashboard/dashboard.html";
+  const originalFetch = window.fetch.bind(window);
 
-  // 預設登入者資料（開發用）
-  const DEFAULT_USER = {
-    id: "1",
-    displayName: "王大明",
-    roleName: "系統管理員",
-    avatarUrl: "../../assets/images/avatar-default.jpg",
-    permissions: []
-  };
+  const PAGE_ROLES = Object.freeze({
+    "/pages/user-management/": ["ADMIN"],
+    "/pages/accounting-management/": ["ADMIN", "ACCOUNTING"],
+    "/pages/sales-center/": ["ADMIN", "SALES"],
+    "/pages/vehicle-management/": ["ADMIN", "SALES"],
+    "/pages/vehicle-registry/": ["ADMIN", "SALES"],
+    "/pages/customer-management/": ["ADMIN", "SALES"],
+  });
 
-  /**
-   * 獲取目前登入者資料
-   * 優先順序：sessionStorage → localStorage → 預設值
-   */
-  function getCurrentUser() {
+  function getStorageValue(key) {
+    return sessionStorage.getItem(key) || localStorage.getItem(key);
+  }
+
+  function decodeTokenPayload(token) {
     try {
-      // 優先檢查 sessionStorage（當前工作階段）
-      let userJson = sessionStorage.getItem(CURRENT_USER_KEY);
-      if (userJson) {
-        return JSON.parse(userJson);
-      }
-
-      // 其次檢查 localStorage（長期存儲）
-      userJson = localStorage.getItem(CURRENT_USER_KEY);
-      if (userJson) {
-        return JSON.parse(userJson);
-      }
-
-      // 回退至預設值
-      return { ...DEFAULT_USER };
+      const payload = token.split(".")[1];
+      if (!payload) return null;
+      const normalized = payload.replace(/-/g, "+").replace(/_/g, "/");
+      const decoded = decodeURIComponent(
+        atob(normalized)
+          .split("")
+          .map((char) => `%${(`00${char.charCodeAt(0).toString(16)}`).slice(-2)}`)
+          .join(""),
+      );
+      return JSON.parse(decoded);
     } catch (error) {
-      console.error("[CurrentUser] Error parsing user data:", error);
-      return { ...DEFAULT_USER };
+      console.warn("JWT 格式無法解析", error);
+      return null;
     }
   }
 
-  /**
-   * 設定目前登入者資料
-   * @param {Object} user - 使用者物件
-   * @param {boolean} persistent - 是否持久化（使用 localStorage）
-   */
-  function setCurrentUser(user, persistent = false) {
-    try {
-      const normalizedUser = normalizeUser(user);
-      const userJson = JSON.stringify(normalizedUser);
-
-      if (persistent) {
-        localStorage.setItem(CURRENT_USER_KEY, userJson);
-      } else {
-        sessionStorage.setItem(CURRENT_USER_KEY, userJson);
-      }
-
-      // 觸發更新事件（供 Topbar 監聽）
-      window.dispatchEvent(new CustomEvent("currentUserChanged", { detail: normalizedUser }));
-    } catch (error) {
-      console.error("[CurrentUser] Error setting user data:", error);
-    }
+  function isTokenUsable(token) {
+    const payload = decodeTokenPayload(token);
+    return Boolean(payload && payload.exp && payload.exp * 1000 > Date.now());
   }
 
-  /**
-   * 正規化使用者資料格式
-   * 統一不同來源的欄位名稱
-   */
   function normalizeUser(user) {
-    if (!user) return { ...DEFAULT_USER };
-
+    if (!user) return null;
     return {
-      id: user.id || user.uid || "",
-      displayName: user.displayName || user.name || user.username || "",
-      roleName: user.roleName || user.role || "",
-      avatarUrl: user.avatarUrl || user.avatar || DEFAULT_USER.avatarUrl,
-      permissions: Array.isArray(user.permissions) ? user.permissions : []
+      token: String(user.token || ""),
+      account: String(user.loginAccount || user.account || ""),
+      id: String(user.employeeId || user.id || ""),
+      employeeId: String(user.employeeId || user.id || ""),
+      displayName: String(user.employeeName || user.displayName || user.name || ""),
+      role: String(user.roleCode || user.role || "").toUpperCase(),
+      roleName: String(user.roleName || user.roleCode || user.role || ""),
+      avatarUrl: String(user.avatarUrl || "../../assets/images/avatar-default.jpg"),
+      permissions: Array.isArray(user.permissions) ? user.permissions : [],
+      loginAt: user.loginAt || new Date().toISOString(),
     };
   }
 
-  /**
-   * 獲取顯示用的姓名
-   */
-  function getDisplayName(user) {
-    const normalized = normalizeUser(user);
-    return normalized.displayName || "使用者";
-  }
-
-  /**
-   * 獲取顯示用的角色
-   */
-  function getRoleName(user) {
-    const normalized = normalizeUser(user);
-    return normalized.roleName || "訪客";
-  }
-
-  /**
-   * 獲取頭像 URL，含 fallback
-   */
-  function getAvatarUrl(user) {
-    const normalized = normalizeUser(user);
-    return normalized.avatarUrl || DEFAULT_USER.avatarUrl;
-  }
-
-  /**
-   * 清除登入者資料（登出）
-   */
   function clearCurrentUser() {
     sessionStorage.removeItem(CURRENT_USER_KEY);
     localStorage.removeItem(CURRENT_USER_KEY);
     window.dispatchEvent(new CustomEvent("currentUserChanged", { detail: null }));
   }
 
-  /**
-   * 檢查是否已登入
-   */
-  function isLoggedIn() {
-    const user = getCurrentUser();
-    return user && user.id && user.displayName;
+  function getCurrentUser() {
+    const raw = getStorageValue(CURRENT_USER_KEY);
+    if (!raw) return null;
+    try {
+      const user = normalizeUser(JSON.parse(raw));
+      if (!user || !isTokenUsable(user.token)) {
+        clearCurrentUser();
+        return null;
+      }
+      return user;
+    } catch (error) {
+      console.warn("目前登入者資料格式錯誤", error);
+      clearCurrentUser();
+      return null;
+    }
   }
 
-  /**
-   * 綁定 DOM 元素到共用登入者資料
-   * 掃描具有 data-current-user-* 屬性的元素並填入資料
-   */
+  function setCurrentUser(user, persistent = false) {
+    const normalized = normalizeUser(user);
+    if (!normalized || !isTokenUsable(normalized.token)) {
+      throw new Error("登入回應未包含有效 token");
+    }
+    clearCurrentUser();
+    const storage = persistent ? localStorage : sessionStorage;
+    storage.setItem(CURRENT_USER_KEY, JSON.stringify(normalized));
+    window.dispatchEvent(new CustomEvent("currentUserChanged", { detail: normalized }));
+    return normalized;
+  }
+
+  function isLoggedIn() {
+    return Boolean(getCurrentUser());
+  }
+
+  function getAllowedRolesForPage(pathname = window.location.pathname) {
+    const entry = Object.entries(PAGE_ROLES).find(([path]) => pathname.includes(path));
+    return entry ? entry[1] : ["ADMIN", "ACCOUNTING", "SALES"];
+  }
+
+  function enforcePageAccess() {
+    if (window.location.pathname.endsWith(LOGIN_PATH)) return true;
+    const user = getCurrentUser();
+    if (!user) {
+      window.location.replace(LOGIN_PATH);
+      return false;
+    }
+    if (!getAllowedRolesForPage().includes(user.role)) {
+      window.location.replace(DASHBOARD_PATH);
+      return false;
+    }
+    return true;
+  }
+
   function bindCurrentUser(rootElement = document) {
     const user = getCurrentUser();
-
-    // 綁定姓名
-    const nameElements = rootElement.querySelectorAll("[data-current-user-name]");
-    nameElements.forEach(el => {
-      el.textContent = getDisplayName(user);
-    });
-
-    // 綁定角色
-    const roleElements = rootElement.querySelectorAll("[data-current-user-role]");
-    roleElements.forEach(el => {
-      el.textContent = getRoleName(user);
-    });
-
-    // 綁定頭像
-    const avatarElements = rootElement.querySelectorAll("[data-current-user-avatar]");
-    avatarElements.forEach(el => {
-      el.src = getAvatarUrl(user);
-      el.alt = "使用者頭像：" + getDisplayName(user);
-    });
-
-    // 監聽登入者變更事件
-    const updateHandler = (event) => {
-      const updatedUser = event.detail;
-      if (!updatedUser) {
-        // 登出
-        nameElements.forEach(el => el.textContent = "");
-        roleElements.forEach(el => el.textContent = "");
-        avatarElements.forEach(el => el.src = DEFAULT_USER.avatarUrl);
-      } else {
-        // 登入者資料變更
-        nameElements.forEach(el => el.textContent = getDisplayName(updatedUser));
-        roleElements.forEach(el => el.textContent = getRoleName(updatedUser));
-        avatarElements.forEach(el => el.src = getAvatarUrl(updatedUser));
-      }
-    };
-
-    window.addEventListener("currentUserChanged", updateHandler);
+    if (!user) return;
+    rootElement.querySelectorAll("[data-current-user-name]")
+      .forEach((element) => { element.textContent = user.displayName || user.account; });
+    rootElement.querySelectorAll("[data-current-user-role]")
+      .forEach((element) => { element.textContent = user.roleName; });
+    rootElement.querySelectorAll("[data-current-user-avatar]")
+      .forEach((element) => {
+        element.src = user.avatarUrl;
+        element.alt = `使用者頭像：${user.displayName || user.account}`;
+      });
   }
 
-  // 匯出全域 API
+  function shouldAuthorize(input) {
+    try {
+      const rawUrl = typeof input === "string" ? input : input.url;
+      const url = new URL(rawUrl, window.location.href);
+      return url.pathname.startsWith("/api/");
+    } catch (_error) {
+      return false;
+    }
+  }
+
+  window.fetch = async function authenticatedFetch(input, init = {}) {
+    if (!shouldAuthorize(input)) return originalFetch(input, init);
+    const user = getCurrentUser();
+    const headers = new Headers(init.headers || (input instanceof Request ? input.headers : undefined));
+    if (user && !headers.has("Authorization")) {
+      headers.set("Authorization", `Bearer ${user.token}`);
+    }
+    const response = await originalFetch(input, { ...init, headers });
+    if (response.status === 401) {
+      clearCurrentUser();
+      if (!window.location.pathname.endsWith(LOGIN_PATH)) {
+        window.location.replace(LOGIN_PATH);
+      }
+    }
+    return response;
+  };
+
   window.CurrentUser = {
     getCurrentUser,
     setCurrentUser,
     normalizeUser,
-    getDisplayName,
-    getRoleName,
-    getAvatarUrl,
     clearCurrentUser,
     isLoggedIn,
-    bindCurrentUser
+    isTokenUsable,
+    getAllowedRolesForPage,
+    enforcePageAccess,
+    bindCurrentUser,
   };
 
-  // 自動綁定 data 屬性（頁面載入時執行一次）
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => bindCurrentUser(document));
-  } else {
-    bindCurrentUser(document);
+  if (enforcePageAccess()) {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", () => bindCurrentUser(document));
+    } else {
+      bindCurrentUser(document);
+    }
   }
 })();

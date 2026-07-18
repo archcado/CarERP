@@ -1,48 +1,100 @@
 package com.example.termproject.dto;
 
-import com.example.termproject.entity.Vehicles;
-import com.example.termproject.entity.VehicleStatus;
-import java.time.LocalDateTime;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
-/**
- * 給前端「車輛詳細資料」頁面用的 DTO（vehicle-management-detail.html）。
- */
+import java.math.BigDecimal;
+import java.util.List;
+
 @Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class VehicleDetailDTO {
-    private Integer vehicleSeq;
-    private String vehicleId;
-    private String vin;
-    private String licensePlate;
-    private String brand;
-    private String modelName;
-    private Short manufactureYear;
-    private String color;
-    private Integer displacement;
-    private Integer mileage;
-    private VehicleStatus currentStatus;
-    private String note;
-    private Integer price;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
 
-    public static VehicleDetailDTO from(Vehicles v) {
-        VehicleDetailDTO dto = new VehicleDetailDTO();
-        dto.setVehicleSeq(v.getVehicleSeq());
-        dto.setVehicleId(v.getVehicleId());
-        dto.setVin(v.getVin());
-        dto.setLicensePlate(v.getLicensePlate());
-        dto.setBrand(v.getBrand());
-        dto.setModelName(v.getModelName());
-        dto.setManufactureYear(v.getManufactureYear());
-        dto.setColor(v.getColor());
-        dto.setDisplacement(v.getDisplacement());
-        dto.setMileage(v.getMileage());
-        dto.setCurrentStatus(v.getCurrentStatus());
-        dto.setNote(v.getNote());
-        dto.setCreatedAt(v.getCreatedAt());
-        dto.setUpdatedAt(v.getUpdatedAt());
-        dto.setPrice(v.getPrice());
-        return dto;
-    }
+    private String vehicleId;
+
+    private String brand;
+
+    private String modelName;
+
+    private Short manufactureYear;
+
+    private String licensePlate;
+
+    private Integer mileage;
+
+    private Integer displacement;
+
+    private String color;
+
+    private String vin;
+
+    private String note;
+
+
+    /**
+     * 相容舊前端欄位名稱，值與 suggestedPrice 同步。
+     */
+    private Integer price;
+
+
+    /**
+     * 車輛目前狀態
+     */
+    private String currentStatus;
+
+
+    /**
+     * 車輛圖片
+     */
+    private List<String> imageUrls;
+
+
+    /**
+     * 整備紀錄
+     */
+    private List<VehicleMaintenanceDTO> maintenanceRecords;
+
+
+
+    // ===============================
+    // 新增 KPI 計算欄位
+    // ===============================
+
+
+    /**
+     * 收車價格
+     * 來源：procurements.purchase_price
+     */
+    private BigDecimal purchasePrice;
+
+
+
+    /**
+     * 整備總費用
+     * 所有 maintenanceCost 加總
+     */
+    private BigDecimal maintenanceTotal;
+
+
+
+    /**
+     * 車輛建議售價（對應 vehicles.suggested_price）
+     */
+    private BigDecimal suggestedPrice;
+
+
+
+    /**
+     * 預估毛利
+     *
+     * 建議售價
+     * - 收車價格
+     * - 整備費用
+     */
+    private BigDecimal estimatedProfit;
+
 }

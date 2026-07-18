@@ -776,9 +776,20 @@ function rebuildCustomerViewModels() {
 
 async function initializePageData() {
   const params = new URLSearchParams(window.location.search);
-  const requestedSalespersonId = String(params.get("salespersonId") || "")
+  let requestedSalespersonId = String(params.get("salespersonId") || "")
     .trim()
     .toUpperCase();
+  const currentUser = window.CurrentUser?.getCurrentUser();
+  let ownProfile = null;
+
+  if (currentUser?.role === "SALES") {
+    ownProfile = await requestJson("/api/sales/me");
+    requestedSalespersonId = String(ownProfile?.salespersonId || "")
+      .trim()
+      .toUpperCase();
+    params.set("salespersonId", requestedSalespersonId);
+    window.history.replaceState(null, "", `${window.location.pathname}?${params}`);
+  }
 
   if (!requestedSalespersonId) {
     state.hasValidSalesperson = false;
@@ -789,11 +800,13 @@ async function initializePageData() {
 
   state.salespersonId = requestedSalespersonId;
 
-  let salespersonPayload = null;
+  let salespersonPayload = ownProfile;
   try {
-    salespersonPayload = await requestJson(
-      `${getSalespersonApiBase(requestedSalespersonId)}`,
-    );
+    if (!salespersonPayload) {
+      salespersonPayload = await requestJson(
+        `${getSalespersonApiBase(requestedSalespersonId)}`,
+      );
+    }
   } catch (error) {
     error.loadTarget = "salesperson";
     throw error;

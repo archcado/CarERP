@@ -1,71 +1,60 @@
 package com.example.termproject.entity;
 
-import jakarta.persistence.*;
-import lombok.Data;
-
-import java.time.LocalDate;
 import java.time.LocalDateTime;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "employees")
-@Data
+@Getter
+@Setter
+@NoArgsConstructor
 public class Employees {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "employee_seq")
-    private Integer employeeSeq;
+	/*
+	 * SQL Server IDENTITY 流水號。 它不是資料庫主鍵，所以不能標 @Id。
+	 */
+	@Column(name = "employee_seq", insertable = false, updatable = false)
+	private Integer employeeSeq;
 
-    @Column(name = "employee_id", insertable = false, updatable = false, length = 6)
-    private String employeeId;
+	/*
+	 * 資料庫真正主鍵。 由 SQL Server 根據 employee_seq 計算： EMP001、EMP002……
+	 */
+	@Id
+	@Column(name = "employee_id", length = 6, insertable = false, updatable = false)
+	private String employeeId;
 
-    @Column(name = "employee_name", nullable = false, length = 50)
-    private String employeeName;
+	@Column(name = "employee_name", nullable = false, length = 50)
+	private String employeeName;
 
-    @Column(name = "employee_phone", length = 20)
-    private String employeePhone;
+	@Column(name = "employee_phone", length = 20)
+	private String employeePhone;
 
-    @Column(name = "employee_email", length = 100)
-    private String employeeEmail;
+	@Column(name = "employee_email", length = 100)
+	private String employeeEmail;
 
-    @Column(name = "employment_status", nullable = false, length = 20)
-    private String employmentStatus = "ACTIVE";
+	@Column(name = "employment_status", nullable = false, length = 20)
+	private String employmentStatus = "ACTIVE";
 
-    @Column(name = "note", length = 500)
-    private String note;
+	@Column(name = "note", length = 500)
+	private String note;
 
-    @Column(name = "created_at", insertable = false, updatable = false)
-    private LocalDateTime createdAt;
+	@Column(name = "created_at", insertable = false, updatable = false)
+	private LocalDateTime createdAt;
 
-    @Column(name = "updated_at", insertable = false)
-    private LocalDateTime updatedAt;
+	@Column(name = "updated_at", insertable = false)
+	private LocalDateTime updatedAt;
 
-    @Column(name = "account", nullable = false, unique = true, length = 50)
-    private String account;
-
-    @Column(name = "password_hash", nullable = false, length = 255)
-    private String passwordHash;
-
-    @Column(name = "national_id", length = 10)
-    private String nationalId;
-
-    @Column(name = "hire_date")
-    private LocalDate hireDate;
-
-    @Column(name = "birth_date")
-    private LocalDate birthDate;
-
-    @Column(name = "avatar_url", length = 500)
-    private String avatarUrl;
-
-    @Column(name = "terminated_at")
-    private LocalDateTime terminatedAt;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "position_id", nullable = false)
-    private EmployeePosition position;
-
-    @OneToOne(mappedBy = "employee", fetch = FetchType.LAZY)
-    private Salesperson salesperson;
-
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "position_id", nullable = false)
+	private EmployeePosition position;
 }

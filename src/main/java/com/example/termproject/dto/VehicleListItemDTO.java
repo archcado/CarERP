@@ -1,34 +1,78 @@
 package com.example.termproject.dto;
 
+import java.math.BigDecimal;
+
+import com.example.termproject.entity.VehicleImage;
 import com.example.termproject.entity.Vehicles;
 import lombok.Data;
 
-@Data // 如果有使用 Lombok
+@Data
 public class VehicleListItemDTO {
+    
     private String vehicleId;
-    private Short manufactureYear;
-    private String licensePlate;
-    private String brand;
-    private String modelName;
-    private Integer mileage;
-    private String currentStatus;
-    private Integer price; // ✨ 檢查：必須要有這個欄位！
 
-    public static VehicleListItemDTO from(Vehicles vehicle) {
+    private String brand;
+
+    private String modelName;
+
+    private Short manufactureYear;
+
+    private String licensePlate;
+
+    // 1. 新增 mileage（里程數）提供前端使用
+    private Integer mileage; 
+
+    private Integer suggestedPrice;
+
+    private Integer price;
+
+    // 採購價格由 procurements 提供，車輛清單 DTO 暫保留欄位但不從 vehicles 映射
+    private BigDecimal purchasePrice;
+
+    private String currentStatus;
+
+    private String mainImageUrl;
+
+
+    /**
+     * 靜態工廠方法：將 Entity 轉為 DTO
+     */
+    public static VehicleListItemDTO from(Vehicles vehicle){
+
+        if(vehicle == null){
+            return null;
+        }
+
         VehicleListItemDTO dto = new VehicleListItemDTO();
+
         dto.setVehicleId(vehicle.getVehicleId());
-        dto.setManufactureYear(vehicle.getManufactureYear());
-        dto.setLicensePlate(vehicle.getLicensePlate());
         dto.setBrand(vehicle.getBrand());
         dto.setModelName(vehicle.getModelName());
+        dto.setManufactureYear(vehicle.getManufactureYear());
+        dto.setLicensePlate(vehicle.getLicensePlate());
         dto.setMileage(vehicle.getMileage());
-        dto.setCurrentStatus(vehicle.getCurrentStatus().name());
-        
-        // ✨【核心關鍵】檢查有沒有漏掉這行！必須把實體的 price 塞給 DTO
-        dto.setPrice(vehicle.getPrice()); 
-        
+        dto.setSuggestedPrice(vehicle.getSuggestedPrice());
+        dto.setPrice(vehicle.getSuggestedPrice());
+
+        dto.setCurrentStatus(
+                vehicle.getCurrentStatus() != null
+                        ? vehicle.getCurrentStatus().name()
+                        : null
+        );
+
+        if(vehicle.getImages() != null && !vehicle.getImages().isEmpty()){
+
+            String mainImage =
+                    vehicle.getImages()
+                            .stream()
+                            .filter(img -> Boolean.TRUE.equals(img.getIsMain()))
+                            .map(VehicleImage::getImageUrl)
+                            .findFirst()
+                            .orElse(vehicle.getImages().get(0).getImageUrl());
+
+            dto.setMainImageUrl(mainImage);
+        }
+
         return dto;
     }
-    
-    // 如果你沒有在類別上方放 @Data，記得要在下方手動加上 getPrice() 和 setPrice() 方法喔！
 }

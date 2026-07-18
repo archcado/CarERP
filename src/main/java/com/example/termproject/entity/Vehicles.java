@@ -1,7 +1,10 @@
 package com.example.termproject.entity;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -9,22 +12,22 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 
-/* 建立實體類別 Entity */
-
 @Entity
 @Table(name = "vehicles")
-@NoArgsConstructor // 自動生成無參數建構式 (JPA 必要)
-@AllArgsConstructor // 自動生成全參數建構式
 @Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class Vehicles {
 
-   @Id
+    @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "vehicle_seq")
     private Integer vehicleSeq;
@@ -54,7 +57,7 @@ public class Vehicles {
     private Integer displacement;
 
     @Column(name = "mileage", nullable = false)
-    private Integer mileage = 0;
+    private Integer mileage;
 
 
     @Enumerated(EnumType.STRING)
@@ -63,13 +66,43 @@ public class Vehicles {
 
     @Column(name = "note", length = 500)
     private String note;
-
-    @Column(name = "price")
-    private Integer price; // 或者用 BigDecimal price;
+    
+    @Column(name = "suggested_price", nullable = false)
+    private Integer suggestedPrice;
 
     @Column(name = "created_at", insertable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @Column(name = "updated_at", insertable = false, updatable = false)
     private LocalDateTime updatedAt;
+
+
+
+
+    /**
+     * 車輛圖片
+     */
+    @OneToMany(
+        mappedBy="vehicle",
+        cascade=CascadeType.ALL,
+        orphanRemoval=true
+    )
+    private List<VehicleImage> images = new ArrayList<>();
+
+
+
+
+    /**
+     * 車輛整備紀錄
+     *
+     * 使用 vehicle_id 關聯
+     */
+    @OneToMany(
+        mappedBy="vehicle",
+        cascade=CascadeType.ALL,
+        orphanRemoval=true
+    )
+    private List<VehicleMaintenance> maintenanceRecords = new ArrayList<>();
+
+
 }

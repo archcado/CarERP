@@ -6,6 +6,8 @@
   <meta charset="utf-8" />
   <meta content="width=device-width, initial-scale=1.0" name="viewport" />
   <title>智富車庫 ERP - 車輛管理</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/images/brand/zhifu-garage-car-favicon.svg" />
+  <link rel="alternate icon" type="image/x-icon" href="/favicon.ico" />
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"
     rel="stylesheet" />
@@ -214,6 +216,7 @@
   </script>
   <div data-sidebar></div>
   <script src="../../assets/js/current-user.js"></script>
+  <script src="../../assets/layouts/user-settings-menu.js"></script>
 <script src="../../assets/layouts/sidebar.js"></script>
   <!-- Main Content Canvas -->
   <div class="erp-app-main flex flex-col min-w-0 relative">
@@ -232,21 +235,24 @@
         </button>
         <span class="font-label-md text-label-md text-on-primary whitespace-nowrap">智富車庫 ERP</span>
       </div>
-      <div class="erp-topbar-end">
-        <!-- Notifications -->
+      <div class="erp-topbar-end" data-user-settings>
+        <!-- TODO: Restore the notification trigger when the notification center is implemented. -->
         <button
           type="button"
           class="erp-topbar-icon-btn erp-topbar-notification"
+          data-topbar-notification
+          hidden
           aria-label="通知">
           <span class="material-symbols-outlined">notifications</span>
           <span class="erp-topbar-notification-badge" aria-hidden="true"></span>
         </button>
-
-        <!-- Settings (Desktop only) -->
+ 
+        <!-- Account settings -->
         <button
           type="button"
-          class="erp-topbar-icon-btn erp-topbar-settings hidden lg:flex"
-          aria-label="系統設定">
+          class="erp-topbar-icon-btn erp-topbar-settings"
+          data-user-settings-trigger="gear"
+          aria-label="個人設定">
           <span class="material-symbols-outlined">settings</span>
         </button>
 
@@ -254,7 +260,11 @@
         <div class="erp-topbar-divider hidden lg:block"></div>
 
         <!-- User Section (Desktop only) -->
-        <div class="erp-topbar-user hidden lg:flex">
+        <button
+          type="button"
+          class="erp-topbar-user hidden lg:flex"
+          data-user-settings-trigger="user"
+          aria-label="開啟個人設定">
           <img
             class="erp-topbar-avatar"
             data-current-user-avatar
@@ -268,7 +278,7 @@
               class="erp-topbar-user-role"
               data-current-user-role></span>
           </div>
-        </div>
+        </button>
       </div>
     </header>
 
@@ -381,303 +391,247 @@
 </body>
 
 <!-- 共用車輛資料（與 vehicle-management-detail.html 共用同一份資料） -->
-<script src="../../assets/js/vehicle-data.js"></script>
+<!-- <script src="../../assets/js/vehicle-data.js"></script> -->
 
 <script>
-  // 注意：vehicles 陣列已改由 ../../assets/js/vehicle-data.js 提供，
-  // 這裡不再寫死車輛資料，車卡片點擊會依 id 帶到詳細頁面查對應資料。
+// 核心設定：後端 API 基礎路徑
+const API_URL = '/api/vehicles';
 
-  function formatPrice(price) {
-    const amount = Number(price);
-    if (!Number.isFinite(amount)) {
-      return "NT$ 0 萬";
-    }
-    return `NT$ ${(amount / 10000).toLocaleString("zh-TW", {
-      maximumFractionDigits: 1,
-    })} 萬`;
+function getSuggestedPrice(vehicle) {
+  const value = Number(
+    vehicle?.suggestedPrice ??
+    vehicle?.price
+  );
 
+  return Number.isFinite(value) ? value : null;
+}
+
+function formatPrice(price) {
+  if (price === null || price === undefined) {
+    return "資料不足";
+  }
+  const amount = Number(price);
+  if (!Number.isFinite(amount)) {
+    return "資料不足";
+  }
+  return `NT$ ${(amount / 10000).toLocaleString("zh-TW", {
+    maximumFractionDigits: 1,
+  })} 萬`;
+}
+
+// createVehicleCard() -> 完全保留原 UI 樣式，並映射後端狀態
+function createVehicleCard(vehicle) {
+  if (!vehicle) {
+    console.warn("createVehicleCard 收到空的 vehicle 物件");
+    return "";
   }
 
-  // createVehicleCard() -> 完全保留 UI 樣式
-  function createVehicleCard(car) {
-    const badgeColor =
-      car.status === "販售中"
-        ? "bg-success-muted"
-        : "bg-secondary-fixed-dim";
+  // 只要不是 SOLD (已成交)，在販售區都對應原本的綠色標籤樣式
+  const badgeColor = "bg-success-muted";
 
-    return `
+  // 將後端狀態英文字映射為中文顯示
+  let displayStatus = "販售中";
+  if (vehicle.currentStatus === "PREPARING") {
+    displayStatus = "整備中";
+  } else if (vehicle.currentStatus === "STOCK") {
+    displayStatus = "販售中";
+  }
 
-    <div
+  const suggestedPrice = getSuggestedPrice(vehicle);
+
+  return `
+  <div
     class="bg-surface-elevated rounded-xl border border-surface-border custom-shadow overflow-hidden group hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col"
-    onclick="openDetail('${car.id}')"
-    >
-
+    onclick="openDetail('${vehicle.vehicleId}')"
+  >
     <div class="relative h-48 w-full overflow-hidden bg-surface-variant">
-
-    <img
-    src="${car.image}"
-    class="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500"
-    >
-
-    <div class="absolute top-3 right-3">
-
-    <span
-    class="bg-surface-elevated/90 backdrop-blur-sm text-primary font-label-sm px-2.5 py-1 rounded border border-surface-border/50 flex items-center gap-1 shadow-sm">
-
-    <span class="w-1.5 h-1.5 rounded-full ${badgeColor}"></span>
-
-    ${car.status}
-
-    </span>
-
+      <img
+        src="${vehicle.mainImage || '../../assets/images/default-car.jpg'}"
+        class="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500"
+      >
+      <div class="absolute top-3 right-3">
+        <span class="bg-surface-elevated/90 backdrop-blur-sm text-primary font-label-sm px-2.5 py-1 rounded border border-surface-border/50 flex items-center gap-1 shadow-sm">
+          <span class="w-1.5 h-1.5 rounded-full ${badgeColor}"></span>
+          ${displayStatus}
+        </span>
+      </div>
     </div>
-
-    </div>
-
     <div class="p-5 flex flex-col flex-1">
-
-    <h4
-    class="font-headline-md text-[20px] text-on-surface mb-3 line-clamp-1 group-hover:text-gold-accent transition-colors"
-    >
-
-    ${car.name}
-
-    </h4>
-
-    <div class="space-y-1.5 mb-4 flex-1">
-
-    <div class="flex items-center text-body-sm text-on-surface-variant">
-    <span class="w-16 text-outline">年份：</span>
-    <span class="font-medium text-on-surface">${car.year}</span>
+      <h4 class="font-headline-md text-[20px] text-on-surface mb-3 line-clamp-1 group-hover:text-gold-accent transition-colors">
+        ${vehicle.brand} ${vehicle.modelName}
+      </h4>
+      <div class="space-y-1.5 mb-4 flex-1">
+        <div class="flex items-center text-body-sm text-on-surface-variant">
+          <span class="w-16 text-outline">年份：</span>
+          <span class="font-medium text-on-surface">${vehicle.manufactureYear || '-'}</span>
+        </div>
+        <div class="flex items-center text-body-sm text-on-surface-variant">
+          <span class="w-16 text-outline">廠牌：</span>
+          <span class="font-medium text-on-surface">${vehicle.brand}</span>
+        </div>
+        <div class="flex items-center text-body-sm text-on-surface-variant">
+          <span class="w-16 text-outline">里程：</span>
+          <span class="font-medium text-on-surface">
+            ${(vehicle.mileage || 0).toLocaleString()} 公里
+          </span>
+        </div>
+      </div>
+      <div class="mt-auto pt-4 border-t border-surface-border flex items-end justify-between">
+        <span class="font-headline-lg text-[24px] text-error-muted tracking-tight">
+          ${formatPrice(suggestedPrice)}
+        </span>
+        <span class="material-symbols-outlined text-outline-variant group-hover:text-gold-accent transition-colors">
+          arrow_forward
+        </span>
+      </div>
     </div>
+  </div>
+  `;
+}
 
-    <div class="flex items-center text-body-sm text-on-surface-variant">
-    <span class="w-16 text-outline">廠牌：</span>
-    <span class="font-medium text-on-surface">${car.brand}</span>
-    </div>
+// 全域變數，用來快取後端抓下來的所有車輛資料，方便前端做即時篩選
+let cachedVehicles = [];
 
-    <div class="flex items-center text-body-sm text-on-surface-variant">
-    <span class="w-16 text-outline">里程：</span>
-    <span class="font-medium text-on-surface">
-    ${car.mileage.toLocaleString()} 公里
-    </span>
-    </div>
-
-    </div>
-
-    <div
-    class="mt-auto pt-4 border-t border-surface-border flex items-end justify-between">
-
-    <span
-    class="font-headline-lg text-[24px] text-error-muted tracking-tight">
-
-    ${formatPrice(car.price)}
-
-    </span>
-
-    <span
-    class="material-symbols-outlined text-outline-variant group-hover:text-gold-accent transition-colors">
-
-    arrow_forward
-
-    </span>
-
-    </div>
-
-    </div>
-
-    </div>
-
-    `;
-
+// 改為非同步從後端撈取所有車輛
+async function fetchManagementVehicles() {
+  try {
+    // ⚠️ 同樣加上 cache: 'no-store'
+    const response = await fetch(API_URL, {
+      cache: 'no-store'
+    });
+    if (!response.ok) throw new Error("撈取管理資料失敗");
+    cachedVehicles = await response.json();
+    renderVehicle(cachedVehicles);
+  } catch (error) {
+    console.error("API 連線錯誤:", error);
   }
+}
 
-  function renderVehicle(data = vehicles) {
+function renderVehicle(data) {
+  const vehicleList = document.getElementById("vehicleList");
+  const soldList = document.getElementById("soldList");
 
-    const vehicleList =
-      document.getElementById("vehicleList");
+  vehicleList.innerHTML = "";
+  soldList.innerHTML = "";
 
-    const soldList =
-      document.getElementById("soldList");
+  let saleCount = 0;
+  let soldCount = 0;
 
-    vehicleList.innerHTML = "";
-    soldList.innerHTML = "";
+  data.forEach(vehicle => {
+    // ✨【核心邏輯】：判斷是否為已成交 (SOLD)
+    if (vehicle.currentStatus === "SOLD") {
+      const suggestedPrice = getSuggestedPrice(vehicle);
+      soldCount++;
+      soldList.innerHTML += `
+      <div
+        class="p-4 flex items-center gap-4 hover:bg-surface-container-low transition-colors cursor-pointer"
+        onclick="openDetail('${vehicle.vehicleId}')">
+        <div class="w-20 h-14 rounded-lg overflow-hidden bg-surface-variant shrink-0">
+          <img
+            src="${vehicle.mainImage || '../../assets/images/default-car.jpg'}"
+            class="w-full h-full object-cover"
+          >
+        </div>
+        <div class="flex-1 min-w-0">
+          <h4 class="font-headline-md text-[16px] text-on-surface truncate">
+            ${vehicle.brand} ${vehicle.modelName}
+          </h4>
+          <p class="text-label-sm text-outline-variant">
+            ${vehicle.manufactureYear || '-'} 年｜
+            ${(vehicle.mileage || 0).toLocaleString()} 公里｜
+            ${vehicle.updatedAt ? new Date(vehicle.updatedAt).toLocaleDateString("zh-TW") : "已成交"}
+          </p>
+        </div>
+        <div class="text-right shrink-0 hidden sm:block">
+          <p class="text-body-md font-medium text-outline">
+            ${formatPrice(suggestedPrice)}
+          </p>
+        </div>
+        <div class="pl-4">
+          <span class="bg-surface-variant text-outline font-label-sm px-2 py-1 rounded-DEFAULT border border-surface-border">
+            已成交
+          </span>
+        </div>
+      </div>
+      `;
+    } else {
+      // ✨【關鍵連動】：只要狀態不是 SOLD（即 STOCK 車況正常、PREPARING 整備中），全部歸類到販售區！
+      saleCount++;
+      vehicleList.innerHTML += createVehicleCard(vehicle);
+    }
+  });
 
-    let saleCount = 0;
-    let soldCount = 0;
+  document.getElementById("saleCount").innerText = saleCount + " 台";
+  document.getElementById("soldCount").innerText = soldCount + " 台";
 
-    data.forEach(car => {
+  const saleSection = document.getElementById("saleSection");
+  const soldSection = document.getElementById("soldSection");
 
-      if (car.status === "已成交") {
+  saleSection.style.display = saleCount > 0 ? "block" : "none";
+  soldSection.style.display = soldCount > 0 ? "block" : "none";
+}
 
-        soldCount++;
+// 調整前端的多條件篩選功能（對應後端欄位）
+function filterVehicles() {
+  const year = document.getElementById("yearFilter").value;
+  const brand = document.getElementById("brandFilter").value;
+  const status = document.querySelector("#statusFilter select").value;
 
-        soldList.innerHTML += `
+  const minPrice = (Number(document.getElementById("minPrice").value) || 0) * 10000;
+  const maxPrice = (Number(document.getElementById("maxPrice").value) || 99999) * 10000;
 
-    <div
-    class="p-4 flex items-center gap-4 hover:bg-surface-container-low transition-colors cursor-pointer"
-    onclick="openDetail('${car.id}')">
+  const result = cachedVehicles.filter(vehicle => {
+    const yearMatch = year === "全部年份" || (vehicle.manufactureYear && vehicle.manufactureYear.toString() === year);
+    const brandMatch = brand === "全部廠牌" || vehicle.brand === brand;
 
-
-    <!-- 小縮圖 -->
-    <div class="w-20 h-14 rounded-lg overflow-hidden bg-surface-variant shrink-0">
-
-    <img
-    src="${car.image}"
-    class="w-full h-full object-cover"
-    >
-
-    </div>
-
-
-
-    <!-- 車輛資訊 -->
-    <div class="flex-1 min-w-0">
-
-    <h4
-    class="font-headline-md text-[16px] text-on-surface truncate">
-
-    ${car.name}
-
-    </h4>
-
-
-    <p class="text-label-sm text-outline-variant">
-
-    ${car.year} 年｜
-    ${car.mileage.toLocaleString()} 公里｜
-    ${car.saleDate ?? "已成交"}
-
-    </p>
-
-
-    </div>
-
-
-
-    <!-- 價格 -->
-    <div class="text-right shrink-0 hidden sm:block">
-
-    <p class="text-body-md font-medium text-outline">
-
-    ${formatPrice(car.price)}
-
-    </p>
-
-    </div>
-
-
-
-    <!-- 狀態 -->
-    <div class="pl-4">
-
-    <span
-    class="bg-surface-variant text-outline font-label-sm px-2 py-1 rounded-DEFAULT border border-surface-border">
-
-    ${car.status}
-
-    </span>
-
-    </div>
-
-
-    </div>
-
-    `;
-
-      } else {
-
-        saleCount++;
-
-        vehicleList.innerHTML += createVehicleCard(car);
-
+    // 篩選框狀態映射
+    let statusMatch = true;
+    if (status !== "全部車況") {
+      if (status === "販售中") {
+        statusMatch = vehicle.currentStatus === "STOCK" || vehicle.currentStatus === "PREPARING";
+      } else if (status === "已成交") {
+        statusMatch = vehicle.currentStatus === "SOLD";
       }
+    }
 
-    });
+    const suggestedPrice = getSuggestedPrice(vehicle);
+    const priceMatch = suggestedPrice !== null
+      ? suggestedPrice >= minPrice && suggestedPrice <= maxPrice
+      : false;
 
-    document.getElementById("saleCount").innerText =
-      saleCount + " 台";
+    return yearMatch && brandMatch && statusMatch && priceMatch;
+  });
 
-    document.getElementById("soldCount").innerText =
-      soldCount + " 台";
+  renderVehicle(result);
+}
 
-    const saleSection =
-      document.getElementById("saleSection");
+// 詳細頁導覽（帶入後端識別碼 vehicleId）
+function openDetail(id) {
+  window.location.href = `./vehicle-management-detail.html?id=${id}`;
+}
 
-    const soldSection =
-      document.getElementById("soldSection");
+// 前端即時關鍵字搜尋框連動
+const searchInput = document.querySelector(".erp-header-search");
+if (searchInput) {
+  searchInput.addEventListener("input", (event) => {
+    const keyword = event.target.value.trim().toLowerCase();
+    if (!keyword) {
+      renderVehicle(cachedVehicles);
+      return;
+    }
+    const filtered = cachedVehicles.filter(vehicle =>
+      (vehicle.vehicleId && vehicle.vehicleId.toLowerCase().includes(keyword)) ||
+      (vehicle.licensePlate && vehicle.licensePlate.toLowerCase().includes(keyword)) ||
+      (vehicle.brand && vehicle.brand.toLowerCase().includes(keyword)) ||
+      (vehicle.modelName && vehicle.modelName.toLowerCase().includes(keyword))
+    );
+    renderVehicle(filtered);
+  });
+}
 
-    saleSection.style.display =
-      saleCount > 0 ? "block" : "none";
-
-    soldSection.style.display =
-      soldCount > 0 ? "block" : "none";
-
-  }
-
-  function filterVehicles() {
-
-    const year =
-      document.getElementById("yearFilter").value;
-
-    const brand =
-      document.getElementById("brandFilter").value;
-
-    const status =
-      document.querySelector("#statusFilter select").value;
-
-    const minPrice =
-      (Number(document.getElementById("minPrice").value) || 0) * 10000;
-
-    const maxPrice =
-      (Number(document.getElementById("maxPrice").value) || 99999) * 10000;
-
-    const result = vehicles.filter(car => {
-
-      const yearMatch =
-        year === "全部年份" ||
-        car.year.toString() === year;
-
-      const brandMatch =
-        brand === "全部廠牌" ||
-        car.brand === brand;
-
-      const statusMatch =
-        status === "全部車況" ||
-        car.status === status;
-
-      const priceMatch =
-        car.price >= minPrice &&
-        car.price <= maxPrice;
-
-      return (
-        yearMatch &&
-        brandMatch &&
-        statusMatch &&
-        priceMatch
-      );
-
-    });
-
-    renderVehicle(result);
-
-  }
-
-  // 詳細頁導覽（帶入車輛 id，讓詳細頁依此查對應資料）
-  function openDetail(id) {
-
-    window.location.href =
-      `./vehicle-management-detail.html?id=${id}`;
-
-  }
-
-  // 初始化
-  renderVehicle();
+// 初始化：改為直接向後端撈資料
+fetchManagementVehicles();
 
 </script>
-
-
-
-
 
 </html>

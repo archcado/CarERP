@@ -3,6 +3,7 @@ package com.example.termproject.controller;
 import com.example.termproject.dto.*;
 import com.example.termproject.entity.VehicleStatus;
 import com.example.termproject.service.VehicleService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -66,7 +67,7 @@ public class VehicleController {
      * POST http://localhost:8080/api/vehicles
      */
     @PostMapping
-    public ResponseEntity<VehicleDetailDTO> createVehicle(@RequestBody VehicleCreateRequestDTO request) {
+    public ResponseEntity<VehicleDetailDTO> createVehicle(@Valid @RequestBody VehicleCreateRequestDTO request) {
         VehicleDetailDTO newVehicle = vehicleService.create(request);
         return ResponseEntity.ok(newVehicle);
     }
@@ -78,7 +79,7 @@ public class VehicleController {
     @PutMapping("/{vehicleId}")
     public ResponseEntity<VehicleDetailDTO> updateVehicle(
             @PathVariable String vehicleId, 
-            @RequestBody VehicleUpdateRequestDTO request) {
+            @Valid @RequestBody VehicleUpdateRequestDTO request) {
         VehicleDetailDTO updatedVehicle = vehicleService.update(vehicleId, request);
         return ResponseEntity.ok(updatedVehicle);
     }
