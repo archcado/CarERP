@@ -51,15 +51,21 @@ CREATE TABLE [dbo].[sales_opportunities] (
     [customer_id]         VARCHAR(6)     NOT NULL,
     [salesperson_id]      VARCHAR(6)     NOT NULL,
     [stage_code]          VARCHAR(40)    NOT NULL
-        CONSTRAINT [df_sales_opportunities_stage] DEFAULT ('assignedCustomer'),
+        CONSTRAINT [df_sales_opportunities_stage]
+            DEFAULT ('assignedCustomer'),
     [status_code]         VARCHAR(20)    NOT NULL
-        CONSTRAINT [df_sales_opportunities_status] DEFAULT ('open'),
+        CONSTRAINT [df_sales_opportunities_status]
+            DEFAULT ('open'),
 
-    -- 商機金額與預估成交資訊；實際成交金額仍以 orders.total_amount 為準。
-    [expected_amount]     DECIMAL(12, 2) NULL,
-    [quoted_amount]       DECIMAL(12, 2) NULL,
+    -- 新台幣金額統一使用 DECIMAL(12,0)，不保留小數。
+    -- 實際成交金額仍以 orders.total_amount 為準。
+    [expected_amount]     DECIMAL(12, 0) NULL,
+    [quoted_amount]       DECIMAL(12, 0) NULL,
+
+    -- probability 為百分比，不屬於金額，因此保留兩位小數。
     [probability]         DECIMAL(5, 2)  NOT NULL
-        CONSTRAINT [df_sales_opportunities_probability] DEFAULT ((0.00)),
+        CONSTRAINT [df_sales_opportunities_probability]
+            DEFAULT ((0.00)),
     [expected_close_date] DATE           NULL,
 
     -- 結案資訊：成交、流失與關閉時間依 status_code 填寫。
@@ -71,9 +77,11 @@ CREATE TABLE [dbo].[sales_opportunities] (
 
     [note]                NVARCHAR(500)  NULL,
     [created_at]          DATETIME2(0)   NOT NULL
-        CONSTRAINT [df_sales_opportunities_created_at] DEFAULT (SYSDATETIME()),
+        CONSTRAINT [df_sales_opportunities_created_at]
+            DEFAULT (SYSDATETIME()),
     [updated_at]          DATETIME2(0)   NOT NULL
-        CONSTRAINT [df_sales_opportunities_updated_at] DEFAULT (SYSDATETIME()),
+        CONSTRAINT [df_sales_opportunities_updated_at]
+            DEFAULT (SYSDATETIME()),
 
     CONSTRAINT [pk_sales_opportunities]
         PRIMARY KEY CLUSTERED ([opportunity_id] ASC),
@@ -107,9 +115,15 @@ CREATE TABLE [dbo].[sales_opportunities] (
 
     CONSTRAINT [ck_sales_opportunities_amounts]
         CHECK (
-            ([expected_amount] IS NULL OR [expected_amount] >= 0)
+            (
+                [expected_amount] IS NULL
+                OR [expected_amount] >= 0
+            )
             AND
-            ([quoted_amount] IS NULL OR [quoted_amount] >= 0)
+            (
+                [quoted_amount] IS NULL
+                OR [quoted_amount] >= 0
+            )
         ),
 
     -- 依商機狀態驗證成交／流失欄位，避免產生互相矛盾的資料。
@@ -147,6 +161,9 @@ CREATE TABLE [dbo].[sales_opportunities] (
                 [status_code] = 'cancelled'
                 AND [closed_at] IS NOT NULL
                 AND [completed_at] IS NULL
+                AND [lost_at] IS NULL
+                AND [lost_stage_code] IS NULL
+                AND [lost_reason_code] IS NULL
             )
         )
 );

@@ -4,6 +4,8 @@
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <title>智富車庫 ERP - 帳號管理</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/images/brand/zhifu-garage-car-favicon.svg" />
+    <link rel="alternate icon" type="image/x-icon" href="/favicon.ico" />
 
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link
@@ -320,6 +322,7 @@
 
     <div data-sidebar></div>
     <script src="../../assets/js/current-user.js"></script>
+    <script src="../../assets/layouts/user-settings-menu.js"></script>
     <script src="../../assets/layouts/sidebar.js"></script>
 
     <main class="erp-app-main flex-1 min-w-0 h-screen min-h-0 flex flex-col overflow-hidden relative">
@@ -340,23 +343,36 @@
           <span class="font-semibold text-on-primary whitespace-nowrap">智富車庫 ERP</span>
         </div>
 
-        <div class="erp-topbar-end">
-          <button type="button" class="erp-topbar-icon-btn erp-topbar-notification" aria-label="通知">
+        <div class="erp-topbar-end" data-user-settings>
+          <!-- TODO: Restore the notification trigger when the notification center is implemented. -->
+          <button
+            type="button"
+            class="erp-topbar-icon-btn erp-topbar-notification"
+            data-topbar-notification
+            hidden
+            aria-label="通知"
+          >
             <span class="material-symbols-outlined">notifications</span>
             <span class="erp-topbar-notification-badge" aria-hidden="true"></span>
           </button>
 
           <button
             type="button"
-            class="erp-topbar-icon-btn erp-topbar-settings hidden lg:flex"
-            aria-label="系統設定"
+            class="erp-topbar-icon-btn erp-topbar-settings"
+            data-user-settings-trigger="gear"
+            aria-label="個人設定"
           >
             <span class="material-symbols-outlined">settings</span>
           </button>
 
           <div class="erp-topbar-divider hidden lg:block"></div>
 
-          <div class="erp-topbar-user hidden lg:flex">
+          <button
+            type="button"
+            class="erp-topbar-user hidden lg:flex"
+            data-user-settings-trigger="user"
+            aria-label="開啟個人設定"
+          >
             <img
               class="erp-topbar-avatar"
               data-current-user-avatar
@@ -367,7 +383,7 @@
               <span class="erp-topbar-user-name" data-current-user-name></span>
               <span class="erp-topbar-user-role" data-current-user-role></span>
             </div>
-          </div>
+          </button>
         </div>
       </header>
 
