@@ -263,32 +263,24 @@
       </div>
       <div class="ml-auto flex shrink-0 items-center justify-end gap-4" data-user-settings>
         <!-- TODO: Restore the notification trigger when the notification center is implemented. -->
-        <button
-          type="button"
+        <button type="button"
           class="p-2 text-on-primary-container hover:text-gold-accent transition-colors rounded-full hover:bg-primary-container relative"
-          data-topbar-notification
-          hidden
-          aria-label="通知">
+          data-topbar-notification hidden aria-label="通知">
           <span class="material-symbols-outlined">notifications</span>
           <span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full"></span>
         </button>
-        <button
-          type="button"
+        <button type="button"
           class="p-2 text-on-primary-container hover:text-gold-accent transition-colors rounded-full hover:bg-primary-container"
-          data-user-settings-trigger="gear"
-          aria-label="個人設定">
+          data-user-settings-trigger="gear" aria-label="個人設定">
           <span class="material-symbols-outlined">settings</span>
         </button>
         <div class="hidden lg:block h-8 w-px bg-primary-container"></div>
-        <button
-          type="button"
+        <button type="button"
           class="hidden lg:flex shrink-0 items-center gap-3 hover:bg-primary-container p-1.5 rounded-full transition-colors"
-          data-user-settings-trigger="user"
-          aria-label="開啟個人設定">
+          data-user-settings-trigger="user" aria-label="開啟個人設定">
           <img alt="Profile" class="w-10 h-10 shrink-0 rounded-full object-cover border border-primary-container"
             data-alt="A professional headshot of an Asian male executive in a sharp navy suit, clean corporate background, high key lighting, crisp focus, projecting authority and approachability suitable for an enterprise dashboard profile picture."
-            src="../../assets/images/avatar-default.jpg"
-            data-current-user-avatar />
+            src="../../assets/images/avatar-default.jpg" data-current-user-avatar />
           <div class="text-left hidden md:block">
             <p class="text-label-md font-label-md text-on-primary"><span data-current-user-name></span></p>
             <p class="text-[10px] font-label-sm text-on-primary-container">
@@ -326,9 +318,9 @@
           <div class="relative w-full sm:w-auto">
             <select class="erp-filter-control w-full sm:w-36 flex items-center justify-center py-0">
               <option value="">全部狀態</option>
-              <option value="pending">待處理</option>
-              <option value="completed">已成交</option>
-              <option value="cancelled">已取消</option>
+              <option value="PENDING">待處理</option>
+              <option value="COMPLETED">已成交</option>
+              <option value="CANCELLED">已取消</option>
             </select>
             <span
               class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
@@ -403,7 +395,7 @@
               </tr>
             </thead>
             <tbody id="orderListBody" class="divide-y bg-surface-elevated erp-table-body">
-              
+
             </tbody>
           </table>
         </div>
@@ -606,7 +598,7 @@
                 <div class="space-y-1.5">
                   <label class="font-label-md text-label-md text-on-surface-variant block">成交價格</label>
                   <div class="relative">
-                    <span 
+                    <span
                       class="absolute left-3 top-1/2 -translate-y-1/2 font-body-sm text-body-sm text-on-surface-variant">NT$</span>
                     <input id="addOrderPrice" type="text"
                       class="w-full bg-surface-container-lowest border border-outline-variant rounded pl-11 pr-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
@@ -628,9 +620,9 @@
                   <select id="addOrderStatus"
                     class="appearance-none bg-none w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all pr-10">
                     <option disabled selected value="">選擇當前狀態</option>
-                    <option value="pending">待處理</option>
-                    <option value="sold">已成交</option>
-                    <option value="cancelled">已取消</option>
+                    <option value="PENDING">待處理</option>
+                    <option value="COMPLETED">已成交</option>
+                    <option value="CANCELLED">已取消</option>
                   </select>
                   <span
                     class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[20px]">expand_more</span>
@@ -797,9 +789,9 @@
                   <select id="editStatus"
                     class="appearance-none bg-none w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all pr-10">
                     <option disabled selected value="">選擇當前狀態</option>
-                    <option value="pending">待處理</option>
-                    <option value="sold">已成交</option>
-                    <option value="cancelled">已取消</option>
+                    <option value="PENDING">待處理</option>
+                    <option value="COMPLETED">已成交</option>
+                    <option value="CANCELLED">已取消</option>
                   </select>
                   <span
                     class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[20px]">expand_more</span>
@@ -825,7 +817,7 @@
         <!-- Modal Footer -->
         <div class="px-8 py-5 border-t border-surface-border bg-surface flex justify-end gap-4 rounded-b-xl">
           <button type="button" data-modal-close="editOrderModal" class="erp-btn-secondary is-lg">取消</button>
-          <button type="button" data-modal-close="editOrderModal" class="erp-btn-primary is-lg">
+          <button id="btnSubmitEditOrder" type="button" data-modal-close="editOrderModal" class="erp-btn-primary is-lg">
             <span class="material-symbols-outlined text-[18px]">save</span>
             更新訂單
           </button>
@@ -854,7 +846,8 @@
             <button class="erp-btn-secondary is-lg flex-1" data-modal-close="deleteOrderModal" type="button">
               取消
             </button>
-            <button class="erp-btn-danger is-lg flex-1" data-modal-close="deleteOrderModal" type="button">
+            <button id="btnConfirmDeleteOrder" class="erp-btn-danger is-lg flex-1" data-modal-close="deleteOrderModal"
+              type="button">
               確認刪除
             </button>
           </div>

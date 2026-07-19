@@ -1,24 +1,54 @@
-// package com.example.termproject.controller;
+package com.example.termproject.controller;
 
-// import com.example.termproject.entity.Documents;
-// import com.example.termproject.service.DocumentService;
-// import org.springframework.beans.factory.annotation.Autowired;
-// import org.springframework.http.ResponseEntity;
-// import org.springframework.web.bind.annotation.*;
+import java.util.List;
 
-// import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-// @RestController
-// @RequestMapping("/api/documents")
-// public class DocumentController {
+import com.example.termproject.dto.DocumentProcurementCreateRequestDTO;
+import com.example.termproject.dto.DocumentProcurementListItemDTO;
+import com.example.termproject.dto.DocumentSalesCreateRequestDTO;
+import com.example.termproject.dto.DocumentSalesListItemDTO;
+import com.example.termproject.entity.Documents;
+import com.example.termproject.service.DocumentService;
 
-//     @Autowired
-//     private DocumentService documentService;
+@RestController
+@RequestMapping("/api/documents")
+public class DocumentController {
 
-//     @PostMapping
-//     public ResponseEntity<Documents> createDocument(@RequestBody Documents document) {
-//         return ResponseEntity.ok(documentService.createDocument(document));
-//     }
+    @Autowired
+    private DocumentService documentService;
 
-    
-// }
+    @GetMapping("/sales")
+    public ResponseEntity<List<DocumentSalesListItemDTO>> getSalesList() {
+        return ResponseEntity.ok(documentService.getSalesList());
+    }
+
+    @GetMapping("/procurement")
+    public ResponseEntity<List<DocumentProcurementListItemDTO>> getProcurementList() {
+        return ResponseEntity.ok(documentService.getProcurementList());
+    }
+
+    @PostMapping("/sales")
+    public ResponseEntity<Documents> createSalesDocument(@RequestBody DocumentSalesCreateRequestDTO request) {
+        return ResponseEntity.ok(documentService.createSalesDocument(request));
+    }
+
+    @PostMapping("/procurement")
+    public ResponseEntity<Documents> createProcurementDocument(@RequestBody DocumentProcurementCreateRequestDTO request) {
+        return ResponseEntity.ok(documentService.createProcurementDocument(request));
+    }
+
+    @DeleteMapping("/{documentId}")
+    public ResponseEntity<Void> deleteDocument(@PathVariable String documentId) {
+        documentService.delete(documentId);
+        return ResponseEntity.noContent().build();
+    }
+}

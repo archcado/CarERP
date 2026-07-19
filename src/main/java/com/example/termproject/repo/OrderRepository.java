@@ -58,8 +58,8 @@ public interface OrderRepository extends JpaRepository<Orders, Integer> {
             "JOIN Vehicles v ON o.vehicleId = v.vehicleId " +
             "JOIN Salesperson s ON o.salespersonId = s.salespersonId " +
             "WHERE o.orderId = :orderId")
-    Optional<Object[]> findOrderDetailRawByOrderId(@Param("orderId") String orderId);
-
+    List<Object[]> findOrderDetailRawByOrderId(@Param("orderId") String orderId);
+    
     // 查全部
     @Query("SELECT o, c, v, s FROM Orders o " +
             "JOIN CustomerForOrder c ON o.customerId = c.customerId " +
