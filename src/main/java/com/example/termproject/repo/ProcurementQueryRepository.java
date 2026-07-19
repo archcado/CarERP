@@ -80,6 +80,13 @@ public class ProcurementQueryRepository {
             WHERE p.procurement_id = ?
             """;
 
+    private static final String FIND_PURCHASE_PRICE_BY_VEHICLE_ID_SQL = """
+            SELECT TOP (1) p.purchase_price
+            FROM dbo.procurements p
+            WHERE p.vehicle_id = ?
+            ORDER BY p.procurement_date DESC, p.procurement_id DESC
+            """;
+
     private final JdbcTemplate jdbcTemplate;
 
     public ProcurementQueryRepository(JdbcTemplate jdbcTemplate) {
@@ -96,6 +103,14 @@ public class ProcurementQueryRepository {
                 PROCUREMENT_ROW_MAPPER,
                 procurementId);
 
+        return rows.stream().findFirst();
+    }
+
+    public Optional<BigDecimal> findPurchasePriceByVehicleId(String vehicleId) {
+        List<BigDecimal> rows = jdbcTemplate.query(
+                FIND_PURCHASE_PRICE_BY_VEHICLE_ID_SQL,
+                (rs, rowNum) -> rs.getBigDecimal("purchase_price"),
+                vehicleId);
         return rows.stream().findFirst();
     }
 
@@ -149,4 +164,3 @@ public class ProcurementQueryRepository {
                 }
             };
 }
-
