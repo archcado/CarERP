@@ -1,6 +1,6 @@
 ﻿/* ============================================================================
    CarERP 銷售模組 Demo Seed
-   來源：前端 JSON 範例資料；欄位依 000_rebuild_carerp_schema_v3.sql 轉換
+   來源：前端 JSON 範例資料；欄位依 000_rebuild_carerp_schema_v6.sql 轉換
    適用：已完成 V3 重建、核心業務資料表仍為空的 CarERP 資料庫
 
    重要映射：
@@ -456,8 +456,8 @@ BEGIN TRY
         [source_salesperson_id] VARCHAR(6) NOT NULL,
         [stage_code] VARCHAR(40) NOT NULL,
         [status_code] VARCHAR(20) NOT NULL,
-        [expected_amount] DECIMAL(12,2) NULL,
-        [quoted_amount] DECIMAL(12,2) NULL,
+        [expected_amount] DECIMAL(12,0) NULL,
+        [quoted_amount] DECIMAL(12,0) NULL,
         [probability] DECIMAL(5,2) NOT NULL,
         [expected_close_date] DATE NULL,
         [completed_at] DATETIME2(0) NULL,

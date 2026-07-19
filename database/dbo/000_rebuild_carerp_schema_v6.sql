@@ -3,8 +3,8 @@
 
    V6 核心修正：
    1. dbo.vehicles.price 正式更名為 dbo.vehicles.suggested_price。
-   2. suggested_price 為 INT NOT NULL，並限制不得小於 0。
-   3. dbo.procurements.purchase_price 保留不變，仍屬採購成本欄位。
+   2. suggested_price 為 DECIMAL(12,0) NOT NULL，並限制不得小於 0。
+   3. 所有新台幣金額欄位統一使用 DECIMAL(12,0)，不保留小數。
    4. 維持 32 張資料表與 10 個 View，不將 Demo Seed 混入 Schema DDL。
    5. 已依 010_sales_demo_seed.sql 的 INSERT 欄位進行相容性檢查。
    6. 建議執行順序：
@@ -226,7 +226,7 @@ CREATE TABLE [dbo].[vehicles] (
     [note]             VARCHAR (500) NULL,
     [created_at]       DATETIME      DEFAULT (getdate()) NOT NULL,
     [updated_at]       DATETIME      DEFAULT (getdate()) NOT NULL,
-    [suggested_price]  INT           NOT NULL,
+    [suggested_price]  DECIMAL(12,0) NOT NULL,
     PRIMARY KEY CLUSTERED ([vehicle_id] ASC),
     CONSTRAINT [uq_vehicles_vin] UNIQUE NONCLUSTERED ([vin] ASC),
     CONSTRAINT [ck_vehicles_suggested_price]
@@ -1334,8 +1334,8 @@ CREATE TABLE [dbo].[sales_opportunities] (
         CONSTRAINT [df_sales_opportunities_status] DEFAULT ('open'),
 
     -- 商機金額與預估成交資訊；實際成交金額仍以 orders.total_amount 為準。
-    [expected_amount]     DECIMAL(12, 2) NULL,
-    [quoted_amount]       DECIMAL(12, 2) NULL,
+    [expected_amount]     DECIMAL(12,0) NULL,
+    [quoted_amount]       DECIMAL(12,0) NULL,
     [probability]         DECIMAL(5, 2)  NOT NULL
         CONSTRAINT [df_sales_opportunities_probability] DEFAULT ((0.00)),
     [expected_close_date] DATE           NULL,
@@ -1836,7 +1836,7 @@ CREATE TABLE [dbo].[procurements] (
     ) PERSISTED NOT NULL,
     [vehicle_id] VARCHAR(6) NOT NULL,
     [procurement_date] DATE NOT NULL,
-    [purchase_price] DECIMAL(14,2) NOT NULL,
+    [purchase_price] DECIMAL(12,0) NOT NULL,
     [buyer_employee_id] VARCHAR(6) NOT NULL,
     [seller_type] VARCHAR(20) NULL,
     [seller_name] NVARCHAR(100) NOT NULL,
@@ -1844,8 +1844,8 @@ CREATE TABLE [dbo].[procurements] (
     [acquisition_source_code] VARCHAR(30) NULL,
     [is_trade_in] BIT NOT NULL
         CONSTRAINT [df_procurements_is_trade_in] DEFAULT ((0)),
-    [trade_in_amount] DECIMAL(14,2) NOT NULL
-        CONSTRAINT [df_procurements_trade_in_amount] DEFAULT ((0.00)),
+    [trade_in_amount] DECIMAL(12,0) NOT NULL
+        CONSTRAINT [df_procurements_trade_in_amount] DEFAULT ((0)),
     [procurement_status] VARCHAR(30) NOT NULL
         CONSTRAINT [df_procurements_status] DEFAULT ('DRAFT'),
     [approved_by_employee_id] VARCHAR(6) NULL,
@@ -1910,8 +1910,8 @@ CREATE TABLE [dbo].[vehicle_maintenance] (
     [vehicle_id] VARCHAR(6) NOT NULL,
     [vendor_name] NVARCHAR(100) NULL,
     [item_description] NVARCHAR(500) NOT NULL,
-    [cost] DECIMAL(14,2) NOT NULL
-        CONSTRAINT [df_vehicle_maintenance_cost] DEFAULT ((0.00)),
+    [cost] DECIMAL(12,0) NOT NULL
+        CONSTRAINT [df_vehicle_maintenance_cost] DEFAULT ((0)),
     [start_date] DATE NOT NULL,
     [completion_date] DATE NULL,
     [maintenance_status] VARCHAR(30) NOT NULL
@@ -2078,7 +2078,7 @@ CREATE TABLE [dbo].[accounting_sales_entries] (
         CONSTRAINT [df_accounting_sales_entries_scope] DEFAULT ('SALES'),
     [entry_type_code] VARCHAR(40) NOT NULL,
     [entry_date] DATE NOT NULL,
-    [amount] DECIMAL(14,2) NOT NULL,
+    [amount] DECIMAL(12,0) NOT NULL,
     [payment_method_code] VARCHAR(30) NULL,
     [reference_no] VARCHAR(100) NULL,
     [is_voided] BIT NOT NULL
@@ -2223,7 +2223,7 @@ CREATE TABLE [dbo].[accounting_purchase_entries] (
         CONSTRAINT [df_accounting_purchase_entries_scope] DEFAULT ('PURCHASE'),
     [entry_type_code] VARCHAR(40) NOT NULL,
     [entry_date] DATE NOT NULL,
-    [amount] DECIMAL(14,2) NOT NULL,
+    [amount] DECIMAL(12,0) NOT NULL,
     [payment_method_code] VARCHAR(30) NULL,
     [reference_no] VARCHAR(100) NULL,
     [is_voided] BIT NOT NULL
@@ -2275,7 +2275,7 @@ CREATE TABLE [dbo].[sales_commissions] (
     [commission_id] BIGINT IDENTITY(1,1) NOT NULL,
     [accounting_sales_pk] BIGINT NOT NULL,
     [salesperson_id] VARCHAR(6) NOT NULL,
-    [commission_amount] DECIMAL(14,2) NOT NULL,
+    [commission_amount] DECIMAL(12,0) NOT NULL,
     [commission_status] VARCHAR(30) NOT NULL
         CONSTRAINT [df_sales_commissions_status] DEFAULT ('PENDING'),
     [is_voided] BIT NOT NULL
@@ -2503,19 +2503,19 @@ WITH [entry_summary] AS (
         CAST(SUM(CASE
             WHEN ase.[is_voided] = 0 THEN ase.[amount] * aet.[revenue_effect]
             ELSE 0
-        END) AS DECIMAL(14,2)) AS [recognized_revenue],
+        END) AS DECIMAL(12,0)) AS [recognized_revenue],
         CAST(SUM(CASE
             WHEN ase.[is_voided] = 0 AND aet.[cash_effect] = 1 THEN ase.[amount]
             ELSE 0
-        END) AS DECIMAL(14,2)) AS [total_cash_receipts],
+        END) AS DECIMAL(12,0)) AS [total_cash_receipts],
         CAST(SUM(CASE
             WHEN ase.[is_voided] = 0 AND aet.[cash_effect] = -1 THEN ase.[amount]
             ELSE 0
-        END) AS DECIMAL(14,2)) AS [total_cash_refunds],
+        END) AS DECIMAL(12,0)) AS [total_cash_refunds],
         CAST(SUM(CASE
             WHEN ase.[is_voided] = 0 THEN ase.[amount] * aet.[cash_effect]
             ELSE 0
-        END) AS DECIMAL(14,2)) AS [net_cash_received]
+        END) AS DECIMAL(12,0)) AS [net_cash_received]
     FROM [dbo].[accounting_sales_entries] ase
     INNER JOIN [dbo].[accounting_entry_types] aet
         ON aet.[entry_type_code] = ase.[entry_type_code]
@@ -2528,7 +2528,7 @@ WITH [entry_summary] AS (
         CAST(SUM(CASE
             WHEN vm.[maintenance_status] <> 'CANCELLED' THEN vm.[cost]
             ELSE 0
-        END) AS DECIMAL(14,2)) AS [preparation_cost]
+        END) AS DECIMAL(12,0)) AS [preparation_cost]
     FROM [dbo].[vehicle_maintenance] vm
     GROUP BY vm.[vehicle_id]
 ),
@@ -2538,7 +2538,7 @@ WITH [entry_summary] AS (
         CAST(SUM(CASE
             WHEN sc.[is_voided] = 0 THEN sc.[commission_amount]
             ELSE 0
-        END) AS DECIMAL(14,2)) AS [commission_amount]
+        END) AS DECIMAL(12,0)) AS [commission_amount]
     FROM [dbo].[sales_commissions] sc
     GROUP BY sc.[accounting_sales_pk]
 ),
@@ -2573,13 +2573,13 @@ WITH [entry_summary] AS (
         handled_emp.[employee_name] AS [handled_by_employee_name],
         acs.[reviewed_by_employee_id],
         reviewed_emp.[employee_name] AS [reviewed_by_employee_name],
-        COALESCE(es.[recognized_revenue], 0.00) AS [recognized_revenue],
-        COALESCE(es.[total_cash_receipts], 0.00) AS [total_cash_receipts],
-        COALESCE(es.[total_cash_refunds], 0.00) AS [total_cash_refunds],
-        COALESCE(es.[net_cash_received], 0.00) AS [net_cash_received],
-        COALESCE(p.[purchase_price], 0.00) AS [acquisition_cost],
-        COALESCE(ms.[preparation_cost], 0.00) AS [preparation_cost],
-        COALESCE(cs.[commission_amount], 0.00) AS [commission_amount]
+        COALESCE(es.[recognized_revenue], 0) AS [recognized_revenue],
+        COALESCE(es.[total_cash_receipts], 0) AS [total_cash_receipts],
+        COALESCE(es.[total_cash_refunds], 0) AS [total_cash_refunds],
+        COALESCE(es.[net_cash_received], 0) AS [net_cash_received],
+        COALESCE(p.[purchase_price], 0) AS [acquisition_cost],
+        COALESCE(ms.[preparation_cost], 0) AS [preparation_cost],
+        COALESCE(cs.[commission_amount], 0) AS [commission_amount]
     FROM [dbo].[accounting_sales] acs
     INNER JOIN [dbo].[accounting_statuses] ast
         ON ast.[accounting_status_id] = acs.[accounting_status_id]
@@ -2627,19 +2627,19 @@ SELECT
     sb.[handled_by_employee_name],
     sb.[reviewed_by_employee_id],
     sb.[reviewed_by_employee_name],
-    CAST(sb.[recognized_revenue] AS DECIMAL(14,2)) AS [recognized_revenue],
-    CAST(sb.[total_cash_receipts] AS DECIMAL(14,2)) AS [total_cash_receipts],
-    CAST(sb.[total_cash_refunds] AS DECIMAL(14,2)) AS [total_cash_refunds],
-    CAST(sb.[net_cash_received] AS DECIMAL(14,2)) AS [net_cash_received],
-    CAST(sb.[acquisition_cost] AS DECIMAL(14,2)) AS [acquisition_cost],
-    CAST(sb.[preparation_cost] AS DECIMAL(14,2)) AS [preparation_cost],
-    CAST(sb.[commission_amount] AS DECIMAL(14,2)) AS [commission_amount],
-    CAST(sb.[recognized_revenue] - sb.[acquisition_cost] - sb.[preparation_cost] AS DECIMAL(14,2)) AS [gross_profit],
+    CAST(sb.[recognized_revenue] AS DECIMAL(12,0)) AS [recognized_revenue],
+    CAST(sb.[total_cash_receipts] AS DECIMAL(12,0)) AS [total_cash_receipts],
+    CAST(sb.[total_cash_refunds] AS DECIMAL(12,0)) AS [total_cash_refunds],
+    CAST(sb.[net_cash_received] AS DECIMAL(12,0)) AS [net_cash_received],
+    CAST(sb.[acquisition_cost] AS DECIMAL(12,0)) AS [acquisition_cost],
+    CAST(sb.[preparation_cost] AS DECIMAL(12,0)) AS [preparation_cost],
+    CAST(sb.[commission_amount] AS DECIMAL(12,0)) AS [commission_amount],
+    CAST(sb.[recognized_revenue] - sb.[acquisition_cost] - sb.[preparation_cost] AS DECIMAL(12,0)) AS [gross_profit],
     CAST(CASE
         WHEN sb.[recognized_revenue] = 0 THEN 0
         ELSE ((sb.[recognized_revenue] - sb.[acquisition_cost] - sb.[preparation_cost]) / NULLIF(sb.[recognized_revenue], 0)) * 100
     END AS DECIMAL(9,4)) AS [gross_margin_rate],
-    CAST(sb.[recognized_revenue] - sb.[acquisition_cost] - sb.[preparation_cost] - sb.[commission_amount] AS DECIMAL(14,2)) AS [contribution_profit],
+    CAST(sb.[recognized_revenue] - sb.[acquisition_cost] - sb.[preparation_cost] - sb.[commission_amount] AS DECIMAL(12,0)) AS [contribution_profit],
     CASE
         WHEN sb.[recognized_revenue] = 0 AND sb.[total_cash_receipts] = 0 AND sb.[total_cash_refunds] = 0 THEN 'NOT_APPLICABLE'
         WHEN sb.[total_cash_receipts] > 0 AND sb.[net_cash_received] <= 0 AND sb.[recognized_revenue] = 0 THEN 'REFUNDED'
@@ -2649,7 +2649,7 @@ SELECT
         WHEN sb.[net_cash_received] > sb.[recognized_revenue] THEN 'OVERPAID'
         ELSE 'NOT_APPLICABLE'
     END AS [payment_status],
-    CAST(sb.[order_total_amount] AS DECIMAL(14,2)) AS [order_total_amount],
+    CAST(sb.[order_total_amount] AS DECIMAL(12,0)) AS [order_total_amount],
     sb.[order_payment_method_code] AS [order_payment_method_code]
 FROM [sales_base] sb;
 GO
@@ -2677,11 +2677,11 @@ WITH [ledger_rows] AS (
         CAST(CASE
             WHEN ase.[is_voided] = 1 THEN 0
             ELSE ase.[amount] * aet.[cash_effect]
-        END AS DECIMAL(14,2)) AS [cash_delta],
+        END AS DECIMAL(12,0)) AS [cash_delta],
         CAST(CASE
             WHEN ase.[is_voided] = 1 THEN 0
             ELSE ase.[amount] * aet.[revenue_effect]
-        END AS DECIMAL(14,2)) AS [revenue_delta]
+        END AS DECIMAL(12,0)) AS [revenue_delta]
     FROM [dbo].[accounting_sales_entries] ase
     INNER JOIN [dbo].[accounting_sales] acs
         ON acs.[accounting_sales_pk] = ase.[accounting_sales_pk]
@@ -2696,7 +2696,7 @@ SELECT
     lr.[entry_date],
     lr.[entry_type_code],
     lr.[entry_type_name],
-    CAST(lr.[amount] AS DECIMAL(14,2)) AS [amount],
+    CAST(lr.[amount] AS DECIMAL(12,0)) AS [amount],
     lr.[payment_method_code],
     lr.[reference_no],
     lr.[is_voided],
@@ -2711,12 +2711,12 @@ SELECT
         PARTITION BY lr.[accounting_sales_pk]
         ORDER BY lr.[entry_date], lr.[sales_entry_id]
         ROWS UNBOUNDED PRECEDING
-    ) AS DECIMAL(14,2)) AS [running_net_cash_received],
+    ) AS DECIMAL(12,0)) AS [running_net_cash_received],
     CAST(SUM(lr.[revenue_delta]) OVER (
         PARTITION BY lr.[accounting_sales_pk]
         ORDER BY lr.[entry_date], lr.[sales_entry_id]
         ROWS UNBOUNDED PRECEDING
-    ) AS DECIMAL(14,2)) AS [running_recognized_revenue]
+    ) AS DECIMAL(12,0)) AS [running_recognized_revenue]
 FROM [ledger_rows] lr;
 GO
 
@@ -2728,15 +2728,15 @@ WITH [entry_summary] AS (
         CAST(SUM(CASE
             WHEN ape.[is_voided] = 0 AND aet.[cash_effect] = -1 THEN ape.[amount]
             ELSE 0
-        END) AS DECIMAL(14,2)) AS [total_payments],
+        END) AS DECIMAL(12,0)) AS [total_payments],
         CAST(SUM(CASE
             WHEN ape.[is_voided] = 0 AND aet.[cash_effect] = 1 THEN ape.[amount]
             ELSE 0
-        END) AS DECIMAL(14,2)) AS [total_payment_reversals],
+        END) AS DECIMAL(12,0)) AS [total_payment_reversals],
         CAST(SUM(CASE
             WHEN ape.[is_voided] = 0 THEN ape.[amount] * (-1 * aet.[cash_effect])
             ELSE 0
-        END) AS DECIMAL(14,2)) AS [net_cash_paid]
+        END) AS DECIMAL(12,0)) AS [net_cash_paid]
     FROM [dbo].[accounting_purchase_entries] ape
     INNER JOIN [dbo].[accounting_entry_types] aet
         ON aet.[entry_type_code] = ape.[entry_type_code]
@@ -2765,13 +2765,13 @@ WITH [entry_summary] AS (
         acp.[billing_date],
         acp.[due_date],
         CASE
-            WHEN acp.[source_type] = 'PROCUREMENT' THEN COALESCE(p.[purchase_price], 0.00)
-            WHEN acp.[source_type] = 'MAINTENANCE' THEN COALESCE(vm.[cost], 0.00)
-            ELSE 0.00
+            WHEN acp.[source_type] = 'PROCUREMENT' THEN COALESCE(p.[purchase_price], 0)
+            WHEN acp.[source_type] = 'MAINTENANCE' THEN COALESCE(vm.[cost], 0)
+            ELSE 0
         END AS [payable_amount],
-        COALESCE(es.[total_payments], 0.00) AS [total_payments],
-        COALESCE(es.[total_payment_reversals], 0.00) AS [total_payment_reversals],
-        COALESCE(es.[net_cash_paid], 0.00) AS [net_cash_paid]
+        COALESCE(es.[total_payments], 0) AS [total_payments],
+        COALESCE(es.[total_payment_reversals], 0) AS [total_payment_reversals],
+        COALESCE(es.[net_cash_paid], 0) AS [net_cash_paid]
     FROM [dbo].[accounting_purchases] acp
     INNER JOIN [dbo].[accounting_statuses] ast
         ON ast.[accounting_status_id] = acp.[accounting_status_id]
@@ -2808,10 +2808,10 @@ SELECT
     pb.[reviewed_by_employee_name],
     pb.[billing_date],
     pb.[due_date],
-    CAST(pb.[payable_amount] AS DECIMAL(14,2)) AS [payable_amount],
-    CAST(pb.[total_payments] AS DECIMAL(14,2)) AS [total_payments],
-    CAST(pb.[total_payment_reversals] AS DECIMAL(14,2)) AS [total_payment_reversals],
-    CAST(pb.[net_cash_paid] AS DECIMAL(14,2)) AS [net_cash_paid],
+    CAST(pb.[payable_amount] AS DECIMAL(12,0)) AS [payable_amount],
+    CAST(pb.[total_payments] AS DECIMAL(12,0)) AS [total_payments],
+    CAST(pb.[total_payment_reversals] AS DECIMAL(12,0)) AS [total_payment_reversals],
+    CAST(pb.[net_cash_paid] AS DECIMAL(12,0)) AS [net_cash_paid],
     CASE
         WHEN pb.[payable_amount] = 0 AND pb.[total_payments] = 0 AND pb.[total_payment_reversals] = 0 THEN 'NOT_APPLICABLE'
         WHEN pb.[total_payments] > 0 AND pb.[net_cash_paid] <= 0 AND pb.[payable_amount] = 0 THEN 'REFUNDED'
@@ -2970,7 +2970,7 @@ WITH [assignment_summary] AS (
     SELECT
         o.[salesperson_id],
         COUNT(*) AS [completed_order_count],
-        CAST(SUM(COALESCE(v.[recognized_revenue], 0.00)) AS DECIMAL(14,2)) AS [completed_order_amount]
+        CAST(SUM(COALESCE(v.[recognized_revenue], 0)) AS DECIMAL(12,0)) AS [completed_order_amount]
     FROM [dbo].[orders] o
     LEFT JOIN [dbo].[vw_sales_accounting_summary_v3] v
         ON v.[order_id] = o.[order_id]
@@ -2983,7 +2983,7 @@ SELECT
     COALESCE(a.[current_customer_count], 0) AS [current_customer_count],
     COALESCE(o.[won_opportunity_count], 0) AS [won_opportunity_count],
     COALESCE(ord.[completed_order_count], 0) AS [completed_order_count],
-    COALESCE(ord.[completed_order_amount], 0.00) AS [completed_order_amount]
+    COALESCE(ord.[completed_order_amount], 0) AS [completed_order_amount]
 FROM [dbo].[salespersons] s
 INNER JOIN [dbo].[employees] e
     ON e.[employee_id] = s.[employee_id]
@@ -3125,7 +3125,7 @@ BEGIN
 END;
 GO
 
--- 5. 訂單正式成交金額欄位必須存在，且型別必須為 DECIMAL(14,2)。
+-- 5. 訂單正式成交金額欄位必須存在，且型別必須為 DECIMAL(12,0)。
 IF NOT EXISTS (
     SELECT 1
     FROM sys.columns AS c
@@ -3157,11 +3157,13 @@ IF NOT EXISTS (
         ON t.[user_type_id] = c.[user_type_id]
     WHERE c.[object_id] = OBJECT_ID(N'dbo.vehicles')
       AND c.[name] = N'suggested_price'
-      AND t.[name] = N'int'
+      AND t.[name] = N'decimal'
+      AND c.[precision] = 12
+      AND c.[scale] = 0
       AND c.[is_nullable] = 0
 )
 BEGIN
-    THROW 51008, N'V6 驗證失敗：dbo.vehicles.suggested_price 必須為 INT NOT NULL。', 1;
+    THROW 51008, N'V6 驗證失敗：dbo.vehicles.suggested_price 必須為 DECIMAL(12,0) NOT NULL。', 1;
 END;
 GO
 
@@ -3192,7 +3194,53 @@ BEGIN
 END;
 GO
 
--- 8. 顯示最終驗證結果與全部 FK 關係。
+-- 8. 所有新台幣金額欄位必須統一為 DECIMAL(12,0)。
+DECLARE @required_money_columns TABLE
+(
+    [table_name] SYSNAME NOT NULL,
+    [column_name] SYSNAME NOT NULL,
+    PRIMARY KEY ([table_name], [column_name])
+);
+
+INSERT INTO @required_money_columns ([table_name], [column_name])
+VALUES
+    (N'customers', N'customer_budget_min'),
+    (N'customers', N'customer_budget_max'),
+    (N'sales_opportunities', N'expected_amount'),
+    (N'sales_opportunities', N'quoted_amount'),
+    (N'vehicles', N'suggested_price'),
+    (N'orders', N'total_amount'),
+    (N'orders', N'deposit_amount'),
+    (N'procurements', N'purchase_price'),
+    (N'procurements', N'trade_in_amount'),
+    (N'vehicle_maintenance', N'cost'),
+    (N'accounting_sales_entries', N'amount'),
+    (N'accounting_purchase_entries', N'amount'),
+    (N'sales_commissions', N'commission_amount');
+
+IF EXISTS
+(
+    SELECT 1
+    FROM @required_money_columns AS required_column
+    LEFT JOIN sys.tables AS table_row
+        ON table_row.[name] = required_column.[table_name]
+       AND SCHEMA_NAME(table_row.[schema_id]) = N'dbo'
+    LEFT JOIN sys.columns AS column_row
+        ON column_row.[object_id] = table_row.[object_id]
+       AND column_row.[name] = required_column.[column_name]
+    LEFT JOIN sys.types AS type_row
+        ON type_row.[user_type_id] = column_row.[user_type_id]
+    WHERE column_row.[column_id] IS NULL
+       OR type_row.[name] <> N'decimal'
+       OR column_row.[precision] <> 12
+       OR column_row.[scale] <> 0
+)
+BEGIN
+    THROW 51011, N'V6 驗證失敗：所有新台幣金額欄位必須為 DECIMAL(12,0)。', 1;
+END;
+GO
+
+-- 9. 顯示最終驗證結果與全部 FK 關係。
 SELECT
     (SELECT COUNT(*) FROM sys.tables WHERE [is_ms_shipped] = 0) AS [table_count],
     (SELECT COUNT(*) FROM sys.views WHERE [is_ms_shipped] = 0) AS [view_count],
