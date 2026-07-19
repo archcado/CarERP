@@ -45,9 +45,12 @@ public class OrderService {
 
     // 方法簽名 + 拿到查詢結果
     public OrderDetailDTO getOrderDetail(String orderId) {
-        Object[] row = orderRepository.findOrderDetailRawByOrderId(orderId)
-                .orElseThrow(() -> new OrderNotFoundException(orderId));
-
+        List<Object[]> rows = orderRepository.findOrderDetailRawByOrderId(orderId);
+        if (rows.isEmpty()) {
+            throw new OrderNotFoundException(orderId);
+        }
+        Object[] row = rows.get(0);
+        
         // 轉型成正確的類別
         Orders order = (Orders) row[0];
         CustomerForOrder customer = (CustomerForOrder) row[1];
@@ -80,6 +83,10 @@ public class OrderService {
         dto.setManufactureYear(vehicle.getManufactureYear());
         dto.setMileage(vehicle.getMileage());
         dto.setDisplacement(vehicle.getDisplacement());
+
+        // 補上
+        dto.setCustomerId(order.getCustomerId());
+        dto.setVehicleId(order.getVehicleId());
 
         return dto;
     }
