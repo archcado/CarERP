@@ -7,7 +7,6 @@
     <title>智富車庫 ERP - 儀表板</title>
     <link rel="icon" type="image/svg+xml" href="/assets/images/brand/zhifu-garage-car-favicon.svg" />
     <link rel="alternate icon" type="image/x-icon" href="/favicon.ico" />
-    <title>智富車庫 ERP - 儀表板</title>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link
       href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"
@@ -273,13 +272,13 @@
                     >work</span
                   >
                   <h3 class="font-headline-md text-headline-md">
-                    本月業務概覽
+                    業務概覽
                   </h3>
                 </div>
                 <span
                   class="bg-success-muted/10 text-success-muted font-label-sm text-label-sm px-2 py-1 rounded whitespace-nowrap"
                   title="本卡片統計期間"
-                  >2026/06</span
+                  >即時</span
                 >
               </div>
               <p
@@ -317,7 +316,8 @@
                 <div
                   class="mt-4 font-headline-lg text-headline-lg text-gold-accent"
                 >
-                  18 <span class="font-label-sm text-outline-variant">人</span>
+                  <span id="unassigned-customers">—</span>
+                  <span class="font-label-sm text-outline-variant">人</span>
                 </div>
               </div>
 
@@ -337,7 +337,7 @@
                       交易已完成
                     </div>
                     <p class="font-label-sm text-label-sm text-outline">
-                      本月已完成付款與交車流程的成交案件
+                      目前訂單狀態已標記為 COMPLETED 的案件
                     </p>
                   </div>
                   <span
@@ -348,7 +348,8 @@
                 <div
                   class="mt-4 font-headline-lg text-headline-lg text-success-muted"
                 >
-                  24 <span class="font-label-sm text-outline-variant">筆</span>
+                  <span id="completed-orders">—</span>
+                  <span class="font-label-sm text-outline-variant">筆</span>
                 </div>
               </div>
 
@@ -372,7 +373,8 @@
                 <div
                   class="mt-4 font-headline-lg text-headline-lg text-gold-accent"
                 >
-                  35 <span class="font-label-sm text-outline-variant">筆</span>
+                  <span id="open-opportunities">—</span>
+                  <span class="font-label-sm text-outline-variant">筆</span>
                 </div>
               </div>
             </div>
@@ -404,7 +406,7 @@
                   id="role-panel-period"
                   class="bg-success-muted/10 text-success-muted font-label-sm text-label-sm px-2 py-1 rounded whitespace-nowrap"
                   title="本卡片統計期間"
-                  >2026/06</span
+                  >載入中</span
                 >
               </div>
 
@@ -435,7 +437,7 @@
                 <span
                   class="bg-success-muted/10 text-success-muted font-label-sm text-label-sm px-2 py-1 rounded whitespace-nowrap"
                   title="車況資料最後更新時間"
-                  >截至 2026/06/23 09:45</span
+                  >截至 <span id="vehicle-last-updated">—</span></span
                 >
               </div>
               <p
@@ -468,7 +470,7 @@
                 <div
                   class="mt-4 font-headline-lg text-headline-lg text-success-muted"
                 >
-                  52 <span class="font-label-sm text-outline-variant">輛</span>
+                  待補充
                 </div>
               </div>
 
@@ -494,7 +496,7 @@
                 <div
                   class="mt-4 font-headline-lg text-headline-lg text-gold-accent"
                 >
-                  12 <span class="font-label-sm text-outline-variant">輛</span>
+                  待補充
                 </div>
               </div>
 
@@ -520,7 +522,8 @@
                 <div
                   class="mt-4 font-headline-lg text-headline-lg text-error-muted"
                 >
-                  8 <span class="font-label-sm text-outline-variant">輛</span>
+                  <span id="preparing-vehicles">—</span>
+                  <span class="font-label-sm text-outline-variant">輛</span>
                 </div>
               </div>
             </div>
@@ -538,14 +541,14 @@
           ADMIN: {
             icon: "insert_chart",
             title: "本月財務摘要",
-            period: "2026/06",
+            period: "載入中",
             description:
               "彙整本月車輛收購金額、成交銷售金額，以及車輛銷售產生的毛利。",
             cards: [
               {
                 title: "本月收車總額",
                 description: "本月完成收購程序之車輛收購金額總和",
-                value: 8950000,
+                metric: "monthlyProcurementAmount",
                 format: "wan",
                 icon: "car_tag",
                 tone: "error",
@@ -553,7 +556,7 @@
               {
                 title: "本月成交金額",
                 description: "本月已完成成交訂單之車輛銷售金額總和",
-                value: 12480000,
+                metric: "monthlyRecognizedRevenue",
                 format: "wan",
                 icon: "payments",
                 tone: "gold",
@@ -561,7 +564,7 @@
               {
                 title: "本月銷售毛利",
                 description: "本月成交金額扣除對應成交車輛的收車成本",
-                value: 3530000,
+                metric: "monthlyGrossProfit",
                 format: "wan",
                 icon: "monitoring",
                 tone: "success",
@@ -572,14 +575,14 @@
           ACCOUNTING: {
             icon: "account_balance_wallet",
             title: "本月帳務摘要",
-            period: "2026/06",
+            period: "載入中",
             description:
               "彙整本月實際收款、支出及待收款項，協助掌握帳務處理進度與資金狀況。",
             cards: [
               {
                 title: "本月收款金額",
                 description: "本月已完成入帳之訂金、尾款與其他收款總和",
-                value: 11980000,
+                metric: "monthlyReceipts",
                 format: "wan",
                 icon: "price_check",
                 tone: "success",
@@ -587,7 +590,7 @@
               {
                 title: "本月支出金額",
                 description: "本月已完成支付之收車、整備與營運支出總和",
-                value: 9200000,
+                metric: "monthlyExpenses",
                 format: "wan",
                 icon: "payments",
                 tone: "error",
@@ -595,7 +598,7 @@
               {
                 title: "待收款金額",
                 description: "已成立交易但尚未完成收款之應收款項總和",
-                value: 500000,
+                metric: "outstandingReceivables",
                 format: "wan",
                 icon: "pending_actions",
                 tone: "gold",
@@ -606,34 +609,28 @@
           SALES: {
             icon: "receipt_long",
             title: "本月訂單概覽",
-            period: "2026/06",
+            period: "待補充",
             description:
               "彙整個人本月成交、處理中及待交車訂單，協助掌握銷售執行進度。",
             cards: [
               {
                 title: "本月成交訂單",
                 description: "本月由本人負責並已確認成交的有效訂單",
-                value: 8,
-                format: "quantity",
-                unit: "筆",
+                pending: true,
                 icon: "task_alt",
                 tone: "success",
               },
               {
                 title: "處理中訂單",
                 description: "目前仍在報價、簽約或付款流程中的訂單",
-                value: 12,
-                format: "quantity",
-                unit: "筆",
+                pending: true,
                 icon: "pending_actions",
                 tone: "gold",
               },
               {
                 title: "待交車訂單",
                 description: "已完成簽約並等待辦理交車程序的訂單",
-                value: 5,
-                format: "quantity",
-                unit: "筆",
+                pending: true,
                 icon: "car_rental",
                 tone: "default",
               },
@@ -716,8 +713,9 @@
 
         function createMetricCard(card) {
           const tone = toneClasses[card.tone] || toneClasses.default;
-          const displayValue =
-            card.format === "wan"
+          const displayValue = card.pending
+            ? "待補充"
+            : card.format === "wan"
               ? formatCurrencyInWan(card.value)
               : card.format === "currency"
                 ? formatCurrency(card.value)
@@ -789,6 +787,68 @@
             .join("");
         }
 
+        function formatPeriod(period) {
+          return String(period || "").replace("-", "/") || "—";
+        }
+
+        function formatUpdatedAt(value) {
+          if (!value) return "—";
+          const date = new Date(value);
+          return Number.isNaN(date.getTime())
+            ? "—"
+            : new Intl.DateTimeFormat("zh-TW", {
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: false,
+              }).format(date);
+        }
+
+        function setText(id, value) {
+          const element = document.getElementById(id);
+          if (element) element.textContent = Number(value || 0).toLocaleString("zh-TW");
+        }
+
+        async function loadDashboard(user) {
+          const requestedPeriod = new Date().toISOString().slice(0, 7);
+          const response = await fetch(
+            `/api/dashboard?period=${encodeURIComponent(requestedPeriod)}`,
+          );
+
+          if (!response.ok) {
+            throw new Error(`儀表板資料載入失敗 (${response.status})`);
+          }
+
+          const summary = await response.json();
+          const periodLabel = formatPeriod(summary.period);
+          document.querySelectorAll("[data-dashboard-period]")
+            .forEach((element) => { element.textContent = periodLabel; });
+
+          setText("unassigned-customers", summary.overview?.unassignedCustomers);
+          setText("completed-orders", summary.overview?.completedOrders);
+          setText("open-opportunities", summary.overview?.openOpportunities);
+          setText("preparing-vehicles", summary.vehicles?.preparingVehicles);
+
+          const updatedElement = document.getElementById("vehicle-last-updated");
+          if (updatedElement) {
+            updatedElement.textContent = formatUpdatedAt(summary.vehicles?.lastUpdatedAt);
+          }
+
+          const roleMetrics = user.role === "ADMIN"
+            ? summary.admin
+            : user.role === "ACCOUNTING"
+              ? summary.accounting
+              : null;
+          const config = dashboardByRole[user.role] || dashboardByRole.ADMIN;
+          config.period = user.role === "SALES" ? "待補充" : periodLabel;
+          config.cards.forEach((card) => {
+            if (card.metric && roleMetrics) card.value = roleMetrics[card.metric];
+          });
+          renderDashboard(user);
+        }
+
         const currentUser = getCurrentUser();
 
         if (!currentUser) {
@@ -797,6 +857,15 @@
         }
 
         renderDashboard(currentUser);
+        loadDashboard(currentUser).catch((error) => {
+          console.error(error);
+          document.querySelectorAll("[data-dashboard-period]")
+            .forEach((element) => { element.textContent = "載入失敗"; });
+          const rolePeriod = document.getElementById("role-panel-period");
+          if (rolePeriod && currentUser.role !== "SALES") {
+            rolePeriod.textContent = "載入失敗";
+          }
+        });
       })();
     </script>
     <script src="../../assets/js/page-transition.js"></script>
