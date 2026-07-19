@@ -69,7 +69,9 @@ public class SecurityConfig {
                  */
                 .requestMatchers(
                     HttpMethod.POST,
-                    "/api/auth/login"
+                    "/api/auth/login",
+                    "/api/auth/quick-login",
+                    "/api/auth/forgot-password"
                 )
                     .permitAll()
 
@@ -109,10 +111,16 @@ public class SecurityConfig {
                  * 業務 API。
                  * 系統管理員與業務人員可以使用。
                  */
+                .requestMatchers(HttpMethod.GET, "/api/sales/**")
+                    .hasAnyRole("ADMIN", "SALES", "ACCOUNTING")
+
                 .requestMatchers("/api/sales/**")
                     .hasAnyRole("ADMIN", "SALES")
 
-                .requestMatchers("/api/vehicles/**", "/api/customers/**")
+                .requestMatchers("/api/vehicles/**")
+                    .hasAnyRole("ADMIN", "SALES", "ACCOUNTING")
+
+                .requestMatchers("/api/customers/**")
                     .hasAnyRole("ADMIN", "SALES")
 
                 /*

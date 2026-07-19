@@ -23,6 +23,12 @@ public interface UserAccountRepo
     })
     Optional<UserAccount> findByLoginAccount(String loginAccount);
 
+    @EntityGraph(attributePaths = {
+            "employee",
+            "role"
+    })
+    Optional<UserAccount> findByLoginAccountIgnoreCase(String loginAccount);
+
     boolean existsByLoginAccount(String loginAccount);
 
     boolean existsByLoginAccountIgnoreCase(String loginAccount);

@@ -1,7 +1,12 @@
 package com.example.termproject.service;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.Locale;
 
+import com.example.termproject.dto.ForgotPasswordRequest;
+import com.example.termproject.dto.AuthPrincipal;
+import com.example.termproject.dto.ChangePasswordRequest;
 import com.example.termproject.dto.LoginRequest;
 import com.example.termproject.dto.LoginResponse;
 import com.example.termproject.entity.Employees;
@@ -90,7 +95,9 @@ public class AuthService {
         String token = jwtService.generateToken(
                 account.getLoginAccount(),
                 employee.getEmployeeId(),
-                roleCode
+                roleCode,
+                request.isRememberMe(),
+                account.getUpdatedAt()
         );
 
         return new LoginResponse(
@@ -101,5 +108,120 @@ public class AuthService {
                 roleCode,
                 account.getRole().getRoleName()
         );
+    }
+
+    @Transactional(readOnly = true)
+    public LoginResponse quickLogin(String authorization) {
+        if (authorization == null || !authorization.startsWith("Bearer ")) {
+            throw new LoginException("快速登入憑證不存在。");
+        }
+
+        String token = authorization.substring(7).trim();
+        if (token.isBlank() || !jwtService.isTokenValid(token)) {
+            throw new LoginException("快速登入憑證已失效。");
+        }
+
+        String loginAccount = jwtService.getLoginAccount(token);
+        UserAccount account = userAccountRepo.findByLoginAccount(loginAccount)
+                .orElseThrow(() -> new LoginException("快速登入帳號不存在。"));
+        Employees employee = account.getEmployee();
+
+        if (!Boolean.TRUE.equals(account.getActive())
+                || employee == null
+                || !"ACTIVE".equalsIgnoreCase(employee.getEmploymentStatus())
+                || account.getRole() == null
+                || !Boolean.TRUE.equals(account.getRole().getActive())
+                || account.getUpdatedAt() == null) {
+            throw new LoginException("快速登入資格已失效。");
+        }
+
+        long currentCredentialVersion = account.getUpdatedAt()
+                .atZone(ZoneId.systemDefault()).toEpochSecond();
+        if (currentCredentialVersion != jwtService.getCredentialVersion(token)) {
+            throw new LoginException("帳號或密碼資料已變更，請重新輸入密碼。");
+        }
+
+        String roleCode = account.getRole().getRoleCode().trim().toUpperCase();
+        if (!roleCode.equals(jwtService.getRoleCode(token))) {
+            throw new LoginException("帳號角色已變更，請重新輸入密碼。");
+        }
+
+        return new LoginResponse(
+                token,
+                account.getLoginAccount(),
+                employee.getEmployeeId(),
+                employee.getEmployeeName(),
+                roleCode,
+                account.getRole().getRoleName()
+        );
+    }
+
+    @Transactional
+    public void resetForgottenPassword(ForgotPasswordRequest request) {
+        if (request == null
+                || request.account() == null || request.account().isBlank()
+                || request.email() == null || request.email().isBlank()
+                || request.nationalId() == null || request.nationalId().isBlank()
+                || request.newPassword() == null || request.newPassword().isBlank()) {
+            throw new LoginException("Please provide all required reset information.");
+        }
+
+        String newPassword = request.newPassword();
+        if (newPassword.length() < 8 || newPassword.length() > 72) {
+            throw new LoginException("Password must be between 8 and 72 characters.");
+        }
+
+        UserAccount account = userAccountRepo
+                .findByLoginAccountIgnoreCase(request.account().trim())
+                .orElseThrow(() -> new LoginException("Unable to verify account information."));
+        Employees employee = account.getEmployee();
+        boolean identityMatches = employee != null
+                && employee.getEmployeeEmail() != null
+                && employee.getNationalId() != null
+                && employee.getEmployeeEmail().trim().equalsIgnoreCase(request.email().trim())
+                && employee.getNationalId().trim().toUpperCase(Locale.ROOT)
+                        .equals(request.nationalId().trim().toUpperCase(Locale.ROOT));
+
+        if (!identityMatches || !Boolean.TRUE.equals(account.getActive())) {
+            throw new LoginException("Unable to verify account information.");
+        }
+
+        account.setPasswordHash(passwordEncoder.encode(newPassword));
+        account.setUpdatedAt(LocalDateTime.now());
+        userAccountRepo.save(account);
+    }
+
+    @Transactional
+    public void changePassword(AuthPrincipal principal, ChangePasswordRequest request) {
+        if (principal == null || principal.loginAccount() == null) {
+            throw new LoginException("登入狀態已失效，請重新登入。");
+        }
+        if (request == null
+                || request.currentPassword() == null || request.currentPassword().isBlank()
+                || request.newPassword() == null || request.newPassword().isBlank()) {
+            throw new LoginException("請完整填寫目前密碼與新密碼。");
+        }
+
+        String newPassword = request.newPassword();
+        if (newPassword.length() < 8 || newPassword.length() > 72) {
+            throw new LoginException("新密碼長度必須介於 8 到 72 個字元。");
+        }
+        if (newPassword.equals(request.currentPassword())) {
+            throw new LoginException("新密碼不可與目前密碼相同。");
+        }
+
+        UserAccount account = userAccountRepo
+                .findByLoginAccount(principal.loginAccount())
+                .orElseThrow(() -> new LoginException("找不到目前登入帳號。"));
+        if (!Boolean.TRUE.equals(account.getActive())) {
+            throw new LoginException("此帳號已停用。");
+        }
+        if (!passwordEncoder.matches(request.currentPassword(), account.getPasswordHash())) {
+            throw new LoginException("目前密碼不正確。");
+        }
+
+        account.setPasswordHash(passwordEncoder.encode(newPassword));
+        account.setUpdatedAt(LocalDateTime.now());
+        userAccountRepo.save(account);
     }
 }

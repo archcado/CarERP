@@ -361,7 +361,7 @@
     });
 
     if (passwordForm) {
-      passwordForm.addEventListener("submit", (event) => {
+      passwordForm.addEventListener("submit", async (event) => {
         event.preventDefault();
         const formData = new FormData(passwordForm);
         const currentPassword = String(formData.get("currentPassword") || "");
@@ -385,8 +385,32 @@
           return;
         }
 
-        resetPasswordForm();
-        setPasswordMessage("已通過前端驗證，尚未串接後端。", "success");
+        const submitButton = passwordForm.querySelector('button[type="submit"]');
+        submitButton.disabled = true;
+        try {
+          const response = await fetch("/api/auth/change-password", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ currentPassword, newPassword }),
+          });
+          const payload = await response.json().catch(() => null);
+          if (!response.ok || !payload?.success) {
+            throw new Error(payload?.message || "密碼修改失敗。");
+          }
+
+          passwordForm.reset();
+          setPasswordMessage("密碼修改成功，請使用新密碼重新登入。", "success");
+          const currentUserApi = getCurrentUserApi();
+          currentUserApi?.forgetRememberedUser?.();
+          window.setTimeout(() => {
+            currentUserApi?.clearCurrentUser?.();
+            window.location.replace(LOGIN_PATH);
+          }, 1000);
+        } catch (error) {
+          setPasswordMessage(error.message || "密碼修改失敗。", "error");
+        } finally {
+          submitButton.disabled = false;
+        }
       });
     }
 

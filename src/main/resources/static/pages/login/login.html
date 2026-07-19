@@ -192,7 +192,7 @@
           請輸入您的帳號與密碼
         </p>
 
-        <form class="w-full" id="loginForm" onsubmit="handleLogin(event)">
+        <form class="w-full" id="loginForm" autocomplete="on" onsubmit="handleLogin(event)">
           <div class="mb-4 w-full">
             <label
               class="block font-title-sm text-title-sm text-on-surface mb-2"
@@ -257,13 +257,14 @@
                 type="checkbox"
               />
               <span class="font-body-sm text-body-sm text-on-surface-variant"
-                >記住我</span
+                >記住我（90 天）</span
               >
             </label>
 
             <a
               class="font-body-sm text-body-sm text-primary-container font-semibold hover:underline transition-colors"
               href="#"
+              onclick="openForgotPassword(event)"
               >忘記密碼?</a
             >
           </div>
@@ -274,6 +275,16 @@
           >
             登入
             <span class="material-symbols-outlined">login</span>
+          </button>
+
+          <button
+            id="quickLoginButton"
+            class="hidden mt-3 w-full h-[48px] rounded-lg font-title-sm text-title-sm items-center justify-center gap-2 border border-primary-container text-primary-container"
+            type="button"
+            onclick="handleQuickLogin()"
+          >
+            <span class="material-symbols-outlined">bolt</span>
+            <span id="quickLoginText">快速登入</span>
           </button>
 
           <div
@@ -388,6 +399,49 @@
       </div>
     </main>
 
+    <dialog id="forgotPasswordDialog" class="w-[calc(100%-2rem)] max-w-[520px] rounded-xl p-0 bg-transparent backdrop:bg-black/40">
+      <form id="forgotPasswordForm" class="bg-surface-container-lowest rounded-xl border border-outline-variant p-6 md:p-8 shadow-xl" onsubmit="handleForgotPassword(event)">
+        <div class="flex items-start justify-between gap-4 mb-6">
+          <div>
+            <h2 class="font-headline-md text-headline-md text-on-surface">忘記密碼</h2>
+            <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">核對員工資料後設定新密碼</p>
+          </div>
+          <button type="button" class="text-outline hover:text-on-surface" onclick="closeForgotPassword()" aria-label="關閉">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+
+        <div class="space-y-4">
+          <label class="block font-title-sm text-title-sm text-on-surface">
+            登入帳號
+            <input id="forgotAccount" class="erp-input mt-2 w-full h-[48px] px-4 rounded-lg bg-surface font-body-md text-body-md" autocomplete="username" required type="text" />
+          </label>
+          <label class="block font-title-sm text-title-sm text-on-surface">
+            員工 Email
+            <input id="forgotEmail" class="erp-input mt-2 w-full h-[48px] px-4 rounded-lg bg-surface font-body-md text-body-md" autocomplete="email" required type="email" />
+          </label>
+          <label class="block font-title-sm text-title-sm text-on-surface">
+            身分證字號
+            <input id="forgotNationalId" class="erp-input mt-2 w-full h-[48px] px-4 rounded-lg bg-surface font-body-md text-body-md uppercase" maxlength="10" required type="text" />
+          </label>
+          <label class="block font-title-sm text-title-sm text-on-surface">
+            新密碼
+            <input id="forgotNewPassword" class="erp-input mt-2 w-full h-[48px] px-4 rounded-lg bg-surface font-body-md text-body-md" autocomplete="new-password" minlength="8" maxlength="72" required type="password" />
+          </label>
+          <label class="block font-title-sm text-title-sm text-on-surface">
+            確認新密碼
+            <input id="forgotConfirmPassword" class="erp-input mt-2 w-full h-[48px] px-4 rounded-lg bg-surface font-body-md text-body-md" autocomplete="new-password" minlength="8" maxlength="72" required type="password" />
+          </label>
+        </div>
+
+        <div id="forgotPasswordAlert" class="hidden mt-4 p-3 rounded-lg font-body-sm text-body-sm text-center" role="status" aria-live="polite"></div>
+        <div class="flex justify-end gap-3 mt-6">
+          <button type="button" class="px-5 h-[44px] rounded-lg border border-outline-variant text-on-surface" onclick="closeForgotPassword()">取消</button>
+          <button type="submit" class="erp-btn-primary px-5 h-[44px] rounded-lg bg-primary-container">重設密碼</button>
+        </div>
+      </form>
+    </dialog>
+
     <footer class="py-6 text-center font-body-sm text-body-sm text-outline">
       © 2026 Car ERP 系統｜版本 1.0.0
     </footer>
@@ -395,9 +449,85 @@
     <script src="../../assets/js/current-user.js"></script>
     <script>
       const DASHBOARD_URL = "../dashboard/dashboard.html";
+      const REMEMBERED_ACCOUNT_KEY = "carErpRememberedAccount";
       const LOGIN_API_URL = window.location.port === "5500"
         ? "http://localhost:8080/api/auth/login"
         : "/api/auth/login";
+      const QUICK_LOGIN_API_URL = window.location.port === "5500"
+        ? "http://localhost:8080/api/auth/quick-login"
+        : "/api/auth/quick-login";
+      const FORGOT_PASSWORD_API_URL = window.location.port === "5500"
+        ? "http://localhost:8080/api/auth/forgot-password"
+        : "/api/auth/forgot-password";
+
+      function restoreRememberedAccount() {
+        const rememberedAccount = localStorage.getItem(REMEMBERED_ACCOUNT_KEY);
+        if (rememberedAccount) {
+          document.getElementById("account").value = rememberedAccount;
+          document.getElementById("rememberMe").checked = true;
+        }
+
+        const rememberedUser = window.CurrentUser.getRememberedUser();
+        if (rememberedUser) {
+          const quickLoginButton = document.getElementById("quickLoginButton");
+          document.getElementById("quickLoginText").textContent =
+            `使用 ${rememberedUser.account} 快速登入`;
+          quickLoginButton.classList.remove("hidden");
+          quickLoginButton.classList.add("flex");
+          quickLoginButton.focus();
+          return;
+        }
+        document.getElementById(rememberedAccount ? "password" : "account").focus();
+      }
+
+      async function handleQuickLogin() {
+        const rememberedUser = window.CurrentUser.getRememberedUser();
+        if (!rememberedUser) {
+          showAlert("快速登入已過期，請重新輸入密碼", "error");
+          restoreRememberedAccount();
+          return;
+        }
+        const button = document.getElementById("quickLoginButton");
+        button.disabled = true;
+        button.classList.add("opacity-60", "cursor-not-allowed");
+        try {
+          const response = await fetch(QUICK_LOGIN_API_URL, {
+            method: "POST",
+            headers: { Authorization: `Bearer ${rememberedUser.token}` },
+          });
+          const payload = await response.json().catch(() => null);
+          if (!response.ok || !payload?.success || !payload?.data) {
+            throw new Error(payload?.message || "快速登入驗證失敗");
+          }
+          window.CurrentUser.setCurrentUser(payload.data, true);
+          window.location.replace(DASHBOARD_URL);
+        } catch (error) {
+          window.CurrentUser.forgetRememberedUser();
+          showAlert(error.message || "快速登入已失效，請重新輸入密碼", "error");
+          button.classList.add("hidden");
+          button.classList.remove("flex");
+        } finally {
+          button.disabled = false;
+          button.classList.remove("opacity-60", "cursor-not-allowed");
+        }
+      }
+
+      function saveRememberedAccount(account, rememberMe) {
+        if (rememberMe) {
+          localStorage.setItem(REMEMBERED_ACCOUNT_KEY, account);
+          return;
+        }
+        localStorage.removeItem(REMEMBERED_ACCOUNT_KEY);
+      }
+
+      async function offerBrowserPasswordSave(form, rememberMe) {
+        if (!rememberMe || !window.PasswordCredential || !navigator.credentials) return;
+        try {
+          await navigator.credentials.store(new PasswordCredential(form));
+        } catch (error) {
+          console.debug("瀏覽器未儲存登入憑證。", error);
+        }
+      }
 
       function togglePassword() {
         const pwdInput = document.getElementById("password");
@@ -434,6 +564,67 @@
         );
       }
 
+      function openForgotPassword(event) {
+        event?.preventDefault();
+        const account = document.getElementById("account").value.trim();
+        document.getElementById("forgotAccount").value = account;
+        document.getElementById("forgotPasswordDialog").showModal();
+      }
+
+      function closeForgotPassword() {
+        document.getElementById("forgotPasswordDialog").close();
+      }
+
+      function showForgotPasswordAlert(message, type) {
+        const alertDiv = document.getElementById("forgotPasswordAlert");
+        alertDiv.textContent = message;
+        alertDiv.className = "mt-4 p-3 rounded-lg font-body-sm text-body-sm text-center";
+        alertDiv.classList.add(
+          type === "error" ? "bg-error-container" : "bg-primary-container/10",
+          type === "error" ? "text-on-error-container" : "text-primary-container",
+        );
+      }
+
+      async function handleForgotPassword(event) {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const newPassword = document.getElementById("forgotNewPassword").value;
+        const confirmPassword = document.getElementById("forgotConfirmPassword").value;
+        const submitButton = form.querySelector('button[type="submit"]');
+
+        if (newPassword !== confirmPassword) {
+          showForgotPasswordAlert("兩次輸入的新密碼不一致", "error");
+          return;
+        }
+
+        submitButton.disabled = true;
+        submitButton.classList.add("opacity-60", "cursor-not-allowed");
+        try {
+          const response = await fetch(FORGOT_PASSWORD_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              account: document.getElementById("forgotAccount").value.trim(),
+              email: document.getElementById("forgotEmail").value.trim(),
+              nationalId: document.getElementById("forgotNationalId").value.trim(),
+              newPassword,
+            }),
+          });
+          const payload = await response.json().catch(() => null);
+          if (!response.ok || !payload?.success) {
+            throw new Error(payload?.message || "無法重設密碼");
+          }
+          showForgotPasswordAlert("密碼已重設，請使用新密碼登入", "success");
+          form.reset();
+          window.setTimeout(closeForgotPassword, 1200);
+        } catch (error) {
+          showForgotPasswordAlert(error.message || "無法重設密碼", "error");
+        } finally {
+          submitButton.disabled = false;
+          submitButton.classList.remove("opacity-60", "cursor-not-allowed");
+        }
+      }
+
       async function handleLogin(event) {
         event.preventDefault();
 
@@ -454,7 +645,7 @@
           const response = await fetch(LOGIN_API_URL, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ account, password }),
+            body: JSON.stringify({ account, password, rememberMe }),
           });
           const payload = await response.json().catch(() => null);
 
@@ -463,6 +654,8 @@
           }
 
           const user = window.CurrentUser.setCurrentUser(payload.data, rememberMe);
+          saveRememberedAccount(account, rememberMe);
+          await offerBrowserPasswordSave(event.currentTarget, rememberMe);
           showAlert(`登入成功，角色：${user.roleName}`, "success");
           window.setTimeout(() => window.location.replace(DASHBOARD_URL), 300);
         } catch (error) {
@@ -472,6 +665,8 @@
           submitButton.classList.remove("opacity-60", "cursor-not-allowed");
         }
       }
+
+      restoreRememberedAccount();
     </script>
   </body>
 </html>
