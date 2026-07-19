@@ -115,7 +115,7 @@ public class VehicleService {
                 image.setImageUrl(request.getImageUrls().get(i));
                 image.setVehicle(vehicle); // 雙向關聯指回主表
                 image.setIsMain(i == 0);
-                image.setDisplayOrder(i);
+                image.setDisplayOrder(i + 1);
                 vehicle.getImages().add(image);
             }
         }
@@ -183,7 +183,7 @@ public class VehicleService {
                 image.setImageUrl(request.getImageUrls().get(i));
                 image.setVehicle(vehicle);
                 image.setIsMain(i == 0);
-                image.setDisplayOrder(i);
+                image.setDisplayOrder(i + 1);
                 vehicle.getImages().add(image);
             }
         }
@@ -360,45 +360,86 @@ public class VehicleService {
         }
     }
 
+    
+
     private VehicleDetailDTO convertToDetailDTO(Vehicles vehicle) {
-        List<String> urls = new ArrayList<>();
-        if (vehicle.getImages() != null) {
-            urls = vehicle.getImages().stream()
-                    .map(VehicleImage::getImageUrl)
-                    .collect(Collectors.toList());
-        }
 
-        String statusStr = vehicle.getCurrentStatus() != null ? vehicle.getCurrentStatus().name() : "STOCK";
 
-        List<VehicleMaintenanceDTO> maintenanceDTOs = new ArrayList<>();
-        if (vehicle.getMaintenanceRecords() != null) {
-            maintenanceDTOs = vehicle.getMaintenanceRecords().stream()
-                    .map(this::convertToMaintenanceDTO)
-                    .collect(Collectors.toList());
-        }
-        Integer suggestedPrice = vehicle.getSuggestedPrice();
-        BigDecimal purchasePrice = procurementQueryRepository
-                .findPurchasePriceByVehicleId(vehicle.getVehicleId())
-                .orElse(null);
+    List<VehicleImageDTO> imageDTOs = new ArrayList<>();
 
-        return VehicleDetailDTO.builder()
-                .vehicleId(vehicle.getVehicleId())
-                .brand(vehicle.getBrand())
-                .modelName(vehicle.getModelName())
-                .manufactureYear(vehicle.getManufactureYear())
-                .licensePlate(vehicle.getLicensePlate())
-                .mileage(vehicle.getMileage())
-                .displacement(vehicle.getDisplacement())
-                .color(vehicle.getColor())
-                .vin(vehicle.getVin())
-                .note(vehicle.getNote())
-                .price(suggestedPrice)
-                .suggestedPrice(suggestedPrice == null ? null : BigDecimal.valueOf(suggestedPrice.longValue()))
-                .currentStatus(statusStr)
-                .imageUrls(urls)
-                .maintenanceRecords(maintenanceDTOs)
-                .purchasePrice(purchasePrice)
-                .build();
+    if (vehicle.getImages() != null) {
+
+        imageDTOs = vehicle.getImages()
+                .stream()
+                .map(image -> VehicleImageDTO.builder()
+                        .imageId(image.getImageId())
+                        .imageUrl(image.getImageUrl())
+                        .isMain(image.getIsMain())
+                        .displayOrder(image.getDisplayOrder())
+                        .build()
+                )
+                .collect(Collectors.toList());
     }
+
+
+    String statusStr =
+            vehicle.getCurrentStatus() != null
+                    ? vehicle.getCurrentStatus().name()
+                    : "STOCK";
+
+
+    List<VehicleMaintenanceDTO> maintenanceDTOs =
+            new ArrayList<>();
+
+
+    if(vehicle.getMaintenanceRecords()!=null){
+
+        maintenanceDTOs =
+                vehicle.getMaintenanceRecords()
+                .stream()
+                .map(this::convertToMaintenanceDTO)
+                .collect(Collectors.toList());
+    }
+
+
+    Integer suggestedPrice =
+            vehicle.getSuggestedPrice();
+
+
+    BigDecimal purchasePrice =
+            procurementQueryRepository
+            .findPurchasePriceByVehicleId(vehicle.getVehicleId())
+            .orElse(null);
+
+
+
+    return VehicleDetailDTO.builder()
+
+            .vehicleId(vehicle.getVehicleId())
+            .brand(vehicle.getBrand())
+            .modelName(vehicle.getModelName())
+            .manufactureYear(vehicle.getManufactureYear())
+            .licensePlate(vehicle.getLicensePlate())
+            .mileage(vehicle.getMileage())
+            .displacement(vehicle.getDisplacement())
+            .color(vehicle.getColor())
+            .vin(vehicle.getVin())
+            .note(vehicle.getNote())
+            .price(suggestedPrice)
+            .suggestedPrice(
+                    suggestedPrice == null
+                    ? null
+                    : BigDecimal.valueOf(
+                        suggestedPrice.longValue()
+                    )
+            )
+            .currentStatus(statusStr)
+
+            // ⭐ 修改這裡
+            .images(imageDTOs)
+            .maintenanceRecords(maintenanceDTOs)
+            .purchasePrice(purchasePrice)
+            .build();
+}
 
 }

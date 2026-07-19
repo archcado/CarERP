@@ -47,10 +47,8 @@ public class VehicleDetailDTO {
     private String currentStatus;
 
 
-    /**
-     * 車輛圖片
-     */
-    private List<String> imageUrls;
+    // 新增
+    private List<VehicleImageDTO> images;
 
 
     /**

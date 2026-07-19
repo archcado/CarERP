@@ -58,6 +58,13 @@ BEGIN
     THROW 53003, N'Seed 中止：dbo.vehicles 缺少 suggested_price，請確認已執行 V6。', 1;
 END;
 
+IF OBJECT_ID(N'[dbo].[vehicle_images]', N'U') IS NULL
+BEGIN
+    THROW 53008, N'Seed 中止：找不到 dbo.vehicle_images，請確認已建立 VehicleImage Table。', 1;
+END;
+
+
+
 IF NOT EXISTS
 (
     SELECT 1
@@ -90,6 +97,12 @@ BEGIN
     THROW 53006, N'Seed 中止：dbo.vehicle_maintenance 已有資料，避免整備 Demo 重複。', 1;
 END;
 GO
+
+IF EXISTS (SELECT 1 FROM [dbo].[vehicle_images])
+BEGIN
+    THROW 53009, N'Seed 中止：dbo.vehicle_images 已有資料，避免照片 Demo 重複。', 1;
+END;
+
 
 BEGIN TRY
     BEGIN TRANSACTION;
@@ -289,6 +302,105 @@ BEGIN TRY
     ('VEH024', N'Lexus 原廠服務中心',       N'定期保養、底盤與電動尾門檢查',            11000, '2026-06-06', '2026-06-06', 'COMPLETED',   '2026-06-06T09:00:00', '2026-06-06T17:00:00'),
     ('VEH025', N'Lexus 原廠服務中心',       N'進廠檢測、耗材更換與前保桿修復',          27500, '2026-06-05', NULL,         'IN_PROGRESS', '2026-06-05T09:00:00', '2026-06-05T09:00:00');
 
+    /* ---------- 4-1. 建立車輛照片資料 ---------- */
+
+INSERT INTO [dbo].[vehicle_images]
+(
+    [vehicle_id],
+    [image_url],
+    [is_main],
+    [display_order]
+)
+VALUES
+
+-- VEH001
+('VEH001','/images/vehicles/VEH001/main.jpg',1,1),
+('VEH001','/images/vehicles/VEH001/side.jpg',0,2),
+
+-- VEH002
+('VEH002','/images/vehicles/VEH002/main.jpg',1,1),
+('VEH002','/images/vehicles/VEH002/interior.jpg',0,2),
+
+-- VEH003
+('VEH003','/images/vehicles/VEH003/main.jpg',1,1),
+
+-- VEH004
+('VEH004','/images/vehicles/VEH004/main.jpg',1,1),
+
+-- VEH005
+('VEH005','/images/vehicles/VEH005/main.jpg',1,1),
+('VEH005','/images/vehicles/VEH005/back.jpg',0,2),
+
+-- VEH006
+('VEH006','/images/vehicles/VEH006/main.jpg',1,1),
+
+-- VEH007
+('VEH007','/images/vehicles/VEH007/main.jpg',1,1),
+
+-- VEH008
+('VEH008','/images/vehicles/VEH008/main.jpg',1,1),
+('VEH008','/images/vehicles/VEH008/interior.jpg',0,2),
+
+-- VEH009
+('VEH009','/images/vehicles/VEH009/main.jpg',1,1),
+
+-- VEH010
+('VEH010','/images/vehicles/VEH010/main.jpg',1,1),
+
+-- VEH011
+('VEH011','/images/vehicles/VEH011/main.jpg',1,1),
+
+-- VEH012
+('VEH012','/images/vehicles/VEH012/main.jpg',1,1),
+('VEH012','/images/vehicles/VEH012/dashboard.jpg',0,2),
+
+-- VEH013
+('VEH013','/images/vehicles/VEH013/main.jpg',1,1),
+
+-- VEH014 (成交案例車)
+('VEH014','/images/vehicles/VEH014/main.jpg',1,1),
+
+-- VEH015
+('VEH015','/images/vehicles/VEH015/main.jpg',1,1),
+
+-- VEH016
+('VEH016','/images/vehicles/VEH016/main.jpg',1,1),
+
+-- VEH017
+('VEH017','/images/vehicles/VEH017/main.jpg',1,1),
+
+-- VEH018
+('VEH018','/images/vehicles/VEH018/main.jpg',1,1),
+
+-- VEH019 (成交案例車)
+('VEH019','/images/vehicles/VEH019/main.jpg',1,1),
+('VEH019','/images/vehicles/VEH019/interior.jpg',0,2),
+
+-- VEH020
+('VEH020','/images/vehicles/VEH020/main.jpg',1,1),
+
+-- VEH021
+('VEH021','/images/vehicles/VEH021/main.jpg',1,1),
+
+-- VEH022
+('VEH022','/images/vehicles/VEH022/main.jpg',1,1),
+
+-- VEH023
+('VEH023','/images/vehicles/VEH023/main.jpg',1,1),
+
+-- VEH024
+('VEH024','/images/vehicles/VEH024/main.jpg',1,1),
+
+-- VEH025
+('VEH025','/images/vehicles/VEH025/main.jpg',1,1),
+
+-- VEH026 (成交案例車)
+('VEH026','/images/vehicles/VEH026/main.jpg',1,1),
+('VEH026','/images/vehicles/VEH026/sale.jpg',0,2);
+    
+SELECT *
+FROM dbo.vehicle_images;
+    
     /* ---------- 5. 交易內驗證 ---------- */
     IF (SELECT COUNT(*) FROM [dbo].[vehicles]) <> 26
         THROW 53201, N'Seed 驗證失敗：dbo.vehicles 筆數應為 26。', 1;
@@ -341,6 +453,31 @@ BEGIN TRY
     IF (SELECT COUNT(*) FROM [dbo].[vehicle_maintenance]) <> 23
         THROW 53207, N'Seed 驗證失敗：一般車輛整備紀錄應為 23 筆。', 1;
 
+
+    IF (SELECT COUNT(*) FROM [dbo].[vehicle_images]) < 26
+        THROW 53210, N'Seed 驗證失敗：每台車至少需要一張照片。',1;
+
+    IF EXISTS
+    (
+        SELECT v.vehicle_id
+        FROM dbo.vehicles v
+        LEFT JOIN dbo.vehicle_images img
+            ON img.vehicle_id = v.vehicle_id
+            AND img.is_main = 1
+        GROUP BY v.vehicle_id
+        HAVING COUNT(img.image_id)=0
+    )
+        THROW 53211, N'Seed 驗證失敗：部分車輛缺少主照片。',1;
+
+    IF EXISTS
+    (
+        SELECT vehicle_id
+        FROM dbo.vehicle_images
+        GROUP BY vehicle_id
+        HAVING SUM(CASE WHEN is_main = 1 THEN 1 ELSE 0 END) > 1
+    )
+        THROW 53212, N'Seed 驗證失敗：單一車輛不可存在多張主照片。',1;
+
     IF EXISTS
     (
         SELECT 1
@@ -360,6 +497,9 @@ BEGIN TRY
         WHERE [vehicle_id] IN ('VEH014', 'VEH019', 'VEH026')
     )
         THROW 53209, N'Seed 驗證失敗：成交案例車輛的整備紀錄應由後續帳務區段建立。', 1;
+
+
+
 
 /* ============================================================================
    車籍與一般整備資料已通過階段驗證。
