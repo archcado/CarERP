@@ -1718,8 +1718,8 @@ CREATE TABLE [dbo].[orders] (
     [customer_id]    VARCHAR (6)     NOT NULL,
     [vehicle_id]     VARCHAR (6)     NOT NULL,
     [salesperson_id] VARCHAR (6)     NOT NULL,
-    [total_amount]   DECIMAL (14, 2) NOT NULL,
-    [deposit_amount] DECIMAL (12, 2) DEFAULT ((0.00)) NOT NULL,
+    [total_amount]   DECIMAL (12, 0) NOT NULL,
+    [deposit_amount] DECIMAL (12, 0) DEFAULT ((0)) NOT NULL,
     [payment_method] VARCHAR (30)    NOT NULL,
     [order_status]   VARCHAR (20)    DEFAULT ('PENDING') NOT NULL,
     [delivery_date]  DATE            NULL,
@@ -3134,12 +3134,12 @@ IF NOT EXISTS (
     WHERE c.[object_id] = OBJECT_ID(N'dbo.orders')
       AND c.[name] = N'total_amount'
       AND t.[name] = N'decimal'
-      AND c.[precision] = 14
-      AND c.[scale] = 2
+      AND c.[precision] = 12
+      AND c.[scale] = 0
       AND c.[is_nullable] = 0
 )
 BEGIN
-    THROW 51006, N'V6 驗證失敗：dbo.orders.total_amount 必須為 DECIMAL(14,2) NOT NULL。', 1;
+    THROW 51006, N'V6 驗證失敗：dbo.orders.total_amount 必須為 DECIMAL(12,0) NOT NULL。', 1;
 END;
 GO
 
