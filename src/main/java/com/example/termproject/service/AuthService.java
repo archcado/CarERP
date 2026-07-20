@@ -2,6 +2,7 @@ package com.example.termproject.service;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.Locale;
 
 import com.example.termproject.dto.ForgotPasswordRequest;
@@ -81,8 +82,9 @@ public class AuthService {
             throw new LoginException("此角色已停用");
         }
 
-        account.setLastLoginAt(LocalDateTime.now());
-        account.setUpdatedAt(LocalDateTime.now());
+        LocalDateTime loginTime = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS);
+        account.setLastLoginAt(loginTime);
+        account.setUpdatedAt(loginTime);
 
         String roleCode = account.getRole().getRoleCode().trim().toUpperCase();
 

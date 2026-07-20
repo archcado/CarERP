@@ -48,7 +48,11 @@ public class DashboardService {
                         row.monthlyReceipts(),
                         row.monthlyExpenses(),
                         row.outstandingReceivables()),
-                new VehicleMetrics(row.preparingVehicles(), row.vehicleLastUpdatedAt()));
+                new VehicleMetrics(
+                        row.stockVehicles(),
+                        row.soldVehicles(),
+                        row.preparingVehicles(),
+                        row.vehicleLastUpdatedAt()));
     }
 
     private YearMonth parsePeriod(String requestedPeriod) {

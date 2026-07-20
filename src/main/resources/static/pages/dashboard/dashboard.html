@@ -443,7 +443,7 @@
               <p
                 class="mt-3 min-h-[48px] font-body-sm text-body-sm text-on-surface-variant leading-6"
               >
-                呈現目前庫存車輛的檢查與整備狀況，協助掌握車況正常、待檢查及需整備的車輛數量。
+                依車籍資料呈現目前車況正常、已成交及需整備的車輛數量。
               </p>
             </div>
 
@@ -470,7 +470,8 @@
                 <div
                   class="mt-4 font-headline-lg text-headline-lg text-success-muted"
                 >
-                  待補充
+                  <span id="stock-vehicles">—</span>
+                  <span class="font-label-sm text-outline-variant">輛</span>
                 </div>
               </div>
 
@@ -482,10 +483,10 @@
                     <div
                       class="font-label-md text-label-md text-on-surface mb-1"
                     >
-                      待檢查
+                      成交
                     </div>
                     <p class="font-label-sm text-label-sm text-outline">
-                      尚待完成車況檢查與結果確認的庫存車輛
+                      車籍狀態已標記為 SOLD 的成交車輛
                     </p>
                   </div>
                   <span
@@ -496,7 +497,8 @@
                 <div
                   class="mt-4 font-headline-lg text-headline-lg text-gold-accent"
                 >
-                  待補充
+                  <span id="sold-vehicles">—</span>
+                  <span class="font-label-sm text-outline-variant">輛</span>
                 </div>
               </div>
 
@@ -829,6 +831,8 @@
           setText("unassigned-customers", summary.overview?.unassignedCustomers);
           setText("completed-orders", summary.overview?.completedOrders);
           setText("open-opportunities", summary.overview?.openOpportunities);
+          setText("stock-vehicles", summary.vehicles?.stockVehicles);
+          setText("sold-vehicles", summary.vehicles?.soldVehicles);
           setText("preparing-vehicles", summary.vehicles?.preparingVehicles);
 
           const updatedElement = document.getElementById("vehicle-last-updated");
