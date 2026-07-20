@@ -31,16 +31,46 @@ public class FollowUpService {
 
     @Transactional(readOnly = true)
     public FollowUpListResponse getFollowUps(String salespersonId) {
+        return getFollowUps(salespersonId, null, null, null);
+    }
+
+    @Transactional(readOnly = true)
+    public FollowUpListResponse getFollowUps(
+            String salespersonId,
+            String from,
+            String to,
+            String status) {
         String normalizedSalespersonId =
                 normalizeId(salespersonId, "salespersonId");
+        SalesDateRange range = SalesDateRange.optional(from, to);
+        String normalizedStatus = normalizeFollowUpStatus(status);
 
         ensureSalespersonExists(normalizedSalespersonId);
 
         List<FollowUpResponse> followUps =
                 followUpRepository.findBySalespersonId(
-                        normalizedSalespersonId);
+                        normalizedSalespersonId,
+                        range == null ? null : range.fromDateTime(),
+                        range == null ? null : range.toExclusiveDateTime(),
+                        normalizedStatus);
 
-        return new FollowUpListResponse(followUps);
+        return new FollowUpListResponse(
+                followUps,
+                range == null ? null : range.from().toString(),
+                range == null ? null : range.toExclusive().toString(),
+                normalizedStatus,
+                followUps.size());
+    }
+
+    static String normalizeFollowUpStatus(String status) {
+        if (status == null || status.isBlank()) return null;
+        String normalized = status.trim().toLowerCase(Locale.ROOT);
+        if (!List.of("scheduled", "completed", "cancelled")
+                .contains(normalized)) {
+            throw badRequest(
+                    "status must be scheduled, completed, or cancelled");
+        }
+        return normalized;
     }
 
     @Transactional
@@ -398,7 +428,7 @@ public class FollowUpService {
         return normalized;
     }
 
-    private ResponseStatusException badRequest(String message) {
+    private static ResponseStatusException badRequest(String message) {
         return new ResponseStatusException(
                 HttpStatus.BAD_REQUEST,
                 message);

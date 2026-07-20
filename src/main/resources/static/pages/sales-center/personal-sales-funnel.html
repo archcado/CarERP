@@ -472,8 +472,16 @@
               <p class="erp-main-page-desc">依商機已到達的銷售階段累積呈現</p>
             </div>
             <div class="flex flex-col sm:items-end gap-1.5">
-              <label for="funnelPeriodInput" class="font-label-md text-label-md text-on-surface-variant">分析月份</label>
-              <input id="funnelPeriodInput" type="month" class="rounded-lg border border-surface-border bg-surface-elevated px-3 py-2 text-on-surface focus:border-gold-accent focus:ring-1 focus:ring-gold-accent" />
+              <div class="flex flex-col sm:flex-row sm:items-end gap-2">
+                <label for="funnelRangeFromInput" class="flex flex-col gap-1 font-label-md text-label-md text-on-surface-variant">開始日期
+                  <input id="funnelRangeFromInput" type="date" class="rounded-lg border border-surface-border bg-surface-elevated px-3 py-2 text-on-surface focus:border-gold-accent focus:ring-1 focus:ring-gold-accent" />
+                </label>
+                <label for="funnelRangeToInput" class="flex flex-col gap-1 font-label-md text-label-md text-on-surface-variant">結束日期
+                  <input id="funnelRangeToInput" type="date" class="rounded-lg border border-surface-border bg-surface-elevated px-3 py-2 text-on-surface focus:border-gold-accent focus:ring-1 focus:ring-gold-accent" />
+                </label>
+                <button id="applyFunnelRangeButton" type="button" class="erp-btn-primary is-md">套用</button>
+              </div>
+              <p id="funnelRangeStatus" class="min-h-5 font-body-sm text-body-sm text-on-surface-variant" role="status" aria-live="polite"></p>
             </div>
           </div>
           <div

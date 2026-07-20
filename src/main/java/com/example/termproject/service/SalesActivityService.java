@@ -1,8 +1,6 @@
 package com.example.termproject.service;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeParseException;
 import java.util.Locale;
 import java.util.Map;
 
@@ -53,9 +51,7 @@ public class SalesActivityService {
         int resolvedPage = normalizePage(page);
         int resolvedSize = normalizeSize(size);
 
-        LocalDate fromDate = parseOptionalDate(from, "from");
-        LocalDate toDate = parseOptionalDate(to, "to");
-        validateDateRange(fromDate, toDate);
+        SalesDateRange range = SalesDateRange.optional(from, to);
 
         if (normalizedActivityType != null
                 && !salesActivityRepository.activityTypeExists(normalizedActivityType)) {
@@ -68,8 +64,8 @@ public class SalesActivityService {
                     0);
         }
 
-        LocalDateTime fromDateTime = fromDate == null ? null : fromDate.atStartOfDay();
-        LocalDateTime toDateTime = toDate == null ? null : toDate.atStartOfDay();
+        LocalDateTime fromDateTime = range == null ? null : range.fromDateTime();
+        LocalDateTime toDateTime = range == null ? null : range.toExclusiveDateTime();
 
         long totalElements = salesActivityRepository.countActivities(
                 normalizedSalespersonId,
@@ -161,28 +157,6 @@ public class SalesActivityService {
         }
 
         return normalized;
-    }
-
-    private LocalDate parseOptionalDate(String value, String fieldName) {
-        String normalized = normalizeOptionalTrimmed(value);
-        if (normalized == null) {
-            return null;
-        }
-
-        try {
-            return LocalDate.parse(normalized);
-        } catch (DateTimeParseException ex) {
-            throw badRequest(fieldName + " must be ISO date YYYY-MM-DD");
-        }
-    }
-
-    private void validateDateRange(LocalDate fromDate, LocalDate toDate) {
-        if (fromDate != null
-                && toDate != null
-                && !fromDate.isBefore(toDate)) {
-
-            throw badRequest("from must be earlier than to");
-        }
     }
 
     private int normalizePage(Integer page) {

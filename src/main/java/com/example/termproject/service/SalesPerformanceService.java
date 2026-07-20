@@ -1,15 +1,9 @@
 package com.example.termproject.service;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.YearMonth;
-import java.time.format.DateTimeParseException;
 import java.util.List;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.example.termproject.dto.SalesPerformanceSummaryMetricsResponse;
 import com.example.termproject.dto.SalesPerformanceSummaryResponse;
@@ -29,19 +23,17 @@ public class SalesPerformanceService {
         this.salesPerformanceRepository = salesPerformanceRepository;
     }
 
-    public SalesPerformanceSummaryResponse getPerformanceSummary(String period) {
-        String normalizedPeriod = normalizePeriod(period);
-        YearMonth yearMonth = YearMonth.parse(normalizedPeriod);
-        LocalDate startDate = yearMonth.atDay(1);
-        LocalDate endExclusiveDate = yearMonth.plusMonths(1).atDay(1);
+    public SalesPerformanceSummaryResponse getPerformanceSummary(
+            String period,
+            String from,
+            String to) {
 
-        LocalDateTime startDateTime = startDate.atStartOfDay();
-        LocalDateTime endExclusiveDateTime = endExclusiveDate.atStartOfDay();
+        SalesDateRange range = SalesDateRange.required(period, from, to);
 
         List<SalespersonPerformanceRow> rows =
                 salesPerformanceRepository.findSalespersonPerformance(
-                        startDateTime,
-                        endExclusiveDateTime);
+                        range.fromDateTime(),
+                        range.toExclusiveDateTime());
 
         List<SalespersonPerformanceResponse> salespersons = rows
                 .stream()
@@ -66,7 +58,9 @@ public class SalesPerformanceService {
                         null);
 
         return new SalesPerformanceSummaryResponse(
-                normalizedPeriod,
+                range.period(),
+                range.from(),
+                range.toExclusive(),
                 summary,
                 salespersons);
     }
@@ -80,33 +74,8 @@ public class SalesPerformanceService {
                 row.employeeName(),
                 row.acceptingAssignments(),
                 row.currentCustomerCount(),
+                row.periodAssignedCustomerCount(),
                 row.monthlyWonOpportunityCount(),
                 row.monthlyWonOpportunityAmount());
-    }
-
-    private String normalizePeriod(String period) {
-        if (period == null || period.trim().isEmpty()) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "period is required");
-        }
-
-        String normalizedPeriod = period.trim();
-        if (!normalizedPeriod.matches("^\\d{4}-(0[1-9]|1[0-2])$")) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "period must match YYYY-MM");
-        }
-
-        try {
-            YearMonth.parse(normalizedPeriod);
-        } catch (DateTimeParseException ex) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "period must match YYYY-MM",
-                    ex);
-        }
-
-        return normalizedPeriod;
     }
 }

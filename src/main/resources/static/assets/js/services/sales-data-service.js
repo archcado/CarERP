@@ -331,6 +331,8 @@ function appendSalesOpportunityQueryParams(searchParams, filters = {}) {
   appendIfPresent("salespersonId", filters.salespersonId);
   appendIfPresent("stage", filters.stage);
   appendIfPresent("status", filters.status);
+  appendIfPresent("from", filters.from);
+  appendIfPresent("to", filters.to);
 }
 
 function appendSalesActivityQueryParams(searchParams, filters = {}) {
@@ -1544,7 +1546,7 @@ function parseRequiredNumber(value, fieldName) {
   return numericValue;
 }
 
-function normalizeSalesPerformanceSummaryPayload(payload, period) {
+function normalizeSalesPerformanceSummaryPayload(payload, query) {
   if (!payload || typeof payload !== "object") {
     throw new Error("Invalid performance summary payload.");
   }
@@ -1592,6 +1594,10 @@ function normalizeSalesPerformanceSummaryPayload(payload, period) {
       item?.currentCustomerCount,
       "salespersons.currentCustomerCount",
     ),
+    periodAssignedCustomerCount: parseRequiredNumber(
+      item?.periodAssignedCustomerCount ?? item?.currentCustomerCount,
+      "salespersons.periodAssignedCustomerCount",
+    ),
     monthlyWonOpportunityCount: parseRequiredNumber(
       item?.monthlyWonOpportunityCount,
       "salespersons.monthlyWonOpportunityCount",
@@ -1603,30 +1609,52 @@ function normalizeSalesPerformanceSummaryPayload(payload, period) {
   }));
 
   return {
-    period: typeof payload.period === "string" && payload.period ? payload.period : period,
+    period: typeof payload.period === "string" && payload.period ? payload.period : query.period,
+    from: payload.from ?? query.from,
+    to: payload.to ?? query.to,
     summary,
     salespersons,
   };
 }
 
-export async function getSalesPerformanceSummary(period) {
-  const resolvedPeriod = resolveAnalysisPeriod(period);
-  if (performanceSummaryPromiseCache.has(resolvedPeriod)) {
-    return deepClone(await performanceSummaryPromiseCache.get(resolvedPeriod));
+function resolvePerformanceQuery(value) {
+  if (value && typeof value === "object" && value.from && value.to) {
+    return {
+      period: null,
+      from: String(value.from),
+      to: String(value.to),
+      cacheKey: `range:${value.from}:${value.to}`,
+      query: `from=${encodeURIComponent(value.from)}&to=${encodeURIComponent(value.to)}`,
+    };
+  }
+  const period = resolveAnalysisPeriod(value);
+  return {
+    period,
+    from: null,
+    to: null,
+    cacheKey: `period:${period}`,
+    query: `period=${encodeURIComponent(period)}`,
+  };
+}
+
+export async function getSalesPerformanceSummary(periodOrRange) {
+  const resolvedQuery = resolvePerformanceQuery(periodOrRange);
+  if (performanceSummaryPromiseCache.has(resolvedQuery.cacheKey)) {
+    return deepClone(await performanceSummaryPromiseCache.get(resolvedQuery.cacheKey));
   }
 
   const loadingPromise = (async () => {
     const payload = await fetchApiJson(
-      `${SALES_PERFORMANCE_API_URL}?period=${encodeURIComponent(resolvedPeriod)}`,
+      `${SALES_PERFORMANCE_API_URL}?${resolvedQuery.query}`,
     );
-    return normalizeSalesPerformanceSummaryPayload(payload, resolvedPeriod);
+    return normalizeSalesPerformanceSummaryPayload(payload, resolvedQuery);
   })();
 
-  performanceSummaryPromiseCache.set(resolvedPeriod, loadingPromise);
+  performanceSummaryPromiseCache.set(resolvedQuery.cacheKey, loadingPromise);
   try {
     return deepClone(await loadingPromise);
   } finally {
-    performanceSummaryPromiseCache.delete(resolvedPeriod);
+    performanceSummaryPromiseCache.delete(resolvedQuery.cacheKey);
   }
 }
 
