@@ -6,9 +6,9 @@ import {
   STAGE_LABELS,
 } from "../../assets/js/services/sales-funnel-service.js";
 import {
-  buildSalesAnalysisPeriod,
-  getSalesPeriodFromUrl,
-  setSalesPeriodInUrl,
+  buildSalesDateRangeFromInclusiveDates,
+  getSalesRangeFromUrl,
+  setSalesRangeInUrl,
 } from "../../assets/js/utils/sales-period.js";
 
 const FUNNEL_STAGES = Object.freeze([
@@ -47,11 +47,8 @@ const state = {
   isDataLoading: false,
   dataLoadError: null,
   viewState: null,
-  period: getSalesPeriodFromUrl(),
-  analysisPeriod: null,
+  analysisPeriod: getSalesRangeFromUrl(),
 };
-
-state.analysisPeriod = buildSalesAnalysisPeriod(state.period);
 
 let salespersonTableEventsBound = false;
 
@@ -650,25 +647,36 @@ function bindSalespersonFunnelEvents() {
     });
   }
 
-  const periodInput = document.getElementById("funnelPeriodInput");
-  if (periodInput) {
-    periodInput.value = state.period;
-    periodInput.addEventListener("change", (event) => {
-      if (!event.target.value || event.target.value === state.period) return;
-      state.period = setSalesPeriodInUrl(event.target.value, { replace: false });
-      state.analysisPeriod = buildSalesAnalysisPeriod(state.period);
+  const fromInput = document.getElementById("funnelRangeFromInput");
+  const toInput = document.getElementById("funnelRangeToInput");
+  if (fromInput) fromInput.value = state.analysisPeriod.from;
+  if (toInput) toInput.value = state.analysisPeriod.inclusiveTo;
+  document.getElementById("applyFunnelRangeButton")?.addEventListener("click", async () => {
+    try {
+      const range = buildSalesDateRangeFromInclusiveDates(
+        fromInput?.value,
+        toInput?.value,
+      );
+      state.analysisPeriod = setSalesRangeInUrl(range, { replace: false });
+      setText("funnelRangeStatus", "正在載入所選期間商機……");
+      await loadFunnelData();
       loadFunnelViewState(state.scope);
       renderSalespersonFunnelTable();
-    });
-  }
+      setText("funnelRangeStatus", `${state.analysisPeriod.label} 統計已更新`);
+    } catch (error) {
+      setText("funnelRangeStatus", error.message || "日期區間無效");
+    }
+  });
   window.addEventListener("popstate", () => {
-    const period = getSalesPeriodFromUrl();
-    if (period === state.period) return;
-    state.period = period;
-    state.analysisPeriod = buildSalesAnalysisPeriod(state.period);
-    if (periodInput) periodInput.value = state.period;
-    loadFunnelViewState(state.scope);
-    renderSalespersonFunnelTable();
+    const range = getSalesRangeFromUrl();
+    if (range.from === state.analysisPeriod.from && range.to === state.analysisPeriod.to) return;
+    state.analysisPeriod = range;
+    if (fromInput) fromInput.value = range.from;
+    if (toInput) toInput.value = range.inclusiveTo;
+    loadFunnelData().then(() => {
+      loadFunnelViewState(state.scope);
+      renderSalespersonFunnelTable();
+    }).catch(showDataLoadError);
   });
 
   salespersonTableEventsBound = true;
@@ -715,7 +723,10 @@ async function loadFunnelData() {
 
   try {
     const [opportunities, assignments] = await Promise.all([
-      getSalesOpportunities(),
+      getSalesOpportunities({
+        from: state.analysisPeriod.from,
+        to: state.analysisPeriod.to,
+      }),
       getCustomerAssignments(),
     ]);
 
@@ -745,8 +756,7 @@ function showDataLoadError() {
 
 document.addEventListener("DOMContentLoaded", async () => {
   try {
-    state.period = setSalesPeriodInUrl(state.period);
-    state.analysisPeriod = buildSalesAnalysisPeriod(state.period);
+    state.analysisPeriod = setSalesRangeInUrl(state.analysisPeriod);
     initializeFunnelView();
     bindSalespersonFunnelEvents();
 

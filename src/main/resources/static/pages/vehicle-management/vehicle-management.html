@@ -295,10 +295,17 @@
         <!-- Year Dropdown -->
         <div class="relative w-full sm:w-auto">
           <select id="yearFilter" class="erp-filter-control w-full sm:w-36 text-on-surface">
-            <option>全部年份</option>
-            <option>2024</option>
-            <option>2023</option>
-            <option>2022</option>
+              <option>全部年份</option>
+              <option>2024</option>
+              <option>2023</option>
+              <option>2022</option>
+              <option>2021</option>
+              <option>2020</option>
+              <option>2019</option>
+              <option>2018</option>
+              <option>2017</option>
+              <option>2016</option>
+              <option>2015</option>
           </select>
           <span
             class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">keyboard_arrow_down</span>
@@ -306,11 +313,23 @@
         <!-- Brand Dropdown -->
         <div class="relative w-full sm:w-auto">
           <select id="brandFilter" class="erp-filter-control w-full sm:w-40 text-on-surface">
-            <option>全部廠牌</option>
-            <option>Toyota</option>
-            <option>BMW</option>
-            <option>Porsche</option>
-            <option>Mercedes-Benz</option>
+              <option>全部廠牌</option>
+              <option>Audi</option>
+              <option>BMW</option>
+              <option>Ford</option>
+              <option>Honda</option>
+              <option>Hyundai</option>
+              <option>Lexus</option>
+              <option>Mazda</option>
+              <option>Mercedes-Benz</option>
+              <option>Mitsubishi</option>
+              <option>Nissan</option>
+              <option>Porsche</option>
+              <option>Subaru</option>
+              <option>Tesla</option>
+              <option>Toyota</option>
+              <option>Volkswagen</option>
+              <option>Volvo</option>
           </select>
           <span
             class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">keyboard_arrow_down</span>
@@ -319,9 +338,10 @@
         <!-- Status Dropdown -->
         <div id="statusFilter" class="relative w-full sm:w-auto">
           <select class="erp-filter-control w-full sm:w-36 text-on-surface font-label-md cursor-pointer">
-            <option>全部車況</option>
-            <option>販售中</option>
-            <option>已成交</option>
+              <option>全部車況</option>
+              <option>販售中</option>
+              <option>整備中</option>
+              <option>已成交</option>
           </select>
           <span
             class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">keyboard_arrow_down</span>
@@ -329,10 +349,10 @@
 
         <!-- Price Range -->
         <div class="flex items-center gap-2 w-full sm:w-auto">
-          <input id="minPrice" class="erp-filter-control w-full sm:w-32 text-on-surface" placeholder="最低價格（萬元）"
+          <input id="minPrice" class="erp-filter-control w-full sm:w-32 text-on-surface" placeholder="最低價格（萬）"
             type="text" />
           <span class="text-on-surface-variant">-</span>
-          <input id="maxPrice" class="erp-filter-control w-full sm:w-32 text-on-surface" placeholder="最高價格（萬元）"
+          <input id="maxPrice" class="erp-filter-control w-full sm:w-32 text-on-surface" placeholder="最高價格（萬）"
             type="text" />
         </div>
 
@@ -616,9 +636,13 @@ function filterVehicles() {
     let statusMatch = true;
     if (status !== "全部車況") {
       if (status === "販售中") {
-        statusMatch = vehicle.currentStatus === "STOCK" || vehicle.currentStatus === "PREPARING";
-      } else if (status === "已成交") {
-        statusMatch = vehicle.currentStatus === "SOLD";
+          statusMatch = vehicle.currentStatus === "STOCK";
+      }
+      else if (status === "整備中") {
+          statusMatch = vehicle.currentStatus === "PREPARING";
+      }
+      else if (status === "已成交") {
+          statusMatch = vehicle.currentStatus === "SOLD";
       }
     }
 
