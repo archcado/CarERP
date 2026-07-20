@@ -164,9 +164,20 @@ function renderVehicleSummary(record, vehicle, vehicleName) {
 
   const image = getElement("summary-vehicle-image");
   const imageWrap = getElement("summary-vehicle-image-wrap");
-  if (image && imageWrap && vehicle.imageUrl) {
+  const vehicleImageUrl = vehicle.imageUrl || (
+    record.vehicleId
+      ? `/assets/images/vehicles/${encodeURIComponent(record.vehicleId)}/main.jpg`
+      : ""
+  );
+  if (image && imageWrap && vehicleImageUrl) {
     image.hidden = false;
-    image.src = vehicle.imageUrl;
+    image.alt = `${vehicleName} 車輛照片`;
+    image.onerror = () => {
+      image.hidden = true;
+      image.removeAttribute("src");
+      imageWrap.classList.remove("has-image");
+    };
+    image.src = vehicleImageUrl;
     imageWrap.classList.add("has-image");
   }
 

@@ -29,6 +29,9 @@ public class ProcurementQueryRepository {
                 v.model_name,
                 v.manufacture_year,
                 v.color,
+                v.displacement,
+                v.mileage,
+                v.current_status,
                 p.procurement_date,
                 p.purchase_price,
                 p.buyer_employee_id,
@@ -127,6 +130,9 @@ public class ProcurementQueryRepository {
                             rs.getString("model_name"),
                             getShort(rs, "manufacture_year"),
                             rs.getString("color"),
+                            getInteger(rs, "displacement"),
+                            getInteger(rs, "mileage"),
+                            rs.getString("current_status"),
                             toLocalDate(rs.getDate("procurement_date")),
                             rs.getBigDecimal("purchase_price"),
                             rs.getString("buyer_employee_id"),
@@ -152,6 +158,11 @@ public class ProcurementQueryRepository {
 
                 private Short getShort(ResultSet rs, String column) throws SQLException {
                     short value = rs.getShort(column);
+                    return rs.wasNull() ? null : value;
+                }
+
+                private Integer getInteger(ResultSet rs, String column) throws SQLException {
+                    int value = rs.getInt(column);
                     return rs.wasNull() ? null : value;
                 }
 

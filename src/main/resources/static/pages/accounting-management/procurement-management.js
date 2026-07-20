@@ -323,8 +323,13 @@ function openViewModal(procurementId) {
 
   const image = getElement("view-vehicle-image");
   if (image) {
-    image.hidden = true;
-    image.removeAttribute("src");
+    image.hidden = false;
+    image.alt = `${vehicleName} 車輛照片`;
+    image.onerror = () => {
+      image.hidden = true;
+      image.removeAttribute("src");
+    };
+    image.src = `/assets/images/vehicles/${encodeURIComponent(record.vehicleId)}/main.jpg`;
   }
 
   openModal("viewModal");
