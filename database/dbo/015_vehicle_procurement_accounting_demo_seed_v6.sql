@@ -314,90 +314,89 @@ INSERT INTO [dbo].[vehicle_images]
 VALUES
 
 -- VEH001
-('VEH001','/images/vehicles/VEH001/main.jpg',1,1),
-('VEH001','/images/vehicles/VEH001/side.jpg',0,2),
+('VEH001','/assets/images/vehicles/VEH001/main.jpg',1,1),
+('VEH001','/assets/images/vehicles/VEH001/side.jpg',0,2),
 
 -- VEH002
-('VEH002','/images/vehicles/VEH002/main.jpg',1,1),
-('VEH002','/images/vehicles/VEH002/interior.jpg',0,2),
+('VEH002','/assets/images/vehicles/VEH002/main.jpg',1,1),
+('VEH002','/assets/images/vehicles/VEH002/interior.jpg',0,2),
 
 -- VEH003
-('VEH003','/images/vehicles/VEH003/main.jpg',1,1),
+('VEH003','/assets/images/vehicles/VEH003/main.jpg',1,1),
 
 -- VEH004
-('VEH004','/images/vehicles/VEH004/main.jpg',1,1),
+('VEH004','/assets/images/vehicles/VEH004/main.jpg',1,1),
 
 -- VEH005
-('VEH005','/images/vehicles/VEH005/main.jpg',1,1),
-('VEH005','/images/vehicles/VEH005/back.jpg',0,2),
+('VEH005','/assets/images/vehicles/VEH005/main.jpg',1,1),
+('VEH005','/assets/images/vehicles/VEH005/back.jpg',0,2),
 
 -- VEH006
-('VEH006','/images/vehicles/VEH006/main.jpg',1,1),
+('VEH006','/assets/images/vehicles/VEH006/main.jpg',1,1),
 
 -- VEH007
-('VEH007','/images/vehicles/VEH007/main.jpg',1,1),
+('VEH007','/assets/images/vehicles/VEH007/main.jpg',1,1),
 
 -- VEH008
-('VEH008','/images/vehicles/VEH008/main.jpg',1,1),
-('VEH008','/images/vehicles/VEH008/interior.jpg',0,2),
+('VEH008','/assets/images/vehicles/VEH008/main.jpg',1,1),
+('VEH008','/assets/images/vehicles/VEH008/interior.jpg',0,2),
 
 -- VEH009
-('VEH009','/images/vehicles/VEH009/main.jpg',1,1),
+('VEH009','/assets/images/vehicles/VEH009/main.jpg',1,1),
 
 -- VEH010
-('VEH010','/images/vehicles/VEH010/main.jpg',1,1),
+('VEH010','/assets/images/vehicles/VEH010/main.jpg',1,1),
 
 -- VEH011
-('VEH011','/images/vehicles/VEH011/main.jpg',1,1),
+('VEH011','/assets/images/vehicles/VEH011/main.jpg',1,1),
 
 -- VEH012
-('VEH012','/images/vehicles/VEH012/main.jpg',1,1),
-('VEH012','/images/vehicles/VEH012/dashboard.jpg',0,2),
+('VEH012','/assets/images/vehicles/VEH012/main.jpg',1,1),
+('VEH012','/assets/images/vehicles/VEH012/dashboard.jpg',0,2),
 
 -- VEH013
-('VEH013','/images/vehicles/VEH013/main.jpg',1,1),
+('VEH013','/assets/images/vehicles/VEH013/main.jpg',1,1),
 
--- VEH014 (成交案例車)
-('VEH014','/images/vehicles/VEH014/main.jpg',1,1),
+-- VEH014
+('VEH014','/assets/images/vehicles/VEH014/main.jpg',1,1),
 
 -- VEH015
-('VEH015','/images/vehicles/VEH015/main.jpg',1,1),
+('VEH015','/assets/images/vehicles/VEH015/main.jpg',1,1),
 
 -- VEH016
-('VEH016','/images/vehicles/VEH016/main.jpg',1,1),
+('VEH016','/assets/images/vehicles/VEH016/main.jpg',1,1),
 
 -- VEH017
-('VEH017','/images/vehicles/VEH017/main.jpg',1,1),
+('VEH017','/assets/images/vehicles/VEH017/main.jpg',1,1),
 
 -- VEH018
-('VEH018','/images/vehicles/VEH018/main.jpg',1,1),
+('VEH018','/assets/images/vehicles/VEH018/main.jpg',1,1),
 
--- VEH019 (成交案例車)
-('VEH019','/images/vehicles/VEH019/main.jpg',1,1),
-('VEH019','/images/vehicles/VEH019/interior.jpg',0,2),
+-- VEH019
+('VEH019','/assets/images/vehicles/VEH019/main.jpg',1,1),
+('VEH019','/assets/images/vehicles/VEH019/interior.jpg',0,2),
 
 -- VEH020
-('VEH020','/images/vehicles/VEH020/main.jpg',1,1),
+('VEH020','/assets/images/vehicles/VEH020/main.jpg',1,1),
 
 -- VEH021
-('VEH021','/images/vehicles/VEH021/main.jpg',1,1),
+('VEH021','/assets/images/vehicles/VEH021/main.jpg',1,1),
 
 -- VEH022
-('VEH022','/images/vehicles/VEH022/main.jpg',1,1),
+('VEH022','/assets/images/vehicles/VEH022/main.jpg',1,1),
 
 -- VEH023
-('VEH023','/images/vehicles/VEH023/main.jpg',1,1),
+('VEH023','/assets/images/vehicles/VEH023/main.jpg',1,1),
 
 -- VEH024
-('VEH024','/images/vehicles/VEH024/main.jpg',1,1),
+('VEH024','/assets/images/vehicles/VEH024/main.jpg',1,1),
 
 -- VEH025
-('VEH025','/images/vehicles/VEH025/main.jpg',1,1),
+('VEH025','/assets/images/vehicles/VEH025/main.jpg',1,1),
 
--- VEH026 (成交案例車)
-('VEH026','/images/vehicles/VEH026/main.jpg',1,1),
-('VEH026','/images/vehicles/VEH026/sale.jpg',0,2);
-    
+-- VEH026
+('VEH026','/assets/images/vehicles/VEH026/main.jpg',1,1),
+('VEH026','/assets/images/vehicles/VEH026/sale.jpg',0,2);
 SELECT *
 FROM dbo.vehicle_images;
     
