@@ -1745,6 +1745,9 @@ CREATE TABLE [dbo].[orders] (
     CONSTRAINT [uq_orders_vehicle] UNIQUE NONCLUSTERED ([vehicle_id] ASC)
 );
 
+CREATE UNIQUE NONCLUSTERED INDEX [uq_orders_vehicle_active]
+ON [dbo].[orders] ([vehicle_id])
+WHERE [order_status] <> 'CANCELLED';
 
 GO
 

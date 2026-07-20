@@ -427,6 +427,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     document.getElementById("editPayment").value = detailData.paymentMethod;
                     document.getElementById("editDeliveryDate").value = detailData.deliveryDate;
                     document.getElementById("editNotes").value = detailData.note;
+                    document.getElementById("editStatus").value = detailData.orderStatus;
                 })
                 .catch(error => {
                     console.error('讀取編輯資料發生錯誤:', error);
