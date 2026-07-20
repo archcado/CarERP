@@ -255,15 +255,17 @@
               <p class="erp-main-page-desc">管理業務人員與銷售績效</p>
             </div>
             <div class="flex flex-col sm:items-end gap-1.5">
-              <label for="salesPeriodInput" class="font-label-md text-label-md text-on-surface-variant">
-                績效月份
-              </label>
-              <input
-                id="salesPeriodInput"
-                type="month"
-                class="rounded-lg border border-surface-border bg-surface-elevated px-3 py-2 text-on-surface focus:border-gold-accent focus:ring-1 focus:ring-gold-accent"
-                aria-describedby="salesPeriodStatus"
-              />
+              <div class="flex flex-col sm:flex-row sm:items-end gap-2">
+                <label for="salesRangeFromInput" class="flex flex-col gap-1 font-label-md text-label-md text-on-surface-variant">
+                  開始日期
+                  <input id="salesRangeFromInput" type="date" class="rounded-lg border border-surface-border bg-surface-elevated px-3 py-2 text-on-surface focus:border-gold-accent focus:ring-1 focus:ring-gold-accent" />
+                </label>
+                <label for="salesRangeToInput" class="flex flex-col gap-1 font-label-md text-label-md text-on-surface-variant">
+                  結束日期
+                  <input id="salesRangeToInput" type="date" class="rounded-lg border border-surface-border bg-surface-elevated px-3 py-2 text-on-surface focus:border-gold-accent focus:ring-1 focus:ring-gold-accent" />
+                </label>
+                <button id="applySalesRangeButton" type="button" class="erp-btn-primary is-md">套用</button>
+              </div>
               <p id="salesPeriodStatus" class="min-h-5 font-body-sm text-body-sm text-on-surface-variant" role="status" aria-live="polite"></p>
             </div>
           </div>
@@ -352,7 +354,7 @@
                     <th
                       class="py-4 px-6 font-label-md text-label-md text-on-primary-fixed-variant whitespace-nowrap"
                     >
-                      客戶數
+                      期間曾負責客戶
                     </th>
                     <th
                       class="py-4 px-6 font-label-md text-label-md text-on-primary-fixed-variant whitespace-nowrap"

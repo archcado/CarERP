@@ -4,6 +4,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -38,20 +39,6 @@ public class FollowUpRepository {
                 f.created_at,
                 f.updated_at
             FROM dbo.customer_follow_ups AS f
-            """;
-
-    private static final String FIND_BY_SALESPERSON_SQL =
-            BASE_SELECT + """
-            WHERE f.salesperson_id = ?
-            ORDER BY
-                CASE f.status_code
-                    WHEN 'scheduled' THEN 0
-                    WHEN 'completed' THEN 1
-                    WHEN 'cancelled' THEN 2
-                    ELSE 3
-                END,
-                f.scheduled_at ASC,
-                f.follow_up_id ASC
             """;
 
     private static final String FIND_BY_ID_SQL =
@@ -145,10 +132,46 @@ public class FollowUpRepository {
     }
 
     public List<FollowUpResponse> findBySalespersonId(String salespersonId) {
+        return findBySalespersonId(salespersonId, null, null, null);
+    }
+
+    public List<FollowUpResponse> findBySalespersonId(
+            String salespersonId,
+            LocalDateTime fromDateTime,
+            LocalDateTime toDateTime,
+            String status) {
+
+        StringBuilder sql = new StringBuilder(BASE_SELECT)
+                .append("WHERE f.salesperson_id = ?\n");
+        List<Object> parameters = new ArrayList<>();
+        parameters.add(salespersonId);
+
+        if (fromDateTime != null && toDateTime != null) {
+            sql.append("  AND f.scheduled_at >= ?\n")
+                    .append("  AND f.scheduled_at < ?\n");
+            parameters.add(Timestamp.valueOf(fromDateTime));
+            parameters.add(Timestamp.valueOf(toDateTime));
+        }
+        if (status != null) {
+            sql.append("  AND f.status_code = ?\n");
+            parameters.add(status);
+        }
+        sql.append("""
+                ORDER BY
+                    CASE f.status_code
+                        WHEN 'scheduled' THEN 0
+                        WHEN 'completed' THEN 1
+                        WHEN 'cancelled' THEN 2
+                        ELSE 3
+                    END,
+                    f.scheduled_at ASC,
+                    f.follow_up_id ASC
+                """);
+
         return jdbcTemplate.query(
-                FIND_BY_SALESPERSON_SQL,
+                sql.toString(),
                 rowMapper,
-                salespersonId);
+                parameters.toArray());
     }
 
     public Optional<FollowUpResponse> findByIdAndSalespersonId(

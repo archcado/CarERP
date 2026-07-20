@@ -9,14 +9,20 @@
     window.location.pathname.split("/").pop() || "sales-center.html";
   const currentParams = new URLSearchParams(window.location.search);
 
-  function buildModuleHref(href) {
+  function buildModuleHref(href, params = currentParams) {
     if (module !== "sales") return href;
     const target = new URL(href, window.location.href);
-    const period = currentParams.get("period");
-    if (/^\d{4}-(0[1-9]|1[0-2])$/.test(period || "")) {
+    const period = params.get("period");
+    const from = params.get("from");
+    const to = params.get("to");
+    if (/^\d{4}-\d{2}-\d{2}$/.test(from || "") && /^\d{4}-\d{2}-\d{2}$/.test(to || "")) {
+      target.searchParams.set("from", from);
+      target.searchParams.set("to", to);
+    }
+    else if (/^\d{4}-(0[1-9]|1[0-2])$/.test(period || "")) {
       target.searchParams.set("period", period);
     }
-    if (currentParams.get("demo") === "1") {
+    if (params.get("demo") === "1") {
       target.searchParams.set("demo", "1");
     }
     return `${target.pathname.split("/").pop()}${target.search}`;
@@ -83,7 +89,7 @@
   const navMarkup = config.items
     .map(
       ({ page, href, label }) =>
-        `<a class="${linkClass(page)}" href="${buildModuleHref(href)}">${label}</a>`,
+        `<a class="${linkClass(page)}" href="${buildModuleHref(href)}" data-sales-module-link data-base-href="${href}">${label}</a>`,
     )
     .join("");
 
@@ -155,6 +161,18 @@
   if (!newHeader) return;
 
   mount.replaceWith(newHeader);
+
+  window.addEventListener("sales-range-change", (event) => {
+    const range = event.detail;
+    if (!range?.from || !range?.to) return;
+    const params = new URLSearchParams(window.location.search);
+    params.delete("period");
+    params.set("from", range.from);
+    params.set("to", range.to);
+    newHeader.querySelectorAll("[data-sales-module-link]").forEach((link) => {
+      link.href = buildModuleHref(link.dataset.baseHref, params);
+    });
+  });
 
   if (
     window.CurrentUser &&
