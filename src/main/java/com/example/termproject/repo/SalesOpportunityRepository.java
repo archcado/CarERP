@@ -39,6 +39,12 @@ public class SalesOpportunityRepository {
             WHERE (? IS NULL OR opportunity.salesperson_id = ?)
               AND (? IS NULL OR opportunity.stage_code = ?)
               AND (? IS NULL OR opportunity.status_code = ?)
+              AND (
+                    ? IS NULL
+                    OR (opportunity.created_at >= ? AND opportunity.created_at < ?)
+                    OR (opportunity.completed_at >= ? AND opportunity.completed_at < ?)
+                    OR (opportunity.lost_at >= ? AND opportunity.lost_at < ?)
+              )
             ORDER BY
                 opportunity.created_at DESC,
                 opportunity.opportunity_id DESC
@@ -53,7 +59,12 @@ public class SalesOpportunityRepository {
     public List<SalesOpportunityItemResponse> findOpportunities(
             String salespersonId,
             String stage,
-            String status) {
+            String status,
+            LocalDateTime startDate,
+            LocalDateTime endExclusive) {
+
+        Timestamp startTimestamp = toTimestamp(startDate);
+        Timestamp endTimestamp = toTimestamp(endExclusive);
 
         return jdbcTemplate.query(
                 FIND_OPPORTUNITIES_SQL,
@@ -63,7 +74,18 @@ public class SalesOpportunityRepository {
                 stage,
                 stage,
                 status,
-                status);
+                status,
+                startTimestamp,
+                startTimestamp,
+                endTimestamp,
+                startTimestamp,
+                endTimestamp,
+                startTimestamp,
+                endTimestamp);
+    }
+
+    private Timestamp toTimestamp(LocalDateTime value) {
+        return value == null ? null : Timestamp.valueOf(value);
     }
 
     private static final class SalesOpportunityRowMapper

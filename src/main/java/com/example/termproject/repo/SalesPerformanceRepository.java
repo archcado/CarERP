@@ -22,12 +22,21 @@ public class SalesPerformanceRepository {
                     ON e.employee_id = s.employee_id
                 WHERE e.employment_status = 'ACTIVE'
             ),
-            assignment_summary AS (
+            current_assignment_summary AS (
                 SELECT
                     a.salesperson_id,
                     COUNT(1) AS current_customer_count
                 FROM dbo.customer_assignments a
                 WHERE a.is_current = 1
+                GROUP BY a.salesperson_id
+            ),
+            period_assignment_summary AS (
+                SELECT
+                    a.salesperson_id,
+                    COUNT(DISTINCT a.customer_id) AS period_assigned_customer_count
+                FROM dbo.customer_assignments a
+                WHERE a.assigned_at < ?
+                  AND (a.unassigned_at IS NULL OR a.unassigned_at > ?)
                 GROUP BY a.salesperson_id
             ),
             opportunity_summary AS (
@@ -46,12 +55,15 @@ public class SalesPerformanceRepository {
                 asp.employee_id,
                 asp.employee_name,
                 asp.accepting_assignments,
-                COALESCE(asg.current_customer_count, 0) AS current_customer_count,
+                COALESCE(current_asg.current_customer_count, 0) AS current_customer_count,
+                COALESCE(period_asg.period_assigned_customer_count, 0) AS period_assigned_customer_count,
                 COALESCE(opp.monthly_won_opportunity_count, 0) AS monthly_won_opportunity_count,
                 COALESCE(opp.monthly_won_opportunity_amount, 0) AS monthly_won_opportunity_amount
             FROM active_salespersons asp
-            LEFT JOIN assignment_summary asg
-                ON asg.salesperson_id = asp.salesperson_id
+            LEFT JOIN current_assignment_summary current_asg
+                ON current_asg.salesperson_id = asp.salesperson_id
+            LEFT JOIN period_assignment_summary period_asg
+                ON period_asg.salesperson_id = asp.salesperson_id
             LEFT JOIN opportunity_summary opp
                 ON opp.salesperson_id = asp.salesperson_id
             ORDER BY asp.salesperson_id ASC
@@ -75,8 +87,11 @@ public class SalesPerformanceRepository {
                         resultSet.getString("employee_name"),
                         resultSet.getBoolean("accepting_assignments"),
                         resultSet.getInt("current_customer_count"),
+                        resultSet.getInt("period_assigned_customer_count"),
                         resultSet.getInt("monthly_won_opportunity_count"),
                         resultSet.getLong("monthly_won_opportunity_amount")),
+                Timestamp.valueOf(endExclusive),
+                Timestamp.valueOf(startDate),
                 Timestamp.valueOf(startDate),
                 Timestamp.valueOf(endExclusive));
     }
@@ -87,6 +102,7 @@ public class SalesPerformanceRepository {
             String employeeName,
             boolean acceptingAssignments,
             int currentCustomerCount,
+            int periodAssignedCustomerCount,
             int monthlyWonOpportunityCount,
             long monthlyWonOpportunityAmount) {
     }

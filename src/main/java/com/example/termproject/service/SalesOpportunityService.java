@@ -41,12 +41,18 @@ public class SalesOpportunityService {
     public List<SalesOpportunityItemResponse> getOpportunities(
             String salespersonId,
             String stage,
-            String status) {
+            String status,
+            String from,
+            String to) {
+
+        SalesDateRange range = SalesDateRange.optional(from, to);
 
         return salesOpportunityRepository.findOpportunities(
                 normalizeOptionalSalespersonId(salespersonId),
                 normalizeOptionalStage(stage),
-                normalizeOptionalStatus(status));
+                normalizeOptionalStatus(status),
+                range == null ? null : range.fromDateTime(),
+                range == null ? null : range.toExclusiveDateTime());
     }
 
     private String normalizeOptionalSalespersonId(String value) {

@@ -29,11 +29,17 @@ public class SalesOpportunityController {
             @RequestParam(name = "stage", required = false)
             String stage,
             @RequestParam(name = "status", required = false)
-            String status) {
+            String status,
+            @RequestParam(name = "from", required = false)
+            String from,
+            @RequestParam(name = "to", required = false)
+            String to) {
 
         return salesOpportunityService.getOpportunities(
                 salespersonId,
                 stage,
-                status);
+                status,
+                from,
+                to);
     }
 }
