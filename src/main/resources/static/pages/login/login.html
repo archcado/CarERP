@@ -426,11 +426,21 @@
           </label>
           <label class="block font-title-sm text-title-sm text-on-surface">
             新密碼
-            <input id="forgotNewPassword" class="erp-input mt-2 w-full h-[48px] px-4 rounded-lg bg-surface font-body-md text-body-md" autocomplete="new-password" minlength="8" maxlength="72" required type="password" />
+            <div class="relative mt-2">
+              <input id="forgotNewPassword" class="erp-input w-full h-[48px] pl-4 pr-12 rounded-lg bg-surface font-body-md text-body-md" autocomplete="new-password" minlength="8" maxlength="72" required type="password" />
+              <button class="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface transition-colors" type="button" onclick="togglePasswordField('forgotNewPassword', this)" aria-label="顯示新密碼" aria-pressed="false">
+                <span class="material-symbols-outlined">visibility</span>
+              </button>
+            </div>
           </label>
           <label class="block font-title-sm text-title-sm text-on-surface">
             確認新密碼
-            <input id="forgotConfirmPassword" class="erp-input mt-2 w-full h-[48px] px-4 rounded-lg bg-surface font-body-md text-body-md" autocomplete="new-password" minlength="8" maxlength="72" required type="password" />
+            <div class="relative mt-2">
+              <input id="forgotConfirmPassword" class="erp-input w-full h-[48px] pl-4 pr-12 rounded-lg bg-surface font-body-md text-body-md" autocomplete="new-password" minlength="8" maxlength="72" required type="password" />
+              <button class="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface transition-colors" type="button" onclick="togglePasswordField('forgotConfirmPassword', this)" aria-label="顯示確認新密碼" aria-pressed="false">
+                <span class="material-symbols-outlined">visibility</span>
+              </button>
+            </div>
           </label>
         </div>
 
@@ -538,6 +548,18 @@
         eyeIcon.textContent = showPassword ? "visibility_off" : "visibility";
       }
 
+      function togglePasswordField(inputId, button) {
+        const input = document.getElementById(inputId);
+        const icon = button?.querySelector(".material-symbols-outlined");
+        if (!input || !icon) return;
+
+        const showPassword = input.type === "password";
+        input.type = showPassword ? "text" : "password";
+        icon.textContent = showPassword ? "visibility_off" : "visibility";
+        button.setAttribute("aria-pressed", String(showPassword));
+        button.setAttribute("aria-label", showPassword ? "隱藏密碼" : "顯示密碼");
+      }
+
       function showAlert(message, type) {
         const alertDiv = document.getElementById("loginAlert");
 
@@ -572,6 +594,17 @@
       }
 
       function closeForgotPassword() {
+        ["forgotNewPassword", "forgotConfirmPassword"].forEach((inputId) => {
+          const input = document.getElementById(inputId);
+          const button = input?.parentElement?.querySelector("button");
+          const icon = button?.querySelector(".material-symbols-outlined");
+          if (input) input.type = "password";
+          if (icon) icon.textContent = "visibility";
+          if (button) {
+            button.setAttribute("aria-pressed", "false");
+            button.setAttribute("aria-label", "顯示密碼");
+          }
+        });
         document.getElementById("forgotPasswordDialog").close();
       }
 
