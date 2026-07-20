@@ -15,9 +15,12 @@ CREATE TABLE [dbo].[orders] (
     PRIMARY KEY CLUSTERED ([order_id] ASC),
     CONSTRAINT [fk_orders_customer] FOREIGN KEY ([customer_id]) REFERENCES [dbo].[customers] ([customer_id]),
     CONSTRAINT [fk_orders_salesperson] FOREIGN KEY ([salesperson_id]) REFERENCES [dbo].[salespersons] ([salesperson_id]),
-    CONSTRAINT [fk_orders_vehicle] FOREIGN KEY ([vehicle_id]) REFERENCES [dbo].[vehicles] ([vehicle_id]),
-    CONSTRAINT [uq_orders_vehicle] UNIQUE NONCLUSTERED ([vehicle_id] ASC)
+    CONSTRAINT [fk_orders_vehicle] FOREIGN KEY ([vehicle_id]) REFERENCES [dbo].[vehicles] ([vehicle_id])
 );
+
+CREATE UNIQUE NONCLUSTERED INDEX [uq_orders_vehicle_active]
+ON [dbo].[orders] ([vehicle_id])
+WHERE [order_status] <> 'CANCELLED';
 
 
 GO
