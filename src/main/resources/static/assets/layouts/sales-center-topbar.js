@@ -7,6 +7,20 @@
   const module = mount.getAttribute("data-topbar-module") || "sales";
   const fileName =
     window.location.pathname.split("/").pop() || "sales-center.html";
+  const currentParams = new URLSearchParams(window.location.search);
+
+  function buildModuleHref(href) {
+    if (module !== "sales") return href;
+    const target = new URL(href, window.location.href);
+    const period = currentParams.get("period");
+    if (/^\d{4}-(0[1-9]|1[0-2])$/.test(period || "")) {
+      target.searchParams.set("period", period);
+    }
+    if (currentParams.get("demo") === "1") {
+      target.searchParams.set("demo", "1");
+    }
+    return `${target.pathname.split("/").pop()}${target.search}`;
+  }
 
   const MODULE_CONFIG = {
     sales: {
@@ -69,7 +83,7 @@
   const navMarkup = config.items
     .map(
       ({ page, href, label }) =>
-        `<a class="${linkClass(page)}" href="${href}">${label}</a>`,
+        `<a class="${linkClass(page)}" href="${buildModuleHref(href)}">${label}</a>`,
     )
     .join("");
 

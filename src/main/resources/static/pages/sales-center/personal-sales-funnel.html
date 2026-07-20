@@ -466,9 +466,15 @@
       <!-- Page Content -->
       <main class="erp-content-scroll bg-surface">
         <div class="erp-page-container erp-page-b" data-page-transition>
-          <div class="erp-main-page-header">
-            <h3 class="erp-main-page-title">銷售漏斗分析</h3>
-            <p class="erp-main-page-desc">依商機已到達的銷售階段累積呈現</p>
+          <div class="erp-main-page-header flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+            <div>
+              <h3 class="erp-main-page-title">銷售漏斗分析</h3>
+              <p class="erp-main-page-desc">依商機已到達的銷售階段累積呈現</p>
+            </div>
+            <div class="flex flex-col sm:items-end gap-1.5">
+              <label for="funnelPeriodInput" class="font-label-md text-label-md text-on-surface-variant">分析月份</label>
+              <input id="funnelPeriodInput" type="month" class="rounded-lg border border-surface-border bg-surface-elevated px-3 py-2 text-on-surface focus:border-gold-accent focus:ring-1 focus:ring-gold-accent" />
+            </div>
           </div>
           <div
             id="funnelStateMessage"
@@ -506,7 +512,7 @@
                   <span id="funnelMonthlyWonCount" class="erp-kpi-value">—</span
                   ><span class="erp-kpi-unit">件</span>
                 </div>
-                <p class="funnel-kpi-meta">2026/06 成交商機</p>
+                <p id="funnelWonPeriodMeta" class="funnel-kpi-meta">所選月份成交商機</p>
               </div>
             </div>
 
@@ -522,7 +528,7 @@
                   <span id="funnelDealConversionRate" class="erp-kpi-value">—</span
                   ><span class="erp-kpi-unit">%</span>
                 </div>
-                <p class="funnel-kpi-meta">2026/06 建立商機</p>
+                <p id="funnelCohortPeriodMeta" class="funnel-kpi-meta">所選月份建立商機</p>
               </div>
             </div>
 
@@ -542,7 +548,7 @@
                     尚待統計
                   </div>
                 </div>
-                <p class="funnel-kpi-meta">2026/06 商機流失統計</p>
+                <p id="funnelLostPeriodMeta" class="funnel-kpi-meta">所選月份商機流失統計</p>
               </div>
             </div>
           </div>
@@ -660,7 +666,7 @@
                 id="funnelStatsScope"
                 class="font-body-sm text-body-sm text-on-surface-variant mb-6 text-center"
               >
-                2026/06 建立之有效商機各階段累積到達數
+                所選月份建立之有效商機各階段累積到達數
               </p>
               <div class="funnel-visual">
                 <div class="funnel-steps">

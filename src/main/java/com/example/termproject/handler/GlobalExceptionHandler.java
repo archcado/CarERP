@@ -1,12 +1,14 @@
 package com.example.termproject.handler;
 
-import com.example.termproject.dto.ErrorResponse;
-import com.example.termproject.dto.ApiResponse;
-import com.example.termproject.exception.LoginException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import com.example.termproject.dto.ApiResponse;
+import com.example.termproject.dto.ErrorResponse;
+import com.example.termproject.exception.LoginException;
+import com.example.termproject.exception.NotFoundException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -23,5 +25,10 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
                 .body(new ErrorResponse(ex.getMessage()));
+    }
+
+    @ExceptionHandler(NotFoundException.class) //OrderNotFoundException、CustomerNotFoundException要用的
+    public ResponseEntity<ErrorResponse> handleNotFoundException(NotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorResponse(ex.getMessage()));
     }
 }

@@ -1815,6 +1815,49 @@
               </div>
             </div>
           </section>
+
+          <section class="mt-8 bg-surface-elevated rounded-xl border border-surface-border overflow-hidden erp-table-card">
+            <div class="px-6 py-5 border-b border-surface-border flex flex-col md:flex-row md:items-end md:justify-between gap-4 bg-surface-container-low">
+              <div>
+                <h3 class="font-headline-md text-headline-md text-sidebar-bg">活動紀錄</h3>
+                <p id="activityPeriodLabel" class="font-body-sm text-body-sm text-on-surface-variant">所選月份的業務活動</p>
+              </div>
+              <label class="flex flex-col gap-1.5 font-label-md text-label-md text-on-surface-variant" for="activityPeriodInput">
+                活動月份
+                <input id="activityPeriodInput" type="month" class="rounded-lg border border-surface-border bg-surface px-3 py-2 text-on-surface focus:border-gold-accent focus:ring-1 focus:ring-gold-accent" />
+              </label>
+            </div>
+            <div class="erp-table-responsive">
+              <table class="w-full min-w-[760px] text-left border-collapse erp-table">
+                <thead>
+                  <tr class="border-b border-surface-border bg-surface-container-low/50 erp-table-header">
+                    <th class="py-3 px-4">活動時間</th>
+                    <th class="py-3 px-4">客戶</th>
+                    <th class="py-3 px-4">活動類型</th>
+                    <th class="py-3 px-4">摘要</th>
+                    <th class="py-3 px-4">結果</th>
+                  </tr>
+                </thead>
+                <tbody id="activityTableBody" class="divide-y divide-surface-border erp-table-body"></tbody>
+              </table>
+            </div>
+            <div class="p-4 border-t border-surface-border bg-surface-bright flex flex-col sm:flex-row sm:items-center justify-between gap-4 erp-pagination">
+              <span id="activityPaginationInfo" class="font-body-sm text-body-sm text-on-surface-variant" aria-live="polite">載入中</span>
+              <div class="flex items-center gap-3">
+                <label class="flex items-center gap-2 font-body-sm text-body-sm text-on-surface-variant" for="activityPageSizeSelect">
+                  每頁
+                  <select id="activityPageSizeSelect" class="rounded-lg border-surface-border bg-surface px-2.5 py-1.5 text-sm">
+                    <option value="10">10 筆</option>
+                    <option value="20">20 筆</option>
+                    <option value="50">50 筆</option>
+                  </select>
+                </label>
+                <button id="activityPreviousButton" type="button" class="erp-btn-secondary is-sm">上一頁</button>
+                <span id="activityPageIndicator" class="font-body-sm text-body-sm text-on-surface-variant">第 0 / 0 頁</span>
+                <button id="activityNextButton" type="button" class="erp-btn-secondary is-sm">下一頁</button>
+              </div>
+            </div>
+          </section>
         </div>
       </main>
     </div>

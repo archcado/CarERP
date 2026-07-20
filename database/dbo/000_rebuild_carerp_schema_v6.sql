@@ -512,7 +512,19 @@ INSERT INTO [dbo].[customer_statuses] ([status_name], [description]) VALUES
 GO
 
 INSERT INTO [dbo].[customer_sources] ([source_name], [description]) VALUES
-('WALK_IN', '現場來店'), ('WEBSITE', '網站'), ('SOCIAL_MEDIA', '社群媒體'), ('REFERRAL', '客戶轉介'), ('OTHER', '其他');
+('officialWebsite', '官方網站'),
+('googleSearch', 'Google 搜尋'),
+('facebook', 'Facebook'),
+('instagram', 'Instagram'),
+('lineOfficial', 'LINE 官方帳號'),
+('walkIn', '門市來客'),
+('customerReferral', '客戶轉介'),
+('event', '活動名單'),
+('other', '其他'),
+('auto8891', '8891 汽車平台'),
+('sumPlatform', 'SUM 汽車平台'),
+('hotPlatform', 'HOT 大聯盟'),
+('phoneInquiry', '電話來詢');
 GO
 
 
