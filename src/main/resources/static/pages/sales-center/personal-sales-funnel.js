@@ -5,12 +5,11 @@ import {
   buildSalespersonFunnelRows,
   STAGE_LABELS,
 } from "../../assets/js/services/sales-funnel-service.js";
-
-const ANALYSIS_PERIOD = Object.freeze({
-  startDate: "2026-06-01T00:00:00+08:00",
-  endDate: "2026-06-30T23:59:59+08:00",
-  label: "2026/06",
-});
+import {
+  buildSalesAnalysisPeriod,
+  getSalesPeriodFromUrl,
+  setSalesPeriodInUrl,
+} from "../../assets/js/utils/sales-period.js";
 
 const FUNNEL_STAGES = Object.freeze([
   "已分配客戶",
@@ -48,7 +47,11 @@ const state = {
   isDataLoading: false,
   dataLoadError: null,
   viewState: null,
+  period: getSalesPeriodFromUrl(),
+  analysisPeriod: null,
 };
+
+state.analysisPeriod = buildSalesAnalysisPeriod(state.period);
 
 let salespersonTableEventsBound = false;
 
@@ -288,13 +291,16 @@ function renderFunnelViewState(viewState) {
   state.dataConnected = Boolean(viewState.dataConnected);
   const statsText =
     state.dataConnected && viewState.mode === DISPLAY_MODES.ready
-      ? "2026/06 建立之有效商機各階段累積到達數"
+      ? `${state.analysisPeriod.label} 建立之有效商機各階段累積到達數`
       : "尚未接入銷售階段歷程資料";
   setText("funnelStatsScope", statsText);
   renderStateMessage(viewState);
   renderKpis(viewState);
   renderFunnelStages(viewState);
   renderAnalysisPanel(viewState);
+  setText("funnelWonPeriodMeta", `${state.analysisPeriod.label} 成交商機`);
+  setText("funnelCohortPeriodMeta", `${state.analysisPeriod.label} 建立商機`);
+  setText("funnelLostPeriodMeta", `${state.analysisPeriod.label} 商機流失統計`);
 }
 
 function buildViewStateByQuery() {
@@ -362,20 +368,20 @@ function loadFunnelViewState(scope) {
       summary = buildOverallFunnelSummary(
         state.opportunities,
         state.salespersons,
-        ANALYSIS_PERIOD,
+        state.analysisPeriod,
       );
     } else if (scope === "salesperson" && state.selectedSalespersonId) {
       summary = buildSalespersonFunnelSummary(
         state.selectedSalespersonId,
         state.opportunities,
         state.salespersons,
-        ANALYSIS_PERIOD,
+        state.analysisPeriod,
       );
     } else {
       summary = buildOverallFunnelSummary(
         state.opportunities,
         state.salespersons,
-        ANALYSIS_PERIOD,
+        state.analysisPeriod,
       );
     }
 
@@ -537,7 +543,7 @@ function renderSalespersonFunnelTable() {
     state.opportunities,
     state.salespersons,
     state.assignments,
-    ANALYSIS_PERIOD,
+    state.analysisPeriod,
   );
 
   const fragment = document.createDocumentFragment();
@@ -644,6 +650,27 @@ function bindSalespersonFunnelEvents() {
     });
   }
 
+  const periodInput = document.getElementById("funnelPeriodInput");
+  if (periodInput) {
+    periodInput.value = state.period;
+    periodInput.addEventListener("change", (event) => {
+      if (!event.target.value || event.target.value === state.period) return;
+      state.period = setSalesPeriodInUrl(event.target.value, { replace: false });
+      state.analysisPeriod = buildSalesAnalysisPeriod(state.period);
+      loadFunnelViewState(state.scope);
+      renderSalespersonFunnelTable();
+    });
+  }
+  window.addEventListener("popstate", () => {
+    const period = getSalesPeriodFromUrl();
+    if (period === state.period) return;
+    state.period = period;
+    state.analysisPeriod = buildSalesAnalysisPeriod(state.period);
+    if (periodInput) periodInput.value = state.period;
+    loadFunnelViewState(state.scope);
+    renderSalespersonFunnelTable();
+  });
+
   salespersonTableEventsBound = true;
 }
 
@@ -718,6 +745,8 @@ function showDataLoadError() {
 
 document.addEventListener("DOMContentLoaded", async () => {
   try {
+    state.period = setSalesPeriodInUrl(state.period);
+    state.analysisPeriod = buildSalesAnalysisPeriod(state.period);
     initializeFunnelView();
     bindSalespersonFunnelEvents();
 

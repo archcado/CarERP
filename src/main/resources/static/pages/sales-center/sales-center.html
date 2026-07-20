@@ -254,7 +254,18 @@
               <h3 class="erp-main-page-title">業務中心</h3>
               <p class="erp-main-page-desc">管理業務人員與銷售績效</p>
             </div>
-            <!-- 業務帳號新增與編輯統一由帳號管理中心處理。 -->
+            <div class="flex flex-col sm:items-end gap-1.5">
+              <label for="salesPeriodInput" class="font-label-md text-label-md text-on-surface-variant">
+                績效月份
+              </label>
+              <input
+                id="salesPeriodInput"
+                type="month"
+                class="rounded-lg border border-surface-border bg-surface-elevated px-3 py-2 text-on-surface focus:border-gold-accent focus:ring-1 focus:ring-gold-accent"
+                aria-describedby="salesPeriodStatus"
+              />
+              <p id="salesPeriodStatus" class="min-h-5 font-body-sm text-body-sm text-on-surface-variant" role="status" aria-live="polite"></p>
+            </div>
           </div>
           <!-- KPI Grid -->
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-6">
@@ -272,7 +283,7 @@
             </div>
             <div class="erp-kpi-card">
               <div class="erp-kpi-head">
-                <p class="erp-kpi-title">本月成交商機</p>
+                <p id="wonOpportunityKpiTitle" class="erp-kpi-title">所選月份成交商機</p>
                 <div class="erp-kpi-icon">
                   <span class="material-symbols-outlined">directions_car</span>
                 </div>
@@ -284,7 +295,7 @@
             </div>
             <div class="erp-kpi-card">
               <div class="erp-kpi-head">
-                <p class="erp-kpi-title">本月成交商機金額</p>
+                <p id="wonAmountKpiTitle" class="erp-kpi-title">所選月份成交商機金額</p>
                 <div class="erp-kpi-icon">
                   <span class="material-symbols-outlined">payments</span>
                 </div>
@@ -299,7 +310,7 @@
             </div>
             <div class="erp-kpi-card">
               <div class="erp-kpi-head">
-                <p class="erp-kpi-title">本月總獎金</p>
+                <p id="commissionKpiTitle" class="erp-kpi-title">所選月份總獎金</p>
                 <div class="erp-kpi-icon">
                   <span class="material-symbols-outlined">military_tech</span>
                 </div>
@@ -346,12 +357,12 @@
                     <th
                       class="py-4 px-6 font-label-md text-label-md text-on-primary-fixed-variant whitespace-nowrap"
                     >
-                      本月成交商機
+                      所選月份成交商機
                     </th>
                     <th
                       class="py-4 px-6 font-label-md text-label-md text-on-primary-fixed-variant whitespace-nowrap"
                     >
-                      本月成交商機金額
+                      所選月份成交商機金額
                     </th>
                     <th
                       class="py-4 px-6 font-label-md text-label-md text-on-primary-fixed-variant whitespace-nowrap text-center"
