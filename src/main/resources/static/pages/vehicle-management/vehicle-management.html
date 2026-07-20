@@ -397,6 +397,32 @@
 // 核心設定：後端 API 基礎路徑
 const API_URL = '/api/vehicles';
 
+// 預設圖片的正確路徑（如果車輛完全沒有任何資料或找不到時使用）
+// 註：請確保你的 images 資料夾下有一個 default-car.jpg，或者改成你現有的預設圖路徑
+const DEFAULT_CAR_IMAGE = "/assets/images/default-car.jpg"; 
+
+function getMainImage(vehicle) {
+  // 檢查是否有 vehicle 物件與基本的 vehicleId
+  if (!vehicle || !vehicle.vehicleId) {
+    return DEFAULT_CAR_IMAGE;
+  }
+
+  // 1. 根據你的 Spring Boot static 結構，動態拼接出該車輛主圖的絕對路徑
+  // 例如：VEH001 會得到 "/assets/images/vehicles/VEH001/main.jpg"
+  const dynamicMainUrl = `/assets/images/vehicles/${vehicle.vehicleId}/main.jpg`;
+
+  // 2. 防禦機制：如果後端資料庫內真的有傳自訂的 imageUrl，且不是以 /assets 開頭，就以內建優先
+  if (vehicle.images && Array.isArray(vehicle.images) && vehicle.images.length > 0) {
+    const main = vehicle.images.find(img => img.isMain === true);
+    if (main && main.imageUrl && !main.imageUrl.includes('default')) {
+      return main.imageUrl;
+    }
+  }
+
+  // 3. 預設直接回傳拼接好的本地專案主圖路徑
+  return dynamicMainUrl;
+}
+
 function getSuggestedPrice(vehicle) {
   const value = Number(
     vehicle?.suggestedPrice ??
@@ -446,8 +472,9 @@ function createVehicleCard(vehicle) {
   >
     <div class="relative h-48 w-full overflow-hidden bg-surface-variant">
       <img
-        src="${vehicle.mainImage || '../../assets/images/default-car.jpg'}"
+        src="${getMainImage(vehicle)}"
         class="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500"
+        onerror="this.onerror=null; this.src='/assets/images/default-car.jpg';"
       >
       <div class="absolute top-3 right-3">
         <span class="bg-surface-elevated/90 backdrop-blur-sm text-primary font-label-sm px-2.5 py-1 rounded border border-surface-border/50 flex items-center gap-1 shadow-sm">
@@ -528,8 +555,9 @@ function renderVehicle(data) {
         onclick="openDetail('${vehicle.vehicleId}')">
         <div class="w-20 h-14 rounded-lg overflow-hidden bg-surface-variant shrink-0">
           <img
-            src="${vehicle.mainImage || '../../assets/images/default-car.jpg'}"
+            src="${getMainImage(vehicle)}"
             class="w-full h-full object-cover"
+            onerror="this.onerror=null; this.src='${DEFAULT_CAR_IMAGE}';"
           >
         </div>
         <div class="flex-1 min-w-0">
