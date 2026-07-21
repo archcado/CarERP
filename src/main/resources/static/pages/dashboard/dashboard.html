@@ -386,8 +386,8 @@
             aria-live="polite"
           >
             <div class="border-b border-surface-border pb-4">
-              <div class="flex items-center justify-between gap-3">
-                <div class="flex items-center gap-2 text-on-surface">
+              <div class="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+                <div class="flex min-w-0 items-center gap-2 text-on-surface">
                   <span
                     id="role-panel-icon"
                     class="material-symbols-outlined text-gold-accent"
@@ -396,18 +396,32 @@
                   >
                   <h3
                     id="role-panel-title"
-                    class="font-headline-md text-headline-md"
+                    class="min-w-0 break-words font-headline-md text-headline-md"
                   >
                     本月財務摘要
                   </h3>
                 </div>
 
-                <span
-                  id="role-panel-period"
-                  class="bg-success-muted/10 text-success-muted font-label-sm text-label-sm px-2 py-1 rounded whitespace-nowrap"
-                  title="本卡片統計期間"
-                  >載入中</span
-                >
+                <div class="flex w-full min-w-0 flex-wrap items-center gap-2 xl:w-auto xl:justify-end">
+                  <label
+                    id="role-panel-date-picker-wrap"
+                    class="hidden min-w-0 flex-1 flex-wrap items-center gap-1 font-label-sm text-label-sm text-on-surface-variant sm:flex-none"
+                  >
+                    起始日
+                    <input
+                      id="role-panel-date-picker"
+                      type="date"
+                      class="min-w-0 max-w-full flex-1 rounded-md border border-surface-border bg-surface px-2 py-1 text-on-surface focus:border-gold-accent focus:ring-gold-accent sm:w-auto sm:flex-none"
+                      aria-label="選擇待辦七天區間起始日"
+                    />
+                  </label>
+                  <span
+                    id="role-panel-period"
+                    class="max-w-full bg-success-muted/10 text-success-muted font-label-sm text-label-sm px-2 py-1 rounded whitespace-nowrap"
+                    title="本卡片統計期間"
+                    >載入中</span
+                  >
+                </div>
               </div>
 
               <p
@@ -610,10 +624,10 @@
 
           SALES: {
             icon: "task_alt",
-            title: "我的待辦清單速覽",
+            title: "最近一週待辦概覽",
             period: "載入中",
             description:
-              "依到期時間顯示目前登入業務最優先的待辦事項，最多顯示 3 筆。",
+              "顯示今天起 7 天內最優先的本人待辦，點擊卡片可開啟週行事曆。",
             cards: [
               {
                 title: "載入待辦中",
@@ -710,6 +724,13 @@
 
         function createMetricCard(card) {
           const tone = toneClasses[card.tone] || toneClasses.default;
+          const cardTag = card.href ? "a" : "div";
+          const hrefAttribute = card.href
+            ? `href="${escapeHtml(card.href)}" aria-label="${escapeHtml(`在行事曆查看：${card.title}`)}"`
+            : "";
+          const interactiveClasses = card.href
+            ? "cursor-pointer transition-all hover:-translate-y-0.5 hover:border-gold-accent hover:bg-surface-container-low hover:shadow-md focus:outline-none focus:ring-2 focus:ring-gold-accent"
+            : "";
           const displayValue = card.pending
             ? "待補充"
             : card.format === "wan"
@@ -721,22 +742,26 @@
                   : card.value;
 
           return `
-            <div
-              class="border border-surface-border rounded-lg p-4 flex flex-1 flex-col justify-between"
+            <${cardTag}
+              ${hrefAttribute}
+              class="min-w-0 border border-surface-border rounded-lg p-4 flex flex-1 flex-col justify-between ${interactiveClasses}"
             >
               <div class="flex items-start justify-between gap-4">
                 <div>
-                  <div class="font-label-md text-label-md text-on-surface mb-1">
+                  <div class="break-words font-label-md text-label-md text-on-surface mb-1">
                     ${escapeHtml(card.title)}
                   </div>
-                  <p class="font-label-sm text-label-sm text-outline">
+                  <p class="break-words font-label-sm text-label-sm text-outline">
                     ${escapeHtml(card.description)}
                   </p>
                 </div>
 
-                <span class="material-symbols-outlined ${tone.icon}">
-                  ${escapeHtml(card.icon)}
-                </span>
+                <div class="flex items-center gap-1">
+                  <span class="material-symbols-outlined ${tone.icon}">
+                    ${escapeHtml(card.icon)}
+                  </span>
+                  ${card.href ? '<span class="material-symbols-outlined text-outline text-[18px]">open_in_new</span>' : ""}
+                </div>
               </div>
 
               <div
@@ -744,7 +769,8 @@
               >
                 ${escapeHtml(displayValue)}
               </div>
-            </div>
+              ${card.href ? '<span class="mt-2 font-label-sm text-label-sm text-primary">開啟行事曆 →</span>' : ""}
+            </${cardTag}>
           `;
         }
 
@@ -759,6 +785,10 @@
             document.getElementById("role-panel-title");
           const periodElement =
             document.getElementById("role-panel-period");
+          const datePickerWrap =
+            document.getElementById("role-panel-date-picker-wrap");
+          const datePicker =
+            document.getElementById("role-panel-date-picker");
           const descriptionElement =
             document.getElementById("role-panel-description");
           const cardsElement =
@@ -778,6 +808,13 @@
           iconElement.textContent = config.icon;
           titleElement.textContent = config.title;
           periodElement.textContent = config.period;
+          if (datePickerWrap) {
+            datePickerWrap.classList.toggle("hidden", user.role !== "SALES");
+            datePickerWrap.classList.toggle("flex", user.role === "SALES");
+          }
+          if (datePicker && user.role === "SALES") {
+            datePicker.value = selectedSalesTodoStartDate;
+          }
           descriptionElement.textContent = config.description;
           cardsElement.innerHTML = config.cards
             .map(createMetricCard)
@@ -813,6 +850,45 @@
           return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
         }
 
+        function toLocalDateKey(value) {
+          return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, "0")}-${String(value.getDate()).padStart(2, "0")}`;
+        }
+
+        function addLocalDays(value, amount) {
+          const result = new Date(value);
+          result.setDate(result.getDate() + amount);
+          return result;
+        }
+
+        function parseLocalDateKey(value) {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ""))) return null;
+          const [year, month, day] = value.split("-").map(Number);
+          const result = new Date(year, month - 1, day, 0, 0, 0, 0);
+          return Number.isNaN(result.getTime()) || toLocalDateKey(result) !== value
+            ? null
+            : result;
+        }
+
+        let selectedSalesTodoStartDate = toLocalDateKey(new Date());
+
+        function formatShortDate(value) {
+          return new Intl.DateTimeFormat("zh-TW", {
+            month: "2-digit",
+            day: "2-digit",
+          }).format(value);
+        }
+
+        function buildSalesCalendarUrl(salespersonId, range, calendarDate) {
+          const params = new URLSearchParams({
+            salespersonId,
+            from: range.from,
+            to: range.to,
+            calendarDate,
+            calendarView: "week",
+          });
+          return `../sales-center/salesperson-customers.html?${params.toString()}`;
+        }
+
         function formatTodoDate(value) {
           if (!value) return "未設定期限";
           const date = new Date(value);
@@ -841,7 +917,9 @@
           return { label: "即將到期", tone: "success" };
         }
 
-        async function loadSalesTodoOverview() {
+        async function loadSalesTodoOverview(
+          startDateKey = selectedSalesTodoStartDate,
+        ) {
           const profileResponse = await fetch("/api/sales/me");
           if (!profileResponse.ok) {
             throw new Error(`業務身分載入失敗 (${profileResponse.status})`);
@@ -851,8 +929,23 @@
           const salespersonId = String(profile.salespersonId || "").trim();
           if (!salespersonId) throw new Error("找不到登入業務的業務編號");
 
+          const selectedStartDate = parseLocalDateKey(startDateKey) || new Date();
+          selectedStartDate.setHours(0, 0, 0, 0);
+          selectedSalesTodoStartDate = toLocalDateKey(selectedStartDate);
+          const toExclusive = addLocalDays(selectedStartDate, 7);
+          const inclusiveEnd = addLocalDays(toExclusive, -1);
+          const range = {
+            from: selectedSalesTodoStartDate,
+            to: toLocalDateKey(toExclusive),
+          };
+          const weekCalendarUrl = buildSalesCalendarUrl(
+            salespersonId,
+            range,
+            range.from,
+          );
+
           const followUpResponse = await fetch(
-            `/api/sales/salespersons/${encodeURIComponent(salespersonId)}/follow-ups?status=scheduled`,
+            `/api/sales/salespersons/${encodeURIComponent(salespersonId)}/follow-ups?from=${encodeURIComponent(range.from)}&to=${encodeURIComponent(range.to)}&status=scheduled`,
           );
           if (!followUpResponse.ok) {
             throw new Error(`待辦清單載入失敗 (${followUpResponse.status})`);
@@ -873,16 +966,24 @@
             .slice(0, 3);
 
           const config = dashboardByRole.SALES;
-          config.period = followUps.length ? `共 ${followUps.length} 筆` : "目前無待辦";
+          config.period = `${formatShortDate(selectedStartDate)}–${formatShortDate(inclusiveEnd)}`;
+          config.description = followUps.length
+            ? `所選 7 天內共有 ${followUps.length} 筆本人待辦；依到期時間顯示前 3 筆。`
+            : "所選 7 天內沒有待辦；可開啟週行事曆安排工作。";
           config.cards = topTodos.length
             ? topTodos.map((todo) => {
                 const timing = getTodoTiming(todo.scheduledAt);
+                const scheduledDate = new Date(todo.scheduledAt);
+                const calendarDate = Number.isNaN(scheduledDate.getTime())
+                  ? range.from
+                  : toLocalDateKey(scheduledDate);
                 return {
                   title: todo.purpose || todo.followUpType || "客戶追蹤",
                   description: `${formatTodoDate(todo.scheduledAt)} · 客戶 ${todo.customerId || "—"}`,
                   value: timing.label,
                   icon: timing.tone === "error" ? "warning" : "event",
                   tone: timing.tone,
+                  href: buildSalesCalendarUrl(salespersonId, range, calendarDate),
                 };
               })
             : [{
@@ -891,6 +992,7 @@
                 value: "已完成",
                 icon: "task_alt",
                 tone: "success",
+                href: weekCalendarUrl,
               }];
         }
 
@@ -945,6 +1047,26 @@
         }
 
         renderDashboard(currentUser);
+        const salesTodoDatePicker = document.getElementById("role-panel-date-picker");
+        if (salesTodoDatePicker && currentUser.role === "SALES") {
+          salesTodoDatePicker.value = selectedSalesTodoStartDate;
+          salesTodoDatePicker.addEventListener("change", async (event) => {
+            const selectedDate = event.target.value;
+            if (!parseLocalDateKey(selectedDate)) return;
+            event.target.disabled = true;
+            try {
+              await loadSalesTodoOverview(selectedDate);
+              renderDashboard(currentUser);
+            } catch (error) {
+              console.error(error);
+              dashboardByRole.SALES.period = "載入失敗";
+              dashboardByRole.SALES.description = "所選日期的待辦載入失敗，請稍後再試。";
+              renderDashboard(currentUser);
+            } finally {
+              event.target.disabled = false;
+            }
+          });
+        }
         loadDashboard(currentUser).catch((error) => {
           console.error(error);
           document.querySelectorAll("[data-dashboard-period]")
