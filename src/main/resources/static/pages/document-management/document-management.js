@@ -30,11 +30,11 @@ document.addEventListener("DOMContentLoaded", function () {
                     <td class="py-4 px-6">
                         <div class="erp-table-actions">
                             <button class="erp-btn-sm is-secondary" onclick="
-                            window.open('../order-management/order-pdf-preview.html', '_blank');
+                            window.open('../order-management/order-pdf-preview.html?orderId=${doc.orderId}', '_blank');
                             ">
                                 查看
                             </button>
-                            <button class="erp-btn-sm is-primary" data-modal-open="deleteDocumentModal" data-document-id="${doc.documentId}">
+                            <button class="erp-btn-sm is-primary" data-modal-open="deleteDocumentModal" data-document-id="${doc.documentId}" data-order-id="${doc.orderId}">
                                 刪除
                             </button>
                         </div>
@@ -148,6 +148,8 @@ document.addEventListener("DOMContentLoaded", function () {
         deleteButtons.forEach(function (btn) {
             btn.addEventListener("click", function () {
                 currentDeleteDocumentId = btn.getAttribute("data-document-id");
+                const orderId = btn.getAttribute("data-order-id");
+                document.getElementById("deleteModalRecordId").textContent = orderId;
 
                 const modal = document.getElementById("deleteDocumentModal");
                 modal.classList.remove("hidden");

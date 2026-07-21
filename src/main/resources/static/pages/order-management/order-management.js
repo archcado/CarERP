@@ -36,9 +36,9 @@ document.addEventListener("DOMContentLoaded", function () {
                     let contractCell = '-';
                     if (order.orderStatus === 'COMPLETED') {
                         if (order.documentId) {
-                            contractCell = `<a href="./order-pdf-preview.html?orderId=${order.orderId}" class="text-primary underline">合約</a>`;
+                            contractCell = `<a target="_blank" href="./order-pdf-preview.html?orderId=${order.orderId}" class="text-primary underline">合約</a>`;
                         } else {
-                            contractCell = `<a href="./order-pdf-preview.html?orderId=${order.orderId}" class="text-warning underline">待簽署</a>`;
+                            contractCell = `<a target="_blank" href="./order-pdf-preview.html?orderId=${order.orderId}" class="text-warning underline">待簽署</a>`;
                         }
                     }
 
