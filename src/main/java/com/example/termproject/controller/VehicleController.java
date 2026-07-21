@@ -7,6 +7,9 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.http.MediaType;
+
 import java.util.List;
 
 @RestController
@@ -63,24 +66,31 @@ public class VehicleController {
     }
 
     /**
-     * 6. 新增車輛資料
+     * 6. 新增車輛資料 (含圖片上傳)
      * POST http://localhost:8080/api/vehicles
      */
-    @PostMapping
-    public ResponseEntity<VehicleDetailDTO> createVehicle(@Valid @RequestBody VehicleCreateRequestDTO request) {
-        VehicleDetailDTO newVehicle = vehicleService.create(request);
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<VehicleDetailDTO> createVehicle(
+            @Valid @RequestPart("vehicle") VehicleCreateRequestDTO request,
+            @RequestPart(value = "image", required = false) MultipartFile image) {
+        
+        // 建議在 Service 層實作處理圖片的邏輯
+        VehicleDetailDTO newVehicle = vehicleService.create(request, image);
         return ResponseEntity.ok(newVehicle);
     }
 
     /**
-     * 7. 修改車輛資料
+     * 7. 修改車輛資料 (含圖片上傳)
      * PUT http://localhost:8080/api/vehicles/VEH001
      */
-    @PutMapping("/{vehicleId}")
+    @PutMapping(value = "/{vehicleId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<VehicleDetailDTO> updateVehicle(
             @PathVariable String vehicleId, 
-            @Valid @RequestBody VehicleUpdateRequestDTO request) {
-        VehicleDetailDTO updatedVehicle = vehicleService.update(vehicleId, request);
+            @Valid @RequestPart("vehicle") VehicleUpdateRequestDTO request,
+            @RequestPart(value = "image", required = false) MultipartFile image) {
+        
+        // 建議在 Service 層實作更新圖片的邏輯
+        VehicleDetailDTO updatedVehicle = vehicleService.update(vehicleId, request, image);
         return ResponseEntity.ok(updatedVehicle);
     }
 

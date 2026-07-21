@@ -236,6 +236,63 @@ CREATE TABLE [dbo].[vehicles] (
 
 GO
 
+ALTER TABLE dbo.vehicles
+ADD fuel_type VARCHAR(20) NULL;
+GO
+
+ALTER TABLE dbo.vehicles
+ADD certification_status VARCHAR(30) NOT NULL
+    CONSTRAINT DF_vehicles_certification_status
+    DEFAULT ('UNCERTIFIED');
+GO
+
+ALTER TABLE dbo.vehicles
+ADD CONSTRAINT CK_vehicles_fuel_type
+CHECK (
+    fuel_type IN (
+        'GASOLINE',
+        'DIESEL',
+        'HYBRID',
+        'PHEV',
+        'EV'
+    )
+    OR fuel_type IS NULL
+);
+GO
+
+ALTER TABLE dbo.vehicles
+ADD CONSTRAINT CK_vehicles_certification_status
+CHECK (
+    certification_status IN (
+        'CERTIFIED',
+        'UNCERTIFIED',
+        'PENDING'
+    )
+);
+GO
+
+EXEC sp_addextendedproperty
+    @name = N'MS_Description',
+    @value = N'燃料類型（GASOLINE:汽油、DIESEL:柴油、HYBRID:油電、PHEV:插電式油電、EV:純電）',
+    @level0type = N'SCHEMA',
+    @level0name = N'dbo',
+    @level1type = N'TABLE',
+    @level1name = N'vehicles',
+    @level2type = N'COLUMN',
+    @level2name = N'fuel_type';
+GO
+
+EXEC sp_addextendedproperty
+    @name = N'MS_Description',
+    @value = N'車輛認證狀態（CERTIFIED:已認證、UNCERTIFIED:未認證、PENDING:待認證）',
+    @level0type = N'SCHEMA',
+    @level0name = N'dbo',
+    @level1type = N'TABLE',
+    @level1name = N'vehicles',
+    @level2type = N'COLUMN',
+    @level2name = N'certification_status';
+GO
+
 EXECUTE sp_addextendedproperty
     @name = N'MS_Description',
     @value = N'車輛建議售價，供車籍管理、車輛展示與業務報價參考',
@@ -246,6 +303,7 @@ EXECUTE sp_addextendedproperty
     @level2type = N'COLUMN',
     @level2name = N'suggested_price';
 GO
+
 
 EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'備註（如車況重大瑕疵說明）', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'vehicles', @level2type = N'COLUMN', @level2name = N'note';
 
