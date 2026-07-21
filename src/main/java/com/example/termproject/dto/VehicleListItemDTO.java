@@ -2,6 +2,8 @@ package com.example.termproject.dto;
 
 import java.math.BigDecimal;
 
+import com.example.termproject.entity.VehicleCertificationStatus;
+import com.example.termproject.entity.VehicleFuelType;
 import com.example.termproject.entity.VehicleImage;
 import com.example.termproject.entity.Vehicles;
 import lombok.Data;
@@ -18,6 +20,9 @@ public class VehicleListItemDTO {
     private Short manufactureYear;
 
     private String licensePlate;
+
+    private VehicleCertificationStatus certificationStatus;
+    private VehicleFuelType fuelType;
 
     // 1. 新增 mileage（里程數）提供前端使用
     private Integer mileage; 

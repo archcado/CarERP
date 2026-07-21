@@ -8,6 +8,9 @@ import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 import java.util.List;
 
+import com.example.termproject.entity.VehicleCertificationStatus;
+import com.example.termproject.entity.VehicleFuelType;
+
 @Data
 @Builder
 @NoArgsConstructor
@@ -95,4 +98,6 @@ public class VehicleDetailDTO {
      */
     private BigDecimal estimatedProfit;
 
+    private VehicleCertificationStatus certificationStatus;
+    private VehicleFuelType fuelType;
 }
