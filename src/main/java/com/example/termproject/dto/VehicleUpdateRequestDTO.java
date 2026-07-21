@@ -9,6 +9,7 @@ import com.fasterxml.jackson.annotation.JsonAlias;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -18,6 +19,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class VehicleUpdateRequestDTO {
     private String vehicleId;
     @Size(max = 17)
@@ -30,9 +32,7 @@ public class VehicleUpdateRequestDTO {
     private Integer displacement;
     private Integer mileage;
     private String note;
-    @PositiveOrZero
-    @JsonAlias("price")
-    private Integer suggestedPrice;
+    private BigDecimal suggestedPrice;
     private BigDecimal purchasePrice;
     private String currentStatus;     // 修改時傳入的新狀態
     private List<String> imageUrls;   // 修改後整套新相簿網址清單 (若不變可傳既有清單)
