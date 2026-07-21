@@ -22,8 +22,6 @@ const state = {
 };
 
 const currencyFormatter = new Intl.NumberFormat("zh-TW", {
-  style: "currency",
-  currency: "TWD",
   maximumFractionDigits: 0,
 });
 
@@ -38,7 +36,7 @@ function formatCurrency(value) {
     return "—";
   }
 
-  return currencyFormatter.format(value);
+  return `NT$ ${currencyFormatter.format(value)}`;
 }
 
 function normalizeString(value) {
@@ -280,9 +278,8 @@ function updatePeriodPresentation() {
   const toInput = document.getElementById("salesRangeToInput");
   if (fromInput) fromInput.value = state.range.from;
   if (toInput) toInput.value = state.range.inclusiveTo;
-  setText("wonOpportunityKpiTitle", `${state.range.label} 成交商機`);
-  setText("wonAmountKpiTitle", `${state.range.label} 成交商機金額`);
-  setText("commissionKpiTitle", `${state.range.label} 總獎金`);
+  setText("wonOpportunityKpiTitle", "成交商機");
+  setText("wonAmountKpiTitle", "成交金額");
 }
 
 async function refreshPerformanceSummary() {
@@ -295,7 +292,7 @@ async function refreshPerformanceSummary() {
     state.salespersons,
     performanceSummary,
   );
-  updateSalesCenterKpis(performanceSummary.summary, state.salespersons.length);
+  updateSalesCenterKpis(performanceSummary.summary, state.salespersons);
   renderSalespersonRows();
 
   setText(
@@ -307,10 +304,16 @@ async function refreshPerformanceSummary() {
   if (applyButton) applyButton.disabled = false;
 }
 
-function updateSalesCenterKpis(summary, totalSalespersonCount) {
+function updateSalesCenterKpis(summary, salespersons = []) {
+  const assignableSalespersonCount = Array.isArray(salespersons)
+    ? salespersons.filter(
+        (salesperson) => salesperson.acceptingAssignments,
+      ).length
+    : 0;
+
   setText(
     "totalSalespersonsKpi",
-    String(summary?.totalSalespersonCount ?? totalSalespersonCount ?? 0),
+    String(assignableSalespersonCount),
   );
   setText(
     "monthlyWonVehiclesKpi",
@@ -320,7 +323,6 @@ function updateSalesCenterKpis(summary, totalSalespersonCount) {
     "monthlyWonAmountKpi",
     formatCurrency(summary?.monthlyWonOpportunityAmount ?? 0),
   );
-  setText("monthlyCommissionKpi", "—");
 }
 
 function renderTableMessage(message) {
@@ -877,7 +879,7 @@ async function initializeSalesCenterPage() {
   );
   state.rowViewModels = rowViewModels;
 
-  updateSalesCenterKpis(performanceSummary.summary, salespersons.length);
+  updateSalesCenterKpis(performanceSummary.summary, salespersons);
   renderSalespersonRows();
   setText(
     "salesPeriodStatus",
@@ -902,7 +904,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         monthlyWonOpportunityAmount: 0,
         monthlyTotalCommission: null,
       },
-      0,
+      [],
     );
 
     renderTableMessage(
