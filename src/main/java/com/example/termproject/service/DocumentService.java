@@ -58,6 +58,7 @@ public class DocumentService {
             dto.setCreatedAt(document.getCreatedAt());
             dto.setCustomerName(customer.getCustomerName());
             dto.setEmployeeName(employee.getEmployeeName());
+            dto.setDocumentId(document.getDocumentId());
 
             result.add(dto);
         }
@@ -79,6 +80,7 @@ public class DocumentService {
             dto.setCreatedAt(document.getCreatedAt());
             dto.setSellerName(procurement.getSellerName());
             dto.setEmployeeName(employee.getEmployeeName());
+            dto.setDocumentId(document.getDocumentId());
 
             result.add(dto);
         }

@@ -1,4 +1,5 @@
 let orderOptions = [];
+let currentDeleteDocumentId = null;
 
 document.addEventListener("DOMContentLoaded", function () {
 
@@ -42,6 +43,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 `;
                     tbody.insertAdjacentHTML('beforeend', rowHtml);
                 });
+                bindDeleteButtons();
             })
             .catch(error => {
                 console.error('讀取文件列表失敗:', error);
@@ -138,6 +140,38 @@ document.addEventListener("DOMContentLoaded", function () {
                     alert('系統發生錯誤，無法建立合約！');
                 });
         });
-    }x
+    }
+    function bindDeleteButtons() {
+        const tbody = document.getElementById('documentSalesListBody');
+        const deleteButtons = tbody.querySelectorAll('[data-modal-open="deleteDocumentModal"]');
+
+        deleteButtons.forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                currentDeleteDocumentId = btn.getAttribute("data-document-id");
+
+                const modal = document.getElementById("deleteDocumentModal");
+                modal.classList.remove("hidden");
+                modal.classList.add("flex");
+            });
+        });
+    }
+
+    const btnConfirmDeleteDocument = document.getElementById("btnConfirmDeleteDocument");
+    if (btnConfirmDeleteDocument) {
+        btnConfirmDeleteDocument.addEventListener("click", function () {
+            fetch(`/api/documents/${currentDeleteDocumentId}`, {
+                method: 'DELETE'
+            })
+                .then(response => {
+                    if (!response.ok) throw new Error('刪除失敗');
+                    alert('✅ 文件已刪除！');
+                    fetchDocumentList();
+                })
+                .catch(error => {
+                    console.error('刪除時發生錯誤:', error);
+                    alert('系統發生錯誤，無法刪除文件！');
+                });
+        });
+    }
 
 });
