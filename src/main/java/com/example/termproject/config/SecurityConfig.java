@@ -117,8 +117,11 @@ public class SecurityConfig {
                 .requestMatchers("/api/sales/**")
                     .hasAnyRole("ADMIN", "SALES")
 
-                .requestMatchers("/api/vehicles/**")
+                .requestMatchers(HttpMethod.GET, "/api/vehicles/**")
                     .hasAnyRole("ADMIN", "SALES", "ACCOUNTING")
+
+                .requestMatchers("/api/vehicles/**")
+                    .hasAnyRole("ADMIN", "ACCOUNTING")
 
                 .requestMatchers("/api/customers/**")
                     .hasAnyRole("ADMIN", "SALES")

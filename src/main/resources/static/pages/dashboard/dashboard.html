@@ -609,31 +609,17 @@
           },
 
           SALES: {
-            icon: "receipt_long",
-            title: "本月訂單概覽",
-            period: "待補充",
+            icon: "task_alt",
+            title: "我的待辦清單速覽",
+            period: "載入中",
             description:
-              "彙整個人本月成交、處理中及待交車訂單，協助掌握銷售執行進度。",
+              "依到期時間顯示目前登入業務最優先的待辦事項，最多顯示 3 筆。",
             cards: [
               {
-                title: "本月成交訂單",
-                description: "本月由本人負責並已確認成交的有效訂單",
+                title: "載入待辦中",
+                description: "正在取得您的待辦清單",
                 pending: true,
-                icon: "task_alt",
-                tone: "success",
-              },
-              {
-                title: "處理中訂單",
-                description: "目前仍在報價、簽約或付款流程中的訂單",
-                pending: true,
-                icon: "pending_actions",
-                tone: "gold",
-              },
-              {
-                title: "待交車訂單",
-                description: "已完成簽約並等待辦理交車程序的訂單",
-                pending: true,
-                icon: "car_rental",
+                icon: "hourglass_top",
                 tone: "default",
               },
             ],
@@ -695,6 +681,15 @@
           return `${number.toLocaleString("zh-TW")} ${unit}`;
         }
 
+        function escapeHtml(value) {
+          return String(value ?? "")
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#039;");
+        }
+
         function getCurrentUser() {
           const rawUser =
             sessionStorage.getItem(USER_STORAGE_KEY) ||
@@ -732,22 +727,22 @@
               <div class="flex items-start justify-between gap-4">
                 <div>
                   <div class="font-label-md text-label-md text-on-surface mb-1">
-                    ${card.title}
+                    ${escapeHtml(card.title)}
                   </div>
                   <p class="font-label-sm text-label-sm text-outline">
-                    ${card.description}
+                    ${escapeHtml(card.description)}
                   </p>
                 </div>
 
                 <span class="material-symbols-outlined ${tone.icon}">
-                  ${card.icon}
+                  ${escapeHtml(card.icon)}
                 </span>
               </div>
 
               <div
                 class="mt-4 font-headline-md text-headline-md font-semibold ${tone.value}"
               >
-                ${displayValue}
+                ${escapeHtml(displayValue)}
               </div>
             </div>
           `;
@@ -813,8 +808,94 @@
           if (element) element.textContent = Number(value || 0).toLocaleString("zh-TW");
         }
 
+        function getLocalYearMonth() {
+          const now = new Date();
+          return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+        }
+
+        function formatTodoDate(value) {
+          if (!value) return "未設定期限";
+          const date = new Date(value);
+          if (Number.isNaN(date.getTime())) return "未設定期限";
+          return new Intl.DateTimeFormat("zh-TW", {
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+          }).format(date);
+        }
+
+        function getTodoTiming(value) {
+          const scheduledAt = new Date(value);
+          if (Number.isNaN(scheduledAt.getTime())) {
+            return { label: "未設定期限", tone: "default" };
+          }
+
+          const now = new Date();
+          const isToday = scheduledAt.getFullYear() === now.getFullYear()
+            && scheduledAt.getMonth() === now.getMonth()
+            && scheduledAt.getDate() === now.getDate();
+          if (scheduledAt < now) return { label: "已逾期", tone: "error" };
+          if (isToday) return { label: "今天到期", tone: "gold" };
+          return { label: "即將到期", tone: "success" };
+        }
+
+        async function loadSalesTodoOverview() {
+          const profileResponse = await fetch("/api/sales/me");
+          if (!profileResponse.ok) {
+            throw new Error(`業務身分載入失敗 (${profileResponse.status})`);
+          }
+
+          const profile = await profileResponse.json();
+          const salespersonId = String(profile.salespersonId || "").trim();
+          if (!salespersonId) throw new Error("找不到登入業務的業務編號");
+
+          const followUpResponse = await fetch(
+            `/api/sales/salespersons/${encodeURIComponent(salespersonId)}/follow-ups?status=scheduled`,
+          );
+          if (!followUpResponse.ok) {
+            throw new Error(`待辦清單載入失敗 (${followUpResponse.status})`);
+          }
+
+          const payload = await followUpResponse.json();
+          const followUps = Array.isArray(payload.customerFollowUps)
+            ? payload.customerFollowUps
+            : [];
+          const topTodos = followUps
+            .slice()
+            .sort((left, right) => {
+              const leftTime = new Date(left.scheduledAt).getTime();
+              const rightTime = new Date(right.scheduledAt).getTime();
+              return (Number.isFinite(leftTime) ? leftTime : Number.MAX_SAFE_INTEGER)
+                - (Number.isFinite(rightTime) ? rightTime : Number.MAX_SAFE_INTEGER);
+            })
+            .slice(0, 3);
+
+          const config = dashboardByRole.SALES;
+          config.period = followUps.length ? `共 ${followUps.length} 筆` : "目前無待辦";
+          config.cards = topTodos.length
+            ? topTodos.map((todo) => {
+                const timing = getTodoTiming(todo.scheduledAt);
+                return {
+                  title: todo.purpose || todo.followUpType || "客戶追蹤",
+                  description: `${formatTodoDate(todo.scheduledAt)} · 客戶 ${todo.customerId || "—"}`,
+                  value: timing.label,
+                  icon: timing.tone === "error" ? "warning" : "event",
+                  tone: timing.tone,
+                };
+              })
+            : [{
+                title: "目前沒有待辦事項",
+                description: "尚無排定中的客戶追蹤工作",
+                value: "已完成",
+                icon: "task_alt",
+                tone: "success",
+              }];
+        }
+
         async function loadDashboard(user) {
-          const requestedPeriod = new Date().toISOString().slice(0, 7);
+          const requestedPeriod = getLocalYearMonth();
           const response = await fetch(
             `/api/dashboard?period=${encodeURIComponent(requestedPeriod)}`,
           );
@@ -846,10 +927,13 @@
               ? summary.accounting
               : null;
           const config = dashboardByRole[user.role] || dashboardByRole.ADMIN;
-          config.period = user.role === "SALES" ? "待補充" : periodLabel;
+          config.period = periodLabel;
           config.cards.forEach((card) => {
             if (card.metric && roleMetrics) card.value = roleMetrics[card.metric];
           });
+          if (user.role === "SALES") {
+            await loadSalesTodoOverview();
+          }
           renderDashboard(user);
         }
 
@@ -866,7 +950,7 @@
           document.querySelectorAll("[data-dashboard-period]")
             .forEach((element) => { element.textContent = "載入失敗"; });
           const rolePeriod = document.getElementById("role-panel-period");
-          if (rolePeriod && currentUser.role !== "SALES") {
+          if (rolePeriod) {
             rolePeriod.textContent = "載入失敗";
           }
         });

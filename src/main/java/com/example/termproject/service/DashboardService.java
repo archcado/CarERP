@@ -27,11 +27,16 @@ public class DashboardService {
         this.dashboardRepository = dashboardRepository;
     }
 
-    public DashboardSummaryResponse getSummary(String requestedPeriod) {
+    public DashboardSummaryResponse getSummary(
+            String requestedPeriod,
+            String roleCode) {
         YearMonth period = parsePeriod(requestedPeriod);
         DashboardSummaryRow row = dashboardRepository.findSummary(
                 period.atDay(1),
                 period.plusMonths(1).atDay(1));
+
+        boolean isAdmin = "ADMIN".equalsIgnoreCase(roleCode);
+        boolean isAccounting = "ACCOUNTING".equalsIgnoreCase(roleCode);
 
         return new DashboardSummaryResponse(
                 period.toString(),
@@ -40,14 +45,18 @@ public class DashboardService {
                         row.unassignedCustomers(),
                         row.completedOrders(),
                         row.openOpportunities()),
-                new AdminMetrics(
-                        row.monthlyProcurementAmount(),
-                        row.monthlyRecognizedRevenue(),
-                        row.monthlyGrossProfit()),
-                new AccountingMetrics(
-                        row.monthlyReceipts(),
-                        row.monthlyExpenses(),
-                        row.outstandingReceivables()),
+                isAdmin
+                        ? new AdminMetrics(
+                                row.monthlyProcurementAmount(),
+                                row.monthlyRecognizedRevenue(),
+                                row.monthlyGrossProfit())
+                        : null,
+                isAdmin || isAccounting
+                        ? new AccountingMetrics(
+                                row.monthlyReceipts(),
+                                row.monthlyExpenses(),
+                                row.outstandingReceivables())
+                        : null,
                 new VehicleMetrics(
                         row.stockVehicles(),
                         row.soldVehicles(),

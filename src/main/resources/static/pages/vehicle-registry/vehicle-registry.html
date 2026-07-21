@@ -958,6 +958,21 @@ bg-surface-container-low">
   <script>
     // 核心設定：後端 API 基礎路徑
     const API_URL = '/api/vehicles';
+    const currentVehicleUser = window.CurrentUser?.getCurrentUser();
+    const isVehicleReadOnly = currentVehicleUser?.role === "SALES";
+
+    function enforceVehicleReadOnlyUi() {
+      if (!isVehicleReadOnly) return;
+      document.getElementById("addVehicleBtn")?.setAttribute("hidden", "");
+    }
+
+    function rejectVehicleWriteForReadOnlyUser() {
+      if (!isVehicleReadOnly) return false;
+      alert("業務人員在車籍資料僅有檢視權限，不能新增、編輯或刪除。");
+      return true;
+    }
+
+    enforceVehicleReadOnlyUi();
 
     // ==========================================
     // 車輛主圖片取得
@@ -1101,8 +1116,8 @@ bg-surface-container-low">
             <td class="px-4 py-3 text-right erp-col-action">
                 <div class="erp-table-actions justify-center">
                     <button type="button" class="erp-btn-sm is-secondary" data-action="view" data-id="${vehicle.vehicleId}">查看</button>
-                    <button type="button" class="erp-btn-sm is-secondary" data-action="edit" data-id="${vehicle.vehicleId}">編輯</button>
-                    <button type="button" class="erp-btn-sm is-primary" data-action="delete" data-id="${vehicle.vehicleId}">刪除</button>
+                    <button type="button" class="erp-btn-sm is-secondary" data-action="edit" data-id="${vehicle.vehicleId}" ${isVehicleReadOnly ? "hidden" : ""}>編輯</button>
+                    <button type="button" class="erp-btn-sm is-primary" data-action="delete" data-id="${vehicle.vehicleId}" ${isVehicleReadOnly ? "hidden" : ""}>刪除</button>
                 </div>
             </td>
         </tr>
@@ -1195,6 +1210,7 @@ bg-surface-container-low">
     // 2. 儲存表單 (POST 傳送給後端 VehicleCreateRequestDTO)
     // ==========================================
     async function saveVehicle() {
+      if (rejectVehicleWriteForReadOnlyUser()) return;
       // 打包結構，完全對齊後端接收的 DTO 屬性名稱
       const payload = {
         vin: document.getElementById("addVin").value.trim(),
@@ -1463,6 +1479,8 @@ bg-surface-container-low">
 
     async function editVehicle(vehicleId) {
 
+      if (rejectVehicleWriteForReadOnlyUser()) return;
+
       try {
 
         const response =
@@ -1522,6 +1540,7 @@ bg-surface-container-low">
     }
 
     async function updateVehicle() {
+      if (rejectVehicleWriteForReadOnlyUser()) return;
       if (!editVehicleId) return;
 
       // 修改主表單 DTO 資料
@@ -1573,6 +1592,7 @@ bg-surface-container-low">
     let deleteTargetVehicleId = null;
 
     function deleteVehicle(vehicleId) {
+      if (rejectVehicleWriteForReadOnlyUser()) return;
       deleteTargetVehicleId = vehicleId;
       const deleteDesc = document.getElementById("deleteModalDesc");
       if (deleteDesc) {
@@ -1582,6 +1602,7 @@ bg-surface-container-low">
     }
 
     async function confirmDelete() {
+      if (rejectVehicleWriteForReadOnlyUser()) return;
       if (!deleteTargetVehicleId) return;
       try {
         const response = await fetch(`${API_URL}/${deleteTargetVehicleId}`, {
