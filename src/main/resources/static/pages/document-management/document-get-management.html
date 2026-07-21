@@ -219,6 +219,7 @@
   <main class="erp-app-main min-w-0 flex-1 h-screen min-h-0 flex flex-col overflow-hidden bg-background">
     <div data-document-topbar="fixed"></div>
     <script src="./docunent-topbar.js"></script>
+    <script src="./document-get-management.js"></script>
 
 
     <!-- Page Content Canvas -->
@@ -257,6 +258,13 @@
               <!-- Modal Body -->
               <!-- 文件上傳區塊 -->
               <div class="flex-1 overflow-y-auto px-8 py-8 bg-surface-elevated space-y-8">
+                <div>
+                  <label class="block text-sm font-medium text-on-surface-variant mb-2">選擇合約</label>
+                  <select id="contractProcurementSelect"
+                    class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5">
+                    <option value="">請選擇待簽名的合約</option>
+                  </select>
+                </div>
                 <label class="block text-sm font-medium text-on-surface-variant mb-2">附件：上傳收車合約</label>
                 <div
                   class="border-2 border-dashed border-outline-variant rounded-lg p-6 flex flex-col items-center justify-center hover:bg-surface-container-low transition cursor-pointer">
@@ -269,7 +277,8 @@
               <!-- Modal Footer -->
               <div class="px-8 py-5 border-t border-surface-border bg-surface flex justify-end gap-4 rounded-b-xl">
                 <button type="button" data-modal-close="addDocumentModal" class="erp-btn-secondary is-lg">取消</button>
-                <button type="button" data-modal-close="addDocumentModal" class="erp-btn-primary is-lg">
+                <button id="btnSubmitContract" type="button" data-modal-close="addDocumentModal"
+                  class="erp-btn-primary is-lg">
                   確認
                 </button>
               </div>
@@ -334,7 +343,8 @@
                   </th>
                 </tr>
               </thead>
-              <tbody class="font-body-sm text-body-sm text-on-surface bg-surface-container-lowest erp-table-body">
+              <tbody id="documentProcurementListBody"
+                class="font-body-sm text-body-sm text-on-surface bg-surface-container-lowest erp-table-body">
                 <!-- Row 1 -->
                 <tr class="border-b border-surface-border hover:bg-surface-container/50 transition-colors">
                   <td class="py-4 px-6">PD-010</td>
@@ -503,7 +513,8 @@
           <button class="erp-btn-secondary is-lg flex-1" data-modal-close="deleteDocumentModal" type="button">
             取消
           </button>
-          <button class="erp-btn-danger is-lg flex-1" data-modal-close="deleteDocumentModal" type="button">
+          <button id="btnConfirmDeleteDocument" class="erp-btn-danger is-lg flex-1"
+            data-modal-close="deleteDocumentModal" type="button">
             確認刪除
           </button>
         </div>

@@ -12,5 +12,8 @@ public class DocumentProcurementListItemDTO {
     private LocalDateTime createdAt;
     private String sellerName;
     private String employeeName;
+
+    // 其他會用到的資料
+    private String documentId;
 ;
 }

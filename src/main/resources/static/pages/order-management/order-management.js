@@ -33,6 +33,15 @@ document.addEventListener("DOMContentLoaded", function () {
                 data.forEach(order => {
                     orderData[order.orderId] = order;
 
+                    let contractCell = '-';
+                    if (order.orderStatus === 'COMPLETED') {
+                        if (order.documentId) {
+                            contractCell = `<a href="#" class="text-primary underline">合約</a>`;
+                        } else {
+                            contractCell = `<a href="#" class="text-warning underline">待簽署</a>`;
+                        }
+                    }
+
                     // 判斷狀態標籤顏色 (配合你的畫面看起來是英文的 COMPLETED，你可以針對這個去調整條件)
                     let statusBadge = '';
                     if (order.orderStatus === '待處理' || order.orderStatus === 'PENDING') statusBadge = '<span class="erp-badge is-warning">待處理</span>';
@@ -58,7 +67,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <td class="font-body-md text-body-md py-4 px-6 text-primary">${order.customerName}</td>
         <td class="font-body-md text-body-md py-4 px-6 text-primary tabular-nums">${order.licensePlate || '-'}</td>
         <td class="py-4 px-6 text-center erp-col-status">${statusBadge}</td>
-        <td class="font-body-md text-body-md py-4 px-6 text-primary text-center">-</td>
+        <td class="font-body-md text-body-md py-4 px-6 text-primary text-center">${contractCell}</td>
         <td class="py-4 px-6 text-right erp-col-action">
           <div class="erp-table-actions">
             <button class="erp-btn-sm is-secondary" data-modal-open="viewOrderModal" data-order-id="${order.orderId}">查看</button>

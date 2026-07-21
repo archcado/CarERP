@@ -1,17 +1,24 @@
 package com.example.termproject.service;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.example.termproject.dto.DocumentProcurementCreateRequestDTO;
 import com.example.termproject.dto.DocumentProcurementListItemDTO;
 import com.example.termproject.dto.DocumentSalesCreateRequestDTO;
 import com.example.termproject.dto.DocumentSalesListItemDTO;
+import com.example.termproject.dto.FileUploadResponseDTO;
 import com.example.termproject.entity.CustomerForOrder;
 import com.example.termproject.entity.Documents;
 import com.example.termproject.entity.Employees;
@@ -51,6 +58,7 @@ public class DocumentService {
             dto.setCreatedAt(document.getCreatedAt());
             dto.setCustomerName(customer.getCustomerName());
             dto.setEmployeeName(employee.getEmployeeName());
+            dto.setDocumentId(document.getDocumentId());
 
             result.add(dto);
         }
@@ -72,6 +80,7 @@ public class DocumentService {
             dto.setCreatedAt(document.getCreatedAt());
             dto.setSellerName(procurement.getSellerName());
             dto.setEmployeeName(employee.getEmployeeName());
+            dto.setDocumentId(document.getDocumentId());
 
             result.add(dto);
         }
@@ -110,6 +119,22 @@ public class DocumentService {
         document.setSaleSign(1);
 
         return documentRepository.saveAndFlush(document);
+    }
+
+    public FileUploadResponseDTO uploadFile(MultipartFile file) throws IOException {
+        String originalFilename = file.getOriginalFilename();
+        String extension = originalFilename.substring(originalFilename.lastIndexOf('.'));
+        String savedFilename = UUID.randomUUID() + extension;
+
+        Path uploadPath = Paths.get("uploads/documents");
+        Files.createDirectories(uploadPath);
+
+        Path targetPath = uploadPath.resolve(savedFilename);
+        file.transferTo(targetPath);
+
+        FileUploadResponseDTO response = new FileUploadResponseDTO();
+        response.setFilePath(targetPath.toString());
+        return response;
     }
 
 }
