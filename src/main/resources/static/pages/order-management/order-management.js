@@ -304,9 +304,9 @@ document.addEventListener("DOMContentLoaded", function () {
     function openViewModal(btn) {
         let vieworderid = btn.getAttribute("data-order-id");
         let paymentMap = {
-            cash: '現金匯款',
-            loan: '銀行貸款',
-            lease: '企業租賃'
+            CASH: '現金匯款',
+            LOAN: '銀行貸款',
+            CREDIT: "信用卡付款"
         };
 
         if (vieworderid) {
