@@ -16,4 +16,7 @@ public class DocumentSalesListItemDTO {
 
     //前端Table會有的業務資料
     private String employeeName;
+
+    //其他會用到的資料
+    private String documentId;
 }
