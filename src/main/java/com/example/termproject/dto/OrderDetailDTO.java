@@ -45,6 +45,8 @@ public class OrderDetailDTO {
     private Integer mileage;
     private Integer displacement;
     private String vin;
+    private String brand;
+    
 
 
 }

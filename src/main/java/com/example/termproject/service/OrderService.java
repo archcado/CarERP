@@ -85,6 +85,9 @@ public class OrderService {
         dto.setMileage(vehicle.getMileage());
         dto.setDisplacement(vehicle.getDisplacement());
         dto.setVin(vehicle.getVin());
+        dto.setBrand(vehicle.getBrand());
+        
+
 
         // 補上
         dto.setCustomerId(order.getCustomerId());
