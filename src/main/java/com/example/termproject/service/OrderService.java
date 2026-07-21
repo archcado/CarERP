@@ -72,6 +72,7 @@ public class OrderService {
         dto.setCustomerName(customer.getCustomerName());
         dto.setCustomerPhone(customer.getCustomerPhone());
         dto.setCustomerEmail(customer.getCustomerEmail());
+        dto.setCustomerNationalId(customer.getCustomerNationalId());
 
         // 業務姓名
         dto.setEmployeeName(salesperson.getEmployee().getEmployeeName());
@@ -83,6 +84,7 @@ public class OrderService {
         dto.setManufactureYear(vehicle.getManufactureYear());
         dto.setMileage(vehicle.getMileage());
         dto.setDisplacement(vehicle.getDisplacement());
+        dto.setVin(vehicle.getVin());
 
         // 補上
         dto.setCustomerId(order.getCustomerId());
