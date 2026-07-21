@@ -76,7 +76,13 @@ public class Vehicles {
     @Column(name = "updated_at", insertable = false, updatable = false)
     private LocalDateTime updatedAt;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "fuel_type")
+    private VehicleFuelType fuelType;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "certification_status")
+    private VehicleCertificationStatus certificationStatus;
 
 
     /**

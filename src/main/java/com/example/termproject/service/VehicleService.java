@@ -5,19 +5,22 @@ import com.example.termproject.entity.*;
 import com.example.termproject.exception.DuplicateVinException;
 import com.example.termproject.exception.InvalidVehicleStatusException;
 import com.example.termproject.exception.VehicleDeletionConflictException;
-import com.example.termproject.repo.ProcurementQueryRepository;
 import com.example.termproject.exception.VehicleNotFoundException;
+import com.example.termproject.repo.ProcurementQueryRepository;
 import com.example.termproject.repo.VehicleDependencyQueryRepository;
-import com.example.termproject.repo.VehicleRepo;
 import com.example.termproject.repo.VehicleDependencySummary;
 import com.example.termproject.repo.VehicleMaintenanceRepo;
+import com.example.termproject.repo.VehicleRepo;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -85,12 +88,14 @@ public class VehicleService {
     }
 
     /**
-     * 6. 新增車輛資料 (含圖片、整備明細關聯綁定)
+     * 6. 新增車輛資料 (支援圖片檔案上傳)
      */
     @Transactional
-    public VehicleDetailDTO create(VehicleCreateRequestDTO request) {
-        if (vehicleRepo.existsByVin(request.getVin())) {
-            throw new DuplicateVinException(request.getVin());
+    public VehicleDetailDTO create(VehicleCreateRequestDTO request, MultipartFile image) {
+        if (request.getVin() != null && !request.getVin().trim().isEmpty()) {
+            if (vehicleRepo.existsByVin(request.getVin().trim())) {
+                throw new DuplicateVinException(request.getVin().trim());
+            }
         }
 
         Vehicles vehicle = new Vehicles();
@@ -103,95 +108,142 @@ public class VehicleService {
         vehicle.setMileage(request.getMileage());
         vehicle.setDisplacement(request.getDisplacement());
         vehicle.setColor(request.getColor());
-        vehicle.setVin(request.getVin());
+        vehicle.setVin(request.getVin() != null ? request.getVin().trim() : null);
         vehicle.setSuggestedPrice(request.getSuggestedPrice());
         vehicle.setNote(request.getNote());
         vehicle.setCurrentStatus(parseVehicleStatus(request.getCurrentStatus()));
+        vehicle.setCertificationStatus(request.getCertificationStatus());
+        vehicle.setFuelType(request.getFuelType());
 
-        // 2. 處理關聯圖片 (自動遞增 displayOrder 排序)
-        if (request.getImageUrls() != null && !request.getImageUrls().isEmpty()) {
-            for (int i = 0; i < request.getImageUrls().size(); i++) {
-                VehicleImage image = new VehicleImage();
-                image.setImageUrl(request.getImageUrls().get(i));
-                image.setVehicle(vehicle); // 雙向關聯指回主表
-                image.setIsMain(i == 0);
-                image.setDisplayOrder(i + 1);
-                vehicle.getImages().add(image);
-            }
-        }
-
-        // 3. 儲存至資料庫並立即 flush，讓 DB 端計算出 computed PK (vehicleId)
+        // 先儲存取得 vehicleId
         Vehicles savedVehicle = vehicleRepo.saveAndFlush(vehicle);
 
-        // 4. 重新從 DB 讀取最新狀態
+        // 2. 處理圖片上傳
+        if (image != null && !image.isEmpty()) {
+            String imageUrl = saveUploadedFile(image, savedVehicle.getVehicleId());
+
+            if (savedVehicle.getImages() == null) {
+                savedVehicle.setImages(new ArrayList<>());
+            }
+
+            VehicleImage imgEntity = new VehicleImage();
+            imgEntity.setImageUrl(imageUrl);
+            imgEntity.setVehicle(savedVehicle);
+            imgEntity.setIsMain(true);
+            imgEntity.setDisplayOrder(1);
+            savedVehicle.getImages().add(imgEntity);
+
+            savedVehicle = vehicleRepo.saveAndFlush(savedVehicle);
+        }
+
         entityManager.refresh(savedVehicle);
         return convertToDetailDTO(savedVehicle);
     }
 
     /**
-     * 7. 修改車輛資料 (含圖片關聯重整)
+     * 7. 修改車輛資料 (支援圖片檔案覆蓋/更新) - 【修復 409 錯誤】
      */
     @Transactional
-    public VehicleDetailDTO update(String vehicleId, VehicleUpdateRequestDTO request) {
+    public VehicleDetailDTO update(String vehicleId, VehicleUpdateRequestDTO request, MultipartFile image) {
         Vehicles vehicle = vehicleRepo.findByVehicleId(vehicleId)
                 .orElseThrow(() -> new VehicleNotFoundException(vehicleId));
 
         // 1. 更新基本屬性
-        if (request.getBrand() != null) {
+        if (request.getBrand() != null)
             vehicle.setBrand(request.getBrand());
-        }
-        if (request.getModelName() != null) {
+        if (request.getModelName() != null)
             vehicle.setModelName(request.getModelName());
-        }
-        if (request.getManufactureYear() != null) {
+        if (request.getManufactureYear() != null)
             vehicle.setManufactureYear(request.getManufactureYear());
-        }
-        if (request.getLicensePlate() != null) {
+        if (request.getLicensePlate() != null)
             vehicle.setLicensePlate(request.getLicensePlate());
-        }
-        if (request.getMileage() != null) {
+        if (request.getMileage() != null)
             vehicle.setMileage(request.getMileage());
-        }
-        if (request.getDisplacement() != null) {
+        if (request.getDisplacement() != null)
             vehicle.setDisplacement(request.getDisplacement());
-        }
-        if (request.getColor() != null) {
+        if (request.getColor() != null)
             vehicle.setColor(request.getColor());
-        }
-        if (request.getVin() != null) {
-            if (!request.getVin().equals(vehicle.getVin()) && vehicleRepo.existsByVin(request.getVin())) {
-                throw new DuplicateVinException(request.getVin());
+
+        // 驗證 VIN
+        if (request.getVin() != null && !request.getVin().trim().isEmpty()) {
+            String newVin = request.getVin().trim();
+            if (!newVin.equalsIgnoreCase(vehicle.getVin())) {
+                if (vehicleRepo.existsByVin(newVin)) {
+                    throw new DuplicateVinException(newVin);
+                }
+                vehicle.setVin(newVin);
             }
-            vehicle.setVin(request.getVin());
         }
-        vehicle.setSuggestedPrice(request.getSuggestedPrice() != null
-                ? request.getSuggestedPrice()
-                : vehicle.getSuggestedPrice());
-        if (request.getNote() != null) {
+
+        if (request.getSuggestedPrice() != null) {
+            vehicle.setSuggestedPrice(request.getSuggestedPrice());
+        }
+
+        if (request.getNote() != null)
             vehicle.setNote(request.getNote());
-        }
-
-        if (request.getCurrentStatus() != null) {
+        if (request.getCurrentStatus() != null && !request.getCurrentStatus().trim().isEmpty())
             vehicle.setCurrentStatus(parseVehicleStatus(request.getCurrentStatus()));
-        }
+        if (request.getFuelType() != null)
+            vehicle.setFuelType(request.getFuelType());
+        if (request.getCertificationStatus() != null)
+            vehicle.setCertificationStatus(request.getCertificationStatus());
 
-        // 2. 更新關聯圖片 (採用覆蓋重整機制：清空舊相簿，重新綁定新相簿)
-        if (request.getImageUrls() != null) {
-            vehicle.getImages().clear(); // 清空舊關聯 (因 orphanRemoval = true 舊資料庫資料會被自動刪除)
-            for (int i = 0; i < request.getImageUrls().size(); i++) {
-                VehicleImage image = new VehicleImage();
-                image.setImageUrl(request.getImageUrls().get(i));
-                image.setVehicle(vehicle);
-                image.setIsMain(i == 0);
-                image.setDisplayOrder(i + 1);
-                vehicle.getImages().add(image);
+        // 2. 處理新上傳圖片（修正 .clear() 導致 Data integrity violation 問題）
+        if (image != null && !image.isEmpty()) {
+            String newImageUrl = saveUploadedFile(image, vehicleId);
+
+            if (vehicle.getImages() == null) {
+                vehicle.setImages(new ArrayList<>());
+            }
+
+            // 若已有圖片紀錄，直接替換圖片路徑，不再呼叫 .clear()，避開 DB Constraint 衝突
+            if (!vehicle.getImages().isEmpty()) {
+                VehicleImage mainImg = vehicle.getImages().get(0);
+                mainImg.setImageUrl(newImageUrl);
+            } else {
+                VehicleImage newImgEntity = new VehicleImage();
+                newImgEntity.setImageUrl(newImageUrl);
+                newImgEntity.setVehicle(vehicle);
+                newImgEntity.setIsMain(true);
+                newImgEntity.setDisplayOrder(1);
+                vehicle.getImages().add(newImgEntity);
             }
         }
 
-        // 3. 儲存並立即 flush 觸發資料庫 trigger (如 updated_at)
         Vehicles updatedVehicle = vehicleRepo.saveAndFlush(vehicle);
         entityManager.refresh(updatedVehicle);
         return convertToDetailDTO(updatedVehicle);
+    }
+
+    /**
+     * 輔助方法：將上傳的圖片檔案存至伺服器指定目錄，並回傳相對 URL
+     */
+    private String saveUploadedFile(MultipartFile file, String vehicleId) {
+        try {
+            String projectPath = System.getProperty("user.dir");
+            String uploadDir = projectPath + File.separator + "src" + File.separator + "main"
+                    + File.separator + "resources" + File.separator + "static"
+                    + File.separator + "assets" + File.separator + "images"
+                    + File.separator + "vehicles" + File.separator + vehicleId + File.separator;
+
+            File dir = new File(uploadDir);
+            if (!dir.exists()) {
+                dir.mkdirs();
+            }
+
+            String originalFilename = file.getOriginalFilename();
+            String extension = (originalFilename != null && originalFilename.contains("."))
+                    ? originalFilename.substring(originalFilename.lastIndexOf("."))
+                    : ".jpg";
+            String newFilename = "main_" + System.currentTimeMillis() + extension;
+
+            File destFile = new File(dir, newFilename);
+            file.transferTo(destFile);
+
+            return "/assets/images/vehicles/" + vehicleId + "/" + newFilename;
+        } catch (IOException e) {
+            throw new RuntimeException("圖片檔案儲存失敗：" + e.getMessage(), e);
+        }
     }
 
     /**
@@ -231,21 +283,15 @@ public class VehicleService {
         }
     }
 
-    // ── ⭐ 以下為擴充的「整備紀錄」獨立 CRUD 功能 ──
-
-    /**
-     * 取得單筆整備紀錄細節 (雙參數版本，與 Controller 保持一致)
-     */
+    // ── 以下為「整備紀錄」獨立 CRUD 功能 ──
 
     public VehicleMaintenanceDTO getMaintenance(String vehicleId, String maintenanceId) {
         vehicleRepo.findByVehicleId(vehicleId)
                 .orElseThrow(() -> new VehicleNotFoundException(vehicleId));
 
-        // 先找出該保養紀錄
         VehicleMaintenance record = maintenanceRepo.findByMaintenanceId(maintenanceId)
                 .orElseThrow(() -> new IllegalArgumentException("找不到該筆整備紀錄 ID: " + maintenanceId));
 
-        // 驗證機制：確保這筆保養紀錄確實屬於該台車輛，防止 API 越權存取
         if (record.getVehicle() == null || !record.getVehicle().getVehicleId().equals(vehicleId)) {
             throw new IllegalArgumentException("此整備紀錄不屬於車籍編號為 " + vehicleId + " 的車輛！");
         }
@@ -253,9 +299,6 @@ public class VehicleService {
         return convertToMaintenanceDTO(record);
     }
 
-    /**
-     * 2. 抽出重複的轉換邏輯 (Entity 轉 DTO)
-     */
     private VehicleMaintenanceDTO convertToMaintenanceDTO(VehicleMaintenance m) {
         VehicleMaintenanceDTO dto = new VehicleMaintenanceDTO();
         dto.setMaintenanceId(m.getMaintenanceId());
@@ -268,9 +311,6 @@ public class VehicleService {
         return dto;
     }
 
-    /**
-     * B. 為特定車輛「新增」整備紀錄
-     */
     @Transactional
     public VehicleDetailDTO addMaintenance(String vehicleId, VehicleMaintenanceRequestDTO request) {
         Vehicles vehicle = vehicleRepo.findByVehicleId(vehicleId)
@@ -286,7 +326,9 @@ public class VehicleService {
                 .maintenanceStatus(request.getMaintenanceStatus())
                 .build();
 
-        // 藉由一對多雙向關聯機制將新紀錄加到集合中
+        if (vehicle.getMaintenanceRecords() == null) {
+            vehicle.setMaintenanceRecords(new ArrayList<>());
+        }
         vehicle.getMaintenanceRecords().add(newRecord);
 
         Vehicles savedVehicle = vehicleRepo.saveAndFlush(vehicle);
@@ -294,23 +336,19 @@ public class VehicleService {
         return convertToDetailDTO(savedVehicle);
     }
 
-    /**
-     * C. 「修改」特定整備紀錄明細
-     */
     @Transactional
-    public VehicleDetailDTO updateMaintenance(String vehicleId, String maintenanceId, VehicleMaintenanceRequestDTO request) {
+    public VehicleDetailDTO updateMaintenance(String vehicleId, String maintenanceId,
+            VehicleMaintenanceRequestDTO request) {
         Vehicles vehicle = vehicleRepo.findByVehicleId(vehicleId)
                 .orElseThrow(() -> new VehicleNotFoundException(vehicleId));
 
         VehicleMaintenance record = maintenanceRepo.findByMaintenanceId(maintenanceId)
                 .orElseThrow(() -> new IllegalArgumentException("找不到該筆整備紀錄 ID: " + maintenanceId));
 
-        // 驗證欲修改的整備紀錄是否確實屬於該台車
         if (!record.getVehicle().getVehicleId().equals(vehicleId)) {
             throw new IllegalArgumentException("此整備紀錄不屬於該車輛，無法修改！");
         }
 
-        // 修改內容
         record.setVendorName(request.getVendorName());
         record.setItemDescription(request.getItemDescription());
         record.setCost(request.getCost());
@@ -323,9 +361,6 @@ public class VehicleService {
         return convertToDetailDTO(updatedVehicle);
     }
 
-    /**
-     * D. 「刪除」特定整備紀錄
-     */
     @Transactional
     public VehicleDetailDTO deleteMaintenance(String vehicleId, String maintenanceId) {
         Vehicles vehicle = vehicleRepo.findByVehicleId(vehicleId)
@@ -338,14 +373,14 @@ public class VehicleService {
             throw new IllegalArgumentException("此整備紀錄不屬於該車輛，無法進行刪除！");
         }
 
-        // 利用 orphanRemoval機制，直接從集合中移除，JPA 即會自動在 DB 刪除該明細
-        vehicle.getMaintenanceRecords().remove(record);
+        if (vehicle.getMaintenanceRecords() != null) {
+            vehicle.getMaintenanceRecords().remove(record);
+        }
 
         Vehicles updatedVehicle = vehicleRepo.saveAndFlush(vehicle);
         entityManager.refresh(updatedVehicle);
         return convertToDetailDTO(updatedVehicle);
     }
-
 
     // ── 內部私有輔助方法 ──
 
@@ -360,86 +395,64 @@ public class VehicleService {
         }
     }
 
-    
-
     private VehicleDetailDTO convertToDetailDTO(Vehicles vehicle) {
 
+        List<VehicleImageDTO> imageDTOs = new ArrayList<>();
 
-    List<VehicleImageDTO> imageDTOs = new ArrayList<>();
+        if (vehicle.getImages() != null) {
+            imageDTOs = vehicle.getImages()
+                    .stream()
+                    .map(image -> VehicleImageDTO.builder()
+                            .imageId(image.getImageId())
+                            .imageUrl(image.getImageUrl())
+                            .isMain(image.getIsMain())
+                            .displayOrder(image.getDisplayOrder())
+                            .build())
+                    .collect(Collectors.toList());
+        }
 
-    if (vehicle.getImages() != null) {
+        String statusStr = vehicle.getCurrentStatus() != null
+                ? vehicle.getCurrentStatus().name()
+                : "STOCK";
 
-        imageDTOs = vehicle.getImages()
-                .stream()
-                .map(image -> VehicleImageDTO.builder()
-                        .imageId(image.getImageId())
-                        .imageUrl(image.getImageUrl())
-                        .isMain(image.getIsMain())
-                        .displayOrder(image.getDisplayOrder())
-                        .build()
-                )
-                .collect(Collectors.toList());
+        List<VehicleMaintenanceDTO> maintenanceDTOs = new ArrayList<>();
+
+        if (vehicle.getMaintenanceRecords() != null) {
+            maintenanceDTOs = vehicle.getMaintenanceRecords()
+                    .stream()
+                    .map(this::convertToMaintenanceDTO)
+                    .collect(Collectors.toList());
+        }
+
+        Integer suggestedPrice = vehicle.getSuggestedPrice();
+
+        BigDecimal purchasePrice = procurementQueryRepository
+                .findPurchasePriceByVehicleId(vehicle.getVehicleId())
+                .orElse(null);
+
+        return VehicleDetailDTO.builder()
+                .vehicleId(vehicle.getVehicleId())
+                .brand(vehicle.getBrand())
+                .modelName(vehicle.getModelName())
+                .manufactureYear(vehicle.getManufactureYear())
+                .licensePlate(vehicle.getLicensePlate())
+                .mileage(vehicle.getMileage())
+                .displacement(vehicle.getDisplacement())
+                .color(vehicle.getColor())
+                .vin(vehicle.getVin())
+                .note(vehicle.getNote())
+                .price(suggestedPrice)
+                .suggestedPrice(
+                        suggestedPrice == null
+                                ? null
+                                : BigDecimal.valueOf(
+                                        suggestedPrice.longValue()))
+                .currentStatus(statusStr)
+                .certificationStatus(vehicle.getCertificationStatus())
+                .fuelType(vehicle.getFuelType())
+                .images(imageDTOs)
+                .maintenanceRecords(maintenanceDTOs)
+                .purchasePrice(purchasePrice)
+                .build();
     }
-
-
-    String statusStr =
-            vehicle.getCurrentStatus() != null
-                    ? vehicle.getCurrentStatus().name()
-                    : "STOCK";
-
-
-    List<VehicleMaintenanceDTO> maintenanceDTOs =
-            new ArrayList<>();
-
-
-    if(vehicle.getMaintenanceRecords()!=null){
-
-        maintenanceDTOs =
-                vehicle.getMaintenanceRecords()
-                .stream()
-                .map(this::convertToMaintenanceDTO)
-                .collect(Collectors.toList());
-    }
-
-
-    Integer suggestedPrice =
-            vehicle.getSuggestedPrice();
-
-
-    BigDecimal purchasePrice =
-            procurementQueryRepository
-            .findPurchasePriceByVehicleId(vehicle.getVehicleId())
-            .orElse(null);
-
-
-
-    return VehicleDetailDTO.builder()
-
-            .vehicleId(vehicle.getVehicleId())
-            .brand(vehicle.getBrand())
-            .modelName(vehicle.getModelName())
-            .manufactureYear(vehicle.getManufactureYear())
-            .licensePlate(vehicle.getLicensePlate())
-            .mileage(vehicle.getMileage())
-            .displacement(vehicle.getDisplacement())
-            .color(vehicle.getColor())
-            .vin(vehicle.getVin())
-            .note(vehicle.getNote())
-            .price(suggestedPrice)
-            .suggestedPrice(
-                    suggestedPrice == null
-                    ? null
-                    : BigDecimal.valueOf(
-                        suggestedPrice.longValue()
-                    )
-            )
-            .currentStatus(statusStr)
-
-            // ⭐ 修改這裡
-            .images(imageDTOs)
-            .maintenanceRecords(maintenanceDTOs)
-            .purchasePrice(purchasePrice)
-            .build();
-}
-
 }
