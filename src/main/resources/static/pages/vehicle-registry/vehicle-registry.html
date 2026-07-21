@@ -528,7 +528,7 @@
           <!-- 收車價格 -->
           <div class="space-y-1.5">
             <label class="font-label-sm text-label-sm text-on-surface-variant">收車價格（NT$）</label>
-            <input id="addPrice"
+            <input id="addPurchasePrice"
               class="w-full px-3 py-2 border border-surface-border rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all"
               type="text" placeholder="" />
           </div>
@@ -630,7 +630,7 @@
                   支援 JPG / PNG
                 </p>
               </div>
-              
+
             </div>
 
           </div>
@@ -719,7 +719,7 @@
 
           <div class="space-y-1.5">
             <label class="font-label-sm text-label-sm text-on-surface-variant">收車價格（NT$）</label>
-            <input id="editPrice" class="w-full px-3 py-2 border border-surface-border rounded" type="text" />
+            <input id="editPurchasePrice" class="w-full px-3 py-2 border border-surface-border rounded" type="text" />
           </div>
 
           <div class="space-y-1.5 relative">
@@ -922,9 +922,8 @@
               <p class="font-label-md text-label-md text-on-surface-variant">
                 收車價格（NT$）
               </p>
-              <p id="viewPrice" class="font-body-md text-body-md text-gold-accent font-semibold">
+              <p id="viewPurchasePrice" class="font-body-md text-body-md text-gold-accent font-semibold">
               </p>
-
             </div>
             <div>
               <p class="font-label-md text-label-md text-on-surface-variant">
@@ -1113,7 +1112,7 @@
             <td class="px-4 py-3 erp-col-brand">${vehicle.brand}</td>
             <td class="px-4 py-3 erp-col-model">${vehicle.modelName}</td>
             <td class="px-4 py-3 erp-col-mileage">${vehicle.mileage ? Number(vehicle.mileage).toLocaleString() : 0}</td>
-            <td class="px-4 py-3 font-medium erp-col-amount-lg">${formatCurrency(vehicle.suggestedPrice || vehicle.price || 0)}</td>
+            <td class="px-4 py-3 font-medium erp-col-amount-lg">${formatCurrency(vehicle.purchasePrice ?? 0)}</td>
             <td class="px-4 py-3 erp-col-status">
                 <span class="erp-badge ${statusClass} inline-flex justify-center">
                     ${statusText}
@@ -1222,7 +1221,8 @@
         fuelType: document.getElementById("addFuelType").value,
         certificationStatus: document.getElementById("addCertification").value,
         note: document.getElementById("addRemark").value.trim(),
-        suggestedPrice: parseInt(document.getElementById("addPrice").value, 10) || 0
+        // suggestedPrice: parseInt(document.getElementById("addPrice").value, 10) || 0,
+        purchasePrice: Number(document.getElementById("addPurchasePrice").value) || 0,
       };
 
       const formData = new FormData();
@@ -1283,7 +1283,8 @@
         document.getElementById("viewMileage").innerText = Number(vehicle.mileage || 0).toLocaleString() + " KM";
         document.getElementById("viewCC").innerText = (vehicle.displacement || 0) + " cc";
         document.getElementById("viewVin").innerText = vehicle.vin || "-";
-        document.getElementById("viewPrice").innerText = formatCurrency(vehicle.suggestedPrice || vehicle.price || 0);
+        document.getElementById("viewPurchasePrice").innerText =
+          formatCurrency(vehicle.purchasePrice ?? 0);
 
         const viewFuelType = document.getElementById("viewFuel");
         if (viewFuelType) {
@@ -1373,7 +1374,12 @@
         document.getElementById("editVin").value = vehicle.vin || "";
         document.getElementById("editDisplacement").value = vehicle.displacement || 0;
         document.getElementById("editRemark").value = vehicle.note || "";
-        document.getElementById("editPrice").value = vehicle.suggestedPrice || vehicle.price || '';
+        document.getElementById("editPurchasePrice").value =
+          vehicle.purchasePrice ?? "";
+
+        // document.getElementById("editPrice").value =
+        //   vehicle.suggestedPrice ?? "";
+
         document.getElementById("editFuelType").value = vehicle.fuelType || "";
         document.getElementById("editCertification").value = vehicle.certificationStatus || "";
 
@@ -1405,7 +1411,8 @@
         fuelType: document.getElementById("editFuelType").value,
         certificationStatus: document.getElementById("editCertification").value,
         note: document.getElementById("editRemark").value.trim(),
-        suggestedPrice: parseInt(document.getElementById("editPrice").value, 10) || 0
+        // suggestedPrice: parseInt(document.getElementById("editPrice").value, 10) || 0,
+        purchasePrice: Number(document.getElementById("editPurchasePrice").value) || 0,
       };
 
       const formData = new FormData();

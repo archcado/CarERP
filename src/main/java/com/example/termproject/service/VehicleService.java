@@ -6,7 +6,6 @@ import com.example.termproject.exception.DuplicateVinException;
 import com.example.termproject.exception.InvalidVehicleStatusException;
 import com.example.termproject.exception.VehicleDeletionConflictException;
 import com.example.termproject.exception.VehicleNotFoundException;
-import com.example.termproject.repo.ProcurementQueryRepository;
 import com.example.termproject.repo.VehicleDependencyQueryRepository;
 import com.example.termproject.repo.VehicleDependencySummary;
 import com.example.termproject.repo.VehicleMaintenanceRepo;
@@ -34,7 +33,7 @@ public class VehicleService {
     private final VehicleRepo vehicleRepo;
     private final VehicleMaintenanceRepo maintenanceRepo;
     private final VehicleDependencyQueryRepository dependencyQueryRepository;
-    private final ProcurementQueryRepository procurementQueryRepository;
+
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -109,6 +108,7 @@ public class VehicleService {
         vehicle.setDisplacement(request.getDisplacement());
         vehicle.setColor(request.getColor());
         vehicle.setVin(request.getVin() != null ? request.getVin().trim() : null);
+        vehicle.setPurchasePrice(request.getPurchasePrice());
         vehicle.setSuggestedPrice(request.getSuggestedPrice());
         vehicle.setNote(request.getNote());
         vehicle.setCurrentStatus(parseVehicleStatus(request.getCurrentStatus()));
@@ -173,6 +173,9 @@ public class VehicleService {
                 }
                 vehicle.setVin(newVin);
             }
+        }
+        if (request.getPurchasePrice() != null) {
+            vehicle.setPurchasePrice(request.getPurchasePrice());
         }
 
         if (request.getSuggestedPrice() != null) {
@@ -424,11 +427,8 @@ public class VehicleService {
                     .collect(Collectors.toList());
         }
 
-        Integer suggestedPrice = vehicle.getSuggestedPrice();
-
-        BigDecimal purchasePrice = procurementQueryRepository
-                .findPurchasePriceByVehicleId(vehicle.getVehicleId())
-                .orElse(null);
+        BigDecimal purchasePrice = vehicle.getPurchasePrice();
+        BigDecimal suggestedPrice = vehicle.getSuggestedPrice();
 
         return VehicleDetailDTO.builder()
                 .vehicleId(vehicle.getVehicleId())
@@ -441,18 +441,15 @@ public class VehicleService {
                 .color(vehicle.getColor())
                 .vin(vehicle.getVin())
                 .note(vehicle.getNote())
-                .price(suggestedPrice)
-                .suggestedPrice(
-                        suggestedPrice == null
-                                ? null
-                                : BigDecimal.valueOf(
-                                        suggestedPrice.longValue()))
+
+                .purchasePrice(purchasePrice)
+                .suggestedPrice(suggestedPrice)
+
                 .currentStatus(statusStr)
                 .certificationStatus(vehicle.getCertificationStatus())
                 .fuelType(vehicle.getFuelType())
                 .images(imageDTOs)
                 .maintenanceRecords(maintenanceDTOs)
-                .purchasePrice(purchasePrice)
                 .build();
     }
 }
