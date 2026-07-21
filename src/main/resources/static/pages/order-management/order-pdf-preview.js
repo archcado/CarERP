@@ -14,9 +14,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // 付款方式代碼 → 中文顯示（跟 order-management.js 的 openViewModal 用同一套對照表）
     const paymentMap = {
-        cash: '現金匯款',
-        loan: '銀行貸款',
-        lease: '企業租賃'
+        CASH: '現金匯款',
+        LOAN: '銀行貸款',
+        CREDIT: "信用卡付款"
     };
 
     // ==========================================
