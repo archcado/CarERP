@@ -169,10 +169,23 @@
   </script>
   <style>
     /* 覆寫訂單管理頁面中的金額欄位對齊方式 */
+
+    .erp-col-action2 {
+      width: 200px;
+    }
+
+    .erp-table th {
+      background-color: #faf8f6;
+    }
+
     .erp-table td:nth-child(4) {
       /* 「訂單金額」是第4個欄位 */
       text-align: left !important;
       padding-left: 8px !important;
+    }
+
+    .erp-table td {
+      overflow: hidden;
     }
 
     body {
@@ -357,27 +370,27 @@
             <thead>
               <tr class="bg-surface-container-low border-b border-surface-border erp-table-header">
                 <th
-                  class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap">
+                  class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap erp-col-amount">
                   訂單編號
                 </th>
                 <th
-                  class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap">
+                  class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap erp-col-amount-lg">
                   訂單日期
                 </th>
                 <th
-                  class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap">
+                  class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap erp-col-amount">
                   負責業務
                 </th>
                 <th
-                  class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap">
+                  class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap erp-col-amount-lg">
                   訂單金額
                 </th>
                 <th
-                  class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap">
+                  class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap erp-col-amount">
                   客戶名稱
                 </th>
                 <th
-                  class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap">
+                  class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap erp-col-date">
                   車牌號碼
                 </th>
                 <th
@@ -385,11 +398,11 @@
                   訂單狀態
                 </th>
                 <th
-                  class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap text-center erp-col-status">
+                  class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap text-center erp-col-color">
                   查看合約
                 </th>
                 <th
-                  class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap text-center erp-col-action">
+                  class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap text-center erp-col-action2">
                   操作
                 </th>
               </tr>

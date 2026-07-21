@@ -39,4 +39,7 @@ public class CustomerForOrder {
 
     @Column(name = "assigned_salesperson_id", length = 6)
     private String assignedSalespersonId;
-}
+
+    @Column(name = "customer_national_id", nullable = false, length = 10)
+    private String customerNationalId;
+} 

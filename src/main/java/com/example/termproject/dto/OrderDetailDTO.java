@@ -30,6 +30,7 @@ public class OrderDetailDTO {
     private String customerName;
     private String customerPhone;
     private String customerEmail;
+    private String customerNationalId;
 
     // 查看MODAL會有的業務資料
     // 原本以為要跟 Entity 欄位名字一樣
@@ -43,5 +44,9 @@ public class OrderDetailDTO {
     private Short manufactureYear;
     private Integer mileage;
     private Integer displacement;
+    private String vin;
+    private String brand;
+    
+
 
 }
