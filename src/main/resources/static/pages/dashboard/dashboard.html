@@ -173,6 +173,7 @@
     </style>
     <link href="../../assets/css/layout.css" rel="stylesheet" />
     <link href="../../assets/css/components.css" rel="stylesheet" />
+    <link href="./dashboard.css" rel="stylesheet" />
   </head>
   <body class="bg-surface text-on-surface h-screen flex overflow-hidden">
     <!-- SideNavBar -->
@@ -254,12 +255,22 @@
       </header>
       <!-- Dashboard Canvas -->
       <div class="erp-content-scroll px-margin-desktop py-gutter" data-page-transition>
-        <div class="erp-main-page-header"></div>
+        <div class="erp-main-page-header dashboard-toolbar">
+          <div>
+            <h2>營運儀表板</h2>
+            <p>資料即時更新，可依月份檢視歷史統計。</p>
+          </div>
+          <form id="dashboard-period-form" class="dashboard-period-filter" aria-label="統計時間篩選">
+            <label for="dashboard-period">統計月份</label>
+            <input id="dashboard-period" name="period" type="month" />
+            <button id="dashboard-period-reset" type="button">回到本月</button>
+          </form>
+        </div>
 
         <div
           class="grid grid-cols-1 lg:grid-cols-3 gap-gutter max-w-container-max mx-auto"
         >
-          <!-- Column 1: 業務概覽 -->
+          <!-- Column 1: 即時車況 -->
           <div
             class="bg-surface-elevated rounded-xl shadow-[0_16px_32px_-16px_rgba(20,8,4,0.08)] border border-surface-border p-6 flex flex-col gap-5"
           >
@@ -269,10 +280,10 @@
                   <span
                     class="material-symbols-outlined text-gold-accent"
                     style="font-variation-settings: &quot;FILL&quot; 1"
-                    >work</span
+                    >directions_car</span
                   >
                   <h3 class="font-headline-md text-headline-md">
-                    業務概覽
+                    即時車況
                   </h3>
                 </div>
                 <span
@@ -284,99 +295,40 @@
               <p
                 class="mt-3 min-h-[48px] font-body-sm text-body-sm text-on-surface-variant leading-6"
               >
-                統計目前待分配客戶、本月完成交易案件，以及仍在銷售流程中的追蹤案件。
+                依車籍主狀態呈現販售中、整備中與已成交車輛的即時分布。
               </p>
             </div>
 
-            <div class="flex flex-col gap-4">
-              <div
-                class="border border-surface-border rounded-lg p-4 cursor-pointer transition-colors hover:bg-surface-container-low"
-                onclick="
-                  event.stopPropagation();
-                  window.location.href =
-                    '../customer-management/customer-management.html?status=unassigned';
-                "
-              >
-                <div class="flex items-start justify-between gap-4">
-                  <div>
-                    <div
-                      class="font-label-md text-label-md text-on-surface mb-1"
-                    >
-                      待分配客戶
-                    </div>
-                    <p class="font-label-sm text-label-sm text-outline">
-                      截至目前尚未指派負責業務的有效客戶
-                    </p>
-                  </div>
-                  <span
-                    class="material-symbols-outlined text-gold-accent opacity-70"
-                    >person_add</span
-                  >
-                </div>
-                <div
-                  class="mt-4 font-headline-lg text-headline-lg text-gold-accent"
-                >
-                  <span id="unassigned-customers">—</span>
-                  <span class="font-label-sm text-outline-variant">人</span>
+            <div class="vehicle-status-content flex flex-1 flex-col gap-5">
+              <div class="vehicle-chart-wrap" aria-label="車輛狀態分布圖">
+                <canvas id="vehicle-status-chart"></canvas>
+                <div class="vehicle-chart-center" aria-hidden="true">
+                  <strong id="vehicle-total">—</strong>
+                  <span>車輛總數</span>
                 </div>
               </div>
 
-              <div
-                class="border border-surface-border rounded-lg p-4 cursor-pointer transition-colors hover:bg-surface-container-low"
-                onclick="
-                  event.stopPropagation();
-                  window.location.href =
-                    '../order-management/order-management.html?status=closed';
-                "
-              >
-                <div class="flex items-start justify-between gap-4">
-                  <div>
-                    <div
-                      class="font-label-md text-label-md text-on-surface mb-1"
-                    >
-                      交易已完成
-                    </div>
-                    <p class="font-label-sm text-label-sm text-outline">
-                      目前訂單狀態已標記為 COMPLETED 的案件
-                    </p>
-                  </div>
-                  <span
-                    class="material-symbols-outlined text-success-muted opacity-70"
-                    >task_alt</span
-                  >
+              <div class="vehicle-status-legend" aria-label="車輛狀態圖例">
+                <div class="vehicle-status-row">
+                  <span class="vehicle-status-dot vehicle-status-dot--stock"></span>
+                  <span class="vehicle-status-label">販售中</span>
+                  <strong><span id="stock-vehicles">—</span> 輛</strong>
                 </div>
-                <div
-                  class="mt-4 font-headline-lg text-headline-lg text-success-muted"
-                >
-                  <span id="completed-orders">—</span>
-                  <span class="font-label-sm text-outline-variant">筆</span>
+                <div class="vehicle-status-row">
+                  <span class="vehicle-status-dot vehicle-status-dot--preparing"></span>
+                  <span class="vehicle-status-label">整備中</span>
+                  <strong><span id="preparing-vehicles">—</span> 輛</strong>
+                </div>
+                <div class="vehicle-status-row">
+                  <span class="vehicle-status-dot vehicle-status-dot--sold"></span>
+                  <span class="vehicle-status-label">已成交</span>
+                  <strong><span id="sold-vehicles">—</span> 輛</strong>
                 </div>
               </div>
-
-              <div class="border border-surface-border rounded-lg p-4">
-                <div class="flex items-start justify-between gap-4">
-                  <div>
-                    <div
-                      class="font-label-md text-label-md text-on-surface mb-1"
-                    >
-                      目前追蹤案件
-                    </div>
-                    <p class="font-label-sm text-label-sm text-outline">
-                      目前仍在銷售流程中，尚待後續處理與結果確認的案件
-                    </p>
-                  </div>
-                  <span
-                    class="material-symbols-outlined text-gold-accent opacity-70"
-                    >conversion_path</span
-                  >
-                </div>
-                <div
-                  class="mt-4 font-headline-lg text-headline-lg text-gold-accent"
-                >
-                  <span id="open-opportunities">—</span>
-                  <span class="font-label-sm text-outline-variant">筆</span>
-                </div>
-              </div>
+              <a class="vehicle-status-link" href="../vehicle-management/vehicle-management.html">
+                查看車輛管理
+                <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+              </a>
             </div>
           </div>
           <!-- Column 2: 依登入角色顯示 -->
@@ -403,23 +355,11 @@
                 </div>
 
                 <div class="flex w-full min-w-0 flex-wrap items-center gap-2 xl:w-auto xl:justify-end">
-                  <label
-                    id="role-panel-date-picker-wrap"
-                    class="hidden min-w-0 flex-1 flex-wrap items-center gap-1 font-label-sm text-label-sm text-on-surface-variant sm:flex-none"
-                  >
-                    起始日
-                    <input
-                      id="role-panel-date-picker"
-                      type="date"
-                      class="min-w-0 max-w-full flex-1 rounded-md border border-surface-border bg-surface px-2 py-1 text-on-surface focus:border-gold-accent focus:ring-gold-accent sm:w-auto sm:flex-none"
-                      aria-label="選擇待辦七天區間起始日"
-                    />
-                  </label>
                   <span
                     id="role-panel-period"
                     class="max-w-full bg-success-muted/10 text-success-muted font-label-sm text-label-sm px-2 py-1 rounded whitespace-nowrap"
                     title="本卡片統計期間"
-                    >載入中</span
+                    >即時</span
                   >
                 </div>
               </div>
@@ -432,9 +372,9 @@
               </p>
             </div>
 
-            <div id="role-panel-cards" class="flex flex-1 flex-col gap-4"></div>
+            <div id="role-panel-content" class="role-panel-content flex flex-1 flex-col gap-4"></div>
           </section>
-          <!-- Column 3: 即時車況 -->
+          <!-- Column 3: 成交訂單概覽 -->
           <div
             class="bg-surface-elevated rounded-xl shadow-[0_16px_32px_-16px_rgba(20,8,4,0.08)] border border-surface-border p-6 flex flex-col gap-5"
           >
@@ -444,640 +384,59 @@
                   <span
                     class="material-symbols-outlined text-gold-accent"
                     style="font-variation-settings: &quot;FILL&quot; 1"
-                    >directions_car</span
+                    >receipt_long</span
                   >
-                  <h3 class="font-headline-md text-headline-md">即時車況</h3>
+                  <h3 class="font-headline-md text-headline-md">成交訂單概覽</h3>
                 </div>
                 <span
                   class="bg-success-muted/10 text-success-muted font-label-sm text-label-sm px-2 py-1 rounded whitespace-nowrap"
-                  title="車況資料最後更新時間"
-                  >截至 <span id="vehicle-last-updated">—</span></span
+                  title="即時更新資料"
+                  >即時</span
                 >
               </div>
-              <p
-                class="mt-3 min-h-[48px] font-body-sm text-body-sm text-on-surface-variant leading-6"
-              >
-                依車籍資料呈現目前車況正常、已成交及需整備的車輛數量。
+              <p class="mt-3 min-h-[48px] font-body-sm text-body-sm text-on-surface-variant leading-6">
+                聚焦已正式建立的訂單，以及目前尚待完成的履約案件。
               </p>
             </div>
 
-            <div class="flex flex-1 flex-col gap-4">
-              <div
-                class="border border-surface-border rounded-lg p-4 flex flex-1 flex-col justify-between"
-              >
-                <div class="flex items-start justify-between gap-4">
-                  <div>
-                    <div
-                      class="font-label-md text-label-md text-on-surface mb-1"
-                    >
-                      車況正常
-                    </div>
-                    <p class="font-label-sm text-label-sm text-outline">
-                      已完成檢查且目前無需進一步處理的庫存車輛
-                    </p>
-                  </div>
-                  <span
-                    class="material-symbols-outlined text-success-muted opacity-70"
-                    >verified</span
-                  >
-                </div>
-                <div
-                  class="mt-4 font-headline-lg text-headline-lg text-success-muted"
-                >
-                  <span id="stock-vehicles">—</span>
-                  <span class="font-label-sm text-outline-variant">輛</span>
+            <div class="order-overview-content flex flex-1 flex-col gap-4">
+              <div class="dashboard-metric-grid">
+                <article class="dashboard-metric-card dashboard-metric--gold">
+                  <div class="dashboard-metric-head"><div><h4>本月成立訂單</h4><p>本月建立且未取消</p></div><span class="material-symbols-outlined">contract</span></div>
+                  <div class="dashboard-metric-value dashboard-metric-value--gold"><span id="monthly-created-orders">—</span><small>筆</small></div>
+                </article>
+                <article class="dashboard-metric-card dashboard-metric--error">
+                  <div class="dashboard-metric-head"><div><h4>待完成訂單</h4><p>已成立、尚未結案</p></div><span class="material-symbols-outlined">pending_actions</span></div>
+                  <div class="dashboard-metric-value dashboard-metric-value--error"><span id="pending-orders">—</span><small>筆</small></div>
+                </article>
+              </div>
+
+              <div class="order-status-summary" aria-label="訂單狀態摘要">
+                <div class="dashboard-chart-heading"><div><h4>訂單狀態摘要</h4><p>依目前訂單狀態與所選月份統計</p></div></div>
+                <div class="order-status-list">
+                  <div class="order-status-row"><span class="order-status-icon order-status-icon--pending material-symbols-outlined">schedule</span><span><strong>待處理</strong><small>目前尚未完成訂單</small></span><b><span id="order-status-pending">—</span> 筆</b></div>
+                  <div class="order-status-row"><span class="order-status-icon order-status-icon--completed material-symbols-outlined">task_alt</span><span><strong>本月已完成</strong><small>所選月份完成交易</small></span><b><span id="order-status-completed">—</span> 筆</b></div>
+                  <div class="order-status-row"><span class="order-status-icon order-status-icon--cancelled material-symbols-outlined">cancel</span><span><strong>本月已取消</strong><small>所選月份取消訂單</small></span><b><span id="order-status-cancelled">—</span> 筆</b></div>
                 </div>
               </div>
 
-              <div
-                class="border border-surface-border rounded-lg p-4 flex flex-1 flex-col justify-between"
-              >
-                <div class="flex items-start justify-between gap-4">
-                  <div>
-                    <div
-                      class="font-label-md text-label-md text-on-surface mb-1"
-                    >
-                      成交
-                    </div>
-                    <p class="font-label-sm text-label-sm text-outline">
-                      車籍狀態已標記為 SOLD 的成交車輛
-                    </p>
-                  </div>
-                  <span
-                    class="material-symbols-outlined text-gold-accent opacity-70"
-                    >fact_check</span
-                  >
-                </div>
-                <div
-                  class="mt-4 font-headline-lg text-headline-lg text-gold-accent"
-                >
-                  <span id="sold-vehicles">—</span>
-                  <span class="font-label-sm text-outline-variant">輛</span>
-                </div>
-              </div>
-
-              <div
-                class="border border-surface-border rounded-lg p-4 flex flex-1 flex-col justify-between"
-              >
-                <div class="flex items-start justify-between gap-4">
-                  <div>
-                    <div
-                      class="font-label-md text-label-md text-on-surface mb-1"
-                    >
-                      需整備
-                    </div>
-                    <p class="font-label-sm text-label-sm text-outline">
-                      檢查後需進行保養、修繕或美容整備的庫存車輛
-                    </p>
-                  </div>
-                  <span
-                    class="material-symbols-outlined text-error-muted opacity-70"
-                    >build</span
-                  >
-                </div>
-                <div
-                  class="mt-4 font-headline-lg text-headline-lg text-error-muted"
-                >
-                  <span id="preparing-vehicles">—</span>
-                  <span class="font-label-sm text-outline-variant">輛</span>
-                </div>
-              </div>
+              <a class="dashboard-panel-link" href="../order-management/order-management.html">
+                查看訂單管理
+                <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+              </a>
             </div>
           </div>
         </div>
       </div>
     </main>
 
-    <script>
-      (() => {
-        const LOGIN_URL = "../login/login.html";
-        const USER_STORAGE_KEY = "carErpCurrentUser";
-
-        const dashboardByRole = {
-          ADMIN: {
-            icon: "insert_chart",
-            title: "本月財務摘要",
-            period: "載入中",
-            description:
-              "彙整本月車輛收購金額、成交銷售金額，以及車輛銷售產生的毛利。",
-            cards: [
-              {
-                title: "本月收車總額",
-                description: "本月完成收購程序之車輛收購金額總和",
-                metric: "monthlyProcurementAmount",
-                format: "wan",
-                icon: "car_tag",
-                tone: "error",
-              },
-              {
-                title: "本月成交金額",
-                description: "本月已完成成交訂單之車輛銷售金額總和",
-                metric: "monthlyRecognizedRevenue",
-                format: "wan",
-                icon: "payments",
-                tone: "gold",
-              },
-              {
-                title: "本月銷售毛利",
-                description: "本月成交金額扣除對應成交車輛的收車成本",
-                metric: "monthlyGrossProfit",
-                format: "wan",
-                icon: "monitoring",
-                tone: "success",
-              },
-            ],
-          },
-
-          ACCOUNTING: {
-            icon: "account_balance_wallet",
-            title: "本月帳務摘要",
-            period: "載入中",
-            description:
-              "彙整本月實際收款、支出及待收款項，協助掌握帳務處理進度與資金狀況。",
-            cards: [
-              {
-                title: "本月收款金額",
-                description: "本月已完成入帳之訂金、尾款與其他收款總和",
-                metric: "monthlyReceipts",
-                format: "wan",
-                icon: "price_check",
-                tone: "success",
-              },
-              {
-                title: "本月支出金額",
-                description: "本月已完成支付之收車、整備與營運支出總和",
-                metric: "monthlyExpenses",
-                format: "wan",
-                icon: "payments",
-                tone: "error",
-              },
-              {
-                title: "待收款金額",
-                description: "已成立交易但尚未完成收款之應收款項總和",
-                metric: "outstandingReceivables",
-                format: "wan",
-                icon: "pending_actions",
-                tone: "gold",
-              },
-            ],
-          },
-
-          SALES: {
-            icon: "task_alt",
-            title: "最近一週待辦概覽",
-            period: "載入中",
-            description:
-              "顯示今天起 7 天內最優先的本人待辦，點擊卡片可開啟週行事曆。",
-            cards: [
-              {
-                title: "載入待辦中",
-                description: "正在取得您的待辦清單",
-                pending: true,
-                icon: "hourglass_top",
-                tone: "default",
-              },
-            ],
-          },
-        };
-
-        const toneClasses = {
-          success: {
-            icon: "text-success-muted opacity-70",
-            value: "text-success-muted",
-          },
-          gold: {
-            icon: "text-gold-accent opacity-70",
-            value: "text-gold-accent",
-          },
-          error: {
-            icon: "text-error-muted opacity-60",
-            value: "text-error-muted",
-          },
-          default: {
-            icon: "text-on-surface opacity-60",
-            value: "text-on-surface",
-          },
-        };
-
-        function formatCurrency(amount) {
-          const value = Number(amount);
-
-          if (!Number.isFinite(value)) {
-            return "—";
-          }
-
-          return `NT$ ${value.toLocaleString("zh-TW", {
-            maximumFractionDigits: 0,
-          })}`;
-        }
-
-        function formatCurrencyInWan(amount) {
-          const value = Number(amount);
-
-          if (!Number.isFinite(value)) {
-            return "—";
-          }
-
-          const wanValue = value / 10000;
-          return `NT$ ${wanValue.toLocaleString("zh-TW", {
-            minimumFractionDigits: 0,
-            maximumFractionDigits: 1,
-          })} 萬`;
-        }
-
-        function formatQuantity(value, unit) {
-          const number = Number(value);
-
-          if (!Number.isFinite(number)) {
-            return "—";
-          }
-
-          return `${number.toLocaleString("zh-TW")} ${unit}`;
-        }
-
-        function escapeHtml(value) {
-          return String(value ?? "")
-            .replaceAll("&", "&amp;")
-            .replaceAll("<", "&lt;")
-            .replaceAll(">", "&gt;")
-            .replaceAll('"', "&quot;")
-            .replaceAll("'", "&#039;");
-        }
-
-        function getCurrentUser() {
-          const rawUser =
-            sessionStorage.getItem(USER_STORAGE_KEY) ||
-            localStorage.getItem(USER_STORAGE_KEY);
-
-          if (!rawUser) {
-            return null;
-          }
-
-          try {
-            return JSON.parse(rawUser);
-          } catch (error) {
-            sessionStorage.removeItem(USER_STORAGE_KEY);
-            localStorage.removeItem(USER_STORAGE_KEY);
-            return null;
-          }
-        }
-
-        function createMetricCard(card) {
-          const tone = toneClasses[card.tone] || toneClasses.default;
-          const cardTag = card.href ? "a" : "div";
-          const hrefAttribute = card.href
-            ? `href="${escapeHtml(card.href)}" aria-label="${escapeHtml(`在行事曆查看：${card.title}`)}"`
-            : "";
-          const interactiveClasses = card.href
-            ? "cursor-pointer transition-all hover:-translate-y-0.5 hover:border-gold-accent hover:bg-surface-container-low hover:shadow-md focus:outline-none focus:ring-2 focus:ring-gold-accent"
-            : "";
-          const displayValue = card.pending
-            ? "待補充"
-            : card.format === "wan"
-              ? formatCurrencyInWan(card.value)
-              : card.format === "currency"
-                ? formatCurrency(card.value)
-                : card.format === "quantity"
-                  ? formatQuantity(card.value, card.unit || "")
-                  : card.value;
-
-          return `
-            <${cardTag}
-              ${hrefAttribute}
-              class="min-w-0 border border-surface-border rounded-lg p-4 flex flex-1 flex-col justify-between ${interactiveClasses}"
-            >
-              <div class="flex items-start justify-between gap-4">
-                <div>
-                  <div class="break-words font-label-md text-label-md text-on-surface mb-1">
-                    ${escapeHtml(card.title)}
-                  </div>
-                  <p class="break-words font-label-sm text-label-sm text-outline">
-                    ${escapeHtml(card.description)}
-                  </p>
-                </div>
-
-                <div class="flex items-center gap-1">
-                  <span class="material-symbols-outlined ${tone.icon}">
-                    ${escapeHtml(card.icon)}
-                  </span>
-                  ${card.href ? '<span class="material-symbols-outlined text-outline text-[18px]">open_in_new</span>' : ""}
-                </div>
-              </div>
-
-              <div
-                class="mt-4 font-headline-md text-headline-md font-semibold ${tone.value}"
-              >
-                ${escapeHtml(displayValue)}
-              </div>
-              ${card.href ? '<span class="mt-2 font-label-sm text-label-sm text-primary">開啟行事曆 →</span>' : ""}
-            </${cardTag}>
-          `;
-        }
-
-        function renderDashboard(user) {
-          const config = dashboardByRole[user.role] || dashboardByRole.ADMIN;
-
-          // Topbar 使用者資訊由 current-user.js 透過 data 屬性自動綁定，不在此重複更新
-
-          const iconElement =
-            document.getElementById("role-panel-icon");
-          const titleElement =
-            document.getElementById("role-panel-title");
-          const periodElement =
-            document.getElementById("role-panel-period");
-          const datePickerWrap =
-            document.getElementById("role-panel-date-picker-wrap");
-          const datePicker =
-            document.getElementById("role-panel-date-picker");
-          const descriptionElement =
-            document.getElementById("role-panel-description");
-          const cardsElement =
-            document.getElementById("role-panel-cards");
-
-          if (
-            !iconElement ||
-            !titleElement ||
-            !periodElement ||
-            !descriptionElement ||
-            !cardsElement
-          ) {
-            console.error("Dashboard 動態區塊元素不完整");
-            return;
-          }
-
-          iconElement.textContent = config.icon;
-          titleElement.textContent = config.title;
-          periodElement.textContent = config.period;
-          if (datePickerWrap) {
-            datePickerWrap.classList.toggle("hidden", user.role !== "SALES");
-            datePickerWrap.classList.toggle("flex", user.role === "SALES");
-          }
-          if (datePicker && user.role === "SALES") {
-            datePicker.value = selectedSalesTodoStartDate;
-          }
-          descriptionElement.textContent = config.description;
-          cardsElement.innerHTML = config.cards
-            .map(createMetricCard)
-            .join("");
-        }
-
-        function formatPeriod(period) {
-          return String(period || "").replace("-", "/") || "—";
-        }
-
-        function formatUpdatedAt(value) {
-          if (!value) return "—";
-          const date = new Date(value);
-          return Number.isNaN(date.getTime())
-            ? "—"
-            : new Intl.DateTimeFormat("zh-TW", {
-                year: "numeric",
-                month: "2-digit",
-                day: "2-digit",
-                hour: "2-digit",
-                minute: "2-digit",
-                hour12: false,
-              }).format(date);
-        }
-
-        function setText(id, value) {
-          const element = document.getElementById(id);
-          if (element) element.textContent = Number(value || 0).toLocaleString("zh-TW");
-        }
-
-        function getLocalYearMonth() {
-          const now = new Date();
-          return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-        }
-
-        function toLocalDateKey(value) {
-          return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, "0")}-${String(value.getDate()).padStart(2, "0")}`;
-        }
-
-        function addLocalDays(value, amount) {
-          const result = new Date(value);
-          result.setDate(result.getDate() + amount);
-          return result;
-        }
-
-        function parseLocalDateKey(value) {
-          if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ""))) return null;
-          const [year, month, day] = value.split("-").map(Number);
-          const result = new Date(year, month - 1, day, 0, 0, 0, 0);
-          return Number.isNaN(result.getTime()) || toLocalDateKey(result) !== value
-            ? null
-            : result;
-        }
-
-        let selectedSalesTodoStartDate = toLocalDateKey(new Date());
-
-        function formatShortDate(value) {
-          return new Intl.DateTimeFormat("zh-TW", {
-            month: "2-digit",
-            day: "2-digit",
-          }).format(value);
-        }
-
-        function buildSalesCalendarUrl(salespersonId, range, calendarDate) {
-          const params = new URLSearchParams({
-            salespersonId,
-            from: range.from,
-            to: range.to,
-            calendarDate,
-            calendarView: "week",
-          });
-          return `../sales-center/salesperson-customers.html?${params.toString()}`;
-        }
-
-        function formatTodoDate(value) {
-          if (!value) return "未設定期限";
-          const date = new Date(value);
-          if (Number.isNaN(date.getTime())) return "未設定期限";
-          return new Intl.DateTimeFormat("zh-TW", {
-            month: "2-digit",
-            day: "2-digit",
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: false,
-          }).format(date);
-        }
-
-        function getTodoTiming(value) {
-          const scheduledAt = new Date(value);
-          if (Number.isNaN(scheduledAt.getTime())) {
-            return { label: "未設定期限", tone: "default" };
-          }
-
-          const now = new Date();
-          const isToday = scheduledAt.getFullYear() === now.getFullYear()
-            && scheduledAt.getMonth() === now.getMonth()
-            && scheduledAt.getDate() === now.getDate();
-          if (scheduledAt < now) return { label: "已逾期", tone: "error" };
-          if (isToday) return { label: "今天到期", tone: "gold" };
-          return { label: "即將到期", tone: "success" };
-        }
-
-        async function loadSalesTodoOverview(
-          startDateKey = selectedSalesTodoStartDate,
-        ) {
-          const profileResponse = await fetch("/api/sales/me");
-          if (!profileResponse.ok) {
-            throw new Error(`業務身分載入失敗 (${profileResponse.status})`);
-          }
-
-          const profile = await profileResponse.json();
-          const salespersonId = String(profile.salespersonId || "").trim();
-          if (!salespersonId) throw new Error("找不到登入業務的業務編號");
-
-          const selectedStartDate = parseLocalDateKey(startDateKey) || new Date();
-          selectedStartDate.setHours(0, 0, 0, 0);
-          selectedSalesTodoStartDate = toLocalDateKey(selectedStartDate);
-          const toExclusive = addLocalDays(selectedStartDate, 7);
-          const inclusiveEnd = addLocalDays(toExclusive, -1);
-          const range = {
-            from: selectedSalesTodoStartDate,
-            to: toLocalDateKey(toExclusive),
-          };
-          const weekCalendarUrl = buildSalesCalendarUrl(
-            salespersonId,
-            range,
-            range.from,
-          );
-
-          const followUpResponse = await fetch(
-            `/api/sales/salespersons/${encodeURIComponent(salespersonId)}/follow-ups?from=${encodeURIComponent(range.from)}&to=${encodeURIComponent(range.to)}&status=scheduled`,
-          );
-          if (!followUpResponse.ok) {
-            throw new Error(`待辦清單載入失敗 (${followUpResponse.status})`);
-          }
-
-          const payload = await followUpResponse.json();
-          const followUps = Array.isArray(payload.customerFollowUps)
-            ? payload.customerFollowUps
-            : [];
-          const topTodos = followUps
-            .slice()
-            .sort((left, right) => {
-              const leftTime = new Date(left.scheduledAt).getTime();
-              const rightTime = new Date(right.scheduledAt).getTime();
-              return (Number.isFinite(leftTime) ? leftTime : Number.MAX_SAFE_INTEGER)
-                - (Number.isFinite(rightTime) ? rightTime : Number.MAX_SAFE_INTEGER);
-            })
-            .slice(0, 3);
-
-          const config = dashboardByRole.SALES;
-          config.period = `${formatShortDate(selectedStartDate)}–${formatShortDate(inclusiveEnd)}`;
-          config.description = followUps.length
-            ? `所選 7 天內共有 ${followUps.length} 筆本人待辦；依到期時間顯示前 3 筆。`
-            : "所選 7 天內沒有待辦；可開啟週行事曆安排工作。";
-          config.cards = topTodos.length
-            ? topTodos.map((todo) => {
-                const timing = getTodoTiming(todo.scheduledAt);
-                const scheduledDate = new Date(todo.scheduledAt);
-                const calendarDate = Number.isNaN(scheduledDate.getTime())
-                  ? range.from
-                  : toLocalDateKey(scheduledDate);
-                return {
-                  title: todo.purpose || todo.followUpType || "客戶追蹤",
-                  description: `${formatTodoDate(todo.scheduledAt)} · 客戶 ${todo.customerId || "—"}`,
-                  value: timing.label,
-                  icon: timing.tone === "error" ? "warning" : "event",
-                  tone: timing.tone,
-                  href: buildSalesCalendarUrl(salespersonId, range, calendarDate),
-                };
-              })
-            : [{
-                title: "目前沒有待辦事項",
-                description: "尚無排定中的客戶追蹤工作",
-                value: "已完成",
-                icon: "task_alt",
-                tone: "success",
-                href: weekCalendarUrl,
-              }];
-        }
-
-        async function loadDashboard(user) {
-          const requestedPeriod = getLocalYearMonth();
-          const response = await fetch(
-            `/api/dashboard?period=${encodeURIComponent(requestedPeriod)}`,
-          );
-
-          if (!response.ok) {
-            throw new Error(`儀表板資料載入失敗 (${response.status})`);
-          }
-
-          const summary = await response.json();
-          const periodLabel = formatPeriod(summary.period);
-          document.querySelectorAll("[data-dashboard-period]")
-            .forEach((element) => { element.textContent = periodLabel; });
-
-          setText("unassigned-customers", summary.overview?.unassignedCustomers);
-          setText("completed-orders", summary.overview?.completedOrders);
-          setText("open-opportunities", summary.overview?.openOpportunities);
-          setText("stock-vehicles", summary.vehicles?.stockVehicles);
-          setText("sold-vehicles", summary.vehicles?.soldVehicles);
-          setText("preparing-vehicles", summary.vehicles?.preparingVehicles);
-
-          const updatedElement = document.getElementById("vehicle-last-updated");
-          if (updatedElement) {
-            updatedElement.textContent = formatUpdatedAt(summary.vehicles?.lastUpdatedAt);
-          }
-
-          const roleMetrics = user.role === "ADMIN"
-            ? summary.admin
-            : user.role === "ACCOUNTING"
-              ? summary.accounting
-              : null;
-          const config = dashboardByRole[user.role] || dashboardByRole.ADMIN;
-          config.period = periodLabel;
-          config.cards.forEach((card) => {
-            if (card.metric && roleMetrics) card.value = roleMetrics[card.metric];
-          });
-          if (user.role === "SALES") {
-            await loadSalesTodoOverview();
-          }
-          renderDashboard(user);
-        }
-
-        const currentUser = getCurrentUser();
-
-        if (!currentUser) {
-          window.location.replace(LOGIN_URL);
-          return;
-        }
-
-        renderDashboard(currentUser);
-        const salesTodoDatePicker = document.getElementById("role-panel-date-picker");
-        if (salesTodoDatePicker && currentUser.role === "SALES") {
-          salesTodoDatePicker.value = selectedSalesTodoStartDate;
-          salesTodoDatePicker.addEventListener("change", async (event) => {
-            const selectedDate = event.target.value;
-            if (!parseLocalDateKey(selectedDate)) return;
-            event.target.disabled = true;
-            try {
-              await loadSalesTodoOverview(selectedDate);
-              renderDashboard(currentUser);
-            } catch (error) {
-              console.error(error);
-              dashboardByRole.SALES.period = "載入失敗";
-              dashboardByRole.SALES.description = "所選日期的待辦載入失敗，請稍後再試。";
-              renderDashboard(currentUser);
-            } finally {
-              event.target.disabled = false;
-            }
-          });
-        }
-        loadDashboard(currentUser).catch((error) => {
-          console.error(error);
-          document.querySelectorAll("[data-dashboard-period]")
-            .forEach((element) => { element.textContent = "載入失敗"; });
-          const rolePeriod = document.getElementById("role-panel-period");
-          if (rolePeriod) {
-            rolePeriod.textContent = "載入失敗";
-          }
-        });
-      })();
-    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="./dashboard-chart.js"></script>
+    <script src="./dashboard.js"></script>
+    <!--
+      Dashboard 行為已移至 dashboard.js；圖表行為已移至 dashboard-chart.js。
+      保留以下註解作為舊版 inline script 移除位置。
+    -->
     <script src="../../assets/js/page-transition.js"></script>
   </body>
 </html>
