@@ -1,5 +1,6 @@
 
 let allOrders = [];
+let currentOrderPage = 1;
 let currentEditOrderId = null;
 let currentEditCustomerId = null;
 let currentEditVehicleId = null;
@@ -125,19 +126,73 @@ document.addEventListener("DOMContentLoaded", function () {
                 });
 
 
-                // ✨ 重點：資料長完、按鈕也生出來之後，我們才去綁定按鈕的點擊事件！
-                bindModalEvents();
+                currentOrderPage = 1;
+                renderOrders(data);
             })
             .catch(error => {
                 console.error('抓取資料失敗:', error);
             });
     }
 
+    function buildPageNumbers(current, total) {
+        if (total <= 7) return Array.from({length: total}, (_, i) => i + 1);
+        if (current <= 4) return [1, 2, 3, 4, 5, '...', total];
+        if (current >= total - 3) return [1, '...', total - 4, total - 3, total - 2, total - 1, total];
+        return [1, '...', current - 1, current, current + 1, '...', total];
+    }
+
+    function renderPagination(infoId, pagesId, total, pageSize, activePage, onPageChange) {
+        const totalPages = Math.max(1, Math.ceil(total / pageSize));
+        const start = total === 0 ? 0 : (activePage - 1) * pageSize + 1;
+        const end = Math.min(activePage * pageSize, total);
+        const infoEl = document.getElementById(infoId);
+        if (infoEl) infoEl.textContent = total === 0 ? '目前無符合條件的資料' : `顯示第 ${start} 至 ${end} 筆，共 ${total} 筆資料`;
+        const pagesEl = document.getElementById(pagesId);
+        if (!pagesEl) return;
+        pagesEl.innerHTML = '';
+        const prevBtn = document.createElement('button');
+        prevBtn.className = 'w-8 h-8 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container transition-colors disabled:opacity-50 erp-page';
+        prevBtn.innerHTML = '<span class="material-symbols-outlined text-[20px]">chevron_left</span>';
+        prevBtn.disabled = activePage <= 1;
+        if (activePage > 1) prevBtn.addEventListener('click', () => onPageChange(activePage - 1));
+        pagesEl.appendChild(prevBtn);
+        buildPageNumbers(activePage, totalPages).forEach(p => {
+            if (p === '...') {
+                const span = document.createElement('span');
+                span.className = 'w-8 h-8 flex items-center justify-center text-on-surface-variant font-label-sm text-label-sm';
+                span.textContent = '...';
+                pagesEl.appendChild(span);
+            } else {
+                const btn = document.createElement('button');
+                btn.textContent = p;
+                if (p === activePage) {
+                    btn.className = 'w-8 h-8 flex items-center justify-center rounded bg-primary-container text-surface-bright font-label-sm text-label-sm erp-page is-active';
+                } else {
+                    btn.className = 'w-8 h-8 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container transition-colors font-label-sm text-label-sm erp-page';
+                    btn.addEventListener('click', () => onPageChange(p));
+                }
+                pagesEl.appendChild(btn);
+            }
+        });
+        const nextBtn = document.createElement('button');
+        nextBtn.className = 'w-8 h-8 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container transition-colors erp-page';
+        nextBtn.innerHTML = '<span class="material-symbols-outlined text-[20px]">chevron_right</span>';
+        nextBtn.disabled = activePage >= totalPages;
+        if (activePage < totalPages) nextBtn.addEventListener('click', () => onPageChange(activePage + 1));
+        pagesEl.appendChild(nextBtn);
+    }
+
     function renderOrders(orders) {
+        const PAGE_SIZE = 20;
+        const total = orders.length;
+        const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+        if (currentOrderPage > totalPages) currentOrderPage = 1;
+        const start = (currentOrderPage - 1) * PAGE_SIZE;
+        const pageItems = orders.slice(start, start + PAGE_SIZE);
         const tbody = document.getElementById('orderListBody');
         if (!tbody) return;
         tbody.innerHTML = '';
-        orders.forEach(order => {
+        pageItems.forEach(order => {
             const isCompleted = isCompletedOrderStatus(order.orderStatus);
             let contractCell = '-';
             if (isCompleted) {
@@ -183,6 +238,8 @@ document.addEventListener("DOMContentLoaded", function () {
             tbody.insertAdjacentHTML('beforeend', rowHtml);
         });
         bindModalEvents();
+        renderPagination('orderPaginationInfo', 'orderPaginationPages', total, PAGE_SIZE, currentOrderPage,
+            (page) => { currentOrderPage = page; renderOrders(orders); });
     }
 
     function applyFilters() {
@@ -206,9 +263,10 @@ document.addEventListener("DOMContentLoaded", function () {
                 if (dateTo && orderDate > dateTo) return false;
             }
             if (contractStatus === 'signed' && !order.documentId) return false;
-            if (contractStatus === 'unsigned' && order.documentId) return false;
+            if (contractStatus === 'unsigned' && (order.documentId || order.orderStatus !== 'COMPLETED')) return false;
             return true;
         });
+        currentOrderPage = 1;
         renderOrders(filtered);
     }
 
@@ -638,7 +696,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                     // 車輛卡片
                     document.getElementById("editPlateInput").value = detailData.licensePlate;
-                    document.getElementById("editVehicleTitle").textContent = detailData.modelName;
+                    document.getElementById("editVehicleTitle").textContent = (detailData.brand || '') + ' ' + (detailData.modelName || '');
                     document.getElementById("editVehicleColor").textContent = "車色：" + detailData.color;
                     document.getElementById("editVehicleModel").textContent = "年份 / 型號：" + detailData.manufactureYear + " / " + detailData.modelName;
 
@@ -656,43 +714,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 });
         }
     };
-    //一開始的假資料
-    /*function openEditModal(btn) {
-        let editorderid = btn.getAttribute("data-order-id");
-
-        if (editorderid) {
-            let orderId = orderData[editorderid]
-
-            // 帶入編輯訂單編號標題
-            document.getElementById("editOrderSubtitle").textContent
-                = "訂單編號：" + editorderid.replace("ORD", "ORD-")
-            document.getElementById("editOrderDate").textContent
-                = "建立日期：" + orderId.date;
-
-            // 帶入客戶卡片
-            document.getElementById("editCustomerInput").value = orderId.name;
-            document.getElementById("editCustomerName").textContent = orderId.name;
-            document.getElementById("editCustomerPhone").textContent = "聯絡電話：" + orderId.phone;
-            document.getElementById("editCustomerEmail").textContent = "電子郵件：" + orderId.email;
-            document.getElementById("editCustomerSales").textContent = "業務人員：" + orderId.sales;
-
-            // 帶入車輛卡片
-            document.getElementById("editPlateInput").value = orderId.plate;
-            document.getElementById("editVehicleTitle").textContent = orderId.vehicleTitle;
-            document.getElementById("editVehicleColor").textContent = "車色：" + orderId.vehicleColor;
-            document.getElementById("editVehicleModel").textContent = "年份 / 型號：" + orderId.vehicleModel;
-
-            // 帶入成交資訊
-            document.getElementById("editPrice").value = orderId.price;
-            document.getElementById("editDeposit").value = orderId.deposit;
-            document.getElementById("editPayment").value = orderId.payment;
-            document.getElementById("editDeliveryDate").value = orderId.delivery;
-            document.getElementById("editNotes").value = orderId.notes;
-
-        } else {
-
-        }
-    };*/
 
 
     //先綁定每一個data-modal-close， 按下X或取消按鈕的觸發事件
@@ -713,24 +734,7 @@ document.addEventListener("DOMContentLoaded", function () {
         result.classList.add("hidden");
 
     };
-    //新增、編輯modal，一鍵帶入預覽資訊
-    /*let customerCard = document.getElementById("orderModalCustomerCard");
-    let vehicleCard = document.getElementById("orderModalVehicleCard");*/
-
-    // 客戶預設狀態
-    // customerCard.innerHTML = `
-    //   <div class="text-center text-on-surface-variant py-4">
-    //     <span class="material-symbols-outlined">person_search</span>
-    //     <p>請輸入客戶姓名後點擊一鍵帶入</p>
-    //   </div>
-    // `;
-    // 車子預設狀態
-    // vehicleCard.innerHTML = `
-    // <div class="text-center text-on-surface-variant py-4">
-    //     <span class="material-symbols-outlined">car_tag</span>
-    //     <p>請輸入車牌號碼後點擊一鍵帶入</p>
-    //   </div>
-    // `
+   
 });
 
 //列印的事件綁定
@@ -891,8 +895,8 @@ window.orderModalFillVehicle = function () {
             document.getElementById("vehicleEmptyState").classList.add("hidden");
             document.getElementById("vehicleDataState").classList.remove("hidden");
             document.getElementById("addOrderVehicleTitle").textContent = (data.brand || '') + ' ' + (data.modelName || '');
-            document.getElementById("addOrderVehicleVin").textContent = "車牌：" + (data.licensePlate || '-');
-            document.getElementById("addOrderVehicleModel").textContent = "型號：" + (data.manufactureYear || '-') + ' / ' + (data.modelName || '-');
+            document.getElementById("addOrderVehicleColor").textContent = "車色：" + (data.color || '-');
+            document.getElementById("addOrderVehicleModel").textContent = "年份 / 型號：" + (data.manufactureYear || '-') + ' / ' + (data.modelName || '-');
         })
         .catch(error => {
             console.error('查詢車輛失敗:', error);

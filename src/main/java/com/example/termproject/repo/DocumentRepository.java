@@ -49,13 +49,15 @@ public interface DocumentRepository extends JpaRepository<Documents, Integer> {
 
         @Query("SELECT d, c, e FROM Documents d " +
                         "JOIN CustomerForOrder c ON d.customerId = c.customerId " +
-                        "JOIN Employees e ON d.employeeId = e.employeeId " +
+                        "JOIN Orders o ON d.orderId = o.orderId " +
+                        "JOIN Salesperson sp ON o.salespersonId = sp.salespersonId " +
+                        "JOIN Employees e ON sp.employeeId = e.employeeId " +
                         "WHERE d.orderId IS NOT NULL")
         List<Object[]> findAllSalesListRaw();
 
         @Query("SELECT d, p, e FROM Documents d " +
                         "JOIN ProcurementForDocument p ON d.procurementId = p.procurementId " +
-                        "JOIN Employees e ON d.employeeId = e.employeeId " +
+                        "JOIN Employees e ON p.buyerEmployeeId = e.employeeId " +
                         "WHERE d.procurementId IS NOT NULL")
         List<Object[]> findAllSellerListRaw();
 }
