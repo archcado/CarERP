@@ -1070,7 +1070,7 @@
     elements.positionGroup.classList.add("hidden");
     elements.displayName.readOnly = true;
     elements.email.readOnly = true;
-    elements.remark.readOnly = true;
+    elements.remark.readOnly = false;
     elements.username.readOnly = true;
     elements.passwordLabel.textContent = "設定新密碼（選填）";
     elements.passwordHelp.textContent = "留空代表保留原密碼；輸入時至少 8 個字元";
@@ -1214,7 +1214,12 @@
       await apiRequest(`${USERS_API}/${account.userId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password: data.password, role: data.role, enabled: data.enabled }),
+        body: JSON.stringify({
+          password: data.password,
+          role: data.role,
+          enabled: data.enabled,
+          remark: data.remark,
+        }),
       });
       await loadAccounts();
       closeAccountFormModal();
