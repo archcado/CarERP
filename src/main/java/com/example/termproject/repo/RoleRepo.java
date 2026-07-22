@@ -12,6 +12,8 @@ public interface RoleRepo extends JpaRepository<Role, Byte> {
 
     Optional<Role> findByRoleCode(String roleCode);
 
+    Optional<Role> findByRoleCodeAndActiveTrue(String roleCode);
+
     Optional<Role> findByRoleName(String roleName);
 
     boolean existsByRoleName(String roleName);

@@ -17,6 +17,7 @@
     customerManagement: "../customer-management/customer-management.html",
     orderManagement: "../order-management/order-management.html",
     salesCenter: "../sales-center/sales-center.html",
+    salesWorkspace: "../sales-center/salesperson-customers.html",
     accountingManagement: "../accounting-management/accounting-management.html",
     vehicleRegistry: "../vehicle-registry/vehicle-registry.html",
     documentManagement: "../document-management/document-management.html",
@@ -54,7 +55,7 @@
       <span class="material-symbols-outlined">dashboard</span>
       <span class="font-label-md text-label-md">儀表板</span>
     </a>
-    <a data-sidebar-roles="ADMIN,SALES" data-sidebar-page="${PAGE_KEYS.vehicle}" data-sidebar-href="${ERP_ROUTES.vehicleManagement}" href="${ERP_ROUTES.vehicleManagement}">
+    <a data-sidebar-roles="ADMIN,ACCOUNTING,SALES" data-sidebar-page="${PAGE_KEYS.vehicle}" data-sidebar-href="${ERP_ROUTES.vehicleManagement}" href="${ERP_ROUTES.vehicleManagement}">
       <span class="material-symbols-outlined">directions_car</span>
       <span class="font-label-md text-label-md">車輛管理</span>
     </a>
@@ -74,7 +75,7 @@
       <span class="material-symbols-outlined">shopping_cart</span>
       <span class="font-label-md text-label-md">帳務管理</span>
     </a>
-    <a data-sidebar-roles="ADMIN,SALES" data-sidebar-page="${PAGE_KEYS.registry}" data-sidebar-href="${ERP_ROUTES.vehicleRegistry}" href="${ERP_ROUTES.vehicleRegistry}">
+    <a data-sidebar-roles="ADMIN,ACCOUNTING,SALES" data-sidebar-page="${PAGE_KEYS.registry}" data-sidebar-href="${ERP_ROUTES.vehicleRegistry}" href="${ERP_ROUTES.vehicleRegistry}">
       <span class="material-symbols-outlined">credit_card</span>
       <span class="font-label-md text-label-md">車籍資料</span>
     </a>
@@ -152,7 +153,11 @@
       const isActive = link.dataset.sidebarPage === currentPage;
 
       link.className = isActive ? ACTIVE_LINK_CLASS : INACTIVE_LINK_CLASS;
-      link.href = resolvePageUrl(link.dataset.sidebarHref);
+      const href =
+        role === "SALES" && link.dataset.sidebarPage === PAGE_KEYS.sales
+          ? ERP_ROUTES.salesWorkspace
+          : link.dataset.sidebarHref;
+      link.href = resolvePageUrl(href);
 
       if (icon) {
         icon.className = isActive ? ACTIVE_ICON_CLASS : INACTIVE_ICON_CLASS;

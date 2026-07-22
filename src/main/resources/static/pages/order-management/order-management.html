@@ -169,10 +169,23 @@
   </script>
   <style>
     /* 覆寫訂單管理頁面中的金額欄位對齊方式 */
+
+    .erp-col-action2 {
+      width: 200px;
+    }
+
+    .erp-table th {
+      background-color: #faf8f6;
+    }
+
     .erp-table td:nth-child(4) {
       /* 「訂單金額」是第4個欄位 */
       text-align: left !important;
       padding-left: 8px !important;
+    }
+
+    .erp-table td {
+      overflow: hidden;
     }
 
     body {
@@ -263,32 +276,24 @@
       </div>
       <div class="ml-auto flex shrink-0 items-center justify-end gap-4" data-user-settings>
         <!-- TODO: Restore the notification trigger when the notification center is implemented. -->
-        <button
-          type="button"
+        <button type="button"
           class="p-2 text-on-primary-container hover:text-gold-accent transition-colors rounded-full hover:bg-primary-container relative"
-          data-topbar-notification
-          hidden
-          aria-label="通知">
+          data-topbar-notification hidden aria-label="通知">
           <span class="material-symbols-outlined">notifications</span>
           <span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full"></span>
         </button>
-        <button
-          type="button"
+        <button type="button"
           class="p-2 text-on-primary-container hover:text-gold-accent transition-colors rounded-full hover:bg-primary-container"
-          data-user-settings-trigger="gear"
-          aria-label="個人設定">
+          data-user-settings-trigger="gear" aria-label="個人設定">
           <span class="material-symbols-outlined">settings</span>
         </button>
         <div class="hidden lg:block h-8 w-px bg-primary-container"></div>
-        <button
-          type="button"
+        <button type="button"
           class="hidden lg:flex shrink-0 items-center gap-3 hover:bg-primary-container p-1.5 rounded-full transition-colors"
-          data-user-settings-trigger="user"
-          aria-label="開啟個人設定">
+          data-user-settings-trigger="user" aria-label="開啟個人設定">
           <img alt="Profile" class="w-10 h-10 shrink-0 rounded-full object-cover border border-primary-container"
             data-alt="A professional headshot of an Asian male executive in a sharp navy suit, clean corporate background, high key lighting, crisp focus, projecting authority and approachability suitable for an enterprise dashboard profile picture."
-            src="../../assets/images/avatar-default.jpg"
-            data-current-user-avatar />
+            src="../../assets/images/avatar-default.jpg" data-current-user-avatar />
           <div class="text-left hidden md:block">
             <p class="text-label-md font-label-md text-on-primary"><span data-current-user-name></span></p>
             <p class="text-[10px] font-label-sm text-on-primary-container">
@@ -316,43 +321,46 @@
       </div>
       <!-- Search & Filters Bar -->
       <div class="bg-surface-elevated rounded-lg shadow-ambient border border-surface-border p-6">
-        <div class="flex flex-wrap items-center gap-3">
+        <div class="flex flex-wrap xl:flex-nowrap items-center gap-3">
           <!-- Search Input -->
-          <div class="erp-search-wrapper erp-header-search-wrapper w-full sm:w-64">
+          <div class="erp-search-wrapper erp-header-search-wrapper w-full sm:w-64 xl:flex-1 xl:min-w-0">
             <span class="material-symbols-outlined erp-search-icon erp-header-search-icon">search</span>
-            <input class="erp-search erp-header-search" placeholder="搜尋訂單編號、客戶姓名" type="text" />
+            <input id="searchKeyword" class="erp-search erp-header-search" placeholder="搜尋訂單編號、客戶姓名" type="text" />
           </div>
-          <!-- Status Dropdown -->
+          <!-- 訂單狀態 -->
           <div class="relative w-full sm:w-auto">
-            <select class="erp-filter-control w-full sm:w-36 flex items-center justify-center py-0">
-              <option value="">全部狀態</option>
-              <option value="pending">待處理</option>
-              <option value="completed">已成交</option>
-              <option value="cancelled">已取消</option>
+            <select id="searchStatus" class="erp-filter-control w-full sm:w-32 py-0">
+              <option value="">訂單狀態</option>
+              <option value="PENDING">待處理</option>
+              <option value="COMPLETED">已成交</option>
+              <option value="CANCELLED">已取消</option>
             </select>
-            <span
-              class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
+            <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
           </div>
-          <!-- Sales Dropdown -->
+          <!-- 全部業務 (動態載入) -->
           <div class="relative w-full sm:w-auto">
-            <select class="erp-filter-control w-full sm:w-36 flex items-center justify-center py-0">
+            <select id="searchEmployee" class="erp-filter-control w-full sm:w-32 py-0">
               <option value="">全部業務</option>
-              <option value="1">王大明</option>
-              <option value="2">李佳玲</option>
             </select>
-            <span
-              class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
+            <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
           </div>
-          <!-- Date Range -->
+          <!-- 合約狀態 -->
+          <div class="relative w-full sm:w-auto">
+            <select id="searchContractStatus" class="erp-filter-control w-full sm:w-32 py-0">
+              <option value="">合約狀態</option>
+              <option value="signed">已簽署</option>
+              <option value="unsigned">待簽署</option>
+            </select>
+            <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
+          </div>
+          <!-- 日期範圍 -->
           <div class="flex items-center gap-2 w-full sm:w-auto">
-            <input class="erp-filter-control w-full sm:w-36" type="date" placeholder="起始日期" />
+            <input id="searchDateFrom" class="erp-filter-control w-full sm:w-40" type="date" />
             <span class="text-on-surface-variant text-sm">—</span>
-            <input class="erp-filter-control w-full sm:w-36" type="date" placeholder="結束日期" />
+            <input id="searchDateTo" class="erp-filter-control w-full sm:w-40" type="date" />
           </div>
-          <!-- Spacer -->
-          <div class="flex-1"></div>
-          <!-- Search Button -->
-          <button class="erp-btn-primary is-lg w-full sm:w-auto">
+          <!-- 搜尋按鈕 -->
+          <button id="btnSearch" class="erp-btn-primary is-lg w-full sm:w-auto">
             <span class="material-symbols-outlined text-[18px]">search</span>
             搜尋
           </button>
@@ -365,27 +373,27 @@
             <thead>
               <tr class="bg-surface-container-low border-b border-surface-border erp-table-header">
                 <th
-                  class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap">
+                  class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap erp-col-amount">
                   訂單編號
                 </th>
                 <th
-                  class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap">
+                  class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap erp-col-amount-lg">
                   訂單日期
                 </th>
                 <th
-                  class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap">
+                  class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap erp-col-amount">
                   負責業務
                 </th>
                 <th
-                  class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap">
+                  class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap erp-col-amount-lg">
                   訂單金額
                 </th>
                 <th
-                  class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap">
+                  class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap erp-col-amount">
                   客戶名稱
                 </th>
                 <th
-                  class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap">
+                  class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap erp-col-date">
                   車牌號碼
                 </th>
                 <th
@@ -393,191 +401,26 @@
                   訂單狀態
                 </th>
                 <th
-                  class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap text-center erp-col-status">
+                  class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap text-center erp-col-color">
                   查看合約
                 </th>
                 <th
-                  class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap text-center erp-col-action">
+                  class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap text-center erp-col-action2">
                   操作
                 </th>
               </tr>
             </thead>
-            <tbody class="divide-y bg-surface-elevated erp-table-body">
-              <!-- Row 1 -->
-              <tr class="hover:bg-surface-container-low/50 transition-colors group">
-                <td class="font-body-md text-body-md py-4 px-6 text-primary font-medium">
-                  ORD-001
-                </td>
-                <td class="font-body-md text-body-md py-4 px-6 text-on-surface-variant">
-                  2026/05/30
-                </td>
-                <td class="font-body-md text-body-md py-4 px-6 text-primary">
-                  王大明
-                </td>
-                <td class="font-body-md text-body-md py-4 px-6 text-on-surface-variant text-right">
-                  NT$ 600,000
-                </td>
-                <td class="font-body-md text-body-md py-4 px-6 text-primary">
-                  王小姐
-                </td>
-                <td class="font-body-md text-body-md py-4 px-6 text-primary tabular-nums">
-                  TST-0001
-                </td>
-                <td class="py-4 px-6 text-center erp-col-status">
-                  <span class="erp-badge is-warning"> 待處理 </span>
-                </td>
-                <td class="font-body-md text-body-md py-4 px-6 text-primary text-center">
-                  -
-                </td>
-                <td class="py-4 px-6 text-right erp-col-action">
-                  <div class="erp-table-actions">
-                    <button class="erp-btn-sm is-secondary" data-modal-open="viewOrderModal" data-order-id="ORD001">
-                      查看
-                    </button>
-                    <button class="erp-btn-sm is-secondary" data-modal-open="editOrderModal" data-order-id="ORD001">
-                      編輯
-                    </button>
-                    <button class="erp-btn-sm is-primary" data-modal-open="deleteOrderModal" data-order-id="ORD001">
-                      刪除
-                    </button>
-                  </div>
-                </td>
-              </tr>
-              <!-- Row 2 -->
-              <tr class="hover:bg-surface-container-low/50 transition-colors group">
-                <td class="font-body-md text-body-md py-4 px-6 text-primary font-medium">
-                  ORD-002
-                </td>
-                <td class="font-body-md text-body-md py-4 px-6 text-on-surface-variant">
-                  2026/05/25
-                </td>
-                <td class="font-body-md text-body-md py-4 px-6 text-primary">
-                  王大明
-                </td>
-                <td class="font-body-md text-body-md py-4 px-6 text-on-surface-variant">
-                  NT$ 850,000
-                </td>
-                <td class="font-body-md text-body-md py-4 px-6 text-primary">
-                  李大媽
-                </td>
-                <td class="font-body-md text-body-md py-4 px-6 text-primary tabular-nums">
-                  ABC-1234
-                </td>
-                <td class="py-4 px-6 text-center erp-col-status">
-                  <span class="erp-badge is-success"> 已成交 </span>
-                </td>
-                <td class="font-body-md text-body-md py-4 px-6">
-                  <a href="./order-pdf-preview.html" class="erp-btn erp-btn-outline !h-8 !px-3 gap-1 no-underline">
-                    <span class="material-symbols-outlined text-[14px]">description</span>
-                    合約
-                  </a>
-                </td>
-                <td class="py-4 px-6 text-right erp-col-action">
-                  <div class="erp-table-actions">
-                    <button class="erp-btn-sm is-secondary" data-modal-open="viewOrderModal" data-order-id="ORD002">
-                      查看
-                    </button>
-                    <button class="erp-btn-sm is-secondary" data-modal-open="editOrderModal" data-order-id="ORD002">
-                      編輯
-                    </button>
-                    <button class="erp-btn-sm is-primary" data-modal-open="deleteOrderModal" data-order-id="ORD002">
-                      刪除
-                    </button>
-                  </div>
-                </td>
-              </tr>
-              <!-- Row 3 -->
-              <tr class="hover:bg-surface-container-low/50 transition-colors group">
-                <td class="font-body-md text-body-md py-4 px-6 text-primary font-medium">
-                  ORD-003
-                </td>
-                <td class="font-body-md text-body-md py-4 px-6 text-on-surface-variant">
-                  2026/05/20
-                </td>
-                <td class="font-body-md text-body-md py-4 px-6 text-primary">
-                  李佳玲
-                </td>
-                <td class="font-body-md text-body-md py-4 px-6 text-on-surface-variant">
-                  NT$ 650,000
-                </td>
-                <td class="font-body-md text-body-md py-4 px-6 text-primary">
-                  孫先生
-                </td>
-                <td class="font-body-md text-body-md py-4 px-6 text-primary  tabular-nums">
-                  SUN-5678
-                </td>
-                <td class="py-4 px-6 text-center erp-col-status">
-                  <span class="erp-badge is-success"> 已成交 </span>
-                </td>
-                <td class="font-body-md text-body-md py-4 px-6">
-                  <a href="./order-pdf-preview.html" class="erp-btn erp-btn-outline !h-8 !px-3 gap-1 no-underline">
-                    <span class="material-symbols-outlined text-[14px]">description</span>
-                    合約
-                  </a>
-                </td>
-                <td class="py-4 px-6 text-right erp-col-action">
-                  <div class="erp-table-actions">
-                    <button class="erp-btn-sm is-secondary" data-modal-open="viewOrderModal" data-order-id="ORD003">
-                      查看
-                    </button>
-                    <button class="erp-btn-sm is-secondary" data-modal-open="editOrderModal" data-order-id="ORD003">
-                      編輯
-                    </button>
-                    <button class="erp-btn-sm is-primary" data-modal-open="deleteOrderModal" data-order-id="ORD003">
-                      刪除
-                    </button>
-                  </div>
-                </td>
-              </tr>
-              <!-- Row 4 -->
-              <tr class="hover:bg-surface-container-low/50 transition-colors group">
-                <td class="font-body-md text-body-md py-4 px-6 text-primary font-medium">
-                  ORD-004
-                </td>
-                <td class="font-body-md text-body-md py-4 px-6 text-on-surface-variant">
-                  2026/05/18
-                </td>
-                <td class="font-body-md text-body-md py-4 px-6 text-primary">
-                  王大明
-                </td>
-                <td class="font-body-md text-body-md py-4 px-6 text-on-surface-variant">
-                  NT$ 800,000
-                </td>
-                <td class="font-body-md text-body-md py-4 px-6 text-primary">
-                  張先生
-                </td>
-                <td class="font-body-md text-body-md py-4 px-6 text-primary tabular-nums">
-                  AUD-9999
-                </td>
-                <td class="py-4 px-6 text-center erp-col-status">
-                  <span class="erp-badge is-danger"> 已取消 </span>
-                </td>
-                <td class="font-body-md text-body-md py-4 px-6 text-primary text-center">
-                  -
-                </td>
-                <td class="py-4 px-6 text-right erp-col-action">
-                  <div class="erp-table-actions">
-                    <button class="erp-btn-sm is-secondary" data-modal-open="viewOrderModal" data-order-id="ORD004">
-                      查看
-                    </button>
-                    <button class="erp-btn-sm is-secondary" data-modal-open="editOrderModal" data-order-id="ORD004">
-                      編輯
-                    </button>
-                    <button class="erp-btn-sm is-primary" data-modal-open="deleteOrderModal" data-order-id="ORD004">
-                      刪除
-                    </button>
-                  </div>
-                </td>
-              </tr>
+            <tbody id="orderListBody" class="divide-y bg-surface-elevated erp-table-body">
+
             </tbody>
           </table>
         </div>
         <!-- Pagination -->
         <div class="px-6 py-4 border-t border-surface-border flex items-center justify-between erp-pagination">
-          <div class="font-body-sm text-body-sm text-on-surface-variant erp-pagination-info">
+          <div id="orderPaginationInfo" class="font-body-sm text-body-sm text-on-surface-variant erp-pagination-info">
             顯示第 1 至 4 筆，共128筆資料
           </div>
-          <div class="flex items-center gap-1 erp-pagination-pages">
+          <div id="orderPaginationPages" class="flex items-center gap-1 erp-pagination-pages">
             <button
               class="w-8 h-8 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container transition-colors disabled:opacity-50 erp-page"
               disabled="">
@@ -621,7 +464,7 @@
           class="flex items-start justify-between px-8 py-6 border-b border-surface-border bg-surface-container-low rounded-t-xl">
           <div>
             <h2 class="font-headline-md text-headline-md text-on-surface">新增訂單</h2>
-            <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">請填寫完整的客戶與車輛詳細資料以建立新訂單</p>
+            <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">請填寫完整的客戶與車輛詳細資料已簽署建立新訂單</p>
           </div>
           <button data-modal-close="addOrderModal" type="button"
             class="p-2 text-on-surface-variant hover:text-primary transition-colors rounded-full hover:bg-surface-variant">
@@ -642,7 +485,7 @@
               </div>
               <!-- 客戶姓名 -->
               <div class="space-y-1.5">
-                <label class="font-label-md text-label-md text-on-surface-variant block">客戶姓名</label>
+                <label class="font-label-md text-label-md text-on-surface-variant block"><span class="text-error mr-0.5">*</span>客戶姓名</label>
                 <div class="flex gap-3">
                   <input type="text" id="orderModalCustomerInput" placeholder="請輸入客戶姓名"
                     class="flex-1 bg-surface-container-lowest border-2 border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary outline-none transition-all" />
@@ -688,14 +531,14 @@
               <!-- 付款方式 -->
               <div class="grid gap-4">
                 <div class="space-y-1.5">
-                  <label class="font-label-md text-label-md text-on-surface-variant block">付款方式</label>
+                  <label class="font-label-md text-label-md text-on-surface-variant block"><span class="text-error mr-0.5">*</span>付款方式</label>
                   <div class="relative">
-                    <select
+                    <select id="addOrderPayment"
                       class="appearance-none bg-none w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all pr-10">
                       <option disabled selected value="">選擇付款方式</option>
-                      <option value="cash">現金付款</option>
-                      <option value="loan">銀行貸款</option>
-                      <option value="lease">信用卡付款</option>
+                      <option value="CASH">現金付款</option>
+                      <option value="LOAN">銀行貸款</option>
+                      <option value="CREDIT">信用卡付款</option>
                     </select>
                     <span
                       class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[20px]">expand_more</span>
@@ -703,9 +546,9 @@
                 </div>
                 <!-- 預計交車日期 -->
                 <div class="space-y-1.5">
-                  <label class="font-label-md text-label-md text-on-surface-variant block">預計交車日期</label>
+                  <label class="font-label-md text-label-md text-on-surface-variant block"><span class="text-error mr-0.5">*</span>預計交車日期</label>
                   <div class="relative">
-                    <input type="date"
+                    <input id="addOrderDeliveryDate" type="date"
                       class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
                   </div>
                 </div>
@@ -720,7 +563,7 @@
               </div>
               <!-- 車籍資料 -->
               <div class="space-y-1.5">
-                <label class="font-label-md text-label-md text-on-surface-variant block">車籍資料</label>
+                <label class="font-label-md text-label-md text-on-surface-variant block"><span class="text-error mr-0.5">*</span>車籍資料</label>
                 <div class="flex gap-3">
                   <input type="text" id="orderModalPlateInput" placeholder="請輸入車牌號碼"
                     class="flex-1 bg-surface-container-lowest border-2 border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary outline-none transition-all" />
@@ -743,8 +586,8 @@
                 <div id="vehicleDataState" class="hidden space-y-2">
                   <h4 id="addOrderVehicleTitle" class="font-headline-md text-headline-md text-on-surface">尚未帶入</h4>
                   <div class="flex flex-col gap-y-1 font-body-sm text-body-sm text-on-surface-varian">
-                    <span id="addOrderVehicleVin" class="vehicle-color">車牌：-</span>
-                    <span id="addOrderVehicleModel" class="vehicle-model">車型：-</span>
+                    <span id="addOrderVehicleColor" class="vehicle-color">-</span>
+                    <span id="addOrderVehicleModel" class="vehicle-model">-</span>
                   </div>
                   <div class="mt-1">
                     <span
@@ -753,49 +596,36 @@
                 </div>
 
               </div>
-              <!-- 車輛資訊卡 (預設顯示 demo 資料) -->
-              <!-- <div id="orderModalVehicleCard"
-                class="bg-surface-container-low border border-surface-border rounded-lg p-4 space-y-2">
-                <h4 id="addOrderVehicleTitle" class="font-headline-md text-headline-md text-on-surface">尚未帶入</h4>
-                <div class="flex flex-wrap gap-x-5 gap-y-1 font-body-sm text-body-sm text-on-surface-variant">
-                  <span id="addOrderVehiclePlate" class="vehicle-color">車牌：-</span>
-                  <span id="addOrderVehicleModel" class="vehicle-model">年份／型號：-</span>
-                </div>
-                <div>
-                  <span
-                    class="inline-flex items-center px-2.5 py-1 rounded-full text-label-sm font-label-sm bg-secondary-fixed text-on-secondary-fixed-variant">預計在庫</span>
-                </div>
-              </div> -->
+            
               <!-- 成交價格 & 訂金價格 -->
               <div class="grid grid-cols-2 gap-4">
                 <div class="space-y-1.5">
-                  <label class="font-label-md text-label-md text-on-surface-variant block">成交價格</label>
+                  <label class="font-label-md text-label-md text-on-surface-variant block"><span class="text-error mr-0.5">*</span>成交價格</label>
                   <div class="relative">
                     <span
                       class="absolute left-3 top-1/2 -translate-y-1/2 font-body-sm text-body-sm text-on-surface-variant">NT$</span>
-                    <input type="text" id="editPrice"
+                    <input id="addOrderPrice" type="text"
                       class="w-full bg-surface-container-lowest border border-outline-variant rounded pl-11 pr-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
                   </div>
                 </div>
                 <div class="space-y-1.5">
-                  <label class="font-label-md text-label-md text-on-surface-variant block">已付訂金</label>
+                  <label class="font-label-md text-label-md text-on-surface-variant block"><span class="text-error mr-0.5">*</span>已付訂金</label>
                   <div class="relative">
                     <span
                       class="absolute left-3 top-1/2 -translate-y-1/2 font-body-sm text-body-sm text-on-surface-variant">NT$</span>
-                    <input type="text" id="editDeposit"
+                    <input id="addOrderDeposit" type="text"
                       class="w-full bg-surface-container-lowest border border-outline-variant rounded pl-11 pr-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
                   </div>
                 </div>
               </div>
               <div class="space-y-1.5 col-span-2">
-                <label class="font-label-md text-label-md text-on-surface-variant block">訂單狀態</label>
+                <label class="font-label-md text-label-md text-on-surface-variant block"><span class="text-error mr-0.5">*</span>訂單狀態</label>
                 <div class="relative">
-                  <select id="editStatus"
+                  <select id="addOrderStatus"
                     class="appearance-none bg-none w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all pr-10">
                     <option disabled selected value="">選擇當前狀態</option>
-                    <option value="pending">待處理</option>
-                    <option value="sold">已成交</option>
-                    <option value="cancelled">已取消</option>
+                    <option value="PENDING">待處理</option>
+                    <option value="COMPLETED">已成交</option>
                   </select>
                   <span
                     class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[20px]">expand_more</span>
@@ -810,7 +640,7 @@
               <span class="w-1 h-5 bg-secondary rounded-full inline-block"></span>
               <h3 class="font-label-md text-label-md text-secondary uppercase tracking-wider">備註與特殊要求</h3>
             </div>
-            <textarea rows="4" placeholder="請輸入任何關於此訂單的額外說明事項..."
+            <textarea id="addOrderNotes" rows="4" placeholder="請輸入任何關於此訂單的額外說明事項..."
               class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-3 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all resize-none"></textarea>
           </div>
         </div>
@@ -818,7 +648,7 @@
         <!-- Modal Footer -->
         <div class="px-8 py-5 border-t border-surface-border bg-surface flex justify-end gap-4 rounded-b-xl">
           <button type="button" data-modal-close="addOrderModal" class="erp-btn-secondary is-lg">取消</button>
-          <button type="button" data-modal-close="addOrderModal" class="erp-btn-primary is-lg">
+          <button id="btnSubmitAddOrder" type="button" class="erp-btn-primary is-lg">
             <span class="material-symbols-outlined text-[18px]">save</span>
             儲存訂單
           </button>
@@ -862,7 +692,7 @@
                 <div class="flex gap-3">
                   <input type="text" id="editCustomerInput"
                     class="flex-1 bg-surface-container-lowest border-2 border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary outline-none transition-all" />
-                  <button type="button" onclick="orderModalFillVehicle()"
+                  <button type="button" onclick="editModalFillCustomer()"
                     class="erp-btn-secondary is-lg whitespace-nowrap">一鍵帶入</button>
                 </div>
               </div>
@@ -889,9 +719,9 @@
                     <select id="editPayment"
                       class="appearance-none bg-none w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all pr-10">
                       <option disabled selected value="">選擇付款方式</option>
-                      <option value="cash">現金付款</option>
-                      <option value="loan">銀行貸款</option>
-                      <option value="lease">信用卡付款</option>
+                      <option value="CASH">現金付款</option>
+                      <option value="LOAN">銀行貸款</option>
+                      <option value="CREDIT">信用卡付款</option>
                     </select>
                     <span
                       class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[20px]">expand_more</span>
@@ -962,9 +792,9 @@
                   <select id="editStatus"
                     class="appearance-none bg-none w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all pr-10">
                     <option disabled selected value="">選擇當前狀態</option>
-                    <option value="pending">待處理</option>
-                    <option value="sold">已成交</option>
-                    <option value="cancelled">已取消</option>
+                    <option value="PENDING">待處理</option>
+                    <option value="COMPLETED">已成交</option>
+                    <option value="CANCELLED">已取消</option>
                   </select>
                   <span
                     class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[20px]">expand_more</span>
@@ -990,7 +820,7 @@
         <!-- Modal Footer -->
         <div class="px-8 py-5 border-t border-surface-border bg-surface flex justify-end gap-4 rounded-b-xl">
           <button type="button" data-modal-close="editOrderModal" class="erp-btn-secondary is-lg">取消</button>
-          <button type="button" data-modal-close="editOrderModal" class="erp-btn-primary is-lg">
+          <button id="btnSubmitEditOrder" type="button" data-modal-close="editOrderModal" class="erp-btn-primary is-lg">
             <span class="material-symbols-outlined text-[18px]">save</span>
             更新訂單
           </button>
@@ -1019,7 +849,8 @@
             <button class="erp-btn-secondary is-lg flex-1" data-modal-close="deleteOrderModal" type="button">
               取消
             </button>
-            <button class="erp-btn-danger is-lg flex-1" data-modal-close="deleteOrderModal" type="button">
+            <button id="btnConfirmDeleteOrder" class="erp-btn-danger is-lg flex-1" data-modal-close="deleteOrderModal"
+              type="button">
               確認刪除
             </button>
           </div>
@@ -1092,7 +923,7 @@
                 <p id="viewOrderVehiclePlate" class="font-body-md text-body-md text-on-surface"></p>
               </div>
               <div>
-                <p class="font-label-md text-label-md text-on-surface-variant">年份型號</p>
+                <p class="font-label-md text-label-md text-on-surface-variant">車輛型號</p>
                 <p id="viewOrderVehicleModel" class="font-body-md text-body-md text-on-surface"></p>
               </div>
               <div>
@@ -1100,8 +931,8 @@
                 <p id="viewOrderVehicleColor" class="font-body-md text-body-md text-on-surface"></p>
               </div>
               <div>
-                <p class="font-label-md text-label-md text-on-surface-variant">燃料類型</p>
-                <p id="viewOrderVehicleFuel" class="font-body-md text-body-md text-on-surface"></p>
+                <p class="font-label-md text-label-md text-on-surface-variant">車輛年份</p>
+                <p id="viewOrderVehicleYear" class="font-body-md text-body-md text-on-surface"></p>
               </div>
               <div>
                 <p class="font-label-md text-label-md text-on-surface-variant">里程數</p>
@@ -1161,6 +992,7 @@
     </div>
 
   </main>
+  <script src="../../assets/js/employee-id-dialog.js"></script>
   <script src="./order-management.js"></script>
   <script src="../../assets/js/page-transition.js"></script>
 </body>

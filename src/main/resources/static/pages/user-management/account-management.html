@@ -210,18 +210,23 @@
       }
 
       .account-management-page .account-table {
-        min-width: 1080px;
+        min-width: 900px;
         table-layout: fixed;
       }
 
-      .account-management-page .account-col-employee { width: 105px; }
-      .account-management-page .account-col-username { width: 115px; }
-      .account-management-page .account-col-name { width: 95px; }
-      .account-management-page .account-col-email { width: 210px; }
-      .account-management-page .account-col-role { width: 115px; }
-      .account-management-page .account-col-status { width: 95px; }
-      .account-management-page .account-col-login { width: 150px; }
-      .account-management-page .account-col-actions { width: 195px; }
+      .account-management-page .account-table thead th {
+        background: #f9f2ef;
+        background-clip: padding-box;
+      }
+
+      .account-management-page .account-col-employee { width: 85px; }
+      .account-management-page .account-col-username { width: 95px; }
+      .account-management-page .account-col-name { width: 80px; }
+      .account-management-page .account-col-email { width: 155px; }
+      .account-management-page .account-col-role { width: 95px; }
+      .account-management-page .account-col-status { width: 80px; }
+      .account-management-page .account-col-login { width: 125px; }
+      .account-management-page .account-col-actions { width: 185px; }
 
       .account-management-page .account-email-cell {
         overflow: hidden;
@@ -233,7 +238,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 8px;
+        gap: 6px;
         flex-wrap: nowrap;
         white-space: nowrap;
       }
@@ -270,10 +275,12 @@
         color: #55433b;
       }
 
-      .account-management-page .account-form-input[readonly] {
+      .account-management-page .account-form-input[readonly],
+      .account-management-page .account-form-input:disabled {
         cursor: not-allowed;
         background: #f3ecea;
         color: #817570;
+        opacity: 1;
       }
 
       @media (max-width: 1023px) {
@@ -298,6 +305,22 @@
       }
 
       @media (max-width: 767px) {
+        .account-management-page .erp-main-page-header {
+          gap: 12px;
+        }
+
+        .account-management-page .erp-page-filter {
+          padding: 16px;
+        }
+
+        .account-management-page .account-filter-controls {
+          gap: 10px;
+        }
+
+        .account-management-page .account-result-summary {
+          margin-top: 10px;
+        }
+
         .account-management-page .account-filter-select {
           flex-basis: 100%;
           width: 100%;
@@ -307,6 +330,15 @@
           width: 100%;
           margin-left: 0;
           justify-content: center;
+        }
+
+        .account-management-page .erp-modal-overlay {
+          padding: 8px;
+        }
+
+        .account-management-page .erp-modal-panel {
+          max-height: calc(100vh - 16px);
+          border-radius: 12px;
         }
       }
     </style>
@@ -389,7 +421,7 @@
 
       <div class="erp-content-scroll">
         <main class="erp-page-container erp-page-a account-management-content" data-page-transition>
-          <div class="erp-main-page-header flex flex-wrap items-center justify-between gap-4">
+          <div class="erp-main-page-header flex flex-wrap items-end justify-between gap-4">
             <div>
               <h1 class="erp-main-page-title">帳號管理</h1>
               <p class="erp-main-page-desc">管理系統登入帳號、權限角色與啟用狀態</p>
@@ -402,7 +434,7 @@
           </div>
 
           <section
-            class="erp-page-filter bg-surface-elevated rounded-xl border border-surface-border ambient-shadow"
+            class="erp-page-filter bg-surface-elevated rounded-lg border border-surface-border shadow-ambient"
             aria-label="帳號篩選條件"
           >
             <div class="account-filter-controls">
@@ -463,7 +495,7 @@
           </section>
 
           <section
-            class="bg-surface-elevated rounded-xl ambient-shadow border border-surface-border overflow-hidden erp-table-card"
+            class="bg-surface-elevated rounded-lg shadow-ambient border border-surface-border overflow-hidden erp-table-card"
             aria-label="帳號資料列表"
           >
             <div class="account-table-wrap erp-table-responsive erp-table-container">
@@ -480,14 +512,14 @@
                 </colgroup>
                 <thead>
                   <tr class="border-b border-surface-border bg-surface-container-low erp-table-header">
-                    <th class="px-4 py-4 text-on-primary-fixed-variant whitespace-nowrap">員工編號</th>
-                    <th class="px-4 py-4 text-on-primary-fixed-variant whitespace-nowrap">登入帳號</th>
-                    <th class="px-4 py-4 text-on-primary-fixed-variant whitespace-nowrap">姓名</th>
-                    <th class="px-4 py-4 text-on-primary-fixed-variant whitespace-nowrap">Email</th>
-                    <th class="px-4 py-4 text-on-primary-fixed-variant whitespace-nowrap">權限角色</th>
-                    <th class="px-4 py-4 text-on-primary-fixed-variant whitespace-nowrap">啟用狀態</th>
-                    <th class="px-4 py-4 text-on-primary-fixed-variant whitespace-nowrap">最後登入</th>
-                    <th class="px-4 py-4 text-on-primary-fixed-variant text-center whitespace-nowrap">操作</th>
+                    <th class="px-6 py-4 text-on-primary-fixed-variant whitespace-nowrap">員工編號</th>
+                    <th class="px-6 py-4 text-on-primary-fixed-variant whitespace-nowrap">登入帳號</th>
+                    <th class="px-6 py-4 text-on-primary-fixed-variant whitespace-nowrap">姓名</th>
+                    <th class="px-6 py-4 text-on-primary-fixed-variant whitespace-nowrap">Email</th>
+                    <th class="px-6 py-4 text-on-primary-fixed-variant whitespace-nowrap">權限角色</th>
+                    <th class="px-6 py-4 text-on-primary-fixed-variant whitespace-nowrap">啟用狀態</th>
+                    <th class="px-6 py-4 text-on-primary-fixed-variant whitespace-nowrap">最後登入</th>
+                    <th class="px-6 py-4 text-on-primary-fixed-variant text-center whitespace-nowrap">操作</th>
                   </tr>
                 </thead>
                 <tbody id="accountTableBody" class="font-body-sm text-body-sm text-on-surface erp-table-body"></tbody>
@@ -595,15 +627,27 @@
           <div class="p-6 overflow-y-auto flex-1">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-x-7 gap-y-5">
               <div>
-                <label for="accountEmployeeCode" class="block font-label-md text-label-md text-on-surface-variant mb-2">員工編號 *</label>
-                <input id="accountEmployeeCode" class="account-form-input w-full px-3 py-2.5 border border-outline-variant rounded-lg focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary" type="text" maxlength="20" autocomplete="off" />
-                <p class="mt-1 text-xs text-on-surface-variant">建立後不可修改</p>
+                <label for="accountEmployeeCode" class="block font-label-md text-label-md text-on-surface-variant mb-2">員工編號</label>
+                <input id="accountEmployeeCode" class="account-form-input w-full px-3 py-2.5 border border-outline-variant rounded-lg" type="text" readonly />
+                <p class="mt-1 text-xs text-on-surface-variant">新增後由系統自動產生</p>
               </div>
 
               <div>
                 <label for="accountUsername" class="block font-label-md text-label-md text-on-surface-variant mb-2">登入帳號 *</label>
                 <input id="accountUsername" class="account-form-input w-full px-3 py-2.5 border border-outline-variant rounded-lg focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary" type="text" maxlength="30" autocomplete="username" />
                 <p class="mt-1 text-xs text-on-surface-variant">建立後不可修改</p>
+              </div>
+
+              <div id="accountNationalIdGroup">
+                <label for="accountNationalId" class="block font-label-md text-label-md text-on-surface-variant mb-2">身分證字號 *</label>
+                <input id="accountNationalId" class="account-form-input w-full px-3 py-2.5 border border-outline-variant rounded-lg focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary uppercase" type="text" maxlength="10" autocomplete="off" />
+              </div>
+
+              <div id="accountPositionGroup">
+                <label for="accountPosition" class="block font-label-md text-label-md text-on-surface-variant mb-2">員工職位 *</label>
+                <select id="accountPosition" class="account-form-input w-full px-3 py-2.5 border border-outline-variant rounded-lg focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary">
+                  <option value="">請選擇員工職位</option>
+                </select>
               </div>
 
               <div>
@@ -638,18 +682,18 @@
                 <label for="accountPassword" class="block font-label-md text-label-md text-on-surface-variant mb-2">
                   <span id="accountPasswordLabel">初始密碼 *</span>
                 </label>
-                <input id="accountPassword" class="account-form-input w-full px-3 py-2.5 border border-outline-variant rounded-lg focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary" type="password" minlength="6" autocomplete="new-password" />
-                <p id="accountPasswordHelp" class="mt-1 text-xs text-on-surface-variant">至少 6 個字元</p>
+                <input id="accountPassword" class="account-form-input w-full px-3 py-2.5 border border-outline-variant rounded-lg focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary" type="password" minlength="8" maxlength="72" autocomplete="new-password" />
+                <p id="accountPasswordHelp" class="mt-1 text-xs text-on-surface-variant">至少 8 個字元</p>
               </div>
 
               <div id="accountPasswordConfirmGroup">
                 <label for="accountPasswordConfirm" class="block font-label-md text-label-md text-on-surface-variant mb-2">確認密碼 *</label>
-                <input id="accountPasswordConfirm" class="account-form-input w-full px-3 py-2.5 border border-outline-variant rounded-lg focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary" type="password" minlength="6" autocomplete="new-password" />
+                <input id="accountPasswordConfirm" class="account-form-input w-full px-3 py-2.5 border border-outline-variant rounded-lg focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary" type="password" minlength="8" maxlength="72" autocomplete="new-password" />
               </div>
 
               <div class="md:col-span-2">
                 <label for="accountRemark" class="block font-label-md text-label-md text-on-surface-variant mb-2">帳號備註</label>
-                <textarea id="accountRemark" class="account-form-input w-full px-3 py-2.5 border border-outline-variant rounded-lg focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary resize-none" rows="3" maxlength="300"></textarea>
+                <textarea id="accountRemark" class="account-form-input w-full px-3 py-2.5 border border-outline-variant rounded-lg focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary resize-none" rows="3" maxlength="500"></textarea>
               </div>
             </div>
 
@@ -700,8 +744,8 @@
 "use strict";
 
 (() => {
-  const ACCOUNT_STORAGE_KEY = "carErpAccounts";
   const CURRENT_USER_STORAGE_KEY = "carErpCurrentUser";
+  const USERS_API = "/api/users";
 
   const ROLE_LABELS = Object.freeze({
     ADMIN: "系統管理員",
@@ -709,51 +753,10 @@
     SALES: "業務人員",
   });
 
-  const DEFAULT_ACCOUNTS = Object.freeze([
-    {
-      userId: "USR001",
-      employeeCode: "ADM001",
-      username: "admin",
-      password: "admin123",
-      displayName: "王大明",
-      email: "admin@carerp.local",
-      role: "ADMIN",
-      enabled: true,
-      lastLoginAt: "2026-07-07T15:32:00+08:00",
-      createdAt: "2026-06-01T09:00:00+08:00",
-      remark: "系統預設管理員帳號",
-    },
-    {
-      userId: "USR002",
-      employeeCode: "FIN001",
-      username: "accounting",
-      password: "acc123",
-      displayName: "李雅婷",
-      email: "accounting@carerp.local",
-      role: "ACCOUNTING",
-      enabled: true,
-      lastLoginAt: "2026-07-07T14:05:00+08:00",
-      createdAt: "2026-06-01T09:10:00+08:00",
-      remark: "財務人員展示帳號",
-    },
-    {
-      userId: "USR003",
-      employeeCode: "SAL001",
-      username: "sales",
-      password: "sales123",
-      displayName: "陳志豪",
-      email: "sales@carerp.local",
-      role: "SALES",
-      enabled: true,
-      lastLoginAt: "2026-07-07T13:40:00+08:00",
-      createdAt: "2026-06-01T09:20:00+08:00",
-      remark: "業務人員展示帳號",
-    },
-  ]);
-
   const state = {
     accounts: [],
     filteredAccounts: [],
+    positions: [],
     editingUserId: null,
     pendingStatusUserId: null,
     toastTimer: null,
@@ -763,11 +766,10 @@
 
   document.addEventListener("DOMContentLoaded", init);
 
-  function init() {
+  async function init() {
     cacheElements();
-    state.accounts = loadAccounts();
     bindEvents();
-    applyAccountFilters();
+    await loadAccounts();
   }
 
   function cacheElements() {
@@ -792,6 +794,10 @@
     elements.closeFormButton = document.getElementById("closeAccountFormButton");
     elements.cancelFormButton = document.getElementById("cancelAccountFormButton");
     elements.employeeCode = document.getElementById("accountEmployeeCode");
+    elements.nationalIdGroup = document.getElementById("accountNationalIdGroup");
+    elements.nationalId = document.getElementById("accountNationalId");
+    elements.positionGroup = document.getElementById("accountPositionGroup");
+    elements.position = document.getElementById("accountPosition");
     elements.username = document.getElementById("accountUsername");
     elements.displayName = document.getElementById("accountDisplayName");
     elements.email = document.getElementById("accountEmail");
@@ -847,31 +853,16 @@
     });
   }
 
-  function loadAccounts() {
+  async function loadAccounts() {
     try {
-      const savedAccounts = localStorage.getItem(ACCOUNT_STORAGE_KEY);
-      if (!savedAccounts) {
-        const initialAccounts = cloneDefaultAccounts();
-        saveAccounts(initialAccounts);
-        return initialAccounts;
-      }
-
-      const parsedAccounts = JSON.parse(savedAccounts);
-      if (!Array.isArray(parsedAccounts) || parsedAccounts.length === 0) {
-        throw new Error("帳號資料格式不正確");
-      }
-
-      return parsedAccounts.map(normalizeAccount);
+      const accounts = await apiRequest(USERS_API);
+      state.accounts = Array.isArray(accounts) ? accounts.map(normalizeAccount) : [];
     } catch (error) {
-      console.warn("帳號資料載入失敗，已恢復預設展示資料。", error);
-      const initialAccounts = cloneDefaultAccounts();
-      saveAccounts(initialAccounts);
-      return initialAccounts;
+      console.error("帳號資料載入失敗。", error);
+      state.accounts = [];
+      showToast(error.message || "帳號資料載入失敗。", "error");
     }
-  }
-
-  function cloneDefaultAccounts() {
-    return DEFAULT_ACCOUNTS.map((account) => ({ ...account }));
+    applyAccountFilters();
   }
 
   function normalizeAccount(account) {
@@ -879,7 +870,6 @@
       userId: String(account.userId || createUserId()),
       employeeCode: String(account.employeeCode || ""),
       username: String(account.username || ""),
-      password: String(account.password || ""),
       displayName: String(account.displayName || ""),
       email: String(account.email || ""),
       role: ROLE_LABELS[account.role] ? account.role : "SALES",
@@ -888,10 +878,6 @@
       createdAt: account.createdAt || new Date().toISOString(),
       remark: String(account.remark || ""),
     };
-  }
-
-  function saveAccounts(accounts = state.accounts) {
-    localStorage.setItem(ACCOUNT_STORAGE_KEY, JSON.stringify(accounts));
   }
 
   function applyAccountFilters() {
@@ -955,24 +941,24 @@
       .map(
         (account) => `
           <tr class="border-b border-surface-border hover:bg-surface-container-lowest transition-colors">
-            <td class="px-4 py-4 whitespace-nowrap">${escapeHtml(account.employeeCode)}</td>
-            <td class="px-4 py-4 whitespace-nowrap">${escapeHtml(account.username)}</td>
-            <td class="px-4 py-4 whitespace-nowrap">${escapeHtml(account.displayName)}</td>
-            <td class="account-email-cell px-4 py-4" title="${escapeHtml(account.email)}">${escapeHtml(account.email)}</td>
-            <td class="px-4 py-4 whitespace-nowrap">
+            <td class="px-6 py-4 whitespace-nowrap">${escapeHtml(account.employeeCode)}</td>
+            <td class="px-6 py-4 whitespace-nowrap">${escapeHtml(account.username)}</td>
+            <td class="px-6 py-4 whitespace-nowrap">${escapeHtml(account.displayName)}</td>
+            <td class="account-email-cell px-6 py-4" title="${escapeHtml(account.email)}">${escapeHtml(account.email)}</td>
+            <td class="px-6 py-4 whitespace-nowrap">
               <span class="account-role-badge">${escapeHtml(getRoleLabel(account.role))}</span>
             </td>
-            <td class="px-4 py-4 whitespace-nowrap">
+            <td class="px-6 py-4 whitespace-nowrap">
               <span class="account-status-badge ${account.enabled ? "is-enabled" : "is-disabled"}">
                 ${account.enabled ? "啟用中" : "停用中"}
               </span>
             </td>
-            <td class="px-4 py-4 whitespace-nowrap">${escapeHtml(formatDateTime(account.lastLoginAt))}</td>
-            <td class="px-4 py-4 text-center whitespace-nowrap">
+            <td class="px-6 py-4 whitespace-nowrap">${escapeHtml(formatDateTime(account.lastLoginAt))}</td>
+            <td class="px-6 py-4 text-center whitespace-nowrap">
               <div class="account-action-group">
                 <button type="button" class="erp-btn-sm is-secondary" data-account-action="view" data-user-id="${escapeHtml(account.userId)}">查看</button>
                 <button type="button" class="erp-btn-sm is-secondary" data-account-action="edit" data-user-id="${escapeHtml(account.userId)}">編輯</button>
-                <button type="button" class="erp-btn-sm ${account.enabled ? "is-danger" : "is-secondary"}" data-account-action="toggle-status" data-user-id="${escapeHtml(account.userId)}">
+                <button type="button" class="erp-btn-sm ${account.enabled ? "is-primary" : "is-secondary"}" data-account-action="toggle-status" data-user-id="${escapeHtml(account.userId)}">
                   ${account.enabled ? "停用" : "啟用"}
                 </button>
               </div>
@@ -1027,20 +1013,31 @@
     closeModal(elements.viewModal);
   }
 
-  function openAddAccountModal() {
+  async function openAddAccountModal() {
     state.editingUserId = null;
     elements.form.reset();
     elements.formTitle.textContent = "新增帳號";
     elements.formSubtitle.textContent = "建立新的 ERP 登入帳號";
-    elements.employeeCode.readOnly = false;
+    elements.employeeCode.value = "系統自動產生";
+    elements.nationalIdGroup.classList.remove("hidden");
+    elements.positionGroup.classList.remove("hidden");
+    elements.displayName.readOnly = false;
+    elements.email.readOnly = false;
+    elements.remark.readOnly = false;
     elements.username.readOnly = false;
     elements.enabled.value = "true";
     elements.passwordLabel.textContent = "初始密碼 *";
-    elements.passwordHelp.textContent = "至少 6 個字元";
+    elements.passwordHelp.textContent = "至少 8 個字元";
     elements.passwordConfirmGroup.classList.remove("hidden");
     clearFormError();
     openModal(elements.formModal);
-    elements.employeeCode.focus();
+    try {
+      state.positions = await apiRequest(`${USERS_API}/positions`);
+      renderPositions();
+      elements.nationalId.focus();
+    } catch (error) {
+      showFormError(error.message || "員工職位載入失敗。");
+    }
   }
 
   function openEditAccountModal(userId) {
@@ -1058,14 +1055,18 @@
     elements.role.value = account.role;
     elements.enabled.value = String(account.enabled);
     elements.remark.value = account.remark || "";
-    elements.employeeCode.readOnly = true;
+    elements.nationalIdGroup.classList.add("hidden");
+    elements.positionGroup.classList.add("hidden");
+    elements.displayName.readOnly = true;
+    elements.email.readOnly = true;
+    elements.remark.readOnly = false;
     elements.username.readOnly = true;
     elements.passwordLabel.textContent = "設定新密碼（選填）";
-    elements.passwordHelp.textContent = "留空代表保留原密碼；輸入時至少 6 個字元";
+    elements.passwordHelp.textContent = "留空代表保留原密碼；輸入時至少 8 個字元";
     elements.passwordConfirmGroup.classList.remove("hidden");
     clearFormError();
     openModal(elements.formModal);
-    elements.displayName.focus();
+    elements.role.focus();
   }
 
   function closeAccountFormModal() {
@@ -1074,7 +1075,7 @@
     clearFormError();
   }
 
-  function handleAccountFormSubmit(event) {
+  async function handleAccountFormSubmit(event) {
     event.preventDefault();
 
     const formData = readAccountForm();
@@ -1085,15 +1086,17 @@
     }
 
     if (state.editingUserId) {
-      updateAccount(formData);
+      await updateAccount(formData);
     } else {
-      createAccount(formData);
+      await createAccount(formData);
     }
   }
 
   function readAccountForm() {
     return {
       employeeCode: elements.employeeCode.value.trim(),
+      nationalId: elements.nationalId.value.trim().toUpperCase(),
+      positionId: elements.position.value,
       username: elements.username.value.trim(),
       displayName: elements.displayName.value.trim(),
       email: elements.email.value.trim(),
@@ -1106,12 +1109,16 @@
   }
 
   function validateAccountForm(data) {
-    if (!data.employeeCode || !data.username || !data.displayName || !data.email || !data.role) {
+    if (!data.username || !data.displayName || !data.email || !data.role) {
       return "請完整填寫所有必填欄位。";
     }
 
-    if (!/^[A-Za-z0-9_-]+$/.test(data.employeeCode)) {
-      return "員工編號只能使用英文字母、數字、底線或連字號。";
+    if (!state.editingUserId && (!data.nationalId || !data.positionId)) {
+      return "請完整填寫身分證字號與員工職位。";
+    }
+
+    if (!state.editingUserId && !/^[A-Z][12][0-9]{8}$/.test(data.nationalId)) {
+      return "請輸入有效的身分證字號格式。";
     }
 
     if (!/^[A-Za-z0-9._-]+$/.test(data.username)) {
@@ -1120,15 +1127,6 @@
 
     if (!isValidEmail(data.email)) {
       return "請輸入有效的電子信箱格式。";
-    }
-
-    const duplicateEmployee = state.accounts.some(
-      (account) =>
-        account.userId !== state.editingUserId &&
-        account.employeeCode.toLowerCase() === data.employeeCode.toLowerCase(),
-    );
-    if (duplicateEmployee) {
-      return "此員工編號已存在。";
     }
 
     const duplicateUsername = state.accounts.some(
@@ -1145,8 +1143,8 @@
       return "新增帳號時必須設定初始密碼。";
     }
 
-    if (data.password && data.password.length < 6) {
-      return "密碼至少需要 6 個字元。";
+    if (data.password && data.password.length < 8) {
+      return "密碼至少需要 8 個字元。";
     }
 
     if (data.password !== data.passwordConfirm) {
@@ -1169,48 +1167,55 @@
     return "";
   }
 
-  function createAccount(data) {
-    const now = new Date().toISOString();
-    const newAccount = {
-      userId: createUserId(),
-      employeeCode: data.employeeCode,
-      username: data.username,
-      password: data.password,
+  async function createAccount(data) {
+    try {
+      const newAccount = await apiRequest(USERS_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+      nationalId: data.nationalId,
       displayName: data.displayName,
       email: data.email,
+      positionId: Number(data.positionId),
+      remark: data.remark || null,
+      username: data.username,
+      password: data.password,
       role: data.role,
       enabled: data.enabled,
-      lastLoginAt: null,
-      createdAt: now,
-      remark: data.remark,
-    };
-
-    state.accounts.push(newAccount);
-    persistAndRefresh();
-    closeAccountFormModal();
-    showToast(`帳號 ${newAccount.username} 已新增。`, "success");
+        }),
+      });
+      await loadAccounts();
+      closeAccountFormModal();
+      showToast(`帳號 ${newAccount.username} 已新增。`, "success");
+    } catch (error) {
+      showFormError(error.message || "帳號新增失敗。");
+    }
   }
 
-  function updateAccount(data) {
+  async function updateAccount(data) {
     const account = findAccount(state.editingUserId);
     if (!account) {
       showFormError("找不到要編輯的帳號，請重新整理後再試。" );
       return;
     }
 
-    account.displayName = data.displayName;
-    account.email = data.email;
-    account.role = data.role;
-    account.enabled = data.enabled;
-    account.remark = data.remark;
-
-    if (data.password) {
-      account.password = data.password;
+    try {
+      await apiRequest(`${USERS_API}/${account.userId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          password: data.password,
+          role: data.role,
+          enabled: data.enabled,
+          remark: data.remark,
+        }),
+      });
+      await loadAccounts();
+      closeAccountFormModal();
+      showToast(`帳號 ${account.username} 已更新。`, "success");
+    } catch (error) {
+      showFormError(error.message || "帳號更新失敗。");
     }
-
-    persistAndRefresh();
-    closeAccountFormModal();
-    showToast(`帳號 ${account.username} 已更新。`, "success");
   }
 
   function openAccountStatusModal(userId) {
@@ -1232,7 +1237,7 @@
     closeModal(elements.statusModal);
   }
 
-  function confirmAccountStatusChange() {
+  async function confirmAccountStatusChange() {
     const account = findAccount(state.pendingStatusUserId);
     if (!account) {
       closeAccountStatusModal();
@@ -1253,15 +1258,19 @@
       return;
     }
 
-    account.enabled = targetEnabled;
-    persistAndRefresh();
-    closeAccountStatusModal();
-    showToast(`帳號 ${account.username} 已${targetEnabled ? "啟用" : "停用"}。`, "success");
-  }
-
-  function persistAndRefresh() {
-    saveAccounts();
-    applyAccountFilters();
+    try {
+      await apiRequest(`${USERS_API}/${account.userId}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ enabled: targetEnabled }),
+      });
+      await loadAccounts();
+      closeAccountStatusModal();
+      showToast(`帳號 ${account.username} 已${targetEnabled ? "啟用" : "停用"}。`, "success");
+    } catch (error) {
+      closeAccountStatusModal();
+      showToast(error.message || "帳號狀態更新失敗。", "error");
+    }
   }
 
   function wouldRemoveLastEnabledAdmin(excludedUserId) {
@@ -1283,6 +1292,33 @@
     }, 0);
 
     return `USR${String(largestNumber + 1).padStart(3, "0")}`;
+  }
+
+  function renderPositions() {
+    const options = state.positions.map(
+      (position) => `<option value="${escapeHtml(position.positionId)}">${escapeHtml(position.positionName)}</option>`,
+    );
+    elements.position.innerHTML = [
+      '<option value="">請選擇員工職位</option>',
+      ...options,
+    ].join("");
+    if (state.positions.length === 0) {
+      elements.position.innerHTML = '<option value="">目前沒有可用的員工職位</option>';
+    }
+  }
+
+  async function apiRequest(url, options = {}) {
+    const response = await fetch(url, options);
+    let payload = null;
+    try {
+      payload = await response.json();
+    } catch (_error) {
+      // 非 JSON 錯誤仍由 HTTP 狀態轉成可讀訊息。
+    }
+    if (!response.ok || payload?.success === false) {
+      throw new Error(payload?.message || `請求失敗（HTTP ${response.status}）`);
+    }
+    return payload?.data;
   }
 
   function getRoleLabel(role) {

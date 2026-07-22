@@ -317,6 +317,31 @@ export function getAssignedCustomerCount(salespersonId, assignments) {
   return assignedCustomers.size;
 }
 
+export function getAssignedCustomerCountInPeriod(
+  salespersonId,
+  assignments,
+  period,
+) {
+  const startDate = new Date(period.startDate);
+  const endDate = new Date(period.endDate);
+  const assignedCustomers = new Set();
+
+  assignments
+    .filter((assignment) => {
+      if (assignment.salespersonId !== salespersonId || !assignment.assignedAt) {
+        return false;
+      }
+      const assignedAt = new Date(assignment.assignedAt);
+      const unassignedAt = assignment.unassignedAt
+        ? new Date(assignment.unassignedAt)
+        : null;
+      return assignedAt <= endDate && (!unassignedAt || unassignedAt >= startDate);
+    })
+    .forEach((assignment) => assignedCustomers.add(assignment.customerId));
+
+  return assignedCustomers.size;
+}
+
 // ========== 摘要產生函式 ==========
 
 /**
@@ -417,9 +442,10 @@ export function buildSalespersonFunnelRows(
         opportunity.ownerSalespersonId === employee.salespersonId,
     );
 
-    const assignedCustomerCount = getAssignedCustomerCount(
+    const assignedCustomerCount = getAssignedCustomerCountInPeriod(
       employee.salespersonId,
       assignments,
+      period,
     );
 
     const completedDealCount = calculateCompletedDealCount(

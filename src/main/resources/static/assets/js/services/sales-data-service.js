@@ -5,13 +5,6 @@ const SALES_PERFORMANCE_API_URL = "/api/sales/performance-summary";
 const SALES_ACTIVITY_API_URL = "/api/sales/activities";
 const SALES_OPPORTUNITY_API_URL = "/api/sales/opportunities";
 
-// 統計期間：所有銷售頁面使用一致的分析期間
-const ANALYSIS_PERIOD = Object.freeze({
-  startDate: new Date("2026-06-01T00:00:00+08:00"),
-  endDate: new Date("2026-06-30T23:59:59+08:00"),
-  label: "2026/06",
-});
-
 const DATASET_CONFIG = Object.freeze({
   employees: { file: "employees.json", rootKey: "employees" },
   customers: { file: "customers.json", rootKey: "customers" },
@@ -98,7 +91,6 @@ function toMonthKey(dateValue) {
 }
 
 function isCurrentMonth(dateValue, referenceDate = new Date()) {
-  // Test data is currently concentrated in 2026-06; month-based summaries follow system date.
   return toMonthKey(dateValue) === toMonthKey(referenceDate);
 }
 
@@ -339,6 +331,8 @@ function appendSalesOpportunityQueryParams(searchParams, filters = {}) {
   appendIfPresent("salespersonId", filters.salespersonId);
   appendIfPresent("stage", filters.stage);
   appendIfPresent("status", filters.status);
+  appendIfPresent("from", filters.from);
+  appendIfPresent("to", filters.to);
 }
 
 function appendSalesActivityQueryParams(searchParams, filters = {}) {
@@ -1100,7 +1094,26 @@ export async function getCustomerAssignments() {
 export async function getSalesActivities(filters = {}) {
   if (isDemoModeEnabled()) {
     await ensureIntegrity();
-    return deepClone(await loadDataset("salesActivities"));
+    const allItems = deepClone(await loadDataset("salesActivities"));
+    const page = Math.max(0, Number(filters.page) || 0);
+    const size = Math.max(1, Number(filters.size) || 20);
+    const filteredItems = allItems.filter((item) => {
+      if (filters.salespersonId && item.salespersonId !== filters.salespersonId) return false;
+      if (filters.customerId && item.customerId !== filters.customerId) return false;
+      if (filters.activityType && item.activityType !== filters.activityType) return false;
+      const activityDate = item.activityAt ? new Date(item.activityAt) : null;
+      if (filters.from && (!activityDate || activityDate < new Date(`${filters.from}T00:00:00+08:00`))) return false;
+      if (filters.to && (!activityDate || activityDate >= new Date(`${filters.to}T00:00:00+08:00`))) return false;
+      return true;
+    });
+    const totalElements = filteredItems.length;
+    return {
+      items: filteredItems.slice(page * size, page * size + size),
+      page,
+      size,
+      totalElements,
+      totalPages: totalElements === 0 ? 0 : Math.ceil(totalElements / size),
+    };
   }
 
   const searchParams = new URLSearchParams();
@@ -1115,7 +1128,13 @@ export async function getSalesActivities(filters = {}) {
     throw new Error("Invalid activity list payload from API.");
   }
 
-  return payload.items.map(normalizeSalesActivityApiResponse);
+  return {
+    items: payload.items.map(normalizeSalesActivityApiResponse),
+    page: Number(payload.page) || 0,
+    size: Number(payload.size) || 20,
+    totalElements: Number(payload.totalElements) || 0,
+    totalPages: Number(payload.totalPages) || 0,
+  };
 }
 
 export async function getCustomerFollowUps() {
@@ -1227,9 +1246,9 @@ export async function getOpportunitiesBySalespersonId(salespersonId) {
 }
 
 export async function getActivitiesByCustomerId(customerId) {
-  const activities = await getSalesActivities({ customerId });
+  const result = await getSalesActivities({ customerId, page: 0, size: 100 });
   return sortByDateAsc(
-    activities.filter((item) => item.customerId === customerId),
+    result.items.filter((item) => item.customerId === customerId),
     "activityAt",
   );
 }
@@ -1514,9 +1533,9 @@ function resolveAnalysisPeriod(period) {
   if (typeof period === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(period)) {
     return period;
   }
-  const year = ANALYSIS_PERIOD.startDate.getFullYear();
-  const month = `${ANALYSIS_PERIOD.startDate.getMonth() + 1}`.padStart(2, "0");
-  return `${year}-${month}`;
+  const now = new Date();
+  const month = `${now.getMonth() + 1}`.padStart(2, "0");
+  return `${now.getFullYear()}-${month}`;
 }
 
 function parseRequiredNumber(value, fieldName) {
@@ -1527,7 +1546,7 @@ function parseRequiredNumber(value, fieldName) {
   return numericValue;
 }
 
-function normalizeSalesPerformanceSummaryPayload(payload, period) {
+function normalizeSalesPerformanceSummaryPayload(payload, query) {
   if (!payload || typeof payload !== "object") {
     throw new Error("Invalid performance summary payload.");
   }
@@ -1575,6 +1594,10 @@ function normalizeSalesPerformanceSummaryPayload(payload, period) {
       item?.currentCustomerCount,
       "salespersons.currentCustomerCount",
     ),
+    periodAssignedCustomerCount: parseRequiredNumber(
+      item?.periodAssignedCustomerCount ?? item?.currentCustomerCount,
+      "salespersons.periodAssignedCustomerCount",
+    ),
     monthlyWonOpportunityCount: parseRequiredNumber(
       item?.monthlyWonOpportunityCount,
       "salespersons.monthlyWonOpportunityCount",
@@ -1586,30 +1609,52 @@ function normalizeSalesPerformanceSummaryPayload(payload, period) {
   }));
 
   return {
-    period: typeof payload.period === "string" && payload.period ? payload.period : period,
+    period: typeof payload.period === "string" && payload.period ? payload.period : query.period,
+    from: payload.from ?? query.from,
+    to: payload.to ?? query.to,
     summary,
     salespersons,
   };
 }
 
-export async function getSalesPerformanceSummary(period) {
-  const resolvedPeriod = resolveAnalysisPeriod(period);
-  if (performanceSummaryPromiseCache.has(resolvedPeriod)) {
-    return deepClone(await performanceSummaryPromiseCache.get(resolvedPeriod));
+function resolvePerformanceQuery(value) {
+  if (value && typeof value === "object" && value.from && value.to) {
+    return {
+      period: null,
+      from: String(value.from),
+      to: String(value.to),
+      cacheKey: `range:${value.from}:${value.to}`,
+      query: `from=${encodeURIComponent(value.from)}&to=${encodeURIComponent(value.to)}`,
+    };
+  }
+  const period = resolveAnalysisPeriod(value);
+  return {
+    period,
+    from: null,
+    to: null,
+    cacheKey: `period:${period}`,
+    query: `period=${encodeURIComponent(period)}`,
+  };
+}
+
+export async function getSalesPerformanceSummary(periodOrRange) {
+  const resolvedQuery = resolvePerformanceQuery(periodOrRange);
+  if (performanceSummaryPromiseCache.has(resolvedQuery.cacheKey)) {
+    return deepClone(await performanceSummaryPromiseCache.get(resolvedQuery.cacheKey));
   }
 
   const loadingPromise = (async () => {
     const payload = await fetchApiJson(
-      `${SALES_PERFORMANCE_API_URL}?period=${encodeURIComponent(resolvedPeriod)}`,
+      `${SALES_PERFORMANCE_API_URL}?${resolvedQuery.query}`,
     );
-    return normalizeSalesPerformanceSummaryPayload(payload, resolvedPeriod);
+    return normalizeSalesPerformanceSummaryPayload(payload, resolvedQuery);
   })();
 
-  performanceSummaryPromiseCache.set(resolvedPeriod, loadingPromise);
+  performanceSummaryPromiseCache.set(resolvedQuery.cacheKey, loadingPromise);
   try {
     return deepClone(await loadingPromise);
   } finally {
-    performanceSummaryPromiseCache.delete(resolvedPeriod);
+    performanceSummaryPromiseCache.delete(resolvedQuery.cacheKey);
   }
 }
 

@@ -14,11 +14,11 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import java.math.BigDecimal;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
 
 @Entity
 @Table(name = "vehicles")
@@ -59,16 +59,18 @@ public class Vehicles {
     @Column(name = "mileage", nullable = false)
     private Integer mileage;
 
-
     @Enumerated(EnumType.STRING)
     @Column(name = "current_status", nullable = false, length = 30)
     private VehicleStatus currentStatus = VehicleStatus.STOCK;
 
     @Column(name = "note", length = 500)
     private String note;
-    
+
     @Column(name = "suggested_price", nullable = false)
-    private Integer suggestedPrice;
+    private BigDecimal suggestedPrice;
+
+    @Column(name = "purchase_price", precision = 12, scale = 0, nullable = false)
+    private BigDecimal purchasePrice;
 
     @Column(name = "created_at", insertable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -76,33 +78,26 @@ public class Vehicles {
     @Column(name = "updated_at", insertable = false, updatable = false)
     private LocalDateTime updatedAt;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "fuel_type")
+    private VehicleFuelType fuelType;
 
-
+    @Enumerated(EnumType.STRING)
+    @Column(name = "certification_status")
+    private VehicleCertificationStatus certificationStatus;
 
     /**
      * 車輛圖片
      */
-    @OneToMany(
-        mappedBy="vehicle",
-        cascade=CascadeType.ALL,
-        orphanRemoval=true
-    )
+    @OneToMany(mappedBy = "vehicle", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<VehicleImage> images = new ArrayList<>();
-
-
-
 
     /**
      * 車輛整備紀錄
      *
      * 使用 vehicle_id 關聯
      */
-    @OneToMany(
-        mappedBy="vehicle",
-        cascade=CascadeType.ALL,
-        orphanRemoval=true
-    )
+    @OneToMany(mappedBy = "vehicle", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<VehicleMaintenance> maintenanceRecords = new ArrayList<>();
-
 
 }

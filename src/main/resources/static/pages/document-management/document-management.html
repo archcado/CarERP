@@ -201,6 +201,11 @@
       align-items: center;
       /* 讓內容垂直居中 */
     }
+
+    .erp-table th {
+      background-color: #faf8f6;
+    }
+
   </style>
   <link href="../../assets/css/layout.css" rel="stylesheet" />
   <link href="../../assets/css/components.css" rel="stylesheet" />
@@ -219,6 +224,8 @@
   <main class="erp-app-main min-w-0 flex-1 h-screen min-h-0 flex flex-col overflow-hidden bg-background">
     <div data-document-topbar="fixed"></div>
     <script src="./docunent-topbar.js"></script>
+    <script src="../../assets/js/employee-id-dialog.js"></script>
+    <script src="./document-management.js"></script>
 
 
     <!-- Page Content Canvas -->
@@ -257,19 +264,28 @@
               <!-- Modal Body -->
               <!-- 文件上傳區塊 -->
               <div class="flex-1 overflow-y-auto px-8 py-8 bg-surface-elevated space-y-8">
+                <div>
+                  <label class="block text-sm font-medium text-on-surface-variant mb-2">選擇合約</label>
+                  <select id="contractOrderSelect"
+                    class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5">
+                    <option value="">請選擇待簽名的合約</option>
+                  </select>
+                </div>
                 <label class="block text-sm font-medium text-on-surface-variant mb-2">附件：上傳銷售合約</label>
-                <div
+                <div id="contractDropzone"
                   class="border-2 border-dashed border-outline-variant rounded-lg p-6 flex flex-col items-center justify-center hover:bg-surface-container-low transition cursor-pointer">
                   <span class="material-symbols-outlined text-outline text-[32px] mb-2">cloud_upload</span>
                   <p class="text-sm text-on-surface-variant">點擊或將檔案拖曳至此</p>
-                  <p class="text-xs text-outline mt-1">支援 PDF, JPG, PNG (最大 5MB)</p>
-                  <input type="file" class="hidden" id="contractFile">
+                  <p class="text-xs text-outline mt-1">支援 PDF, JPG, PNG （最大 5MB）</p>
+                  <p id="contractFileName" class="text-xs text-secondary mt-2"></p>
+                  <input type="file" class="hidden" id="contractFile" accept=".png,.jpg,.jpeg,.pdf">
                 </div>
               </div>
               <!-- Modal Footer -->
               <div class="px-8 py-5 border-t border-surface-border bg-surface flex justify-end gap-4 rounded-b-xl">
                 <button type="button" data-modal-close="addDocumentModal" class="erp-btn-secondary is-lg">取消</button>
-                <button type="button" data-modal-close="addDocumentModal" class="erp-btn-primary is-lg">
+                <button id="btnSubmitContract" type="button"
+                  class="erp-btn-primary is-lg">
                   確認
                 </button>
               </div>
@@ -283,77 +299,74 @@
             <!-- Search Input -->
             <div class="erp-search-wrapper erp-header-search-wrapper w-full sm:w-64">
               <span class="material-symbols-outlined erp-search-icon erp-header-search-icon">search</span>
-              <input class="erp-search erp-header-search" placeholder="搜尋文件編號、客戶姓名" type="text" />
+              <input id="docSearchKeyword" class="erp-search erp-header-search" placeholder="搜尋文件編號、客戶姓名" type="text" />
             </div>
             <!-- Sales Dropdown -->
             <div class="relative w-full sm:w-auto">
-              <select class="erp-filter-control w-full sm:w-36 flex items-center justify-center py-0">
-                <option value="">全部業務</option>
-                <option value="1">王大明</option>
-                <option value="2">李佳玲</option>
+              <select id="docSearchEmployee" class="erp-filter-control w-full sm:w-36 flex items-center justify-center py-0">
+                <option value="">全部業務人員</option>
               </select>
               <span
                 class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
             </div>
             <!-- Date Range -->
             <div class="flex items-center gap-2 w-full sm:w-auto">
-              <input class="erp-filter-control w-full sm:w-36" type="date" placeholder="起始日期" />
+              <input id="docSearchDateFrom" class="erp-filter-control w-full sm:w-36" type="date" placeholder="起始日期" />
               <span class="text-on-surface-variant text-sm">—</span>
-              <input class="erp-filter-control w-full sm:w-36" type="date" placeholder="結束日期" />
+              <input id="docSearchDateTo" class="erp-filter-control w-full sm:w-36" type="date" placeholder="結束日期" />
             </div>
             <!-- Spacer -->
             <div class="flex-1"></div>
             <!-- Search Button -->
-            <button class="erp-btn-primary is-lg w-full sm:w-auto">
+            <button id="docBtnSearch" class="erp-btn-primary is-lg w-full sm:w-auto">
               <span class="material-symbols-outlined text-[18px]">search</span>
               搜尋
             </button>
           </div>
         </div>
         <!-- Data Table -->
-        <div class="border border-surface-border rounded-lg overflow-hidden erp-table-card">
-          <div class="erp-table-responsive">
-            <table class="w-full text-left border-collapse erp-status-table erp-table">
+        <div class="bg-surface-elevated rounded-lg shadow-ambient border border-surface-border">
+          <div class="overflow-x-auto erp-table-responsive erp-table-container">
+            <table class="w-full text-left border-collapse min-w-full erp-status-table erp-table">
               <thead class="bg-surface-container-low border-b border-surface-border erp-table-header">
                 <tr>
-                  <th class="py-4 px-6 font-label-md text-label-md text-on-surface-variant font-semibold">
+                  <th
+                    class="py-4 px-6 font-label-md text-label-md text-primary-container font-semibold whitespace-nowrap erp-col-amount">
                     訂單編號
                   </th>
-                  <th class="py-4 px-6 font-label-md text-label-md text-on-surface-variant font-semibold">
+                  <th
+                    class="py-4 px-6 font-label-md text-label-md text-primary-container font-semibold whitespace-nowrap erp-col-amount-lg">
                     建立日期
                   </th>
-                  <th class="py-4 px-6 font-label-md text-label-md text-on-surface-variant font-semibold">
-                    客戶名稱
-                  </th>
-                  <th class="py-4 px-6 font-label-md text-label-md text-on-surface-variant font-semibold">
+                  <th
+                    class="py-4 px-6 font-label-md text-label-md text-primary-container font-semibold whitespace-nowrap erp-col-amount">
                     負責業務
                   </th>
                   <th
-                    class="py-4 px-6 font-label-md text-label-md text-on-surface-variant font-semibold w-32 text-center">
+                    class="py-4 px-6 font-label-md text-label-md text-primary-container font-semibold whitespace-nowrap erp-col-amount">
+                    客戶名稱
+                  </th>
+                  <th
+                    class="py-4 px-6 font-label-md text-label-md text-primary-container font-semibold whitespace-nowrap w-32 text-center erp-col-action">
                     操作
                   </th>
                 </tr>
               </thead>
-              <tbody class="font-body-sm text-body-sm text-on-surface bg-surface-container-lowest erp-table-body">
+              <tbody id="documentSalesListBody"
+                class="font-body-sm text-body-sm text-on-surface bg-surface-container-lowest erp-table-body">
                 <!-- Row 1 -->
                 <tr class="border-b border-surface-border hover:bg-surface-container/50 transition-colors">
                   <td class="py-4 px-6">ORD-001</td>
                   <td class="py-4 px-6 text-on-surface-variant">2026-05-30</td>
                   <td class="py-4 px-6">王小明</td>
                   <td class="py-4 px-6">王大明</td>
-                  <td class="py-4 px-6">
-                    <div class="erp-table-actions">
+                  <td class="py-4 px-6 text-center">
+                    <div class="erp-table-actions justify-center">
                       <button class="erp-btn-sm is-secondary" onclick="
                       window.open('../order-management/order-pdf-preview.html', '_blank'); 
                       ">
                         查看
                       </button>
-                      <!-- <button class="erp-btn-sm is-secondary" onclick="
-                          window.location.href =
-                            '../order-management/order-edit-modal.html?id=ORD001'
-                        ">
-                        編輯
-                      </button> -->
                       <button class="erp-btn-sm is-primary" data-modal-open="deleteDocumentModal">
                         刪除
                       </button>
@@ -366,19 +379,13 @@
                   <td class="py-4 px-6 text-on-surface-variant">2026-05-25</td>
                   <td class="py-4 px-6">王大明</td>
                   <td class="py-4 px-6">王大明</td>
-                  <td class="py-4 px-6">
-                    <div class="erp-table-actions">
+                  <td class="py-4 px-6 text-center">
+                    <div class="erp-table-actions justify-center">
                       <button class="erp-btn-sm is-secondary" onclick="
                       window.open('../order-management/order-pdf-preview.html', '_blank'); 
                       ">
                         查看
                       </button>
-                      <!-- <button class="erp-btn-sm is-secondary" onclick="
-                          window.location.href =
-                            '../order-management/order-edit-modal.html?id=ORD002'
-                        ">
-                        編輯
-                      </button> -->
                       <button class="erp-btn-sm is-primary" data-modal-open="deleteDocumentModal">
                         刪除
                       </button>
@@ -391,19 +398,13 @@
                   <td class="py-4 px-6 text-on-surface-variant">2026-05-20</td>
                   <td class="py-4 px-6">孫先生</td>
                   <td class="py-4 px-6">李小華</td>
-                  <td class="py-4 px-6">
-                    <div class="erp-table-actions">
+                  <td class="py-4 px-6 text-center">
+                    <div class="erp-table-actions justify-center">
                       <button class="erp-btn-sm is-secondary" onclick="
                       window.open('../order-management/order-pdf-preview.html', '_blank'); 
                       ">
                         查看
                       </button>
-                      <!-- <button class="erp-btn-sm is-secondary" onclick="
-                          window.location.href =
-                            '../order-management/order-edit-modal.html?id=ORD003'
-                        ">
-                        編輯
-                      </button> -->
                       <button class="erp-btn-sm is-primary" data-modal-open="deleteDocumentModal">
                         刪除
                       </button>
@@ -416,19 +417,13 @@
                   <td class="py-4 px-6 text-on-surface-variant">2026-05-18</td>
                   <td class="py-4 px-6">張先生</td>
                   <td class="py-4 px-6">王大明</td>
-                  <td class="py-4 px-6">
-                    <div class="erp-table-actions">
+                  <td class="py-4 px-6 text-center">
+                    <div class="erp-table-actions justify-center">
                       <button class="erp-btn-sm is-secondary" onclick="
                       window.open('../order-management/order-pdf-preview.html', '_blank'); 
                       ">
                         查看
                       </button>
-                      <!-- <button class="erp-btn-sm is-secondary" onclick="
-                          window.location.href =
-                            '../order-management/order-edit-modal.html?id=ORD004'
-                        ">
-                        編輯
-                      </button> -->
                       <button class="erp-btn-sm is-primary" data-modal-open="deleteDocumentModal">
                         刪除
                       </button>
@@ -440,10 +435,10 @@
           </div>
           <!-- Pagination -->
           <div class="px-6 py-4 border-t border-surface-border flex items-center justify-between erp-pagination">
-            <div class="font-body-sm text-body-sm text-on-surface-variant erp-pagination-info">
+            <div id="docPaginationInfo" class="font-body-sm text-body-sm text-on-surface-variant erp-pagination-info">
               顯示第 1 至 4 筆，共128筆資料
             </div>
-            <div class="flex items-center gap-1 erp-pagination-pages">
+            <div id="docPaginationPages" class="flex items-center gap-1 erp-pagination-pages">
               <button
                 class="w-8 h-8 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container transition-colors disabled:opacity-50 erp-page"
                 disabled="">
@@ -499,7 +494,8 @@
           <button class="erp-btn-secondary is-lg flex-1" data-modal-close="deleteDocumentModal" type="button">
             取消
           </button>
-          <button class="erp-btn-danger is-lg flex-1" data-modal-close="deleteDocumentModal" type="button">
+          <button id="btnConfirmDeleteDocument" class="erp-btn-danger is-lg flex-1"
+            data-modal-close="deleteDocumentModal" type="button">
             確認刪除
           </button>
         </div>

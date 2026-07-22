@@ -6,8 +6,6 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>智富車庫 ERP - 客戶管理</title>
-  <link rel="icon" type="image/svg+xml" href="/assets/images/brand/zhifu-garage-car-favicon.svg" />
-  <link rel="alternate icon" type="image/x-icon" href="/favicon.ico" />
 
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"
@@ -75,6 +73,21 @@
             "on-background": "#1d1b1a",
             background: "#fff8f5",
             "surface-border": "#ebe1d9",
+
+            // 180
+            "success-100": "#e8f3ed",
+            "success-800": "#2f6b48",
+            "warning-100": "#fff4e5",
+            "warning-800": "#a86b00",
+            "error-100": "#fceaea",
+            "error-800": "#a24a4a",
+            "neutral-100": "#f4efea",
+            "neutral-800": "#6f625c",
+
+            "primary-dark": "#1e0f07",
+            "secondary-dark": "#5d514a",
+            "error-dark": "#a24a4a",
+            // /180
           },
           borderRadius: {
             DEFAULT: "0.25rem",
@@ -197,6 +210,12 @@
       white-space: nowrap;
     }
 
+    /* 179 */
+    .customer-table .erp-table th {
+      background: #faf8f6;
+    }
+
+    /* /179 */
     .customer-table .erp-table-actions {
       width: 160px;
       flex-wrap: nowrap;
@@ -314,7 +333,6 @@
 
   <div data-sidebar></div>
   <script src="../../assets/js/current-user.js"></script>
-  <script src="../../assets/layouts/user-settings-menu.js"></script>
   <script src="../../assets/layouts/sidebar.js"></script>
 
   <main class="erp-app-main min-w-0 flex-1 h-screen min-h-0 flex flex-col overflow-hidden bg-surface relative">
@@ -329,33 +347,26 @@
         <span class="font-label-md text-label-md text-on-primary whitespace-nowrap">智富車庫 ERP</span>
       </div>
 
-      <div class="ml-auto flex items-center justify-end gap-4" data-user-settings>
-        <!-- TODO: Restore the notification trigger when the notification center is implemented. -->
+      <div class="ml-auto flex items-center justify-end gap-4">
         <button type="button"
           class="p-2 text-on-primary-container hover:text-gold-accent transition-colors rounded-full hover:bg-primary-container relative"
-          data-topbar-notification
-          hidden
           aria-label="通知">
           <span class="material-symbols-outlined">notifications</span>
           <span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full"></span>
         </button>
         <button type="button"
           class="p-2 text-on-primary-container hover:text-gold-accent transition-colors rounded-full hover:bg-primary-container"
-          data-user-settings-trigger="gear"
-          aria-label="個人設定">
+          aria-label="系統設定">
           <span class="material-symbols-outlined">settings</span>
         </button>
         <div class="hidden lg:block h-8 w-px bg-primary-container"></div>
         <button type="button"
-          class="hidden lg:flex items-center gap-3 hover:bg-primary-container p-1.5 rounded-full pr-4 transition-colors"
-          data-user-settings-trigger="user"
-          aria-label="開啟個人設定">
+          class="hidden lg:flex items-center gap-3 hover:bg-primary-container p-1.5 rounded-full pr-4 transition-colors">
           <img alt="Profile" class="w-10 h-10 rounded-full object-cover border border-primary-container"
-            src="../../assets/images/avatar-default.jpg"
-            data-current-user-avatar />
+            src="../../assets/images/avatar-default.jpg" />
           <div class="text-left hidden md:block">
-            <p class="text-label-md font-label-md text-on-primary"><span data-current-user-name></span></p>
-            <p class="text-[10px] font-label-sm text-on-primary-container"><span data-current-user-role></span></p>
+            <p class="text-label-md font-label-md text-on-primary">王大明</p>
+            <p class="text-[10px] font-label-sm text-on-primary-container">系統管理員</p>
           </div>
         </button>
       </div>
@@ -431,26 +442,7 @@
             <table class="w-full text-left border-collapse min-w-full erp-table table-auto">
               <thead>
 
-                <!-- 134 -->
-                <!-- <tr class="border-b border-surface-border bg-surface-container-low/50 erp-table-header">
-                  <th class="py-4 px-6 font-label-md text-label-md text-primary erp-table-status-sm">客戶編號</th>
-                  <th class="py-4 px-6 font-label-md text-label-md text-primary erp-table-status-sm">建立日期</th>
-                  <th class="py-4 px-6 font-label-md text-label-md text-primary erp-table-status-sm">客戶姓名</th>
 
-                  
-                   <th class="py-4 px-6 font-label-md text-label-md text-primary erp-table-status-sm">客戶類別</th> -->
-                <!-- /132 -->
-
-                <!-- <th class="py-4 px-6 font-label-md text-label-md text-primary erp-table-status-m">聯絡電話</th>
-                  <th class="py-4 px-6 font-label-md text-label-md text-primary erp-table-status-m">客戶來源</th>
-                  <th class="py-4 px-6 font-label-md text-label-md text-primary erp-table-status-m">客戶狀態</th>
-                   133 -->
-                <!-- <th class="py-4 px-6 font-label-md text-label-md text-primary text-center erp-table-actions">操作</th> -->
-                <!-- <th class="py-4 px-6 font-label-md text-label-md text-primary erp-table-actions text-center">
-                    <div class="w-full flex justify-center">操作</div>
-                  </th>
-                   /133 -->
-                <!-- </tr>   -->
                 <tr class="border-b border-surface-border bg-surface-container-low/50 erp-table-header">
                   <th class="w-[12%] py-4 px-6 font-label-md text-label-md text-primary">客戶編號</th>
                   <th class="w-[13%] py-4 px-6 font-label-md text-label-md text-primary">建立日期</th>
@@ -463,34 +455,31 @@
                   </th>
                 </tr>
 
-                <!-- /134 -->
-
-
-
-
-
-
-
               </thead>
 
 
               <tbody class="customer-table-body font-body-sm text-body-sm text-on-surface erp-table-body">
-
-                <tr id="row-C001"
+                <!-- 212 -->
+                <tr>
+                  <td colspan="7" class="py-8 text-center text-on-surface-variant/60">載入中...</td>
+                </tr>
+                <!-- /212 -->
+                <!-- 211 -->
+                <!-- <tr id="row-C001"
                   class="border-b border-surface-border hover:bg-surface-container-low/30 transition-colors">
                   <td class="py-4 px-6 text-on-surface-variant whitespace-nowrap">CUS001</td>
                   <td class="py-4 px-6 whitespace-nowrap">2023-10-24</td>
                   <td class="py-4 px-6 font-medium">王小明</td>
-                  <!-- <td class="py-4 px-6">個人客戶</td> -->
+                  <td class="py-4 px-6">個人客戶</td>
                   <td class="py-4 px-6 whitespace-nowrap">0912-345-678</td>
                   <td class="py-4 px-6 text-on-surface-variant whitespace-nowrap">8891汽車網</td>
                   <td class="py-4 px-6"><span class="erp-badge is-neutral">待分配業務</span></td>
-                  <!-- <td class="py-4 px-6 pr-8 text-center"> -->
+                  <td class="py-4 px-6 pr-8 text-center">
                   <td class="py-4 px-6 text-center">
-                    <!-- <div class="erp-table-actions flex gap-2"> -->
-                    <!-- <div class="erp-table-actions flex gap-2 justify-center"> -->
+                    <div class="erp-table-actions flex gap-2">
+                    <div class="erp-table-actions flex gap-2 justify-center">
                     <div class="flex flex-row gap-2 justify-center items-center w-full min-w-[150px]">
-                      <!-- 我自己修改的開始114，感謝協助 -->
+                      我自己修改的開始114，感謝協助
 
                       <button type="button" class="erp-btn-sm is-secondary"
                         onclick="openCustomerModal('C001', '2023-10-24', '待分配業務', '王小明', 'xiaoming@email.com', '0912-345-678', 'S-Class 350d', '400-450萬', '2023', '曜石黑', '銀行貸款', '1', '0', '王大明', '8891汽車網', '', 'view')">
@@ -500,19 +489,12 @@
                         onclick="openCustomerModal('C001', '2023-10-24', '待分配業務', '王小明', 'xiaoming@email.com', '0912-345-678', 'S-Class 350d', '400-450萬', '2023', '曜石黑', '銀行貸款', '1', '0', '王大明', '8891汽車網', '', 'edit')">
                         編輯
                       </button>
-                      <!-- 我自己修改的結束114 -->
 
-
-
-                      <!-- <button class="erp-btn-danger text-sm px-2 py-1 rounded text-white bg-black"></button> -->
-                      <!-- 請將第二個參數從原本的姓名改為編號 'C001' -->
+                      請將第二個參數從原本的姓名改為編號 'C001'
                       <button type="button" class="erp-btn-sm is-primary"
                         onclick="confirmDeleteRow('row-C001', 'C001')">
                         刪除
                       </button>
-
-
-
                     </div>
                   </td>
                 </tr>
@@ -522,14 +504,14 @@
                   <td class="py-4 px-6 text-on-surface-variant whitespace-nowrap">CUS002</td>
                   <td class="py-4 px-6 whitespace-nowrap">2023-10-23</td>
                   <td class="py-4 px-6 font-medium">林佳玲</td>
-                  <!-- <td class="py-4 px-6">企業客戶</td> -->
+                  <td class="py-4 px-6">企業客戶</td>
                   <td class="py-4 px-6 whitespace-nowrap">0988-123-456</td>
                   <td class="py-4 px-6 text-on-surface-variant whitespace-nowrap">FB粉絲專頁</td>
                   <td class="py-4 px-6"><span class="erp-badge is-warning">需求已確認</span></td>
-                  <!-- <td class="py-4 px-6 text-center"> -->
                   <td class="py-4 px-6 text-center">
-                    <!-- <div class="erp-table-actions flex gap-2"> -->
-                    <!-- <div class="erp-table-actions flex gap-2 justify-center"> -->
+                  <td class="py-4 px-6 text-center">
+                    <div class="erp-table-actions flex gap-2">
+                    <div class="erp-table-actions flex gap-2 justify-center">
                     <div class="flex flex-row gap-2 justify-center items-center w-full min-w-[150px]">
                       <button type="button" class="erp-btn-sm is-secondary"
                         onclick="openCustomerModal('C002', '2023-10-23', '需求已確認', '林佳玲', '', '0988-123-456', 'Macan S', '350-400萬', '', '', '', '', '', '王大明', 'FB粉絲專頁', '', 'view')">
@@ -551,14 +533,14 @@
                   <td class="py-4 px-6 text-on-surface-variant whitespace-nowrap">CUS003</td>
                   <td class="py-4 px-6 whitespace-nowrap">2023-10-21</td>
                   <td class="py-4 px-6 font-medium">張建國</td>
-                  <!-- <td class="py-4 px-6">個人客戶</td> -->
+                  <td class="py-4 px-6">個人客戶</td>
                   <td class="py-4 px-6 whitespace-nowrap">0933-987-654</td>
                   <td class="py-4 px-6 text-on-surface-variant whitespace-nowrap">LINE 官方帳號</td>
                   <td class="py-4 px-6"><span class="erp-badge is-neutral">已到店體驗</span></td>
-                  <!-- <td class="py-4 px-6 text-center"> -->
                   <td class="py-4 px-6 text-center">
-                    <!-- <div class="erp-table-actions flex gap-2"> -->
-                    <!-- <div class="erp-table-actions flex gap-2 justify-center"> -->
+                  <td class="py-4 px-6 text-center">
+                    <div class="erp-table-actions flex gap-2">
+                    <div class="erp-table-actions flex gap-2 justify-center">
                     <div class="flex flex-row gap-2 justify-center items-center w-full min-w-[150px]">
                       <button type="button" class="erp-btn-sm is-secondary"
                         onclick="openCustomerModal('C003', '2023-10-21', '已到店體驗', '張建國', '', '0933-987-654', 'Cayenne Coupe', '500萬以上', '', '', '', '', '', '李佳玲', 'LINE 官方帳號', '', 'view')">
@@ -580,14 +562,14 @@
                   <td class="py-4 px-6 text-on-surface-variant whitespace-nowrap">CUS004</td>
                   <td class="py-4 px-6 whitespace-nowrap">2023-10-18</td>
                   <td class="py-4 px-6 font-medium">黃先生</td>
-                  <!-- <td class="py-4 px-6">企業客戶</td> -->
+                  <td class="py-4 px-6">企業客戶</td>
                   <td class="py-4 px-6 whitespace-nowrap">0955-444-333</td>
                   <td class="py-4 px-6 text-on-surface-variant whitespace-nowrap">客戶介紹</td>
                   <td class="py-4 px-6"><span class="erp-badge is-success">報價已送出</span></td>
-                  <!-- <td class="py-4 px-6 text-center"> -->
                   <td class="py-4 px-6 text-center">
-                    <!-- <div class="erp-table-actions flex gap-2"> -->
-                    <!-- <div class="erp-table-actions flex gap-2 justify-center"> -->
+                  <td class="py-4 px-6 text-center">
+                    <div class="erp-table-actions flex gap-2">
+                    <div class="erp-table-actions flex gap-2 justify-center">
                     <div class="flex flex-row gap-2 justify-center items-center w-full min-w-[150px]">
                       <button type="button" class="erp-btn-sm is-secondary"
                         onclick="openCustomerModal('C004', '2023-10-18', '報價已送出', '黃先生', '', '0955-444-333', 'G-Class 500', '800萬以上', '', '', '', '', '', '王大明', '客戶介紹', '', 'view')">
@@ -608,14 +590,14 @@
                   <td class="py-4 px-6 text-on-surface-variant whitespace-nowrap">CUS005</td>
                   <td class="py-4 px-6 whitespace-nowrap">2023-10-10</td>
                   <td class="py-4 px-6 font-medium">陳怡君</td>
-                  <!-- <td class="py-4 px-6">個人客戶</td> -->
+                  <td class="py-4 px-6">個人客戶</td>
                   <td class="py-4 px-6 whitespace-nowrap">0922-555-888</td>
                   <td class="py-4 px-6 text-on-surface-variant whitespace-nowrap">WeWanted 購車幫</td>
                   <td class="py-4 px-6"><span class="erp-badge is-danger">合約已簽署</span></td>
-                  <!-- <td class="py-4 px-6 text-center"> -->
                   <td class="py-4 px-6 text-center">
-                    <!-- <div class="erp-table-actions flex gap-2"> -->
-                    <!-- <div class="erp-table-actions flex gap-2 justify-center"> -->
+                  <td class="py-4 px-6 text-center">
+                    <div class="erp-table-actions flex gap-2">
+                    <div class="erp-table-actions flex gap-2 justify-center">
                     <div class="flex flex-row gap-2 justify-center items-center w-full min-w-[150px]">
                       <button type="button" class="erp-btn-sm is-secondary"
                         onclick="openCustomerModal('C005', '2023-10-10', '合約已簽署', '陳怡君', '', '0922-555-888', 'GLE 300d', '300-350萬', '', '', '', '', '', '王大明', 'WeWanted 購車幫', '', 'view')">
@@ -630,7 +612,11 @@
                       </button>
                     </div>
                   </td>
-                </tr>
+                </tr> -->
+
+                <!-- /211 -->
+
+
               </tbody>
             </table>
           </div>
@@ -644,8 +630,8 @@
             </p>
 
             <div id="paginationButtons" class="flex items-center gap-1 erp-pagination-pages">
-
-              <button type="button"
+              <!-- 216 -->
+              <!-- <button type="button"
                 class="p-2 rounded text-on-surface-variant hover:bg-surface-container-low disabled:opacity-50 transition-colors flex items-center justify-center erp-page">
                 <span class="material-symbols-outlined text-[20px]">chevron_left</span>
               </button>
@@ -665,7 +651,9 @@
               <button type="button"
                 class="p-2 rounded text-on-surface-variant hover:bg-surface-container-low transition-colors flex items-center justify-center erp-page">
                 <span class="material-symbols-outlined text-[20px]">chevron_right</span>
-              </button>
+              </button> -->
+
+              <!-- /216 -->
             </div>
           </div>
         </section>
@@ -685,23 +673,9 @@
         class="flex items-start justify-between px-5 sm:px-8 py-5 sm:py-6 border-b border-surface-border bg-surface-container-low rounded-t-xl">
         <div>
 
-
-
-
-          <!-- 145 -->
-          <!-- <h2 id="modalTitle" class="font-headline-md text-headline-md text-on-surface">新增客戶資料</h2>
-          <p id="modalSubtitle" class="font-body-sm text-body-sm text-on-surface-variant mt-1">
-            請填寫客戶基本資訊與購車偏好
-          </p> -->
           <h2 id="customerModalTitle" class="font-headline-md text-headline-md text-on-surface">新增客戶資料</h2>
           <p id="customerModalSubTitle" class="font-body-sm text-body-sm text-on-surface-variant mt-1">請填寫客戶基本資訊與購車偏好
           </p>
-
-
-
-
-
-          <!-- /145 -->
 
         </div>
         <button type="button" onclick="closeCustomerModal()"
@@ -710,8 +684,6 @@
           <span class="material-symbols-outlined text-2xl">close</span>
         </button>
       </div>
-
-
 
       <div class="flex-1 overflow-y-auto px-5 sm:px-8 py-6 sm:py-8 bg-surface">
         <form id="customerForm" class="space-y-7" onsubmit="event.preventDefault()">
@@ -725,10 +697,7 @@
               <div class="space-y-1.5">
                 <label for="modalId" class="font-label-md text-label-md text-on-surface-variant block">客戶編號</label>
                 <input id="modalId" type="text" class="customer-modal-field" placeholder="系統自動生成或輸入編號" />
-
-
               </div>
-
               <div class="space-y-1.5">
                 <label for="modalDate" class="font-label-md text-label-md text-on-surface-variant block">建立日期</label>
                 <input id="modalDate" type="date" class="customer-modal-field" />
@@ -782,29 +751,16 @@
                 <label for="modalIdentificationCard" class="font-label-md text-label-md text-on-surface-variant block">
                   <span class="text-error mr-0.5"></span>身分證字號
                 </label>
-                <input id="modalIdentificationCard" type="identificationCard" class="customer-modal-field"
+                <!-- 209 -->
+                <!-- <input id="modalIdentificationCard" type="identificationCard" class="customer-modal-field"
+                  placeholder="例如：A123456789" /> -->
+
+                <input id="modalIdentificationCard" type="text" class="customer-modal-field"
                   placeholder="例如：A123456789" />
+                <!-- /209 -->
 
               </div>
-              <!-- 135 -->
-              <!-- <div class="space-y-1.5">
-                <label for="modalCustomertype"
-                  class="font-label-md text-label-md text-on-surface-variant block">客戶類別</label>
-                <div class="relative">
-                  <select id="modalCustomertype" class="customer-modal-field appearance-none pr-10">
-                    <option value="">請選擇</option>
 
-
-                    <option value="個人客戶">個人客戶</option>
-                    <option value="企業客戶">企業客戶</option>
-
-
-                  </select>
-                  <span
-                    class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
-                </div>
-              </div> -->
-              <!-- /135 -->
 
             </div>
           </section>
@@ -860,12 +816,9 @@
                   <select id="modalPayment" class="customer-modal-field appearance-none pr-10">
                     <option value="">請選擇</option>
 
-
                     <option value="現金付款">現金付款</option>
                     <option value="銀行貸款">銀行貸款</option>
                     <option value="信用卡付款">信用卡付款</option>
-
-
 
                   </select>
 
@@ -881,12 +834,9 @@
                     <option value="">請選擇</option>
 
 
-                    <!-- 我自己修改的開始111，感謝協助 -->
-
                     <option value="1">需要</option>
                     <option value="0">不需要</option>
 
-                    <!-- 我自己修改的結束111 -->
 
                   </select>
 
@@ -929,13 +879,30 @@
                 <label for="modalSource" class="font-label-md text-label-md text-on-surface-variant block">客源管道</label>
                 <div class="relative">
                   <select id="modalSource" class="customer-modal-field appearance-none pr-10">
-                    <option value="">請選擇來源</option>
+
+                    <!-- 217 -->
+                    <!-- <option value="">請選擇來源</option>
                     <option value="社群平台">社群平台</option>
                     <option value="汽車論壇">汽車論壇</option>
                     <option value="網路訊息">網路訊息</option>
                     <option value="親友介紹">親友介紹</option>
                     <option value="車主介紹">車主介紹</option>
+                    <option value="其他">其他</option> -->
+                    <option value="">請選擇來源</option>
+                    <option value="官方網站">官方網站</option>
+                    <option value="Google 搜尋">Google 搜尋</option>
+                    <option value="Facebook">Facebook</option>
+                    <option value="Instagram">Instagram</option>
+                    <option value="LINE 官方帳號">LINE 官方帳號</option>
+                    <option value="門市來客">門市來客</option>
+                    <option value="客戶轉介">客戶轉介</option>
+                    <option value="活動名單">活動名單</option>
+                    <option value="8891 汽車平台">8891 汽車平台</option>
+                    <option value="SUM 汽車平台">SUM 汽車平台</option>
+                    <option value="HOT 大聯盟">HOT 大聯盟</option>
+                    <option value="電話來詢">電話來詢</option>
                     <option value="其他">其他</option>
+                    <!-- /217 -->
                   </select>
                   <span
                     class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
@@ -981,10 +948,6 @@
   </div>
 
 
-
-
-
-
   <!-- 客戶管理 - 確認刪除紀錄 Modal -->
   <div id="deleteCustomerModal"
     class="modal-overlay fixed inset-0 bg-sidebar-bg/60 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
@@ -1013,130 +976,42 @@
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   <script>
 
-    // <!-- 我自己修改的開始119，感謝協助 -->
+
+    function getAuthHeaders(extraHeaders = {}) {
+      let token = null;
+      try {
+        const currentUser = JSON.parse(
+          localStorage.getItem("carErpCurrentUser") || sessionStorage.getItem("carErpCurrentUser")
+        );
+        token = currentUser?.token || null;
+      } catch (e) {
+        console.error("解析 carErpCurrentUser 失敗:", e);
+      }
+
+      const headers = { ...extraHeaders };
+      if (token) {
+        headers["Authorization"] = token.startsWith("Bearer ") ? token : `Bearer ${token}`;
+      }
+      return headers;
+    }
+    // 204
     // const customerFieldIds = [
-    //   "modalId",
-    //   "modalDate",
-    //   "modalStatus",
-    //   "modalName",
-    //   "modalEmail",
-    //   "modalPhone",
-    //   "modalCarModel",
-    //   "modalBudget",
-    //   "modalYear",
-    //   "modalColor",
-    //   "modalPayment",
-    //   "modalLoan",
-    //   "modalTrade",
-
-    //   "modalSource",
-    //   "modalNote",
-
-    //   "modalIdentificationCard",
-
-
-
-    //   "modalCustomertype",
-
+    //   "modalld", "modalDate", "modalStatus", "modalName", "modalEmail", "modalPhone",
+    //   "modalCarModel", "modalBudget", "modalYear", "modalColor", "modalPayment",
+    //   "modalLoan", "modalTrade", "modalSource", "modalNote", "modalldentificationCard"
     // ];
 
-
-
-
-
-    // // 點擊右下角儲存按鈕時，將網頁資料送進 SQL Server
-    // document.getElementById("btnSaveCustomer")?.addEventListener("click", function (event) {
-    //   event.preventDefault(); // 阻擋表單預設提交行為
-
-    //   const btn = document.getElementById("btnSaveCustomer");
-    //   if (btn.disabled) return; // 【核心防線】如果按鈕禁用中，立刻跳出不執行
-
-    //   const customerData = {};
-    //   // 自動收集畫面上所有欄位的值
-    //   customerFieldIds.forEach(id => {
-    //     const element = document.getElementById(id);
-    //     if (element) {
-    //       customerData[id.toLowerCase()] = element.value;
-    //     }
-    //   });
-
-
-
-
-
-
-
-    //   // =======================================================
-    //   // ✅ 雙重欄位防呆驗證安全防線（已對齊 toLowerCase 格式）
-    //   // =======================================================
-
-    //   // 【第一道防線】客戶姓名與聯絡電話：兩個都必須填寫
-    //   if (!customerData.modalname || !customerData.modalphone || customerData.modalname.trim() === "" || customerData.modalphone.trim() === "") {
-    //     alert("▲ 儲存失敗:請填寫必填欄位(*客戶姓名、*聯絡電話)!");
-    //     return; // 精準攔截，絕對不往下執行
-    //   }
-
-    //   // 【第二道防線】偏好車型與預算區間：至少需填寫其中一項
-    //   // 💡 修正關鍵：對齊 id.toLowerCase() 轉換後的物件 Key 值
-    //   const carModelValue = (customerData.modalcarmodel || "").trim();
-    //   const budgetValue = (customerData.modalbudget || "").trim();
-
-    //   if (carModelValue === "" && budgetValue === "") {
-    //     alert("⚠️ 儲存失敗：購車偏好的「偏好車型」與「預算區間」至少需填寫其中一項才能存檔！");
-    //     return; // ✅ 精準攔截！當兩者皆空時，徹底阻擋發送 fetch
-    //   }
-
-
-
-    //   // 通過驗證，鎖定按鈕防止點擊第二次
-    //   btn.disabled = true;
-    //   const originalText = btn.textContent;
-    //   btn.textContent = "儲存中...";
-
-
-
-
-
-
-    // 137
+    // 新(修正)
     const customerFieldIds = [
-      "modalld", "modalDate", "modalStatus", "modalName", "modalEmail", "modalPhone",
+      "modalId", "modalDate", "modalStatus", "modalName", "modalEmail", "modalPhone",
       "modalCarModel", "modalBudget", "modalYear", "modalColor", "modalPayment",
-      "modalLoan", "modalTrade", "modalSource", "modalNote", "modalldentificationCard"
+      "modalLoan", "modalTrade", "modalSource", "modalNote", "modalIdentificationCard"
     ];
 
+    // /204
 
-
-    // 137
     // 點擊右下角儲存按鈕時，將網頁資料背後處理並送進 SQL Server 新表
     document.getElementById("btnSaveCustomer")?.addEventListener("click", function (event) {
       event.preventDefault(); // 阻擋表單預設提交行為
@@ -1144,9 +1019,10 @@
       if (btn.disabled) return; // 如果按鈕禁用中，立刻跳出不執行
 
       const customerData = {};
-
+      // 205
       // 🌟 1. 全面翻新：對齊全新 Excel 重構表欄位名稱映射
-      customerData["customer_id"] = document.getElementById("modalld")?.value || "";
+      // customerData["customer_id"] = document.getElementById("modalld")?.value || "";
+      customerData["customer_id"] = document.getElementById("modalId")?.value || "";
       customerData["customer_status_id"] = document.getElementById("modalStatus")?.value || "";
       customerData["customer_name"] = document.getElementById("modalName")?.value || "";
       customerData["customer_email"] = document.getElementById("modalEmail")?.value || "";
@@ -1157,15 +1033,21 @@
       customerData["customer_loan_assistance_required"] = document.getElementById("modalLoan")?.value || "";
       customerData["customer_trade_in_required"] = document.getElementById("modalTrade")?.value || "";
       customerData["source_id"] = document.getElementById("modalSource")?.value || "";
+
+      // 218
+      // // 如果使用者選了社群平台，背後轉成「其他」傳給後端，避免後端判斷漏掉
+      // if (customerData["source_id"] === "社群平台") {
+      //   customerData["source_id"] = "其他";
+      // }
+      // /218
+
       customerData["customer_note"] = document.getElementById("modalNote")?.value || "";
-      customerData["customer_national_id"] = document.getElementById("modalldentificationCard")?.value || "";
+      // customerData["customer_national_id"] = document.getElementById("modalldentificationCard")?.value || "";
+      customerData["customer_national_id"] = document.getElementById("modalIdentificationCard")?.value || "";
 
-      // 136
-      // customerData["customer_type"] = document.getElementById("modalCustomertype")?.value || "";
-
+      // /205
       // 改成固定帶預設值送過去，後端與資料庫就不會爆掉
       customerData["customer_type"] = "未分類";
-      // /136
 
 
       // 🌟 2. 核心大重構：預算範圍不用拆畫面！背後自動切減號「1欄拆2欄」傳給後端
@@ -1216,27 +1098,14 @@
       const originalText = btn.textContent;
       btn.textContent = "儲存中...";
 
-
-      // <!-- 我自己修改的結束119 -->
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
       // 發送 POST 請求給 Spring Boot 後端
       fetch('http://localhost:8080/api/customers/add', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+
+
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+
+
         body: JSON.stringify(customerData)
       })
         .then(response => {
@@ -1263,11 +1132,6 @@
         });
     });
 
-
-
-
-
-
     function setCustomerFieldValue(id, value) {
       const field = document.getElementById(id);
       if (field) field.value = value || "";
@@ -1288,8 +1152,6 @@
       modal.classList.add("hidden");
       document.body.style.overflow = "";
     }
-
-
 
     function toggleAllFieldsLock(shouldLock) {
       customerFieldIds.forEach(id => {
@@ -1333,15 +1195,50 @@
         }
       });
     }
+    // 206
+    // function setModalMode(mode) {
+    //   const isViewMode = mode === "view";
+    //   const title = document.getElementById("modalTitle");
+    //   const subtitle = document.getElementById("modalSubtitle");
 
+    //   // 🌟 修正重點：改抓您實際使用的按鈕 ID btnSaveCustomer
+    //   const saveButton = document.getElementById("btnSaveCustomer");
+
+    //   if (title) {
+    //     title.textContent = isViewMode
+    //       ? "查看客戶資料"
+    //       : mode === "edit"
+    //         ? "編輯客戶資料"
+    //         : "新增客戶資料";
+    //   }
+    //   if (subtitle) {
+    //     subtitle.textContent = isViewMode
+    //       ? "檢視客戶基本資訊、購車偏好與追蹤狀態"
+    //       : mode === "edit"
+    //         ? "更新客戶基本資訊、購車偏好與追蹤狀態"
+    //         : "請填寫客戶基本資訊與購車偏好";
+    //   }
+
+    //   toggleAllFieldsLock(isViewMode);
+
+    //   // 控制按鈕隱藏與顯示：查看模式就隱藏 (hidden)，其餘模式就顯示
+    //   if (saveButton) {
+    //     saveButton.classList.toggle("hidden", isViewMode);
+
+    //     // 如果不是查看模式，順便幫忙把按鈕文字切換好（編輯時顯示儲存、新增時顯示新增）
+    //     if (!isViewMode) {
+    //       saveButton.textContent = mode === "edit" ? "儲存修改" : "新增客戶";
+    //     }
+    //   }
+    // }
+
+
+    // 新(修正)
     function setModalMode(mode) {
       const isViewMode = mode === "view";
-      const title = document.getElementById("modalTitle");
-      const subtitle = document.getElementById("modalSubtitle");
-
-      // 🌟 修正重點：改抓您實際使用的按鈕 ID btnSaveCustomer
+      const title = document.getElementById("customerModalTitle");
+      const subtitle = document.getElementById("customerModalSubTitle");
       const saveButton = document.getElementById("btnSaveCustomer");
-
       if (title) {
         title.textContent = isViewMode
           ? "查看客戶資料"
@@ -1356,371 +1253,67 @@
             ? "更新客戶基本資訊、購車偏好與追蹤狀態"
             : "請填寫客戶基本資訊與購車偏好";
       }
-
       toggleAllFieldsLock(isViewMode);
-
-      // 控制按鈕隱藏與顯示：查看模式就隱藏 (hidden)，其餘模式就顯示
       if (saveButton) {
         saveButton.classList.toggle("hidden", isViewMode);
-
-        // 如果不是查看模式，順便幫忙把按鈕文字切換好（編輯時顯示儲存、新增時顯示新增）
         if (!isViewMode) {
-          saveButton.textContent = mode === "edit" ? "儲存修改" : "新增客戶";
+          // 210
+          // saveButton.textContent = mode === "edit" ? "編輯" : "新增客戶"; // 依你的描述，編輯模式按鈕文字改為「編輯」
+          saveButton.textContent = mode === "edit" ? "儲存" : "新增客戶";
+          // /210
         }
       }
     }
 
-
-    // <!-- 我自己修改的開始120，感謝協助 -->
-    // function openCustomerModal(
-    //   id,
-    //   date,
-    //   status,
-    //   name,
-    //   email,
-    //   phone,
-    //   carModel,
-    //   budget,
-    //   year,
-    //   color,
-    //   payment,
-    //   loan,
-    //   trade,
-
-
-
-    //   source,
-    //   note,
-    //   mode,
-
-
-
-    //   identificationCard,
-
-
-
-    //   customertype,
-
-    // ) {
-    //   const values = {
-    //     modalId: id,
-    //     modalDate: date,
-    //     modalStatus: status,
-    //     modalName: name,
-
-
-    //     modalEmail: email,
-
-
-    //     modalPhone: phone,
-    //     modalCarModel: carModel,
-    //     modalBudget: budget,
-    //     modalYear: year,
-    //     modalColor: color,
-    //     modalPayment: payment,
-
-
-    //     // <!-- 我自己修改的開始113，感謝協助 -->
-
-
-    //     // modalLoan: loan,
-
-    //     // 如果後端給的是 "需要"、1、或 true，一律轉為字串 "1"；否則如果是 "不需要"、0、或 false，轉為 "0"
-    //     modalLoan: (loan === "需要" || loan === 1 || loan === true || loan === "1") ? "1" : ((loan === "不需要" || loan === 0 || loan === false || loan === "0") ? "0" : ""),
-
-
-
-    //     // modalTrade: trade,
-
-    //     // 如果後端給的是 "是"、1、或 true，一律轉為字串 "1"；否則如果是 "否"、0、或 false，轉為 "0"
-    //     modalTrade: (trade === "是" || trade === 1 || trade === true || trade === "1") ? "1" : ((trade === "否" || trade === 0 || trade === false || trade === "0") ? "0" : ""),
-
-
-    //     // < !--我自己修改的結束113 -->
-
-
-    //     modalSource: source,
-    //     modalNote: note,
-
-
-    //     modalIdentificationCard: identificationCard,
-
-
-
-    //     modalCustomertype: customertype,
-
-    //   };
-
-
-
-    //   Object.entries(values).forEach(([fieldId, value]) => {
-    //     setCustomerFieldValue(fieldId, value);
-    //   });
-
-    //   setModalMode(mode);
-    //   showCustomerModal();
-    // }
-
-
-
-    // 🌟 4. 核心大重構：當點擊查看/編輯彈出視窗時，背後自動將拆開的資料「黏合拼回減號格式」填入畫面
-
-
-    // 139
-
-
-
-
-    // 144
-    // function openCustomerModal(
-    //   id, date, status, name, email, phone, carModel,
-    //   budgetMin, budgetMax, yearFrom, yearTo, // 接收從後端列表送來的拆分欄位
-    //   color, payment, loan, trade, source, note, mode, identificationCard
-    // ) {
-
-
-    //   // /139
-    //   // 預算自動黏合拼接
-    //   let budgetDisplay = "";
-    //   if (budgetMin && budgetMax) {
-    //     budgetDisplay = budgetMin === budgetMax ? budgetMin : `${budgetMin}-${budgetMax}`;
-    //   } else {
-    //     budgetDisplay = budgetMin || budgetMax || "";
-    //   }
-
-    //   // 年份自動黏合拼接
-    //   let yearDisplay = "";
-    //   if (yearFrom && yearTo) {
-    //     yearDisplay = yearFrom === yearTo ? yearFrom : `${yearFrom}-${yearTo}`;
-    //   } else {
-    //     yearDisplay = yearFrom || yearTo || "";
-    //   }
-
-    //   const values = {
-    //     modalId: id,
-    //     modalDate: date,
-    //     modalStatus: status,
-    //     modalName: name,
-    //     modalEmail: email,
-    //     modalPhone: phone,
-    //     modalCarModel: carModel,
-    //     modalBudget: budgetDisplay, // 成功黏合塞回原單一輸入框
-    //     modalYear: yearDisplay,     // 成功黏合塞回原單一輸入框
-    //     modalColor: color,
-    //     modalPayment: payment,
-    //     modalLoan: (loan === "需要" || loan === 1 || loan === true || loan === "1") ? "1" : ((loan === "不需要" || loan === 0 || loan === false || loan === "0") ? "0" : ""),
-    //     modalTrade: (trade === "是" || trade === 1 || trade === true || trade === "1") ? "1" : ((trade === "否" || trade === 0 || trade === false || trade === "0") ? "0" : ""),
-    //     modalSource: source,
-    //     modalNote: note,
-    //     modalIdentificationCard: identificationCard,
-    //     // modalCustomertype: customertype
-    //   };
-
-    //   Object.entries(values).forEach(([fieldId, value]) => {
-    //     setCustomerFieldValue(fieldId, value);
-    //   });
-
-    //   setModalMode(mode);
-    //   showCustomerModal();
-    // }
-
-
-
-
-
-
-
-
-    // 146
-    // function openCustomerModal(
-    //   id, date, status, name, email, phone, carModel,
-    //   budgetRange, yearRange, color, payment, loan, trade,
-    //   salesperson, source, note, mode, identificationCard
-    // ) {
-    //   // 🌟 1. 抓取畫面上需要動態改變的 UI 元件
-    //   const modalTitle = document.querySelector("#addCustomerModal h3");    // 視窗大標題
-    //   const modalSubTitle = document.querySelector("#addCustomerModal p"); // 視窗副標題
-    //   const saveBtn = document.getElementById("btnSaveCustomer");          // 右下角主要操作按鈕
-
-    //   // 🌟 2. 核心功能：根據 mode (view 或 edit) 動態切換標題、按鈕與鎖定狀態
-    //   if (mode === "view") {
-    //     // 【查看模式】
-    //     if (modalTitle) modalTitle.innerText = "查看客戶資料";
-    //     if (modalSubTitle) modalSubTitle.innerText = "目前為純檢視模式，無法修改欄位內容";
-    //     if (saveBtn) saveBtn.style.display = "none"; // ❌ 隱藏儲存按鈕，只留下「取消」按鈕
-
-    //     // 呼叫您原有的唯讀上鎖函數，把所有輸入框和下拉選單鎖死
-    //     if (typeof toggleAllFieldsLock === "function") toggleAllFieldsLock(true);
-
-    //   } else if (mode === "edit") {
-    //     // 【編輯模式】
-    //     if (modalTitle) modalTitle.innerText = "編輯客戶資料";
-    //     if (modalSubTitle) modalSubTitle.innerText = "請修改客戶基本資訊與購車偏好";
-    //     if (saveBtn) {
-    //       saveBtn.style.display = "block";         // 顯示按鈕
-    //       saveBtn.innerText = "編輯";              // 🌟 將按鈕文字改成「編輯」
-    //     }
-
-    //     // 解開唯讀鎖定，讓使用者可以自由修改資料
-    //     if (typeof toggleAllFieldsLock === "function") toggleAllFieldsLock(false);
-    //   }
-
-    //   // 🌟 3. 精準對齊參數順序，將大表格上的資料原封不動帶入對應的輸入框（徹底解決連環大錯位！）
-    //   if (document.getElementById("modalId")) document.getElementById("modalId").value = id || "";
-    //   if (document.getElementById("modalDate")) document.getElementById("modalDate").value = date || "";
-    //   if (document.getElementById("modalName")) document.getElementById("modalName").value = name || "";
-    //   if (document.getElementById("modalEmail")) document.getElementById("modalEmail").value = email || "";
-    //   if (document.getElementById("modalPhone")) document.getElementById("modalPhone").value = phone || "";
-    //   if (document.getElementById("modalIdentificationCard")) document.getElementById("modalIdentificationCard").value = identificationCard || "";
-
-    //   // 購車偏好區塊資料填入
-    //   if (document.getElementById("modalPreferredModel")) document.getElementById("modalPreferredModel").value = carModel || "";
-    //   if (document.getElementById("modalBudgetRange")) document.getElementById("modalBudgetRange").value = budgetRange || "";
-    //   if (document.getElementById("modalYearRange")) document.getElementById("modalYearRange").value = yearRange || "";
-    //   if (document.getElementById("modalPreferredColor")) document.getElementById("modalPreferredColor").value = color || "";
-
-    //   // 財務需求、客源管道與備註填入
-    //   if (document.getElementById("modalPaymentMethod")) document.getElementById("modalPaymentMethod").value = payment || "";
-    //   if (document.getElementById("modalLoanAssistance")) document.getElementById("modalLoanAssistance").value = loan || "";
-    //   if (document.getElementById("modalTradeIn")) document.getElementById("modalTradeIn").value = trade || "";
-    //   if (document.getElementById("modalCustomerSource")) document.getElementById("modalCustomerSource").value = source || "";
-    //   if (document.getElementById("modalNote")) document.getElementById("modalNote").value = note || "";
-
-    //   // 🌟 4. 最後一哩路：打開彈窗視窗
-    //   const modal = document.getElementById("addCustomerModal");
-    //   if (modal) {
-    //     modal.classList.remove("hidden");
-    //     modal.classList.add("flex");
-    //     document.body.style.overflow = "hidden";
-    //   }
-    // }
-
-
-
-    function openCustomerModal(
-      id, date, status, name, email, phone, carModel,
-      budgetRange, yearRange, color, payment, loan, trade,
-      salesperson, source, note, mode, identificationCard
-    ) {
-      // 🌟 1. 精準抓取 HTML 上需要動態改變的 UI 元件
-      const modalTitle = document.getElementById("customerModalTitle");    // 頂部大標題
-      const modalSubTitle = document.getElementById("customerModalSubTitle"); // 頂部副標題
-      const saveBtn = document.getElementById("btnSaveCustomer");          // 右下角主要操作按鈕
-
-      // 抓取這個彈窗內所有的 input, select 和 textarea 格子
-      const allInputs = document.querySelectorAll("#addCustomerModal input, #addCustomerModal select, #addCustomerModal textarea");
-
-      // 🌟 2. 核心功能：根據 mode (view 或 edit) 動態切換標題、按鈕與鎖定狀態
-      if (mode === "view") {
-        // 【查看模式】
-        if (modalTitle) modalTitle.innerText = "查看客戶資料";
-        if (modalSubTitle) modalSubTitle.innerText = "目前為純檢視模式，無法修改欄位內容";
-        if (saveBtn) saveBtn.style.display = "none"; // ❌ 隱藏儲存按鈕，只留下「取消」按鈕
-
-        // 🔒 強制把所有格子全部上鎖，變成純看、滑鼠顯示禁止符號，絕對不能改！
-        allInputs.forEach(input => {
-          input.disabled = true;     // 針對所有輸入框與下拉選單設定禁用
-          input.classList.add("bg-gray-50", "cursor-not-allowed"); // 加上灰色鎖定視覺
-        });
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        // 148
-
-        // } else if (mode === "edit") {
-        //   // 【編輯模式】
-        //   if (modalTitle) modalTitle.innerText = "編輯客戶資料";
-        //   if (modalSubTitle) modalSubTitle.innerText = "請修改客戶基本資訊與購車偏好";
-        //   if (saveBtn) {
-        //     saveBtn.style.display = "block";         // 顯示按鈕
-        //     saveBtn.innerText = "編輯";              // 🌟 將按鈕文字改成「編輯」
-        //   }
-
-        //   // 🔓 全面解鎖所有格子，讓使用者可以自由修改資料
-        //   allInputs.forEach(input => {
-        //     // 💡 業務防呆：唯獨「客戶編號」與「建立日期」在編輯時依然要保持鎖定、不能亂改！
-        //     if (input.id !== "modalld" && input.id !== "modalDate") {
-        //       input.disabled = false;
-        //       input.classList.remove("bg-gray-50", "cursor-not-allowed");
-        //     } else {
-        //       input.disabled = true;
-        //       input.classList.add("bg-gray-50", "cursor-not-allowed");
-        //     }
-        //   });
-        // }
-
-
-      } else if (mode === "edit") {
-        // 【編輯模式】
-        if (modalTitle) modalTitle.innerText = "編輯客戶資料";
-        if (modalSubTitle) modalSubTitle.innerText = "請修改客戶基本資訊與購車偏好";
-        if (saveBtn) {
-          saveBtn.style.display = "block";
-          saveBtn.innerText = "編輯";
-        }
-
-        // 🔓 全面解鎖所有格子
-        allInputs.forEach(input => {
-          // 💡 修正關鍵：只鎖死「客戶編號 (modalld)」，而將「建立日期 (modalDate)」解放，允許點擊修改！
-          if (input.id !== "modalld") {
-            input.disabled = false;
-            input.classList.remove("bg-gray-50", "cursor-not-allowed");
-          } else {
-            input.disabled = true;
-            input.classList.add("bg-gray-50", "cursor-not-allowed");
-          }
-        });
+    // /206
+    function openCustomerModal(mode, customerId) {
+      // 從全域資料陣列裡,找出這筆客戶的完整資料
+
+      const customer = allCustomerData.find(c => c.customer_id === customerId);
+      if (!customer) {
+        alert("找不到這筆客戶資料,請重新整理頁面再試一次");
+        return;
       }
 
+      // 抓取彈窗內所有欄位
+      const allInputs = document.querySelectorAll("#addCustomerModal input, #addCustomerModal select, #addCustomerModal textarea");
 
+      // 逐一把資料庫欄位值,填進表單對應的欄位
+      document.getElementById("modalId").value = customer.customer_id || "";
+      if (document.getElementById("modalDate")) {
+        document.getElementById("modalDate").value = customer.customer_created_at ? customer.customer_created_at.substring(0, 10) : "";
+      }
+      document.getElementById("modalName").value = customer.customer_name || "";
+      document.getElementById("modalEmail").value = customer.customer_email || "";
+      document.getElementById("modalPhone").value = customer.customer_phone || "";
+      if (document.getElementById("modalIdentificationCard")) {
+        document.getElementById("modalIdentificationCard").value = customer.customer_national_id || "";
+      }
+      document.getElementById("modalCarModel").value = customer.customer_preferred_model || "";
+      document.getElementById("modalBudget").value =
+        (customer.customer_budget_min || customer.customer_budget_max)
+          ? `${customer.customer_budget_min || ''}-${customer.customer_budget_max || ''}`
+          : "";
+      document.getElementById("modalYear").value =
+        (customer.customer_preferred_year_from || customer.customer_preferred_year_to)
+          ? `${customer.customer_preferred_year_from || ''}-${customer.customer_preferred_year_to || ''}`
+          : "";
+      document.getElementById("modalColor").value = customer.customer_preferred_color || "";
+      document.getElementById("modalPayment").value = customer.customer_payment_method || "";
+      document.getElementById("modalLoan").value = customer.customer_loan_assistance_required ? "1" : "0";
+      document.getElementById("modalTrade").value = customer.customer_trade_in_required ? "1" : "0";
+      document.getElementById("modalSource").value = customer.source_id || "";
+      document.getElementById("modalNote").value = customer.customer_note || "";
 
+      // 依照 mode(view / edit)切換標題、鎖定狀態、按鈕
+      setModalMode(mode);
 
-
-
-
-
-
-
-
-
-
-      // /148
-
-
-
-      // 🌟 3. 精準對齊參數順序，將大表格上的資料原封不動帶入對應的輸入框（徹底根治大錯位！）
-      if (document.getElementById("modalld")) document.getElementById("modalld").value = id || "";
-      if (document.getElementById("modalDate")) document.getElementById("modalDate").value = date || "";
-      if (document.getElementById("modalName")) document.getElementById("modalName").value = name || "";
-      if (document.getElementById("modalEmail")) document.getElementById("modalEmail").value = email || "";
-      if (document.getElementById("modalPhone")) document.getElementById("modalPhone").value = phone || "";
-      if (document.getElementById("modalIdentificationCard")) document.getElementById("modalIdentificationCard").value = identificationCard || "";
-
-      // 購車偏好區塊資料填入
-      if (document.getElementById("modalCarModel")) document.getElementById("modalCarModel").value = carModel || "";
-      if (document.getElementById("modalBudget")) document.getElementById("modalBudget").value = budgetRange || "";
-      if (document.getElementById("modalYear")) document.getElementById("modalYear").value = yearRange || "";
-      if (document.getElementById("modalColor")) document.getElementById("modalColor").value = color || "";
-
-      // 財務需求、客源管道與備註填入
-      if (document.getElementById("modalPayment")) document.getElementById("modalPayment").value = payment || "";
-      if (document.getElementById("modalLoan")) document.getElementById("modalLoan").value = loan || "";
-      if (document.getElementById("modalTrade")) document.getElementById("modalTrade").value = trade || "";
-      if (document.getElementById("modalSource")) document.getElementById("modalSource").value = source || "";
-      if (document.getElementById("modalNote")) document.getElementById("modalNote").value = note || "";
-
-      // 🌟 4. 最後一哩路：呼叫原本的彈窗顯示邏輯
+      // 208
+      // 🌟 客戶編號永遠不可修改（無論查看或編輯）
+      const idField = document.getElementById("modalId");
+      if (idField) idField.readOnly = true;
+      // /208
+      // 打開彈窗
       const modal = document.getElementById("addCustomerModal");
       if (modal) {
         modal.classList.remove("hidden");
@@ -1730,138 +1323,73 @@
     }
 
 
-
-
-
-    // /146
-
-
-
-
-
-
-    // /144
-    // <!-- 我自己修改的結束120 -->
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    // 147
-
-
+    // 207
     // function openAddModal() {
+    //   // 1. 清空所有舊資料 (調用您現有的方法)
     //   customerFieldIds.forEach((id) => setCustomerFieldValue(id, ""));
     //   setModalMode("add");
+
+    //   // 🌟 2. 透過 ID 精準還原新增模式的標題與右下角主按鈕狀態
+    //   const modalTitle = document.getElementById("customerModalTitle");
+    //   const modalSubTitle = document.getElementById("customerModalSubTitle");
+    //   const saveBtn = document.getElementById("btnSaveCustomer");
+
+    //   if (modalTitle) modalTitle.innerText = "新增客戶資料";
+    //   if (modalSubTitle) modalSubTitle.innerText = "請填寫客戶基本資訊與購車偏好";
+    //   if (saveBtn) {
+    //     saveBtn.style.display = "block"; // 讓主要按鈕重新顯示
+    //     saveBtn.innerText = "新增客戶";  // 變回原本的黑底白字「新增客戶」
+    //   }
+
+
+    //   // 💡 3. 強制把所有的格子解開鎖定（同樣放開建立日期 modalDate）
+    //   const allInputs = document.querySelectorAll("#addCustomerModal input, #addCustomerModal select, #addCustomerModal textarea");
+    //   allInputs.forEach(input => {
+    //     // 💡 修正關鍵：新增模式下，除了客戶編號外，建立日期欄位也全面解鎖！
+    //     if (input.id !== "modalld") {
+    //       input.disabled = false;
+    //       input.classList.remove("bg-gray-50", "cursor-not-allowed");
+    //     } else {
+    //       input.disabled = true;
+    //       input.classList.add("bg-gray-50", "cursor-not-allowed");
+    //     }
+    //   });
+
+    //   // 4. 顯示彈窗並鎖定最大日期限制 (維持先前大成功的邏輯)
     //   showCustomerModal();
-
-
-
-
-    //   // 142
-    //   // 🌟 限制建立日期最大只能選擇到「今天」
     //   const dateInput = document.getElementById("modalDate");
     //   if (dateInput) {
-    //     // 取得今天的台灣時間並格式化成 YYYY-MM-DD
     //     const today = new Date();
     //     const yyyy = today.getFullYear();
     //     const mm = String(today.getMonth() + 1).padStart(2, '0');
     //     const dd = String(today.getDate()).padStart(2, '0');
-    //     const todayStr = `${yyyy}-${mm}-${dd}`;
-
-    //     // 設定 HTML5 日期元件的最大值限制 (max)
-    //     dateInput.max = todayStr;
-
-    //     // 如果是「新增」模式，順便幫使用者自動預設帶入今天的日期，貼心又防呆！
-    //     if (!dateInput.value) {
-    //       dateInput.value = todayStr;
-    //     }
+    //     dateInput.max = `${yyyy}-${mm}-${dd}`;
+    //     if (!dateInput.value) dateInput.value = `${yyyy}-${mm}-${dd}`;
     //   }
-
-
-
-
-    //   // /142
-
     // }
+    // 新(修正)
     function openAddModal() {
-      // 1. 清空所有舊資料 (調用您現有的方法)
       customerFieldIds.forEach((id) => setCustomerFieldValue(id, ""));
-      setModalMode("add");
+      setModalMode("add"); // 已修正過的 setModalMode，會正確用 classList 顯示 btnSaveCustomer，不會再有行內 style 衝突
 
-      // 🌟 2. 透過 ID 精準還原新增模式的標題與右下角主按鈕狀態
-      const modalTitle = document.getElementById("customerModalTitle");
-      const modalSubTitle = document.getElementById("customerModalSubTitle");
       const saveBtn = document.getElementById("btnSaveCustomer");
+      if (saveBtn) saveBtn.textContent = "新增客戶";
 
-      if (modalTitle) modalTitle.innerText = "新增客戶資料";
-      if (modalSubTitle) modalSubTitle.innerText = "請填寫客戶基本資訊與購車偏好";
-      if (saveBtn) {
-        saveBtn.style.display = "block"; // 讓主要按鈕重新顯示
-        saveBtn.innerText = "新增客戶";  // 變回原本的黑底白字「新增客戶」
-      }
-
-
-      // 149
-
-
-
-
-
-
-
-      // // 💡 3. 強制把所有的格子解開鎖定，這樣點新增時才能自由打字！
-      // const allInputs = document.querySelectorAll("#addCustomerModal input, #addCustomerModal select, #addCustomerModal textarea");
-      // allInputs.forEach(input => {
-      //   if (input.id !== "modalld" && input.id !== "modalDate") { // 編號與建立日期維持安全唯讀
-      //     input.disabled = false;
-      //     input.classList.remove("bg-gray-50", "cursor-not-allowed");
-      //   } else {
-      //     input.disabled = true;
-      //     input.classList.add("bg-gray-50", "cursor-not-allowed");
-      //   }
-      // });
-
-      // 💡 3. 強制把所有的格子解開鎖定（同樣放開建立日期 modalDate）
-      const allInputs = document.querySelectorAll("#addCustomerModal input, #addCustomerModal select, #addCustomerModal textarea");
+      // 解鎖除了客戶編號以外的所有欄位（客戶編號一律鎖定，因為是系統自動產生）
+      const allInputs = document.querySelectorAll(
+        "#addCustomerModal input, #addCustomerModal select, #addCustomerModal textarea"
+      );
       allInputs.forEach(input => {
-        // 💡 修正關鍵：新增模式下，除了客戶編號外，建立日期欄位也全面解鎖！
-        if (input.id !== "modalld") {
+        if (input.id === "modalId") return; // 客戶編號另外處理，不在這裡解鎖
+        if (input.tagName === "SELECT") {
           input.disabled = false;
-          input.classList.remove("bg-gray-50", "cursor-not-allowed");
         } else {
-          input.disabled = true;
-          input.classList.add("bg-gray-50", "cursor-not-allowed");
+          input.readOnly = false;
         }
       });
 
-
-
-
-
-
-// /149
-
-      // 4. 顯示彈窗並鎖定最大日期限制 (維持先前大成功的邏輯)
       showCustomerModal();
+
       const dateInput = document.getElementById("modalDate");
       if (dateInput) {
         const today = new Date();
@@ -1871,16 +1399,27 @@
         dateInput.max = `${yyyy}-${mm}-${dd}`;
         if (!dateInput.value) dateInput.value = `${yyyy}-${mm}-${dd}`;
       }
+
+      // 🌟 向後端要下一個系統自動編號，並鎖定該欄位不可修改
+      const idField = document.getElementById("modalId");
+      if (idField) {
+        idField.value = "產生中...";
+        idField.readOnly = true;
+        fetch('http://localhost:8080/api/customers/next-id', { headers: getAuthHeaders() })
+          .then(res => res.json())
+          .then(data => {
+            idField.value = data.nextId || "";
+          })
+          .catch(err => {
+            console.error("取得下一個客戶編號失敗：", err);
+            idField.value = "";
+          });
+      }
     }
 
 
 
-
-
-
-
-    // /147
-
+    // /207
     // 暫存即將被刪除的網頁節點與客戶編號
     let deleteCustomerTargetRowId = null;
     let deleteCustomerTargetId = null;
@@ -1926,58 +1465,17 @@
     }
 
 
-
-
-
-
-    // <!-- 我自己修改的開始121，感謝協助 -->
-
-
-    // // 監聽並執行「確認刪除」：精準對接後端 CustomerController 的 @PostMapping("/delete/{id}")
-    // document.getElementById("deleteCustomerConfirmBtn")?.addEventListener("click", function () {
-    //   if (!deleteCustomerTargetRowId || !deleteCustomerTargetId) return;
-
-    //   // 發送 POST 請求給 Spring Boot 後端
-    //   fetch(`http://localhost:8080/api/customers/delete/${deleteCustomerTargetId}`, {
-    //     method: 'POST', // 🌟 必須為 POST 以匹配後端註解
-    //     headers: { 'Content-Type': 'application/json' }
-    //   })
-    //     .then(response => {
-    //       if (!response.ok) throw new Error("後端刪除 API 執行失敗");
-    //       return response.json();
-    //     })
-    //     .then(data => {
-    //       console.log("軟刪除成功：", data);
-
-    //       // 後端資料庫更新完成後，前端網頁同步移除該節點
-    //       const targetRow = document.getElementById(deleteCustomerTargetRowId);
-    //       if (targetRow) targetRow.remove();
-
-    //       // 重新讀取列表以刷新分頁與筆數資訊
-    //       if (typeof loadCustomerTable === 'function') loadCustomerTable();
-    //     })
-    //     .catch(error => {
-    //       console.error("刪除連線錯誤:", error);
-    //       alert("系統連線失敗，無法完成刪除！");
-    //     })
-    //     .finally(() => {
-    //       closeDeleteCustomerModal(); // 關閉視窗
-    //     });
-    // });
-
-
-
-
-
-
-
     document.getElementById("deleteCustomerConfirmBtn")?.addEventListener("click", function () {
       if (!deleteCustomerTargetRowId || !deleteCustomerTargetId) return;
 
       // 🌟 對齊後端新改版的標準 API 路由
       fetch(`http://localhost:8080/api/customers/delete/${deleteCustomerTargetId}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' }
+
+
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' })
+
+
       })
         .then(response => {
           if (!response.ok) throw new Error("後端刪除 API 執行失敗");
@@ -1998,14 +1496,6 @@
     });
 
 
-
-
-
-
-
-
-
-
     // 額外防呆機制：支援按下鍵盤 Esc 鍵自動關閉
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape") closeDeleteCustomerModal();
@@ -2016,18 +1506,7 @@
       if (event.target.id === "deleteCustomerModal") closeDeleteCustomerModal();
     });
 
-    // < !--我自己修改的結束121 -->
 
-
-
-
-
-
-
-
-
-
-    // === 貼在前端 HTML 的 <script> 區塊內 ===
 
     function exportToExcel() {
       // 1. 自動抓取網頁上目前選取的篩選與搜尋條件
@@ -2062,18 +1541,7 @@
 
 
   <script>
-    /**
-  * 智富車庫 ERP - 客戶管理模組 (完美對齊原始 HTML ID 與自訂變數)
-  */
 
-    // 網頁載入完成後自動執行：讀取列表
-    document.addEventListener("DOMContentLoaded", function () {
-      loadCustomerTable();
-    });
-
-
-
-    // ==========================================
     // 💡 分頁功能專用全域變变量
     // ==========================================
     let currentPage = 1;      // 目前所在的頁碼
@@ -2082,219 +1550,305 @@
 
 
 
-    // <!-- 我自己修改的開始128，感謝協助 -->
+    // 212
 
-
-
-    // // 1. 修改後的 API 撈取主函式
     // function loadCustomerTable(keyword = "", status = "", startDate = "", endDate = "") {
-    //   const params = new URLSearchParams();
-    //   if (keyword) params.append("keyword", keyword);
-    //   if (status && status !== "客戶狀態") params.append("status", status);
-    //   if (startDate) params.append("startDate", startDate);
-    //   if (endDate) params.append("endDate", endDate);
+    //   const url = new URL('http://localhost:8080/api/customers/list');
+    //   if (keyword) url.searchParams.append('keyword', keyword);
+    //   if (status) url.searchParams.append('status', status);
+    //   if (startDate) url.searchParams.append('startDate', startDate);
+    //   if (endDate) url.searchParams.append('endDate', endDate);
 
-    //   const queryString = params.toString();
-    //   const url = queryString
-    //     ? `http://localhost:8080/api/customers/list?${queryString}`
-    //     : `http://localhost:8080/api/customers/list`;
 
-    //   fetch(url)
+    //   const headers = getAuthHeaders({ "Content-Type": "application/json" });
+
+    //   fetch(url, { method: "GET", headers: headers })
+
+
     //     .then(response => {
-    //       if (!response.ok) throw new Error("後端回傳錯誤");
-    //       return response.json();
-    //     })
-    //     .then(data => {
-    //       if (Array.isArray(data)) {
-    //         allCustomerData = data; // 將後端傳回的資料存入全域變數
-    //         currentPage = 1;        // 每次重新搜尋時，自動回到第一頁
-    //         renderPagedTable();     // 執行分頁與畫面渲染
+    //       if (response.status === 403) {
+    //         throw new Error("權限被拒絕(403)！請檢查 localStorage 內是否有正確的 token，或登入已過期。");
     //       }
-    //     })
-    //     .catch(error => console.error("❌ 列表撈取失敗:", error));
-    // }
-
-
-
-
-
-
-
-    // < !--我自己修改的開始131，感謝協助-- >
-
-
-
-    // function loadCustomerTable(keyword = "", status = "", startDate = "", endDate = "") {
-    //   // 🌟 將請求參數動態串聯至全新的防爆安全清單 API
-    //   fetch(`http://localhost:8080/api/customers/list?keyword=${encodeURIComponent(keyword)}&status=${encodeURIComponent(status)}&startDate=${startDate}&endDate=${endDate}`)
-    //     .then(response => {
-    //       if (!response.ok) throw new Error("後端清單查詢失敗");
+    //       if (!response.ok) throw new Error("後端清單查詢失敗，狀態碼：" + response.status);
     //       return response.json();
     //     })
     //     .then(data => {
-    //       console.log("成功與新版資料庫連線並交換到數據：", data);
-    //       if (Array.isArray(data)) {
-    //         allCustomerData = data; // 把後端傳回的資料存入全域變數
-    //         currentPage = 1;        // 每次重新搜尋時，自動回到第一頁
-    //         renderPagedTable();     // 執行分頁與畫面渲染
+    //       console.log("成功與新版資料庫連線並交換到數據：", data);  //下面那個是197加的
+    //       allCustomerData = data;  // 存進全域陣列,供查看/編輯使用
+
+
+
+    //       const tbody = document.querySelector(".customer-table-body");
+    //       const infoText = document.querySelector(".erp-pagination-info");
+    //       if (!tbody) return;
+
+    //       tbody.innerHTML = "";
+
+    //       // 防爆處理：如果新表完全沒資料，顯示優雅提示
+    //       if (!data || data.length === 0) {
+    //         tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-on-surface-variant/60">目前新資料庫中尚無客戶紀錄，請點擊右上角新增。</td></tr>`;
+    //         if (infoText) infoText.textContent = "顯示第 0 至 0 筆，共 0 筆資料";
+    //         return;
+    //       }
+
+    //       // 開始遍歷畫表格
+    //       data.forEach(customer => {
+    //         // 🌟 核心翻譯官：自動將數字狀態 ID 轉回漂亮的中文 badge
+    //         let statusBadge = `<span class="erp-badge is-neutral">待分配業務</span>`;
+    //         if (customer.customer_status_id == 2) statusBadge = `<span class="erp-badge is-warning">需求已確認</span>`;
+    //         else if (customer.customer_status_id == 3) statusBadge = `<span class="erp-badge is-neutral">已到店體驗</span>`;
+    //         else if (customer.customer_status_id == 4) statusBadge = `<span class="erp-badge is-success">報價已送出</span>`;
+    //         else if (customer.customer_status_id == 5) statusBadge = `<span class="erp-badge is-danger">合約已簽署</span>`;
+    //         else if (customer.customer_status_id == 6) statusBadge = `<span class="erp-badge is-success">交易已完成</span>`;
+
+    //         // 🌟 核心翻譯官：自動將數字客源 ID 轉回中文文字
+    //         let sourceText = customer.source_id == 2 ? "汽車論壇" : customer.source_id == 3 ? "網路訊息" : customer.source_id == 4 ? "親友介紹" : customer.source_id == 5 ? "車主介紹" : customer.source_id == 6 ? "其他" : "社群平台";
+
+    //         const tr = document.createElement("tr"); // 198:刪除// <td class="py-4 px-6">${customer.customer_type || ""}</td>  199:下方查看、編輯按鈕修改
+    //         tr.id = `row-${customer.customer_id}`;
+    //         tr.className = "border-b border-surface-border hover:bg-surface-container-low/30 transition-colors";
+    //         tr.innerHTML = `
+    //             <td class="py-4 px-6 text-on-surface-variant whitespace-nowrap">${customer.customer_id || ""}</td>
+    //             <td class="py-4 px-6 whitespace-nowrap">${customer.customer_created_at ? customer.customer_created_at.substring(0, 10) : ""}</td>
+    //             <td class="py-4 px-6 font-medium">${customer.customer_name || ""}</td>
+
+    //             <td class="py-4 px-6 whitespace-nowrap">${customer.customer_phone || ""}</td>
+    //             <td class="py-4 px-6 text-on-surface-variant whitespace-nowrap">${sourceText}</td>
+    //             <td class="py-4 px-6">${statusBadge}</td>
+    //             <td class="py-4 px-6 text-center">
+    //                 <div class="erp-table-actions flex gap-2 justify-center">
+    //                     <button type="button" class="erp-btn-sm is-secondary" onclick="openCustomerModal('view', '${customer.customer_id}')">查看</button>
+    //                     <button type="button" class="erp-btn-sm is-secondary" onclick="openCustomerModal('edit', '${customer.customer_id}')">編輯</button>
+    //                     <button type="button" class="erp-btn-sm is-primary" onclick="confirmDeleteRow('row-${customer.customer_id}')">刪除</button>
+    //                 </div>
+    //             </td>
+    //         `;
+    //         tbody.appendChild(tr);
+    //       });
+
+    //       if (infoText) {
+    //         infoText.textContent = `顯示第 1 至 ${data.length} 筆，共 ${data.length} 筆資料`;
     //       }
     //     })
     //     .catch(err => {
-    //       console.error("❌ 列表獲取失敗：", err);
+    //       console.error("❌ 列表加載失敗：", err);
     //     });
     // }
-    // < !--我自己修改的結束128-->
-
-
 
 
     function loadCustomerTable(keyword = "", status = "", startDate = "", endDate = "") {
-      // 🌟 將請求參數動態串聯至全新的防爆安全清單 API
-      fetch(`http://localhost:8080/api/customers/list?keyword=${encodeURIComponent(keyword)}&status=${encodeURIComponent(status)}&startDate=${startDate}&endDate=${endDate}`)
+      const url = new URL('http://localhost:8080/api/customers/list');
+      if (keyword) url.searchParams.append('keyword', keyword);
+      if (status) url.searchParams.append('status', status);
+      if (startDate) url.searchParams.append('startDate', startDate);
+      if (endDate) url.searchParams.append('endDate', endDate);
+      const headers = getAuthHeaders({ "Content-Type": "application/json" });
+
+      fetch(url, { method: "GET", headers: headers })
         .then(response => {
-          if (!response.ok) throw new Error("後端清單查詢失敗");
+          if (response.status === 403) {
+            throw new Error("權限被拒絕(403)！請檢查 localStorage 內是否有正確的 token，或登入已過期。");
+          }
+          if (!response.ok) throw new Error("後端清單查詢失敗，狀態碼：" + response.status);
           return response.json();
         })
         .then(data => {
           console.log("成功與新版資料庫連線並交換到數據：", data);
-
-          const tbody = document.querySelector(".customer-table-body");
-          const infoText = document.querySelector(".erp-pagination-info");
-          if (!tbody) return;
-
-          tbody.innerHTML = "";
-
-          // 防爆處理：如果新表完全沒資料，顯示優雅提示
-          if (!data || data.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-on-surface-variant/60">目前新資料庫中尚無客戶紀錄，請點擊右上角新增。</td></tr>`;
-            if (infoText) infoText.textContent = "顯示第 0 至 0 筆，共 0 筆資料";
-            return;
-          }
-
-          // 開始遍歷畫表格
-          data.forEach(customer => {
-            // 🌟 核心翻譯官：自動將數字狀態 ID 轉回漂亮的中文 badge
-            let statusBadge = `<span class="erp-badge is-neutral">待分配業務</span>`;
-            if (customer.customer_status_id == 2) statusBadge = `<span class="erp-badge is-warning">需求已確認</span>`;
-            else if (customer.customer_status_id == 3) statusBadge = `<span class="erp-badge is-neutral">已到店體驗</span>`;
-            else if (customer.customer_status_id == 4) statusBadge = `<span class="erp-badge is-success">報價已送出</span>`;
-            else if (customer.customer_status_id == 5) statusBadge = `<span class="erp-badge is-danger">合約已簽署</span>`;
-            else if (customer.customer_status_id == 6) statusBadge = `<span class="erp-badge is-success">交易已完成</span>`;
-
-            // 🌟 核心翻譯官：自動將數字客源 ID 轉回中文文字
-            let sourceText = customer.source_id == 2 ? "汽車論壇" : customer.source_id == 3 ? "網路訊息" : customer.source_id == 4 ? "親友介紹" : customer.source_id == 5 ? "車主介紹" : customer.source_id == 6 ? "其他" : "社群平台";
-
-            const tr = document.createElement("tr");
-            tr.id = `row-${customer.customer_id}`;
-            tr.className = "border-b border-surface-border hover:bg-surface-container-low/30 transition-colors";
-            tr.innerHTML = `
-                <td class="py-4 px-6 text-on-surface-variant whitespace-nowrap">${customer.customer_id || ""}</td>
-                <td class="py-4 px-6 whitespace-nowrap">${customer.customer_created_at ? customer.customer_created_at.substring(0, 10) : ""}</td>
-                <td class="py-4 px-6 font-medium">${customer.customer_name || ""}</td>
-                // <td class="py-4 px-6">${customer.customer_type || ""}</td>
-                <td class="py-4 px-6 whitespace-nowrap">${customer.customer_phone || ""}</td>
-                <td class="py-4 px-6 text-on-surface-variant whitespace-nowrap">${sourceText}</td>
-                <td class="py-4 px-6">${statusBadge}</td>
-                <td class="py-4 px-6 text-center">
-                    <div class="erp-table-actions flex gap-2 justify-center">
-                        <button type="button" class="erp-btn-sm is-secondary" onclick="openCustomerModal('${customer.customer_id}', '', '${customer.customer_status_id}', '${customer.customer_name}', '${customer.customer_email}', '${customer.customer_phone}', '${customer.customer_preferred_model}', '${customer.customer_budget_min || ""}', '${customer.customer_budget_max || ""}', '${customer.customer_preferred_year_from || ""}', '${customer.customer_preferred_year_to || ""}', '${customer.customer_preferred_color || ""}', '${customer.customer_payment_method || ""}', '${customer.customer_loan_assistance_required}', '${customer.customer_trade_in_required}', '${customer.source_id}', '${customer.customer_note || ""}', 'view', '${customer.customer_national_id || ""}')">查看</button>
-                        <button type="button" class="erp-btn-sm is-secondary" onclick="openCustomerModal('${customer.customer_id}', '', '${customer.customer_status_id}', '${customer.customer_name}', '${customer.customer_email}', '${customer.customer_phone}', '${customer.customer_preferred_model}', '${customer.customer_budget_min || ""}', '${customer.customer_budget_max || ""}', '${customer.customer_preferred_year_from || ""}', '${customer.customer_preferred_year_to || ""}', '${customer.customer_preferred_color || ""}', '${customer.customer_payment_method || ""}', '${customer.customer_loan_assistance_required}', '${customer.customer_trade_in_required}', '${customer.source_id}', '${customer.customer_note || ""}', 'edit', '${customer.customer_national_id || ""}')">編輯</button>
-                        <button type="button" class="erp-btn-sm is-primary" onclick="confirmDeleteRow('row-${customer.customer_id}')">刪除</button>
-                    </div>
-                </td>
-            `;
-            tbody.appendChild(tr);
-          });
-
-          if (infoText) {
-            infoText.textContent = `顯示第 1 至 ${data.length} 筆，共 ${data.length} 筆資料`;
-          }
+          allCustomerData = data || [];
+          currentPage = 1; // 每次重新查詢都回到第 1 頁
+          renderPagedTable();
         })
         .catch(err => {
           console.error("❌ 列表加載失敗：", err);
+          const tbody = document.querySelector(".customer-table-body");
+          if (tbody) tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-error">資料載入失敗：${err.message}</td></tr>`;
         });
     }
 
+    // /212
+    // 213
+    // // 2. 新增：處理「切片 10 筆」與「更新左下角文字」的渲染函式
+    // function renderPagedTable() {
+    //   const tbody = document.querySelector(".customer-table-body");
+    //   if (tbody) tbody.innerHTML = "";
+
+    //   const totalRecords = allCustomerData.length;
+    //   // 自動計算總頁數（無條件進位，例如 3 筆資料為 1 頁，15 筆資料為 2 頁）
+    //   const totalPages = Math.ceil(totalRecords / pageSize) || 1;
+
+    //   // 計算當前頁面要切片的陣列索引範圍
+    //   const startIndex = (currentPage - 1) * pageSize;
+    //   const endIndex = Math.min(startIndex + pageSize, totalRecords);
+
+    //   // 取出當頁要顯示的 10 筆資料（例如第 1 頁取 index 0~9）
+    //   const pagedData = allCustomerData.slice(startIndex, startIndex + pageSize);
+
+    //   // 💡 A. 動態更新左下角文字（不要再寫死）
+    //   const infoText = document.querySelector(".erp-pagination-info");
+    //   if (infoText) {
+    //     if (totalRecords === 0) {
+    //       infoText.innerText = "顯示第 0 至 0 筆，共 0 筆資料";
+    //     } else {
+    //       infoText.innerText = `顯示第 ${startIndex + 1} 至 ${endIndex} 筆，共 ${totalRecords} 筆資料`;
+    //     }
+    //   }
+
+    //   // B. 開始繪製表格內容
+    //   pagedData.forEach(customer => {
+    //     const tr = document.createElement("tr");
+    //     tr.id = `row-${customer.modalid}`;
+    //     tr.className = "border-b border-surface-border hover:bg-surface-container-low/30 transition-colors";
+
+    //     let displayDate = customer.modaldate || "";
+    //     if (displayDate.includes('T')) displayDate = displayDate.split('T')[0];
+
+    //     let badgeClass = "erp-badge is-neutral";
+    //     if (customer.modalstatus === "需求已確認") badgeClass = "erp-badge is-warning";
+    //     //  <!-- 我自己修改的開始69，感謝協助 -->
+    //     if (customer.modalstatus === "報價已送出") badgeClass = "erp-badge is-success";
+    //     // <!-- 我自己修改的結束69 -->
+    //     if (customer.modalstatus === "合約已簽署") badgeClass = "erp-badge is-success";
+    //     if (customer.modalstatus === "交易已完成") badgeClass = "erp-badge is-success";
+
+    //     const escapeStr = (str) => String(str || "").replace(/'/g, "\\'");
+
+    //     tr.innerHTML = `
+    //         <td class="py-4 px-6 text-on-surface-variant whitespace-nowrap">${customer.modalid || ""}</td>
+    //         <td class="py-4 px-6 whitespace-nowrap">${displayDate}</td>
+    //         // <td class="py-4 px-6 font-medium">${customer.modalcustomertype || ""}</td>
+    //         <td class="py-4 px-6">${customer.modalsales || ""}</td>
+    //         <td class="py-4 px-6 whitespace-nowrap">${customer.modalphone || ""}</td>
+    //         <td class="py-4 px-6 text-on-surface-variant whitespace-nowrap">${customer.modalsource || ""}</td>
+    //         <td class="py-4 px-6"><span class="${badgeClass}">${customer.modalstatus || ""}</span></td>
+    //         <td class="py-4 px-6 pr-8 text-center">
+    //             <div class="erp-table-actions flex gap-2">
+    //                 <button type="button" class="erp-btn-sm is-secondary" onclick="openCustomerModal('${customer.modalid}','${displayDate}','${customer.modalstatus}','${escapeStr(customer.modalname)}','${customer.modalemail}','${customer.modalphone}','${escapeStr(customer.modalcarmodel)}','${escapeStr(customer.modalbudget)}','${customer.modalyear}','${escapeStr(customer.modalcolor)}','${customer.modalpayment}','${customer.modalloan}','${customer.modaltrade}','${customer.modalsource}','${escapeStr(customer.modalnote)}','view','${customer.modalidentificationcard}')">查看</button>
+    //                 <button type="button" class="erp-btn-sm is-secondary" onclick="openCustomerModal('${customer.modalid}','${displayDate}','${customer.modalstatus}','${escapeStr(customer.modalname)}','${customer.modalemail}','${customer.modalphone}','${escapeStr(customer.modalcarmodel)}','${escapeStr(customer.modalbudget)}','${customer.modalyear}','${escapeStr(customer.modalcolor)}','${customer.modalpayment}','${customer.modalloan}','${customer.modaltrade}','${customer.modalsource}','${escapeStr(customer.modalnote)}','edit','${customer.modalidentificationcard}')">編輯</button>
+    //                 <button type="button" class="erp-btn-sm is-primary" onclick="confirmDeleteRow('row-${customer.modalid}', '${escapeStr(customer.modalname)}')">刪除</button>
+    //             </div>
+    //         </td>
+    //     `;
+    //     if (tbody) tbody.appendChild(tr);
+    //   });
+
+    //   // 💡 C. 動態動態繪製右下角的頁碼按鈕
+    //   renderPaginationButtons(totalPages);
+    // }
 
 
-    // < !--我自己修改的結束131-->
 
-
-
-
-
-
-
-
-
-    // 2. 新增：處理「切片 10 筆」與「更新左下角文字」的渲染函式
     function renderPagedTable() {
       const tbody = document.querySelector(".customer-table-body");
-      if (tbody) tbody.innerHTML = "";
+      const infoText = document.querySelector(".erp-pagination-info");
+      if (!tbody) return;
+      tbody.innerHTML = "";
 
       const totalRecords = allCustomerData.length;
-      // 自動計算總頁數（無條件進位，例如 3 筆資料為 1 頁，15 筆資料為 2 頁）
-      const totalPages = Math.ceil(totalRecords / pageSize) || 1;
 
-      // 計算當前頁面要切片的陣列索引範圍
-      const startIndex = (currentPage - 1) * pageSize;
-      const endIndex = Math.min(startIndex + pageSize, totalRecords);
-
-      // 取出當頁要顯示的 10 筆資料（例如第 1 頁取 index 0~9）
-      const pagedData = allCustomerData.slice(startIndex, startIndex + pageSize);
-
-      // 💡 A. 動態更新左下角文字（不要再寫死）
-      const infoText = document.querySelector(".erp-pagination-info");
-      if (infoText) {
-        if (totalRecords === 0) {
-          infoText.innerText = "顯示第 0 至 0 筆，共 0 筆資料";
-        } else {
-          infoText.innerText = `顯示第 ${startIndex + 1} 至 ${endIndex} 筆，共 ${totalRecords} 筆資料`;
-        }
+      if (totalRecords === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-on-surface-variant/60">目前新資料庫中尚無客戶紀錄，請點擊右上角新增。</td></tr>`;
+        if (infoText) infoText.textContent = "顯示第 0 至 0 筆，共 0 筆資料";
+        renderPaginationButtons(1);
+        return;
       }
 
-      // B. 開始繪製表格內容
+      const totalPages = Math.ceil(totalRecords / pageSize) || 1;
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (currentPage < 1) currentPage = 1;
+
+      const startIndex = (currentPage - 1) * pageSize;
+      const endIndex = Math.min(startIndex + pageSize, totalRecords);
+      const pagedData = allCustomerData.slice(startIndex, endIndex);
+
       pagedData.forEach(customer => {
+        let statusBadge = `<span class="erp-badge is-neutral">待分配業務</span>`;
+        if (customer.customer_status_id == 2) statusBadge = `<span class="erp-badge is-warning">需求已確認</span>`;
+        else if (customer.customer_status_id == 3) statusBadge = `<span class="erp-badge is-neutral">已到店體驗</span>`;
+        else if (customer.customer_status_id == 4) statusBadge = `<span class="erp-badge is-success">報價已送出</span>`;
+        else if (customer.customer_status_id == 5) statusBadge = `<span class="erp-badge is-danger">合約已簽署</span>`;
+        else if (customer.customer_status_id == 6) statusBadge = `<span class="erp-badge is-success">交易已完成</span>`;
+
+
+        // 219
+        // let sourceText = customer.source_id == 2 ? "汽車論壇"
+        //   : customer.source_id == 3 ? "網路訊息"
+        //     : customer.source_id == 4 ? "親友介紹"
+        //       : customer.source_id == 5 ? "車主介紹"
+        //         : customer.source_id == 6 ? "其他"
+        //           : "社群平台";
+        const sourceMap = {
+          1: "官方網站", 2: "Google 搜尋", 3: "Facebook", 4: "Instagram",
+          5: "LINE 官方帳號", 6: "門市來客", 7: "客戶轉介", 8: "活動名單",
+          9: "其他", 10: "8891 汽車平台", 11: "SUM 汽車平台", 12: "HOT 大聯盟", 13: "電話來詢"
+        };
+        let sourceText = sourceMap[customer.source_id] || "未知來源";
+        // /219
+
         const tr = document.createElement("tr");
-        tr.id = `row-${customer.modalid}`;
+        tr.id = `row-${customer.customer_id}`;
         tr.className = "border-b border-surface-border hover:bg-surface-container-low/30 transition-colors";
-
-        let displayDate = customer.modaldate || "";
-        if (displayDate.includes('T')) displayDate = displayDate.split('T')[0];
-
-        let badgeClass = "erp-badge is-neutral";
-        if (customer.modalstatus === "需求已確認") badgeClass = "erp-badge is-warning";
-        //  <!-- 我自己修改的開始69，感謝協助 -->
-        if (customer.modalstatus === "報價已送出") badgeClass = "erp-badge is-success";
-        // <!-- 我自己修改的結束69 -->
-        if (customer.modalstatus === "合約已簽署") badgeClass = "erp-badge is-success";
-        if (customer.modalstatus === "交易已完成") badgeClass = "erp-badge is-success";
-
-        const escapeStr = (str) => String(str || "").replace(/'/g, "\\'");
-
         tr.innerHTML = `
-            <td class="py-4 px-6 text-on-surface-variant whitespace-nowrap">${customer.modalid || ""}</td>
-            <td class="py-4 px-6 whitespace-nowrap">${displayDate}</td>
-            // <td class="py-4 px-6 font-medium">${customer.modalcustomertype || ""}</td>
-            <td class="py-4 px-6">${customer.modalsales || ""}</td>
-            <td class="py-4 px-6 whitespace-nowrap">${customer.modalphone || ""}</td>
-            <td class="py-4 px-6 text-on-surface-variant whitespace-nowrap">${customer.modalsource || ""}</td>
-            <td class="py-4 px-6"><span class="${badgeClass}">${customer.modalstatus || ""}</span></td>
-            <td class="py-4 px-6 pr-8 text-center">
-                <div class="erp-table-actions flex gap-2">
-                    <button type="button" class="erp-btn-sm is-secondary" onclick="openCustomerModal('${customer.modalid}','${displayDate}','${customer.modalstatus}','${escapeStr(customer.modalname)}','${customer.modalemail}','${customer.modalphone}','${escapeStr(customer.modalcarmodel)}','${escapeStr(customer.modalbudget)}','${customer.modalyear}','${escapeStr(customer.modalcolor)}','${customer.modalpayment}','${customer.modalloan}','${customer.modaltrade}','${customer.modalsource}','${escapeStr(customer.modalnote)}','view','${customer.modalidentificationcard}')">查看</button>
-                    <button type="button" class="erp-btn-sm is-secondary" onclick="openCustomerModal('${customer.modalid}','${displayDate}','${customer.modalstatus}','${escapeStr(customer.modalname)}','${customer.modalemail}','${customer.modalphone}','${escapeStr(customer.modalcarmodel)}','${escapeStr(customer.modalbudget)}','${customer.modalyear}','${escapeStr(customer.modalcolor)}','${customer.modalpayment}','${customer.modalloan}','${customer.modaltrade}','${customer.modalsource}','${escapeStr(customer.modalnote)}','edit','${customer.modalidentificationcard}')">編輯</button>
-                    <button type="button" class="erp-btn-sm is-primary" onclick="confirmDeleteRow('row-${customer.modalid}', '${escapeStr(customer.modalname)}')">刪除</button>
-                </div>
-            </td>
-        `;
-        if (tbody) tbody.appendChild(tr);
+      <td class="py-4 px-6 text-on-surface-variant whitespace-nowrap">${customer.customer_id || ""}</td>
+      <td class="py-4 px-6 whitespace-nowrap">${customer.customer_created_at ? customer.customer_created_at.substring(0, 10) : ""}</td>
+      <td class="py-4 px-6 font-medium">${customer.customer_name || ""}</td>
+      <td class="py-4 px-6 whitespace-nowrap">${customer.customer_phone || ""}</td>
+      <td class="py-4 px-6 text-on-surface-variant whitespace-nowrap">${sourceText}</td>
+      <td class="py-4 px-6">${statusBadge}</td>
+      <td class="py-4 px-6 text-center">
+        <div class="flex flex-row gap-2 justify-center items-center w-full min-w-[150px]">
+          <button type="button" class="erp-btn-sm is-secondary" onclick="openCustomerModal('view', '${customer.customer_id}')">查看</button>
+          <button type="button" class="erp-btn-sm is-secondary" onclick="openCustomerModal('edit', '${customer.customer_id}')">編輯</button>
+          <button type="button" class="erp-btn-sm is-primary" onclick="confirmDeleteRow('row-${customer.customer_id}', '${customer.customer_id}')">刪除</button>
+        </div>
+      </td>
+    `;
+        tbody.appendChild(tr);
       });
 
-      // 💡 C. 動態動態繪製右下角的頁碼按鈕
+      if (infoText) {
+        infoText.textContent = `顯示第 ${startIndex + 1} 至 ${endIndex} 筆，共 ${totalRecords} 筆資料`;
+      }
+
       renderPaginationButtons(totalPages);
     }
 
+    function renderPaginationButtons(totalPages) {
+      const container = document.getElementById("paginationButtons");
+      if (!container) return;
+      container.innerHTML = "";
+
+      const prevBtn = document.createElement("button");
+      prevBtn.type = "button";
+      prevBtn.className = "p-2 rounded text-on-surface-variant hover:bg-surface-container-low disabled:opacity-50 transition-colors flex items-center justify-center erp-page";
+      prevBtn.innerHTML = `<span class="material-symbols-outlined text-[20px]">chevron_left</span>`;
+      prevBtn.disabled = currentPage <= 1;
+      prevBtn.onclick = function () {
+        if (currentPage > 1) { currentPage--; renderPagedTable(); }
+      };
+      container.appendChild(prevBtn);
+
+      for (let i = 1; i <= totalPages; i++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.innerText = i;
+        btn.className = i === currentPage
+          ? "w-8 h-8 rounded bg-gold-accent text-surface font-label-md text-label-md flex items-center justify-center erp-page is-active"
+          : "w-8 h-8 rounded text-on-surface-variant hover:bg-surface-container-low font-label-md text-label-md flex items-center justify-center transition-colors erp-page";
+        btn.onclick = function () { currentPage = i; renderPagedTable(); };
+        container.appendChild(btn);
+      }
+
+      const nextBtn = document.createElement("button");
+      nextBtn.type = "button";
+      nextBtn.className = "p-2 rounded text-on-surface-variant hover:bg-surface-container-low disabled:opacity-50 transition-colors flex items-center justify-center erp-page";
+      nextBtn.innerHTML = `<span class="material-symbols-outlined text-[20px]">chevron_right</span>`;
+      nextBtn.disabled = currentPage >= totalPages;
+      nextBtn.onclick = function () {
+        if (currentPage < totalPages) { currentPage++; renderPagedTable(); }
+      };
+      container.appendChild(nextBtn);
+    }
+    // /213
     // 3. 新增：根據計算出來的總頁數，動態產生右下角的數字按鈕
     function renderPaginationButtons(totalPages) {
       const container = document.getElementById("paginationButtons");
@@ -2326,147 +1880,43 @@
 
 
 
-
-
-
-
-    // < !--我自己修改的開始124，感謝協助-- >
-
-
-
-    // function handleSearch() {
-    //   // 透過 id 抓取畫面上目前輸入的值
-    //   const keyword = document.getElementById("searchKeyword")?.value.trim() || "";
-    //   const status = document.getElementById("filterStatus")?.value || "";
-    //   const startDate = document.getElementById("startDate")?.value || "";
-    //   const endDate = document.getElementById("endDate")?.value || "";
-
-    //   // 執行搜尋
-    //   loadCustomerTable(keyword, status, startDate, endDate);
-    // }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    // <!-- 我自己修改的開始132，感謝協助 -->
-
-    // function handleSearch() {
-    //   const keyword = document.getElementById("searchKeyword")?.value || "";
-    //   const status = document.getElementById("filterStatus")?.value || "";
-    //   const startDate = document.getElementById("startDate")?.value || "";
-    //   const endDate = document.getElementById("endDate")?.value || "";
-
-    //   // 🌟 將查詢動態串聯至全新的防爆安全清單 API
-    //   fetch(`http://localhost:8080/api/customers/list?keyword=${encodeURIComponent(keyword)}&status=${encodeURIComponent(status)}&startDate=${startDate}&endDate=${endDate}`)
-    //     .then(response => {
-    //       if (!response.ok) throw new Error("列表查詢失敗");
-    //       return response.json();
-    //     })
-    //     .then(data => {
-    //       console.log("成功與新版資料庫連線並交換到數據：", data);
-    //       // 當資料庫為空時，畫面會乾淨地維持原本狀態，Console 絕對不會再有 400 紅字！
-    //     })
-    //     .catch(err => {
-    //       console.error("目前前後端連線狀態：", err);
-    //     });
-    // }
-
-    // // 確保網頁一開啟時，立刻自動啟動資料連線與同步交換
-    // document.addEventListener("DOMContentLoaded", handleSearch);
-    function handleSearch() {
-      const keyword = document.getElementById("searchKeyword")?.value || "";
-      const status = document.getElementById("filterStatus")?.value || "";
-      const startDate = document.getElementById("startDate")?.value || "";
-      const endDate = document.getElementById("endDate")?.value || "";
-      loadCustomerTable(keyword, status, startDate, endDate);
-    }
-
     // 網頁一載入，自動啟動數據交換
     document.addEventListener("DOMContentLoaded", function () {
       loadCustomerTable();
     });
 
-    // < !--我自己修改的結束132-->
+
+    // 215
+    // /**
+    //  * 🗑️ 功能三：連動後端執行邏輯「軟刪除」
+    //  */
+    // function deleteCustomer(id) {
+    //   if (!confirm(`確定要將客戶編號 [${id}] 移至資源回收桶嗎？`)) return;
+
+    //   fetch(`http://localhost:8080/api/customers/delete/${id}`, {
+    //     method: 'POST'
+    //   })
+    //     .then(response => response.json())
+    //     .then(result => {
+    //       if (result.status === "success") {
+    //         alert("🗑️ " + result.message);
+    //         loadCustomerTable(); // 重新刷新前端畫面
+    //       } else {
+    //         alert("刪除失敗：" + result.message);
+    //       }
+    //     })
+    //     .catch(error => console.error("刪除錯誤:", error));
+    // }
+
+    // /215
 
 
+    // 214
+    // // 預留控制，避免網頁因找不到函式報錯
+    // function viewCustomer(id) { alert("查看客戶，編號：" + id); }
+    // function editCustomer(id) { alert("編輯客戶，編號：" + id); }
 
-
-
-
-
-
-
-
-
-
-
-
-    // < !--我自己修改的結束124-->
-
-
-
-
-
-
-
-
-
-
-
-
-    /**
-     * 🗑️ 功能三：連動後端執行邏輯「軟刪除」
-     */
-    function deleteCustomer(id) {
-      if (!confirm(`確定要將客戶編號 [${id}] 移至資源回收桶嗎？`)) return;
-
-      fetch(`http://localhost:8080/api/customers/delete/${id}`, {
-        method: 'POST'
-      })
-        .then(response => response.json())
-        .then(result => {
-          if (result.status === "success") {
-            alert("🗑️ " + result.message);
-            loadCustomerTable(); // 重新刷新前端畫面
-          } else {
-            alert("刪除失敗：" + result.message);
-          }
-        })
-        .catch(error => console.error("刪除錯誤:", error));
-    }
-
-
-
-
-
-
-
-
-
-
-
-
-    // 預留控制，避免網頁因找不到函式報錯
-    function viewCustomer(id) { alert("查看客戶，編號：" + id); }
-    function editCustomer(id) { alert("編輯客戶，編號：" + id); }
-
-
-
-
-
+    // /214
     // 我自己修改的開始33，感謝協助 
     //==========================================
     // 🌟 新增功能：監聽搜尋按鈕，執行 Excel 10 種複合篩選邏輯
@@ -2497,98 +1947,12 @@
           return;
         }
 
-        // 4. 拼接網址參數，準備傳給後端 Spring Boot
-        const url = new URL('http://localhost:8080/api/customers/list');
-        if (keyword) url.searchParams.append('keyword', keyword);
-
-        // 只有在選單不是預設的「客戶狀態」時，才傳送狀態給後端
-        if (status && status !== "客戶狀態") {
-          url.searchParams.append('status', status);
-        }
-        if (startDate) url.searchParams.append('startDate', startDate);
-        if (endDate) url.searchParams.append('endDate', endDate);
-
-        console.log("🔍 發送複合搜尋請求:", url.toString());
-
-        // 5. 連線後端拿回過濾後的資料，並借用您原本寫好的動態繪製機制呈現
-        fetch(url)
-          .then(response => {
-            if (!response.ok) throw new Error("搜尋連線異常");
-            return response.json();
-          })
-          .then(data => {
-            const tbody = document.querySelector(".customer-table-body");
-            if (!tbody) return;
-            tbody.innerHTML = ""; // 清空舊的表格列
-
-            if (data.length === 0) {
-              tbody.innerHTML = `<tr><td colspan="8" class="text-center py-6 text-gray-400">查無符合條件的客戶資料</td></tr>`;
-              return;
-            }
-
-            // 🌟 借用您原本網頁在 Page 37 - 40 寫好的繪製邏輯，百分之百還原您的精美樣式！
-            if (Array.isArray(data)) {
-              data.forEach(customer => {
-                const tr = document.createElement("tr");
-                tr.id = `row-${customer.modalid}`;
-                tr.className = "border-b border-surface-border hover:bg-surface-container-low/30 transition-colors";
-
-                let displayDate = customer.modaldate || "";
-                if (displayDate.includes('T')) {
-                  displayDate = displayDate.split('T')[0];
-                }
-
-                let badgeClass = "erp-badge is-neutral";
-                if (customer.modalstatus === "需求已確認") badgeClass = "erp-badge is-warning";
-                if (customer.modalstatus === "報價已送出") badgeClass = "erp-badge is-info";
-                if (customer.modalstatus === "合約已簽署") badgeClass = "erp-badge is-success";
-
-                const escapeStr = (str) => String(str || "").replace(/'/g, "\\'");
-
-                tr.innerHTML = `
-                        <td class="py-4 px-6 text-on-surface-variant whitespace-nowrap">${customer.modalid || ""}</td>
-                        <td class="py-4 px-6 whitespace-nowrap">${displayDate}</td>
-                        <td class="py-4 px-6 font-medium">${customer.modalname || ""}</td>
+        // 直接呼叫已經修好的 loadCustomerTable,避免重複邏輯互相打架
+        loadCustomerTable(keyword, status, startDate, endDate);
+      }); // <-- 補上這行，用來結束 searchBtn 的 click 監聽器
+    });     // <-- 補上這行，用來結束 document 的 DOMContentLoaded 監聽器
 
 
-                       
-
-                       
-                        // <td class="py-4 px-6">${customer.modalcustomertype || ''}</td>
-                        
-
-                        <td class="py-4 px-6 whitespace-nowrap">${customer.modalphone || ""}</td>
-                        <td class="py-4 px-6 text-on-surface-variant whitespace-nowrap">${customer.modalsource || ""}</td>
-                        <td class="py-4 px-6"><span class="${badgeClass}">${customer.modalstatus || ""}</span></td>
-                        <td class="py-4 px-6 pr-8 text-center">
-                            <div class="erp-table-actions flex gap-2">
-
-                            
-
-                                <button type="button" class="erp-btn-sm is-secondary" onclick="openCustomerModal('${escapeStr(customer.modalid)}', '${displayDate}', '${escapeStr(customer.modalstatus)}', '${escapeStr(customer.modalname)}', '${escapeStr(customer.modalemail)}', '${escapeStr(customer.modalphone)}', '${escapeStr(customer.modalcarmodel)}', '${escapeStr(customer.modalbudget)}', '${escapeStr(customer.modalyear)}', '${escapeStr(customer.modalcolor)}', '${escapeStr(customer.modalpayment)}', '${escapeStr(customer.modalloan)}', '${escapeStr(customer.modaltrade)}', '${escapeStr(customer.modalsource)}', '${escapeStr(customer.modalnote)}', 'view', '${escapeStr(customer.modalidentificationcard)}')">查看</button>
-                                <button type="button" class="erp-btn-sm is-secondary" onclick="openCustomerModal('${escapeStr(customer.modalid)}', '${displayDate}', '${escapeStr(customer.modalstatus)}', '${escapeStr(customer.modalname)}', '${escapeStr(customer.modalemail)}', '${escapeStr(customer.modalphone)}', '${escapeStr(customer.modalcarmodel)}', '${escapeStr(customer.modalbudget)}', '${escapeStr(customer.modalyear)}', '${escapeStr(customer.modalcolor)}', '${escapeStr(customer.modalpayment)}', '${escapeStr(customer.modalloan)}', '${escapeStr(customer.modaltrade)}', '${escapeStr(customer.modalsource)}', '${escapeStr(customer.modalnote)}', 'edit', '${escapeStr(customer.modalidentificationcard)}')">編輯</button>
-                                
-
-                               
-
-                                
-                                
-                                <button type="button" class="erp-btn-sm is-primary" onclick="confirmDeleteRow('row-${customer.modalid}', '${escapeStr(customer.modalid)}')">刪除</button>
-                                
-
-                            </div>
-                        </td>
-                    `;
-                tbody.appendChild(tr);
-              });
-            }
-          })
-          .catch(error => {
-            console.error("搜尋失敗:", error);
-            alert("😭 搜尋連線失敗，請確認後端服務是否正常。");
-          });
-      });
-    });
 
 
   </script>

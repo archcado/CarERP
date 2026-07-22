@@ -61,10 +61,10 @@ public class Documents {
     @Column (name = "sign_date", nullable = false)
     private LocalDateTime signDate; // 本來想放預設值，先拿掉!抓時間的動作到Service寫
 
-    @Column (name = "customer_sign", nullable = false)
-    private Integer customerSign;
+    @Column (name = "customer_sign", length = 255)
+    private String customerSign;
 
-    @Column (name = "sale_sign", nullable = false)
-    private Integer saleSign;
+    @Column (name = "sale_sign", length = 255)
+    private String saleSign;
 
 }

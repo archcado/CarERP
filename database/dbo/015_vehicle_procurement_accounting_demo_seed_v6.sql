@@ -58,6 +58,30 @@ BEGIN
     THROW 53003, N'Seed 中止：dbo.vehicles 缺少 suggested_price，請確認已執行 V6。', 1;
 END;
 
+IF OBJECT_ID(N'[dbo].[vehicle_images]', N'U') IS NULL
+BEGIN
+    THROW 53008, N'Seed 中止：找不到 dbo.vehicle_images，請確認已建立 VehicleImage Table。', 1;
+END;
+
+
+
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM sys.columns AS c
+    INNER JOIN sys.types AS t
+        ON t.[user_type_id] = c.[user_type_id]
+    WHERE c.[object_id] = OBJECT_ID(N'dbo.vehicles')
+      AND c.[name] = N'suggested_price'
+      AND t.[name] = N'decimal'
+      AND c.[precision] = 12
+      AND c.[scale] = 0
+      AND c.[is_nullable] = 0
+)
+BEGIN
+    THROW 53007, N'Seed 中止：dbo.vehicles.suggested_price 必須為 DECIMAL(12,0) NOT NULL。', 1;
+END;
+
 IF COL_LENGTH(N'dbo.vehicles', N'price') IS NOT NULL
 BEGIN
     THROW 53004, N'Seed 中止：dbo.vehicles 仍存在舊 price 欄位，Schema 尚未完成 V6 對齊。', 1;
@@ -73,6 +97,12 @@ BEGIN
     THROW 53006, N'Seed 中止：dbo.vehicle_maintenance 已有資料，避免整備 Demo 重複。', 1;
 END;
 GO
+
+IF EXISTS (SELECT 1 FROM [dbo].[vehicle_images])
+BEGIN
+    THROW 53009, N'Seed 中止：dbo.vehicle_images 已有資料，避免照片 Demo 重複。', 1;
+END;
+
 
 BEGIN TRY
     BEGIN TRANSACTION;
@@ -93,7 +123,7 @@ BEGIN TRY
         [note]              NVARCHAR(500)  NULL,
         [created_at]        DATETIME       NOT NULL,
         [updated_at]        DATETIME       NOT NULL,
-        [suggested_price]             INT            NOT NULL
+        [suggested_price]             DECIMAL(12,0)  NOT NULL
     );
 
     INSERT INTO #vehicle_seed
@@ -248,30 +278,128 @@ BEGIN TRY
         [updated_at]
     )
     VALUES
-    ('VEH001', N'Toyota 原廠服務中心',      N'定期保養：更換機油、機油芯與全車檢查',  6200.00, '2026-05-05', '2026-05-05', 'COMPLETED',   '2026-05-05T09:00:00', '2026-05-05T17:00:00'),
-    ('VEH002', N'Toyota 原廠服務中心',      N'引擎油、濾芯更換與煞車系統檢查',         5200.00, '2026-05-10', '2026-05-10', 'COMPLETED',   '2026-05-10T09:00:00', '2026-05-10T16:00:00'),
-    ('VEH003', N'Toyota 原廠服務中心',      N'例行保養與底盤安全檢查',                   4500.00, '2026-05-11', '2026-05-11', 'COMPLETED',   '2026-05-11T09:00:00', '2026-05-11T16:00:00'),
-    ('VEH004', N'Toyota 原廠服務中心',      N'全車油水更換與冷氣系統檢查',               6800.00, '2026-05-12', '2026-05-12', 'COMPLETED',   '2026-05-12T09:00:00', '2026-05-12T17:00:00'),
-    ('VEH005', N'Honda 原廠服務中心',       N'引擎機油更換與 Honda Sensing 校正',        7200.00, '2026-05-13', '2026-05-13', 'COMPLETED',   '2026-05-13T09:00:00', '2026-05-13T17:00:00'),
-    ('VEH006', N'Honda 原廠服務中心',       N'定期保養與煞車耗材檢查',                   5800.00, '2026-05-14', '2026-05-14', 'COMPLETED',   '2026-05-14T09:00:00', '2026-05-14T16:00:00'),
-    ('VEH007', N'Honda 原廠服務中心',       N'機油、空氣濾網更換與輪胎檢查',             4200.00, '2026-05-15', '2026-05-15', 'COMPLETED',   '2026-05-15T09:00:00', '2026-05-15T16:00:00'),
-    ('VEH008', N'晶亮汽車美容',             N'全車美容、內裝清潔與車漆鍍膜',            12000.00, '2026-05-18', '2026-05-19', 'COMPLETED',   '2026-05-18T09:00:00', '2026-05-19T18:00:00'),
-    ('VEH009', N'Mazda 原廠服務中心',       N'例行保養與 i-ACTIVSENSE 系統檢測',         7500.00, '2026-05-20', '2026-05-20', 'COMPLETED',   '2026-05-20T09:00:00', '2026-05-20T17:00:00'),
-    ('VEH010', N'Mazda 原廠服務中心',       N'全車油水、電瓶與底盤檢查',                 6200.00, '2026-05-21', '2026-05-21', 'COMPLETED',   '2026-05-21T09:00:00', '2026-05-21T17:00:00'),
-    ('VEH011', N'Kia 原廠服務中心',         N'定期保養與輪胎換位',                       4800.00, '2026-05-22', '2026-05-22', 'COMPLETED',   '2026-05-22T09:00:00', '2026-05-22T16:00:00'),
-    ('VEH012', N'Kia 原廠服務中心',         N'全車電腦診斷與交車前安全檢查',             8500.00, '2026-05-23', '2026-05-23', 'COMPLETED',   '2026-05-23T09:00:00', '2026-05-23T17:00:00'),
-    ('VEH013', N'Hyundai 原廠服務中心',     N'例行保養與駕駛輔助系統檢查',               5200.00, '2026-05-24', '2026-05-24', 'COMPLETED',   '2026-05-24T09:00:00', '2026-05-24T16:00:00'),
-    ('VEH015', N'Nissan 原廠服務中心',      N'定期保養與環景影像校正',                   5600.00, '2026-05-26', '2026-05-26', 'COMPLETED',   '2026-05-26T09:00:00', '2026-05-26T16:00:00'),
-    ('VEH016', N'Nissan 原廠服務中心',      N'引擎油、變速箱油與底盤檢查',               7800.00, '2026-05-27', '2026-05-27', 'COMPLETED',   '2026-05-27T09:00:00', '2026-05-27T17:00:00'),
-    ('VEH017', N'Ford 原廠服務中心',        N'定期保養與煞車系統檢測',                   6900.00, '2026-05-28', '2026-05-28', 'COMPLETED',   '2026-05-28T09:00:00', '2026-05-28T17:00:00'),
-    ('VEH018', N'Ford 原廠服務中心',        N'全車油水與 Co-Pilot360 系統檢查',          7200.00, '2026-05-29', '2026-05-29', 'COMPLETED',   '2026-05-29T09:00:00', '2026-05-29T17:00:00'),
-    ('VEH020', N'BMW 授權維修中心',        N'引擎保養、四輪定位與電腦診斷',            18000.00, '2026-05-31', '2026-06-01', 'COMPLETED',   '2026-05-31T09:00:00', '2026-06-01T17:00:00'),
-    ('VEH021', N'Mercedes-Benz 授權中心',  N'例行保養與駕駛輔助系統校正',              22000.00, '2026-06-02', '2026-06-03', 'COMPLETED',   '2026-06-02T09:00:00', '2026-06-03T17:00:00'),
-    ('VEH022', N'歐德鋁圈修復',             N'AMG 輪圈刮傷修復與平衡校正',               18000.00, '2026-06-04', '2026-06-05', 'COMPLETED',   '2026-06-04T09:00:00', '2026-06-05T17:00:00'),
-    ('VEH023', N'Lexus 原廠服務中心',       N'油電系統健檢與定期保養',                    9000.00, '2026-06-05', '2026-06-05', 'COMPLETED',   '2026-06-05T09:00:00', '2026-06-05T17:00:00'),
-    ('VEH024', N'Lexus 原廠服務中心',       N'定期保養、底盤與電動尾門檢查',            11000.00, '2026-06-06', '2026-06-06', 'COMPLETED',   '2026-06-06T09:00:00', '2026-06-06T17:00:00'),
-    ('VEH025', N'Lexus 原廠服務中心',       N'進廠檢測、耗材更換與前保桿修復',          27500.00, '2026-06-05', NULL,         'IN_PROGRESS', '2026-06-05T09:00:00', '2026-06-05T09:00:00');
+    ('VEH001', N'Toyota 原廠服務中心',      N'定期保養：更換機油、機油芯與全車檢查',  6200, '2026-05-05', '2026-05-05', 'COMPLETED',   '2026-05-05T09:00:00', '2026-05-05T17:00:00'),
+    ('VEH002', N'Toyota 原廠服務中心',      N'引擎油、濾芯更換與煞車系統檢查',         5200, '2026-05-10', '2026-05-10', 'COMPLETED',   '2026-05-10T09:00:00', '2026-05-10T16:00:00'),
+    ('VEH003', N'Toyota 原廠服務中心',      N'例行保養與底盤安全檢查',                   4500, '2026-05-11', '2026-05-11', 'COMPLETED',   '2026-05-11T09:00:00', '2026-05-11T16:00:00'),
+    ('VEH004', N'Toyota 原廠服務中心',      N'全車油水更換與冷氣系統檢查',               6800, '2026-05-12', '2026-05-12', 'COMPLETED',   '2026-05-12T09:00:00', '2026-05-12T17:00:00'),
+    ('VEH005', N'Honda 原廠服務中心',       N'引擎機油更換與 Honda Sensing 校正',        7200, '2026-05-13', '2026-05-13', 'COMPLETED',   '2026-05-13T09:00:00', '2026-05-13T17:00:00'),
+    ('VEH006', N'Honda 原廠服務中心',       N'定期保養與煞車耗材檢查',                   5800, '2026-05-14', '2026-05-14', 'COMPLETED',   '2026-05-14T09:00:00', '2026-05-14T16:00:00'),
+    ('VEH007', N'Honda 原廠服務中心',       N'機油、空氣濾網更換與輪胎檢查',             4200, '2026-05-15', '2026-05-15', 'COMPLETED',   '2026-05-15T09:00:00', '2026-05-15T16:00:00'),
+    ('VEH008', N'晶亮汽車美容',             N'全車美容、內裝清潔與車漆鍍膜',            12000, '2026-05-18', '2026-05-19', 'COMPLETED',   '2026-05-18T09:00:00', '2026-05-19T18:00:00'),
+    ('VEH009', N'Mazda 原廠服務中心',       N'例行保養與 i-ACTIVSENSE 系統檢測',         7500, '2026-05-20', '2026-05-20', 'COMPLETED',   '2026-05-20T09:00:00', '2026-05-20T17:00:00'),
+    ('VEH010', N'Mazda 原廠服務中心',       N'全車油水、電瓶與底盤檢查',                 6200, '2026-05-21', '2026-05-21', 'COMPLETED',   '2026-05-21T09:00:00', '2026-05-21T17:00:00'),
+    ('VEH011', N'Kia 原廠服務中心',         N'定期保養與輪胎換位',                       4800, '2026-05-22', '2026-05-22', 'COMPLETED',   '2026-05-22T09:00:00', '2026-05-22T16:00:00'),
+    ('VEH012', N'Kia 原廠服務中心',         N'全車電腦診斷與交車前安全檢查',             8500, '2026-05-23', '2026-05-23', 'COMPLETED',   '2026-05-23T09:00:00', '2026-05-23T17:00:00'),
+    ('VEH013', N'Hyundai 原廠服務中心',     N'例行保養與駕駛輔助系統檢查',               5200, '2026-05-24', '2026-05-24', 'COMPLETED',   '2026-05-24T09:00:00', '2026-05-24T16:00:00'),
+    ('VEH015', N'Nissan 原廠服務中心',      N'定期保養與環景影像校正',                   5600, '2026-05-26', '2026-05-26', 'COMPLETED',   '2026-05-26T09:00:00', '2026-05-26T16:00:00'),
+    ('VEH016', N'Nissan 原廠服務中心',      N'引擎油、變速箱油與底盤檢查',               7800, '2026-05-27', '2026-05-27', 'COMPLETED',   '2026-05-27T09:00:00', '2026-05-27T17:00:00'),
+    ('VEH017', N'Ford 原廠服務中心',        N'定期保養與煞車系統檢測',                   6900, '2026-05-28', '2026-05-28', 'COMPLETED',   '2026-05-28T09:00:00', '2026-05-28T17:00:00'),
+    ('VEH018', N'Ford 原廠服務中心',        N'全車油水與 Co-Pilot360 系統檢查',          7200, '2026-05-29', '2026-05-29', 'COMPLETED',   '2026-05-29T09:00:00', '2026-05-29T17:00:00'),
+    ('VEH020', N'BMW 授權維修中心',        N'引擎保養、四輪定位與電腦診斷',            18000, '2026-05-31', '2026-06-01', 'COMPLETED',   '2026-05-31T09:00:00', '2026-06-01T17:00:00'),
+    ('VEH021', N'Mercedes-Benz 授權中心',  N'例行保養與駕駛輔助系統校正',              22000, '2026-06-02', '2026-06-03', 'COMPLETED',   '2026-06-02T09:00:00', '2026-06-03T17:00:00'),
+    ('VEH022', N'歐德鋁圈修復',             N'AMG 輪圈刮傷修復與平衡校正',               18000, '2026-06-04', '2026-06-05', 'COMPLETED',   '2026-06-04T09:00:00', '2026-06-05T17:00:00'),
+    ('VEH023', N'Lexus 原廠服務中心',       N'油電系統健檢與定期保養',                    9000, '2026-06-05', '2026-06-05', 'COMPLETED',   '2026-06-05T09:00:00', '2026-06-05T17:00:00'),
+    ('VEH024', N'Lexus 原廠服務中心',       N'定期保養、底盤與電動尾門檢查',            11000, '2026-06-06', '2026-06-06', 'COMPLETED',   '2026-06-06T09:00:00', '2026-06-06T17:00:00'),
+    ('VEH025', N'Lexus 原廠服務中心',       N'進廠檢測、耗材更換與前保桿修復',          27500, '2026-06-05', NULL,         'IN_PROGRESS', '2026-06-05T09:00:00', '2026-06-05T09:00:00');
 
+    /* ---------- 4-1. 建立車輛照片資料 ---------- */
+
+INSERT INTO [dbo].[vehicle_images]
+(
+    [vehicle_id],
+    [image_url],
+    [is_main],
+    [display_order]
+)
+VALUES
+
+-- VEH001
+('VEH001','/assets/images/vehicles/VEH001/main.jpg',1,1),
+('VEH001','/assets/images/vehicles/VEH001/side.jpg',0,2),
+
+-- VEH002
+('VEH002','/assets/images/vehicles/VEH002/main.jpg',1,1),
+('VEH002','/assets/images/vehicles/VEH002/interior.jpg',0,2),
+
+-- VEH003
+('VEH003','/assets/images/vehicles/VEH003/main.jpg',1,1),
+
+-- VEH004
+('VEH004','/assets/images/vehicles/VEH004/main.jpg',1,1),
+
+-- VEH005
+('VEH005','/assets/images/vehicles/VEH005/main.jpg',1,1),
+('VEH005','/assets/images/vehicles/VEH005/back.jpg',0,2),
+
+-- VEH006
+('VEH006','/assets/images/vehicles/VEH006/main.jpg',1,1),
+
+-- VEH007
+('VEH007','/assets/images/vehicles/VEH007/main.jpg',1,1),
+
+-- VEH008
+('VEH008','/assets/images/vehicles/VEH008/main.jpg',1,1),
+('VEH008','/assets/images/vehicles/VEH008/interior.jpg',0,2),
+
+-- VEH009
+('VEH009','/assets/images/vehicles/VEH009/main.jpg',1,1),
+
+-- VEH010
+('VEH010','/assets/images/vehicles/VEH010/main.jpg',1,1),
+
+-- VEH011
+('VEH011','/assets/images/vehicles/VEH011/main.jpg',1,1),
+
+-- VEH012
+('VEH012','/assets/images/vehicles/VEH012/main.jpg',1,1),
+('VEH012','/assets/images/vehicles/VEH012/dashboard.jpg',0,2),
+
+-- VEH013
+('VEH013','/assets/images/vehicles/VEH013/main.jpg',1,1),
+
+-- VEH014
+('VEH014','/assets/images/vehicles/VEH014/main.jpg',1,1),
+
+-- VEH015
+('VEH015','/assets/images/vehicles/VEH015/main.jpg',1,1),
+
+-- VEH016
+('VEH016','/assets/images/vehicles/VEH016/main.jpg',1,1),
+
+-- VEH017
+('VEH017','/assets/images/vehicles/VEH017/main.jpg',1,1),
+
+-- VEH018
+('VEH018','/assets/images/vehicles/VEH018/main.jpg',1,1),
+
+-- VEH019
+('VEH019','/assets/images/vehicles/VEH019/main.jpg',1,1),
+('VEH019','/assets/images/vehicles/VEH019/interior.jpg',0,2),
+
+-- VEH020
+('VEH020','/assets/images/vehicles/VEH020/main.jpg',1,1),
+
+-- VEH021
+('VEH021','/assets/images/vehicles/VEH021/main.jpg',1,1),
+
+-- VEH022
+('VEH022','/assets/images/vehicles/VEH022/main.jpg',1,1),
+
+-- VEH023
+('VEH023','/assets/images/vehicles/VEH023/main.jpg',1,1),
+
+-- VEH024
+('VEH024','/assets/images/vehicles/VEH024/main.jpg',1,1),
+
+-- VEH025
+('VEH025','/assets/images/vehicles/VEH025/main.jpg',1,1),
+
+-- VEH026
+('VEH026','/assets/images/vehicles/VEH026/main.jpg',1,1),
+('VEH026','/assets/images/vehicles/VEH026/sale.jpg',0,2);
+SELECT *
+FROM dbo.vehicle_images;
+    
     /* ---------- 5. 交易內驗證 ---------- */
     IF (SELECT COUNT(*) FROM [dbo].[vehicles]) <> 26
         THROW 53201, N'Seed 驗證失敗：dbo.vehicles 筆數應為 26。', 1;
@@ -324,6 +452,31 @@ BEGIN TRY
     IF (SELECT COUNT(*) FROM [dbo].[vehicle_maintenance]) <> 23
         THROW 53207, N'Seed 驗證失敗：一般車輛整備紀錄應為 23 筆。', 1;
 
+
+    IF (SELECT COUNT(*) FROM [dbo].[vehicle_images]) < 26
+        THROW 53210, N'Seed 驗證失敗：每台車至少需要一張照片。',1;
+
+    IF EXISTS
+    (
+        SELECT v.vehicle_id
+        FROM dbo.vehicles v
+        LEFT JOIN dbo.vehicle_images img
+            ON img.vehicle_id = v.vehicle_id
+            AND img.is_main = 1
+        GROUP BY v.vehicle_id
+        HAVING COUNT(img.image_id)=0
+    )
+        THROW 53211, N'Seed 驗證失敗：部分車輛缺少主照片。',1;
+
+    IF EXISTS
+    (
+        SELECT vehicle_id
+        FROM dbo.vehicle_images
+        GROUP BY vehicle_id
+        HAVING SUM(CASE WHEN is_main = 1 THEN 1 ELSE 0 END) > 1
+    )
+        THROW 53212, N'Seed 驗證失敗：單一車輛不可存在多張主照片。',1;
+
     IF EXISTS
     (
         SELECT 1
@@ -343,6 +496,9 @@ BEGIN TRY
         WHERE [vehicle_id] IN ('VEH014', 'VEH019', 'VEH026')
     )
         THROW 53209, N'Seed 驗證失敗：成交案例車輛的整備紀錄應由後續帳務區段建立。', 1;
+
+
+
 
 /* ============================================================================
    車籍與一般整備資料已通過階段驗證。
@@ -429,12 +585,12 @@ BEGIN TRY
         WHERE c.[object_id] = OBJECT_ID(N'dbo.orders')
           AND c.[name] = N'total_amount'
           AND t.[name] = N'decimal'
-          AND c.[precision] = 14
-          AND c.[scale] = 2
+          AND c.[precision] = 12
+          AND c.[scale] = 0
           AND c.[is_nullable] = 0
     )
     BEGIN
-        THROW 54006, N'Seed 中止：dbo.orders.total_amount 必須為 DECIMAL(14,2) NOT NULL。', 1;
+        THROW 54006, N'Seed 中止：dbo.orders.total_amount 必須為 DECIMAL(12,0) NOT NULL。', 1;
     END;
 
     IF COL_LENGTH(N'dbo.vehicles', N'suggested_price') IS NULL
@@ -660,19 +816,19 @@ BEGIN TRY
         [license_plate] VARCHAR(15) NOT NULL,
         [vin] VARCHAR(17) NOT NULL,
         [procurement_date] DATE NOT NULL,
-        [purchase_price] DECIMAL(14,2) NOT NULL,
+        [purchase_price] DECIMAL(12,0) NOT NULL,
         [maintenance_item] NVARCHAR(500) NOT NULL,
-        [maintenance_cost] DECIMAL(14,2) NOT NULL,
+        [maintenance_cost] DECIMAL(12,0) NOT NULL,
         [maintenance_start_date] DATE NOT NULL,
         [maintenance_complete_date] DATE NOT NULL,
         [order_delivery_date] DATE NOT NULL,
-        [total_amount] DECIMAL(14,2) NOT NULL,
-        [deposit_amount] DECIMAL(12,2) NOT NULL,
+        [total_amount] DECIMAL(12,0) NOT NULL,
+        [deposit_amount] DECIMAL(12,0) NOT NULL,
         [payment_method] VARCHAR(30) NOT NULL,
         [seller_type] VARCHAR(20) NULL,
         [seller_name] NVARCHAR(100) NOT NULL,
         [acquisition_source_code] VARCHAR(30) NULL,
-        [commission_amount] DECIMAL(14,2) NOT NULL
+        [commission_amount] DECIMAL(12,0) NOT NULL
     );
 
     INSERT INTO @case_seed
@@ -709,19 +865,19 @@ BEGIN TRY
         'ABC-1014',
         'KMHJC81CBN0000014',
         '2026-05-14',
-        1060000.00,
+        1060000,
         N'全車油水保養、外觀美容與交車檢查',
-        42000.00,
+        42000,
         '2026-05-15',
         '2026-05-18',
         '2026-06-25',
-        1345000.00,
-        120000.00,
+        1345000,
+        120000,
         'LOAN',
         'DEALER',
         N'北城車業',
         'DEALER_TRANSFER',
-        24000.00
+        24000
     ),
     (
         'CASE-OPP035',
@@ -732,19 +888,19 @@ BEGIN TRY
         'ABC-1019',
         'WBA5F5200NG000019',
         '2026-05-19',
-        1080000.00,
+        1080000,
         N'輪胎更新、煞車耗材更換與交車美容',
-        55000.00,
+        55000,
         '2026-05-20',
         '2026-05-24',
         '2026-06-25',
-        1300000.00,
-        150000.00,
+        1300000,
+        150000,
         'CASH',
         'INDIVIDUAL',
         N'吳俊傑',
         'DIRECT_PURCHASE',
-        26000.00
+        26000
     ),
     (
         'CASE-OPP036',
@@ -755,19 +911,19 @@ BEGIN TRY
         'ABC-1026',
         'JTJHZKFA8M2012345',
         '2026-05-26',
-        1090000.00,
+        1090000,
         N'底盤檢查、例行保養與內裝整理',
-        40000.00,
+        40000,
         '2026-05-27',
         '2026-05-30',
         '2026-06-25',
-        1345000.00,
-        180000.00,
+        1345000,
+        180000,
         'CREDIT',
         'DEALER',
         N'新都汽車',
         'DEALER_TRANSFER',
-        24000.00
+        24000
     );
 
     IF (SELECT COUNT(*) FROM @case_seed) <> 3
@@ -803,24 +959,24 @@ BEGIN TRY
     (
         [case_code] VARCHAR(12) NOT NULL PRIMARY KEY,
         [opportunity_id] VARCHAR(6) NOT NULL,
-        [quoted_amount] DECIMAL(12,2) NOT NULL,
+        [quoted_amount] DECIMAL(12,0) NOT NULL,
         [customer_id] VARCHAR(6) NOT NULL,
         [salesperson_id] VARCHAR(6) NOT NULL,
         [vehicle_id] VARCHAR(6) NOT NULL,
         [procurement_date] DATE NOT NULL,
-        [purchase_price] DECIMAL(14,2) NOT NULL,
+        [purchase_price] DECIMAL(12,0) NOT NULL,
         [maintenance_item] NVARCHAR(500) NOT NULL,
-        [maintenance_cost] DECIMAL(14,2) NOT NULL,
+        [maintenance_cost] DECIMAL(12,0) NOT NULL,
         [maintenance_start_date] DATE NOT NULL,
         [maintenance_complete_date] DATE NOT NULL,
         [order_delivery_date] DATE NOT NULL,
-        [total_amount] DECIMAL(14,2) NOT NULL,
-        [deposit_amount] DECIMAL(12,2) NOT NULL,
+        [total_amount] DECIMAL(12,0) NOT NULL,
+        [deposit_amount] DECIMAL(12,0) NOT NULL,
         [payment_method] VARCHAR(30) NOT NULL,
         [seller_type] VARCHAR(20) NULL,
         [seller_name] NVARCHAR(100) NOT NULL,
         [acquisition_source_code] VARCHAR(30) NULL,
-        [commission_amount] DECIMAL(14,2) NOT NULL
+        [commission_amount] DECIMAL(12,0) NOT NULL
     );
 
     INSERT INTO #case_context
@@ -947,7 +1103,7 @@ BEGIN TRY
         NULL,
         context.[acquisition_source_code],
         0,
-        0.00,
+        0,
         'COMPLETED',
         @finance_employee_id,
         CAST(DATEADD(DAY, -1, context.[procurement_date]) AS DATETIME2(0)),
@@ -1505,7 +1661,7 @@ BEGIN TRY
            OR procurement.[procurement_status] <> 'COMPLETED'
            OR procurement.[buyer_employee_id] <> @procurement_employee_id
            OR procurement.[approved_by_employee_id] <> @finance_employee_id
-           OR ABS(procurement.[purchase_price] - context.[purchase_price]) > 0.01
+           OR ABS(procurement.[purchase_price] - context.[purchase_price]) > 0
     )
     BEGIN
         THROW 54014, N'Seed 驗證失敗：採購案件缺漏或內容與 Seed 不一致。', 1;
@@ -1522,7 +1678,7 @@ BEGIN TRY
               AND maintenance.[start_date] = context.[maintenance_start_date]
         WHERE maintenance.[maintenance_id] IS NULL
            OR maintenance.[maintenance_status] <> 'COMPLETED'
-           OR ABS(maintenance.[cost] - context.[maintenance_cost]) > 0.01
+           OR ABS(maintenance.[cost] - context.[maintenance_cost]) > 0
     )
     BEGIN
         THROW 54015, N'Seed 驗證失敗：整備紀錄缺漏或成本不一致。', 1;
@@ -1541,8 +1697,8 @@ BEGIN TRY
            OR sales_order.[order_status] <> 'COMPLETED'
            OR sales_order.[delivery_date] <> context.[order_delivery_date]
            OR sales_order.[payment_method] <> context.[payment_method]
-           OR ABS(sales_order.[total_amount] - context.[total_amount]) > 0.01
-           OR ABS(sales_order.[deposit_amount] - context.[deposit_amount]) > 0.01
+           OR ABS(sales_order.[total_amount] - context.[total_amount]) > 0
+           OR ABS(sales_order.[deposit_amount] - context.[deposit_amount]) > 0
     )
     BEGIN
         THROW 54016, N'Seed 驗證失敗：成交訂單關聯、成交金額或訂金內容不一致。', 1;
@@ -1673,7 +1829,7 @@ BEGIN TRY
               (
                   summary.[recognized_revenue]
                   - sales_order.[total_amount]
-              ) > 0.01
+              ) > 0
            OR ABS
               (
                   summary.[gross_profit]
@@ -1682,7 +1838,7 @@ BEGIN TRY
                         - context.[purchase_price]
                         - context.[maintenance_cost]
                     )
-              ) > 0.01
+              ) > 0
            OR ABS
               (
                   summary.[contribution_profit]
@@ -1692,7 +1848,7 @@ BEGIN TRY
                         - context.[maintenance_cost]
                         - context.[commission_amount]
                     )
-              ) > 0.01
+              ) > 0
            OR summary.[payment_status] <> 'PAID'
     )
     BEGIN
@@ -1711,7 +1867,7 @@ BEGIN TRY
         )
           AND
           (
-              ABS(summary.[payable_amount] - summary.[net_cash_paid]) > 0.01
+              ABS(summary.[payable_amount] - summary.[net_cash_paid]) > 0
               OR summary.[payment_status] <> 'PAID'
           )
     )

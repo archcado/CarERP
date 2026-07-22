@@ -2,17 +2,22 @@
   "use strict";
 
   const CURRENT_USER_KEY = "carErpCurrentUser";
+  const REMEMBERED_USER_KEY = "carErpRememberedUser";
   const LOGIN_PATH = "/pages/login/login.html";
   const DASHBOARD_PATH = "/pages/dashboard/dashboard.html";
   const originalFetch = window.fetch.bind(window);
 
   const PAGE_ROLES = Object.freeze({
+    "/pages/dashboard/": ["ADMIN", "ACCOUNTING", "SALES"],
     "/pages/user-management/": ["ADMIN"],
     "/pages/accounting-management/": ["ADMIN", "ACCOUNTING"],
+    "/pages/sales-center/customer-distribute.html": ["ADMIN"],
     "/pages/sales-center/": ["ADMIN", "SALES"],
-    "/pages/vehicle-management/": ["ADMIN", "SALES"],
-    "/pages/vehicle-registry/": ["ADMIN", "SALES"],
+    "/pages/vehicle-management/": ["ADMIN", "ACCOUNTING", "SALES"],
+    "/pages/vehicle-registry/": ["ADMIN", "ACCOUNTING", "SALES"],
     "/pages/customer-management/": ["ADMIN", "SALES"],
+    "/pages/order-management/": ["ADMIN", "ACCOUNTING", "SALES"],
+    "/pages/document-management/": ["ADMIN", "ACCOUNTING", "SALES"],
   });
 
   function getStorageValue(key) {
@@ -64,6 +69,28 @@
     window.dispatchEvent(new CustomEvent("currentUserChanged", { detail: null }));
   }
 
+  function forgetRememberedUser() {
+    localStorage.removeItem(REMEMBERED_USER_KEY);
+  }
+
+  function getRememberedUser() {
+    const raw = localStorage.getItem(REMEMBERED_USER_KEY);
+    if (!raw) return null;
+    try {
+      const user = normalizeUser(JSON.parse(raw));
+      const payload = user ? decodeTokenPayload(user.token) : null;
+      if (!user || !isTokenUsable(user.token) || !payload?.credentialVersion) {
+        forgetRememberedUser();
+        return null;
+      }
+      return user;
+    } catch (error) {
+      console.warn("快速登入資料格式錯誤", error);
+      forgetRememberedUser();
+      return null;
+    }
+  }
+
   function getCurrentUser() {
     const raw = getStorageValue(CURRENT_USER_KEY);
     if (!raw) return null;
@@ -89,6 +116,11 @@
     clearCurrentUser();
     const storage = persistent ? localStorage : sessionStorage;
     storage.setItem(CURRENT_USER_KEY, JSON.stringify(normalized));
+    if (persistent) {
+      localStorage.setItem(REMEMBERED_USER_KEY, JSON.stringify(normalized));
+    } else {
+      forgetRememberedUser();
+    }
     window.dispatchEvent(new CustomEvent("currentUserChanged", { detail: normalized }));
     return normalized;
   }
@@ -150,6 +182,7 @@
     const response = await originalFetch(input, { ...init, headers });
     if (response.status === 401) {
       clearCurrentUser();
+      forgetRememberedUser();
       if (!window.location.pathname.endsWith(LOGIN_PATH)) {
         window.location.replace(LOGIN_PATH);
       }
@@ -162,6 +195,8 @@
     setCurrentUser,
     normalizeUser,
     clearCurrentUser,
+    getRememberedUser,
+    forgetRememberedUser,
     isLoggedIn,
     isTokenUsable,
     getAllowedRolesForPage,

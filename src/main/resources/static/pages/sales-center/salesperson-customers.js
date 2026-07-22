@@ -1,7 +1,16 @@
 import {
   getSalesDictionaries,
+  getSalesActivities,
   selectPrimaryOpportunity,
 } from "../../assets/js/services/sales-data-service.js";
+import {
+  buildSalesDateRangeFromInclusiveDates,
+  getCalendarAnchorForRange,
+  getCalendarStateFromUrl,
+  getSalesRangeFromUrl,
+  setCalendarStateInUrl,
+  setSalesRangeInUrl,
+} from "../../assets/js/utils/sales-period.js";
 
 const ROUTES = Object.freeze({
   salesCenter: "./sales-center.html",
@@ -34,7 +43,8 @@ const CALENDAR_LIST_FILTER_DEFINITIONS = Object.freeze({
   overdue: Object.freeze({ label: "逾期追蹤" }),
   unplanned: Object.freeze({ label: "尚未安排" }),
   completedThisWeek: Object.freeze({ label: "本週已完成" }),
-  all: Object.freeze({ label: "全部" }),
+  monthAll: Object.freeze({ label: "本月全部" }),
+  rangeAll: Object.freeze({ label: "分析期間全部" }),
 });
 
 const CALENDAR_LIST_FILTER_CODE_SET = new Set(
@@ -110,6 +120,14 @@ const state = {
   isLoading: false,
   loadError: null,
   isSavingFollowUp: false,
+  range: getSalesRangeFromUrl(),
+  activityItems: [],
+  activityPage: 0,
+  activityPageSize: 10,
+  activityTotalElements: 0,
+  activityTotalPages: 0,
+  isActivityLoading: false,
+  activityLoadError: null,
 };
 
 async function requestJson(url, options = {}) {
@@ -478,7 +496,36 @@ function parseLocalDateKey(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ""))) return null;
   const [year, month, day] = value.split("-").map(Number);
   const parsed = new Date(year, month - 1, day, 0, 0, 0, 0);
-  return Number.isNaN(parsed.getTime()) ? null : parsed;
+  return Number.isNaN(parsed.getTime()) || toLocalDateKey(parsed) !== value
+    ? null
+    : parsed;
+}
+
+function syncCalendarUrl({ replace = true } = {}) {
+  setCalendarStateInUrl(
+    {
+      date: toLocalDateKey(state.calendarAnchorDate),
+      view: state.calendarView,
+    },
+    { replace },
+  );
+}
+
+function applyCalendarStateFromUrl({ followRangeWhenMissing = true } = {}) {
+  const calendarState = getCalendarStateFromUrl(state.range);
+  const dateKey =
+    calendarState.hasExplicitDate || !followRangeWhenMissing
+      ? calendarState.date
+      : getCalendarAnchorForRange(state.range);
+  state.calendarAnchorDate = parseLocalDateKey(dateKey) || new Date();
+  state.calendarView = calendarState.view;
+}
+
+function alignCalendarToAnalysisRange() {
+  state.calendarAnchorDate =
+    parseLocalDateKey(getCalendarAnchorForRange(state.range)) || new Date();
+  syncCalendarUrl();
+  renderCalendar();
 }
 
 function formatCalendarDayLabel(value, options = {}) {
@@ -513,6 +560,105 @@ function formatDateTime(value) {
     minute: "2-digit",
     hour12: false,
   }).format(parsed);
+}
+
+function createActivityCell(text) {
+  const cell = document.createElement("td");
+  cell.className = "py-3 px-4";
+  cell.textContent = text || "—";
+  return cell;
+}
+
+function renderActivityTable() {
+  const tableBody = document.getElementById("activityTableBody");
+  if (!tableBody) return;
+  tableBody.replaceChildren();
+
+  if (state.isActivityLoading || state.activityLoadError || state.activityItems.length === 0) {
+    const row = document.createElement("tr");
+    const cell = createActivityCell(
+      state.isActivityLoading
+        ? "正在載入活動紀錄……"
+        : state.activityLoadError
+          ? `活動載入失敗：${state.activityLoadError.message || "請稍後再試"}`
+          : "所選月份沒有活動紀錄",
+    );
+    cell.colSpan = 5;
+    cell.className = "py-8 px-4 text-center text-on-surface-variant";
+    row.appendChild(cell);
+    tableBody.appendChild(row);
+  } else {
+    const fragment = document.createDocumentFragment();
+    state.activityItems.forEach((activity) => {
+      const row = document.createElement("tr");
+      row.appendChild(createActivityCell(formatDateTime(activity.activityAt)));
+      row.appendChild(
+        createActivityCell(
+          activity.customerName
+            ? `${activity.customerName}（${activity.customerId || "—"}）`
+            : activity.customerId,
+        ),
+      );
+      row.appendChild(
+        createActivityCell(
+          activity.activityTypeName || getActivityTypeLabel(activity.activityType),
+        ),
+      );
+      row.appendChild(createActivityCell(getActivitySummaryValue(activity)));
+      row.appendChild(createActivityCell(activity.result || activity.note));
+      fragment.appendChild(row);
+    });
+    tableBody.appendChild(fragment);
+  }
+
+  const displayPage = state.activityTotalPages === 0 ? 0 : state.activityPage + 1;
+  setText(
+    "activityPaginationInfo",
+    `共 ${state.activityTotalElements} 筆，顯示第 ${displayPage} / ${state.activityTotalPages} 頁`,
+  );
+  setText("activityPageIndicator", `第 ${displayPage} / ${state.activityTotalPages} 頁`);
+  const previousButton = document.getElementById("activityPreviousButton");
+  const nextButton = document.getElementById("activityNextButton");
+  if (previousButton) previousButton.disabled = state.isActivityLoading || state.activityPage <= 0;
+  if (nextButton) {
+    nextButton.disabled =
+      state.isActivityLoading ||
+      state.activityTotalPages === 0 ||
+      state.activityPage + 1 >= state.activityTotalPages;
+  }
+}
+
+async function loadActivityPage(page = 0) {
+  if (!state.salespersonId) return;
+  const range = state.range;
+  state.isActivityLoading = true;
+  state.activityLoadError = null;
+  renderActivityTable();
+  setText("activityPeriodLabel", `${range.label} 的業務活動`);
+
+  try {
+    const result = await getSalesActivities({
+      salespersonId: state.salespersonId,
+      from: range.from,
+      to: range.to,
+      page,
+      size: state.activityPageSize,
+    });
+    state.activityItems = result.items;
+    state.activityPage = result.page;
+    state.activityPageSize = result.size;
+    state.activityTotalElements = result.totalElements;
+    state.activityTotalPages = result.totalPages;
+  } catch (error) {
+    state.activityItems = [];
+    state.activityPage = 0;
+    state.activityTotalElements = 0;
+    state.activityTotalPages = 0;
+    state.activityLoadError = error;
+  } finally {
+    state.isActivityLoading = false;
+    renderActivityTable();
+  }
 }
 
 function isCurrentMonth(value, referenceDate = new Date()) {
@@ -775,7 +921,14 @@ function rebuildCustomerViewModels() {
 }
 
 async function initializePageData() {
+  state.range = setSalesRangeInUrl(state.range);
+  applyCalendarStateFromUrl();
+  syncCalendarUrl();
   const params = new URLSearchParams(window.location.search);
+  const activityRangeFromInput = document.getElementById("activityRangeFromInput");
+  const activityRangeToInput = document.getElementById("activityRangeToInput");
+  if (activityRangeFromInput) activityRangeFromInput.value = state.range.from;
+  if (activityRangeToInput) activityRangeToInput.value = state.range.inclusiveTo;
   let requestedSalespersonId = String(params.get("salespersonId") || "")
     .trim()
     .toUpperCase();
@@ -788,7 +941,6 @@ async function initializePageData() {
       .trim()
       .toUpperCase();
     params.set("salespersonId", requestedSalespersonId);
-    window.history.replaceState(null, "", `${window.location.pathname}?${params}`);
   }
 
   if (!requestedSalespersonId) {
@@ -920,6 +1072,7 @@ async function initializePageData() {
   state.kpiFilter = "";
   state.calendarListFilter = "pending";
   initializeSalespersonContext();
+  await loadActivityPage(0);
 }
 
 async function reloadWorkspaceData() {
@@ -1269,9 +1422,11 @@ function updateCalendarHeader() {
         ? state.calendarListFilter
         : "pending";
       title.textContent =
-        listFilter === "all"
-          ? `${monthLabel}追蹤清單`
-          : CALENDAR_LIST_FILTER_DEFINITIONS[listFilter].label;
+        listFilter === "monthAll"
+          ? `${monthLabel}全部追蹤`
+          : listFilter === "rangeAll"
+            ? `${state.range.label} 分析期間全部追蹤`
+            : CALENDAR_LIST_FILTER_DEFINITIONS[listFilter].label;
     } else {
       title.textContent = monthLabel;
     }
@@ -1473,7 +1628,7 @@ function getCalendarListItems() {
       .filter(Boolean);
   } else if (filterCode === "completedThisWeek") {
     followUps = getCompletedThisWeekFollowUps();
-  } else {
+  } else if (filterCode === "monthAll") {
     const anchor = state.calendarAnchorDate;
     followUps = getSalespersonCalendarFollowUps().filter((followUp) => {
       const date = parseDateTimeOrNull(followUp.scheduledAt);
@@ -1483,6 +1638,11 @@ function getCalendarListItems() {
         date.getMonth() === anchor.getMonth()
       );
     });
+  } else {
+    followUps = getSalespersonCalendarFollowUps().filter((followUp) => {
+      const dateKey = toLocalDateKey(followUp.scheduledAt);
+      return dateKey >= state.range.from && dateKey < state.range.to;
+    });
   }
 
   const items = followUps.map((followUp) => ({
@@ -1491,16 +1651,6 @@ function getCalendarListItems() {
     customer: getCustomerById(followUp.customerId),
     dateKey: toLocalDateKey(followUp.scheduledAt),
   }));
-
-  if (filterCode === "all") {
-    items.push(
-      ...getUnplannedCustomers().map((customer) => ({
-        kind: "unplanned",
-        customer,
-        dateKey: "unplanned",
-      })),
-    );
-  }
 
   return items;
 }
@@ -1770,12 +1920,14 @@ function navigateCalendar(direction) {
     anchor.setMonth(anchor.getMonth() + direction, 1);
   }
   state.calendarAnchorDate = anchor;
+  syncCalendarUrl();
   renderCalendar();
 }
 
 function setCalendarView(viewCode) {
   if (!CALENDAR_VIEW_CODE_SET.has(viewCode)) return;
   state.calendarView = viewCode;
+  syncCalendarUrl();
   renderCalendar();
 }
 
@@ -3008,7 +3160,10 @@ async function cancelCalendarEventFollowUp() {
 }
 
 function goToSalesCenter() {
-  window.location.href = ROUTES.salesCenter;
+  window.location.href = buildUrl(ROUTES.salesCenter, {
+    from: state.range.from,
+    to: state.range.to,
+  });
 }
 
 function goToSalespersonEdit() {
@@ -3018,6 +3173,8 @@ function goToSalespersonEdit() {
   window.location.href = buildUrl(ROUTES.salesCenter, {
     mode: "edit",
     id: state.salespersonId,
+    from: state.range.from,
+    to: state.range.to,
   });
 }
 
@@ -3032,6 +3189,46 @@ function bindEvents() {
   const searchForm = document.getElementById("customerSearchForm");
   const searchInput = document.getElementById("customerSearch");
   const rowsPerPageSelect = document.getElementById("rowsPerPageSelect");
+  const activityRangeFromInput = document.getElementById("activityRangeFromInput");
+  const activityRangeToInput = document.getElementById("activityRangeToInput");
+  const activityPageSizeSelect = document.getElementById("activityPageSizeSelect");
+
+  document.getElementById("applyActivityRangeButton")?.addEventListener("click", async () => {
+    try {
+      const range = buildSalesDateRangeFromInclusiveDates(
+        activityRangeFromInput?.value,
+        activityRangeToInput?.value,
+      );
+      state.range = setSalesRangeInUrl(range, { replace: false });
+      alignCalendarToAnalysisRange();
+      await loadActivityPage(0);
+    } catch (error) {
+      setText("activityPaginationInfo", error.message || "日期區間無效");
+    }
+  });
+  window.addEventListener("popstate", async () => {
+    const range = getSalesRangeFromUrl();
+    const rangeChanged =
+      range.from !== state.range.from || range.to !== state.range.to;
+    state.range = range;
+    applyCalendarStateFromUrl({ followRangeWhenMissing: rangeChanged });
+    if (activityRangeFromInput) activityRangeFromInput.value = range.from;
+    if (activityRangeToInput) activityRangeToInput.value = range.inclusiveTo;
+    renderCalendar();
+    if (rangeChanged) await loadActivityPage(0);
+  });
+  activityPageSizeSelect?.addEventListener("change", async (event) => {
+    state.activityPageSize = Number(event.target.value) || 10;
+    await loadActivityPage(0);
+  });
+  document.getElementById("activityPreviousButton")?.addEventListener("click", async () => {
+    if (state.activityPage > 0) await loadActivityPage(state.activityPage - 1);
+  });
+  document.getElementById("activityNextButton")?.addEventListener("click", async () => {
+    if (state.activityPage + 1 < state.activityTotalPages) {
+      await loadActivityPage(state.activityPage + 1);
+    }
+  });
 
   searchInput.addEventListener("input", (event) => {
     state.searchInputValue = event.target.value;
@@ -3072,6 +3269,7 @@ function bindEvents() {
       state.calendarView = "list";
       state.calendarListFilter = isClearing ? "pending" : requestedFilter;
       state.calendarAnchorDate = new Date();
+      syncCalendarUrl();
 
       const followUpFilter = document.getElementById("followUpFilter");
       if (followUpFilter) {
@@ -3174,6 +3372,7 @@ function bindEvents() {
     .getElementById("calendarTodayButton")
     .addEventListener("click", () => {
       state.calendarAnchorDate = new Date();
+      syncCalendarUrl();
       renderCalendar();
     });
   document

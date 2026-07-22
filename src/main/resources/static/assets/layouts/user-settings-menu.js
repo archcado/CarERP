@@ -118,15 +118,24 @@
               <div class="erp-user-settings-form-grid">
                 <label class="erp-user-settings-form-label" for="${instanceId}-current-password">
                   目前密碼
-                  <input id="${instanceId}-current-password" name="currentPassword" type="password" autocomplete="current-password" />
+                  <span class="erp-user-settings-password-field">
+                    <input id="${instanceId}-current-password" name="currentPassword" type="password" autocomplete="current-password" />
+                    <button type="button" data-password-toggle aria-label="顯示目前密碼" aria-pressed="false"><span class="material-symbols-outlined">visibility</span></button>
+                  </span>
                 </label>
                 <label class="erp-user-settings-form-label" for="${instanceId}-new-password">
                   新密碼
-                  <input id="${instanceId}-new-password" name="newPassword" type="password" autocomplete="new-password" />
+                  <span class="erp-user-settings-password-field">
+                    <input id="${instanceId}-new-password" name="newPassword" type="password" autocomplete="new-password" />
+                    <button type="button" data-password-toggle aria-label="顯示新密碼" aria-pressed="false"><span class="material-symbols-outlined">visibility</span></button>
+                  </span>
                 </label>
                 <label class="erp-user-settings-form-label" for="${instanceId}-confirm-password">
                   確認新密碼
-                  <input id="${instanceId}-confirm-password" name="confirmPassword" type="password" autocomplete="new-password" />
+                  <span class="erp-user-settings-password-field">
+                    <input id="${instanceId}-confirm-password" name="confirmPassword" type="password" autocomplete="new-password" />
+                    <button type="button" data-password-toggle aria-label="顯示確認新密碼" aria-pressed="false"><span class="material-symbols-outlined">visibility</span></button>
+                  </span>
                 </label>
               </div>
               <p class="erp-user-settings-form-message" data-password-message aria-live="polite"></p>
@@ -256,6 +265,17 @@
     function resetPasswordForm() {
       if (passwordForm) {
         passwordForm.reset();
+        passwordForm.querySelectorAll(".erp-user-settings-password-field").forEach((field) => {
+          const input = field.querySelector("input");
+          const button = field.querySelector("[data-password-toggle]");
+          const icon = button?.querySelector(".material-symbols-outlined");
+          if (input) input.type = "password";
+          if (icon) icon.textContent = "visibility";
+          if (button) {
+            button.setAttribute("aria-pressed", "false");
+            button.setAttribute("aria-label", "顯示密碼");
+          }
+        });
       }
       setPasswordMessage("", "");
     }
@@ -360,8 +380,23 @@
       button.addEventListener("click", () => closeAllModals());
     });
 
+    modalRoot.querySelectorAll("[data-password-toggle]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const field = button.closest(".erp-user-settings-password-field");
+        const input = field?.querySelector("input");
+        const icon = button.querySelector(".material-symbols-outlined");
+        if (!input || !icon) return;
+
+        const showPassword = input.type === "password";
+        input.type = showPassword ? "text" : "password";
+        icon.textContent = showPassword ? "visibility_off" : "visibility";
+        button.setAttribute("aria-pressed", String(showPassword));
+        button.setAttribute("aria-label", showPassword ? "隱藏密碼" : "顯示密碼");
+      });
+    });
+
     if (passwordForm) {
-      passwordForm.addEventListener("submit", (event) => {
+      passwordForm.addEventListener("submit", async (event) => {
         event.preventDefault();
         const formData = new FormData(passwordForm);
         const currentPassword = String(formData.get("currentPassword") || "");
@@ -385,8 +420,32 @@
           return;
         }
 
-        resetPasswordForm();
-        setPasswordMessage("已通過前端驗證，尚未串接後端。", "success");
+        const submitButton = passwordForm.querySelector('button[type="submit"]');
+        submitButton.disabled = true;
+        try {
+          const response = await fetch("/api/auth/change-password", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ currentPassword, newPassword }),
+          });
+          const payload = await response.json().catch(() => null);
+          if (!response.ok || !payload?.success) {
+            throw new Error(payload?.message || "密碼修改失敗。");
+          }
+
+          passwordForm.reset();
+          setPasswordMessage("密碼修改成功，請使用新密碼重新登入。", "success");
+          const currentUserApi = getCurrentUserApi();
+          currentUserApi?.forgetRememberedUser?.();
+          window.setTimeout(() => {
+            currentUserApi?.clearCurrentUser?.();
+            window.location.replace(LOGIN_PATH);
+          }, 1000);
+        } catch (error) {
+          setPasswordMessage(error.message || "密碼修改失敗。", "error");
+        } finally {
+          submitButton.disabled = false;
+        }
       });
     }
 

@@ -1,6 +1,8 @@
 package com.example.termproject.service;
 
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Date;
 
 import javax.crypto.SecretKey;
@@ -17,30 +19,38 @@ public class JwtService {
 
     private final SecretKey secretKey;
     private final long expiration;
+    private final long rememberMeExpiration;
 
     public JwtService(
             @Value("${jwt.secret}") String secret,
-            @Value("${jwt.expiration}") long expiration) {
+            @Value("${jwt.expiration}") long expiration,
+            @Value("${jwt.remember-me-expiration:7776000000}") long rememberMeExpiration) {
 
         this.secretKey = Keys.hmacShaKeyFor(
                 secret.getBytes(StandardCharsets.UTF_8)
         );
 
         this.expiration = expiration;
+        this.rememberMeExpiration = rememberMeExpiration;
     }
 
     public String generateToken(
             String loginAccount,
             String employeeId,
-            String roleCode) {
+            String roleCode,
+            boolean rememberMe,
+            LocalDateTime credentialUpdatedAt) {
 
         Date now = new Date();
-        Date expiresAt = new Date(now.getTime() + expiration);
+        long tokenExpiration = rememberMe ? rememberMeExpiration : expiration;
+        Date expiresAt = new Date(now.getTime() + tokenExpiration);
 
         return Jwts.builder()
                 .subject(loginAccount)
                 .claim("employeeId", employeeId)
                 .claim("roleCode", roleCode)
+                .claim("credentialVersion", credentialUpdatedAt
+                        .atZone(ZoneId.systemDefault()).toEpochSecond())
                 .issuedAt(now)
                 .expiration(expiresAt)
                 .signWith(secretKey)
@@ -67,6 +77,10 @@ public class JwtService {
     public String getRoleCode(String token) {
         return parseToken(token)
                 .get("roleCode", String.class);
+    }
+
+    public long getCredentialVersion(String token) {
+        return parseToken(token).get("credentialVersion", Long.class);
     }
 
     public boolean isTokenValid(String token) {

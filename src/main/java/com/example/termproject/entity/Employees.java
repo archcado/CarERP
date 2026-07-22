@@ -36,6 +36,9 @@ public class Employees {
 	@Column(name = "employee_name", nullable = false, length = 50)
 	private String employeeName;
 
+	@Column(name = "national_id", nullable = false, length = 10)
+	private String nationalId;
+
 	@Column(name = "employee_phone", length = 20)
 	private String employeePhone;
 
