@@ -320,44 +320,49 @@
 
       </div>
       <!-- Search & Filters Bar -->
-      <div class="bg-surface-elevated rounded-lg shadow-ambient border border-surface-border p-6">
-        <div class="flex flex-wrap items-center gap-3">
+      <div class="bg-surface-elevated rounded-lg shadow-ambient border border-surface-border px-6 py-4">
+        <div class="flex items-center gap-2 overflow-x-auto">
           <!-- Search Input -->
-          <div class="erp-search-wrapper erp-header-search-wrapper w-full sm:w-64">
+          <div class="erp-search-wrapper erp-header-search-wrapper shrink-0 w-52">
             <span class="material-symbols-outlined erp-search-icon erp-header-search-icon">search</span>
-            <input class="erp-search erp-header-search" placeholder="搜尋訂單編號、客戶姓名" type="text" />
+            <input id="searchKeyword" class="erp-search erp-header-search" placeholder="搜尋訂單編號、客戶姓名" type="text" />
           </div>
-          <!-- Status Dropdown -->
-          <div class="relative w-full sm:w-auto">
-            <select class="erp-filter-control w-full sm:w-36 flex items-center justify-center py-0">
-              <option value="">全部狀態</option>
+          <!-- 訂單狀態 -->
+          <div class="relative shrink-0">
+            <select id="searchStatus" class="erp-filter-control w-36 py-0">
+              <option value="">全部訂單狀態</option>
               <option value="PENDING">待處理</option>
               <option value="COMPLETED">已成交</option>
               <option value="CANCELLED">已取消</option>
             </select>
-            <span
-              class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
+            <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
           </div>
-          <!-- Sales Dropdown -->
-          <div class="relative w-full sm:w-auto">
-            <select class="erp-filter-control w-full sm:w-36 flex items-center justify-center py-0">
+          <!-- 全部業務 (動態載入) -->
+          <div class="relative shrink-0">
+            <select id="searchEmployee" class="erp-filter-control w-32 py-0">
               <option value="">全部業務</option>
-              <option value="1">王大明</option>
-              <option value="2">李佳玲</option>
             </select>
-            <span
-              class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
+            <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
           </div>
-          <!-- Date Range -->
-          <div class="flex items-center gap-2 w-full sm:w-auto">
-            <input class="erp-filter-control w-full sm:w-36" type="date" placeholder="起始日期" />
+          <!-- 合約狀態 -->
+          <div class="relative shrink-0">
+            <select id="searchContractStatus" class="erp-filter-control w-40 py-0">
+              <option value="">全部合約狀態</option>
+              <option value="signed">已簽署</option>
+              <option value="unsigned">待簽署</option>
+            </select>
+            <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
+          </div>
+          <!-- 日期範圍 -->
+          <div class="flex items-center gap-2 shrink-0">
+            <input id="searchDateFrom" class="erp-filter-control w-32" type="date" />
             <span class="text-on-surface-variant text-sm">—</span>
-            <input class="erp-filter-control w-full sm:w-36" type="date" placeholder="結束日期" />
+            <input id="searchDateTo" class="erp-filter-control w-32" type="date" />
           </div>
           <!-- Spacer -->
-          <div class="flex-1"></div>
-          <!-- Search Button -->
-          <button class="erp-btn-primary is-lg w-full sm:w-auto">
+          <div class="flex-1 min-w-2"></div>
+          <!-- 搜尋按鈕 -->
+          <button id="btnSearch" class="erp-btn-primary is-lg shrink-0">
             <span class="material-symbols-outlined text-[18px]">search</span>
             搜尋
           </button>
@@ -461,7 +466,7 @@
           class="flex items-start justify-between px-8 py-6 border-b border-surface-border bg-surface-container-low rounded-t-xl">
           <div>
             <h2 class="font-headline-md text-headline-md text-on-surface">新增訂單</h2>
-            <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">請填寫完整的客戶與車輛詳細資料以建立新訂單</p>
+            <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">請填寫完整的客戶與車輛詳細資料已簽署建立新訂單</p>
           </div>
           <button data-modal-close="addOrderModal" type="button"
             class="p-2 text-on-surface-variant hover:text-primary transition-colors rounded-full hover:bg-surface-variant">

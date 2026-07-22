@@ -1,3 +1,4 @@
+let allProcDocuments = [];
 let currentDeleteDocumentId = null;
 let currentAuthorizedEmployeeId = null;
 
@@ -5,6 +6,24 @@ document.addEventListener("DOMContentLoaded", function () {
 
     fetchDocumentList();
     fetchEligibleProcurements();
+
+    document.getElementById('getProcBtnSearch')?.addEventListener('click', applyProcFilters);
+    document.getElementById('getProcSearchKeyword')?.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') applyProcFilters();
+    });
+    fetch('/api/sales/salespersons')
+        .then(r => r.json())
+        .then(list => {
+            const sel = document.getElementById('getProcSearchEmployee');
+            if (!sel) return;
+            list.forEach(sp => {
+                const opt = document.createElement('option');
+                opt.value = sp.employeeName;
+                opt.textContent = sp.employeeName;
+                sel.appendChild(opt);
+            });
+        })
+        .catch(() => {});
 
     // ==========================================
     // Dropzone 點擊與拖曳上傳
@@ -59,22 +78,26 @@ document.addEventListener("DOMContentLoaded", function () {
                 return response.json();
             })
             .then(data => {
+                allProcDocuments = data;
                 tbody.innerHTML = '';
 
                 data.forEach(doc => {
                     let formattedDate = doc.createdAt ? doc.createdAt.split('T')[0] : '-';
+                    const rawNum = parseInt((doc.procurementId || '').replace(/\D/g, ''), 10);
+                    const shortProcId = isNaN(rawNum) ? (doc.procurementId || '-') : 'PUR' + String(rawNum).padStart(3, '0');
 
                     const rowHtml = `
                     <tr class="border-b border-surface-border hover:bg-surface-container/50 transition-colors">
-                        <td class="py-4 px-6">${doc.procurementId}</td>
+                        <td class="py-4 px-6">${shortProcId}</td>
                         <td class="py-4 px-6 text-on-surface-variant">${formattedDate}</td>
-                        <td class="py-4 px-6">${doc.sellerName}</td>
                         <td class="py-4 px-6">${doc.employeeName}</td>
-                        <td class="py-4 px-6">
-                            <div class="erp-table-actions">
+                        <td class="py-4 px-6">${doc.sellerName}</td>
+                        <td class="py-4 px-6 text-center">
+                            <div class="erp-table-actions justify-center">
                                 <button class="erp-btn-sm is-secondary" onclick="
-                                window.open('./docunent-get-vehicle-pdf-preview.html?procurementId=${doc.procurementId}', '_blank');
-                                return false;
+                                const currentUser = window.CurrentUser?.getCurrentUser ? window.CurrentUser.getCurrentUser() : null;
+                                if (currentUser?.token) { localStorage.setItem('carErpCurrentUser', JSON.stringify(currentUser)); }
+                                window.open('/api/documents/${doc.documentId}/file', '_blank', 'noopener,noreferrer');
                                 ">
                                     查看
                                 </button>
@@ -92,6 +115,65 @@ document.addEventListener("DOMContentLoaded", function () {
             .catch(error => {
                 console.error('讀取文件列表失敗:', error);
             });
+    }
+
+    function renderProcDocuments(docs) {
+        const tbody = document.getElementById('documentProcurementListBody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        docs.forEach(doc => {
+            let formattedDate = doc.createdAt ? doc.createdAt.split('T')[0] : '-';
+            const rawNum = parseInt((doc.procurementId || '').replace(/\D/g, ''), 10);
+            const shortProcId = isNaN(rawNum) ? (doc.procurementId || '-') : 'PUR' + String(rawNum).padStart(3, '0');
+            const rowHtml = `
+                <tr class="border-b border-surface-border hover:bg-surface-container/50 transition-colors">
+                    <td class="py-4 px-6">${shortProcId}</td>
+                    <td class="py-4 px-6 text-on-surface-variant">${formattedDate}</td>
+                    <td class="py-4 px-6">${doc.employeeName}</td>
+                    <td class="py-4 px-6">${doc.sellerName}</td>
+                    <td class="py-4 px-6 text-center">
+                        <div class="erp-table-actions justify-center">
+                            <button class="erp-btn-sm is-secondary" onclick="
+                            const currentUser = window.CurrentUser?.getCurrentUser ? window.CurrentUser.getCurrentUser() : null;
+                            if (currentUser?.token) { localStorage.setItem('carErpCurrentUser', JSON.stringify(currentUser)); }
+                            window.open('/api/documents/${doc.documentId}/file', '_blank', 'noopener,noreferrer');
+                            ">
+                                查看
+                            </button>
+                            <button class="erp-btn-sm is-primary" data-modal-open="deleteDocumentModal" data-document-id="${doc.documentId}" data-procurement-id="${doc.procurementId}">
+                                刪除
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                `;
+            tbody.insertAdjacentHTML('beforeend', rowHtml);
+        });
+        bindProtectedActionButtons();
+    }
+
+    function applyProcFilters() {
+        const keyword = (document.getElementById('getProcSearchKeyword')?.value || '').trim().toLowerCase();
+        const employee = document.getElementById('getProcSearchEmployee')?.value || '';
+        const dateFrom = document.getElementById('getProcSearchDateFrom')?.value || '';
+        const dateTo = document.getElementById('getProcSearchDateTo')?.value || '';
+        const filtered = allProcDocuments.filter(doc => {
+            if (keyword) {
+                const rawNum = parseInt((doc.procurementId || '').replace(/\D/g, ''), 10);
+                const shortId = isNaN(rawNum) ? (doc.procurementId || '') : 'PUR' + String(rawNum).padStart(3, '0');
+                const matchProc = shortId.toLowerCase().includes(keyword) || (doc.procurementId || '').toLowerCase().includes(keyword);
+                const matchSeller = (doc.sellerName || '').toLowerCase().includes(keyword);
+                if (!matchProc && !matchSeller) return false;
+            }
+            if (employee && doc.employeeName !== employee) return false;
+            if (dateFrom || dateTo) {
+                const docDate = doc.createdAt ? doc.createdAt.split('T')[0] : '';
+                if (dateFrom && docDate < dateFrom) return false;
+                if (dateTo && docDate > dateTo) return false;
+            }
+            return true;
+        });
+        renderProcDocuments(filtered);
     }
 
     let procurementOptions = [];
@@ -114,7 +196,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 procurementOptions.forEach(procurement => {
                     const option = document.createElement('option');
                     option.value = procurement.procurementId;
-                    option.textContent = `${procurement.procurementId} - ${procurement.sellerName}`;
+                    const rawNum = parseInt((procurement.procurementId || '').replace(/\D/g, ''), 10);
+                    const shortId = isNaN(rawNum) ? procurement.procurementId : 'PUR' + String(rawNum).padStart(3, '0');
+                    option.textContent = `${shortId} - ${procurement.sellerName}`;
                     select.appendChild(option);
                 });
             })

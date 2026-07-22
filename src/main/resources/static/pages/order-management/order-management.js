@@ -1,4 +1,5 @@
 
+let allOrders = [];
 let currentEditOrderId = null;
 let currentEditCustomerId = null;
 let currentEditVehicleId = null;
@@ -23,6 +24,24 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // 1. 網頁載入後，第一件事就是去呼叫後端拿資料
     fetchOrderList();
+    document.getElementById('btnSearch')?.addEventListener('click', applyFilters);
+    document.getElementById('searchKeyword')?.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') applyFilters();
+    });
+    // 動態載入業務列表
+    fetch('/api/sales/salespersons')
+        .then(r => r.json())
+        .then(list => {
+            const sel = document.getElementById('searchEmployee');
+            if (!sel) return;
+            list.forEach(sp => {
+                const opt = document.createElement('option');
+                opt.value = sp.employeeName;
+                opt.textContent = sp.employeeName;
+                sel.appendChild(opt);
+            });
+        })
+        .catch(() => {});
 
     // ==========================================
     // 定義 Fetch 拿取訂單列表的函數
@@ -38,6 +57,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 return response.json();
             })
             .then(data => {
+                allOrders = data;
                 tbody.innerHTML = ''; // 清空表格
                 orderData = {}; // 清空全域變數
 
@@ -58,7 +78,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             const contractUrl = isOnline
                                 ? previewUrl
                                 : `/api/documents/${order.documentId}/file`;
-                            contractCell = `<a target="_blank" rel="noopener noreferrer" href="${contractUrl}" class="text-primary underline">合約</a>`;
+                            contractCell = `<a target="_blank" rel="noopener noreferrer" href="${contractUrl}" class="text-primary underline">已簽署</a>`;
                         } else {
                             contractCell = `<a target="_blank" rel="noopener noreferrer" href="${previewUrl}" class="text-warning underline">待簽署</a>`;
                         }
@@ -111,6 +131,85 @@ document.addEventListener("DOMContentLoaded", function () {
             .catch(error => {
                 console.error('抓取資料失敗:', error);
             });
+    }
+
+    function renderOrders(orders) {
+        const tbody = document.getElementById('orderListBody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        orders.forEach(order => {
+            const isCompleted = isCompletedOrderStatus(order.orderStatus);
+            let contractCell = '-';
+            if (isCompleted) {
+                const previewUrl = `/pages/order-management/order-pdf-preview.html?orderId=${order.orderId}`;
+                const currentUser = window.CurrentUser?.getCurrentUser ? window.CurrentUser.getCurrentUser() : null;
+                if (currentUser?.token) {
+                    localStorage.setItem('carErpCurrentUser', JSON.stringify(currentUser));
+                }
+                if (order.documentId) {
+                    const isOnline = !order.filePath || order.filePath === 'ONLINE';
+                    const contractUrl = isOnline ? previewUrl : `/api/documents/${order.documentId}/file`;
+                    contractCell = `<a target="_blank" rel="noopener noreferrer" href="${contractUrl}" class="text-primary underline">已簽署</a>`;
+                } else {
+                    contractCell = `<a target="_blank" rel="noopener noreferrer" href="${previewUrl}" class="text-warning underline">待簽署</a>`;
+                }
+            }
+            let statusBadge = '';
+            if (order.orderStatus === '待處理' || order.orderStatus === 'PENDING') statusBadge = '<span class="erp-badge is-warning">待處理</span>';
+            else if (isCompleted) statusBadge = '<span class="erp-badge is-success">已成交</span>';
+            else if (order.orderStatus === '已取消' || order.orderStatus === 'CANCELLED') statusBadge = '<span class="erp-badge is-danger">已取消</span>';
+            else statusBadge = `<span class="erp-badge">${order.orderStatus}</span>`;
+            const isLockedForEdit = isCompleted && Boolean(order.documentId);
+            let formattedDate = order.createdAt ? order.createdAt.split('T')[0] : '-';
+            const rowHtml = `
+      <tr class="hover:bg-surface-container-low/50 transition-colors group">
+        <td class="font-body-md text-body-md py-4 px-6 text-primary font-medium">${order.orderId}</td>
+        <td class="text-left font-body-md text-body-md py-4 px-6 text-on-surface-variant">${formattedDate}</td>
+        <td class="font-body-md text-body-md py-4 px-6 text-primary">${order.employeeName || '-'}</td>
+        <td class="font-body-md text-body-md py-4 px-6 text-on-surface-variant text-right">NT$ ${order.totalAmount || 0}</td>
+        <td class="font-body-md text-body-md py-4 px-6 text-primary">${order.customerName}</td>
+        <td class="font-body-md text-body-md py-4 px-6 text-primary tabular-nums">${order.licensePlate || '-'}</td>
+        <td class="py-4 px-6 text-center erp-col-status">${statusBadge}</td>
+        <td class="font-body-md text-body-md py-4 px-6 text-primary text-center">${contractCell}</td>
+        <td class="py-4 px-6 text-right erp-col-action">
+          <div class="erp-table-actions">
+            <button class="erp-btn-sm is-secondary" data-modal-open="viewOrderModal" data-order-id="${order.orderId}">查看</button>
+            <button class="erp-btn-sm is-secondary" data-modal-open="editOrderModal" data-order-id="${order.orderId}">編輯</button>
+            <button class="erp-btn-sm is-primary" data-modal-open="deleteOrderModal" data-order-id="${order.orderId}">刪除</button>
+          </div>
+        </td>
+      </tr>
+    `;
+            tbody.insertAdjacentHTML('beforeend', rowHtml);
+        });
+        bindModalEvents();
+    }
+
+    function applyFilters() {
+        const keyword = (document.getElementById('searchKeyword')?.value || '').trim().toLowerCase();
+        const status = document.getElementById('searchStatus')?.value || '';
+        const employee = document.getElementById('searchEmployee')?.value || '';
+        const dateFrom = document.getElementById('searchDateFrom')?.value || '';
+        const dateTo = document.getElementById('searchDateTo')?.value || '';
+        const contractStatus = document.getElementById('searchContractStatus')?.value || '';
+        const filtered = allOrders.filter(order => {
+            if (keyword) {
+                const matchOrder = (order.orderId || '').toLowerCase().includes(keyword);
+                const matchCustomer = (order.customerName || '').toLowerCase().includes(keyword);
+                if (!matchOrder && !matchCustomer) return false;
+            }
+            if (status && order.orderStatus !== status) return false;
+            if (employee && order.employeeName !== employee) return false;
+            if (dateFrom || dateTo) {
+                const orderDate = order.createdAt ? order.createdAt.split('T')[0] : '';
+                if (dateFrom && orderDate < dateFrom) return false;
+                if (dateTo && orderDate > dateTo) return false;
+            }
+            if (contractStatus === 'signed' && !order.documentId) return false;
+            if (contractStatus === 'unsigned' && order.documentId) return false;
+            return true;
+        });
+        renderOrders(filtered);
     }
 
     // ==========================================
