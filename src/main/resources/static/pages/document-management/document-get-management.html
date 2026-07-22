@@ -266,18 +266,19 @@
                   </select>
                 </div>
                 <label class="block text-sm font-medium text-on-surface-variant mb-2">附件：上傳收車合約</label>
-                <div
+                <div id="contractDropzone"
                   class="border-2 border-dashed border-outline-variant rounded-lg p-6 flex flex-col items-center justify-center hover:bg-surface-container-low transition cursor-pointer">
                   <span class="material-symbols-outlined text-outline text-[32px] mb-2">cloud_upload</span>
                   <p class="text-sm text-on-surface-variant">點擊或將檔案拖曳至此</p>
-                  <p class="text-xs text-outline mt-1">支援 PDF, JPG, PNG (最大 5MB)</p>
-                  <input type="file" class="hidden" id="contractFile">
+                  <p class="text-xs text-outline mt-1">支援 PDF, JPG, PNG （最大 5MB）</p>
+                  <p id="contractFileName" class="text-xs text-secondary mt-2"></p>
+                  <input type="file" class="hidden" id="contractFile" accept=".png,.jpg,.jpeg,.pdf">
                 </div>
               </div>
               <!-- Modal Footer -->
               <div class="px-8 py-5 border-t border-surface-border bg-surface flex justify-end gap-4 rounded-b-xl">
                 <button type="button" data-modal-close="addDocumentModal" class="erp-btn-secondary is-lg">取消</button>
-                <button id="btnSubmitContract" type="button" data-modal-close="addDocumentModal"
+                <button id="btnSubmitContract" type="button"
                   class="erp-btn-primary is-lg">
                   確認
                 </button>

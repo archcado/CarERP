@@ -3,6 +3,17 @@ let currentEditOrderId = null;
 let currentEditCustomerId = null;
 let currentEditVehicleId = null;
 let currentDeleteOrderId = null;
+let currentAddCustomerId = null;
+let currentAddVehicleId = null;
+
+function isCompletedOrderStatus(status) {
+    return status === 'COMPLETED' || status === '已成交';
+}
+
+function isOrderEditable(order) {
+    if (!order) return true;
+    return !(isCompletedOrderStatus(order.orderStatus) && Boolean(order.documentId));
+}
 
 //伊婷自己整理的js文件
 
@@ -33,21 +44,34 @@ document.addEventListener("DOMContentLoaded", function () {
                 data.forEach(order => {
                     orderData[order.orderId] = order;
 
+                    const isCompleted = isCompletedOrderStatus(order.orderStatus);
                     let contractCell = '-';
-                    if (order.orderStatus === 'COMPLETED') {
+                    if (isCompleted) {
+                        const previewUrl = `/pages/order-management/order-pdf-preview.html?orderId=${order.orderId}`;
+                        const currentUser = window.CurrentUser?.getCurrentUser ? window.CurrentUser.getCurrentUser() : null;
+                        if (currentUser?.token) {
+                            localStorage.setItem('carErpCurrentUser', JSON.stringify(currentUser));
+                        }
                         if (order.documentId) {
-                            contractCell = `<a target="_blank" href="./order-pdf-preview.html?orderId=${order.orderId}" class="text-primary underline">合約</a>`;
+                            // 已建立合約：判斷線上或離線
+                            const isOnline = !order.filePath || order.filePath === 'ONLINE';
+                            const contractUrl = isOnline
+                                ? previewUrl
+                                : `/api/documents/${order.documentId}/file`;
+                            contractCell = `<a target="_blank" rel="noopener noreferrer" href="${contractUrl}" class="text-primary underline">合約</a>`;
                         } else {
-                            contractCell = `<a target="_blank" href="./order-pdf-preview.html?orderId=${order.orderId}" class="text-warning underline">待簽署</a>`;
+                            contractCell = `<a target="_blank" rel="noopener noreferrer" href="${previewUrl}" class="text-warning underline">待簽署</a>`;
                         }
                     }
 
                     // 判斷狀態標籤顏色 (配合你的畫面看起來是英文的 COMPLETED，你可以針對這個去調整條件)
                     let statusBadge = '';
                     if (order.orderStatus === '待處理' || order.orderStatus === 'PENDING') statusBadge = '<span class="erp-badge is-warning">待處理</span>';
-                    else if (order.orderStatus === '已成交' || order.orderStatus === 'COMPLETED') statusBadge = '<span class="erp-badge is-success">已成交</span>';
+                    else if (isCompleted) statusBadge = '<span class="erp-badge is-success">已成交</span>';
                     else if (order.orderStatus === '已取消' || order.orderStatus === 'CANCELLED') statusBadge = '<span class="erp-badge is-danger">已取消</span>';
                     else statusBadge = `<span class="erp-badge">${order.orderStatus}</span>`;
+
+                    const isLockedForEdit = isCompleted && Boolean(order.documentId);
 
                     // ✨ 處理日期：如果有日期資料，就把 'T' 切掉只留前面；如果沒有就顯示 '-'
                     let formattedDate = order.createdAt ? order.createdAt.split('T')[0] : '-';
@@ -71,7 +95,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <td class="py-4 px-6 text-right erp-col-action">
           <div class="erp-table-actions">
             <button class="erp-btn-sm is-secondary" data-modal-open="viewOrderModal" data-order-id="${order.orderId}">查看</button>
-            <button class="erp-btn-sm is-secondary" data-modal-open="editOrderModal" data-order-id="${order.orderId}">編輯</button>
+            <button class="erp-btn-sm is-secondary" data-modal-open="editOrderModal" data-order-id="${order.orderId}">${isLockedForEdit ? '編輯' : '編輯'}</button>
             <button class="erp-btn-sm is-primary" data-modal-open="deleteOrderModal" data-order-id="${order.orderId}">刪除</button>
           </div>
         </td>
@@ -158,11 +182,50 @@ document.addEventListener("DOMContentLoaded", function () {
     if (btnSubmitAddOrder) {
         btnSubmitAddOrder.addEventListener("click", function () {
 
+            if (!currentAddCustomerId) {
+                alert("請先輸入客戶姓名並點擊「一鍵帶入」！");
+                return;
+            }
+            if (!currentAddVehicleId) {
+                alert("請先輸入車牌號碼並點擊「一鍵帶入」！");
+                return;
+            }
+
+            const priceVal = document.getElementById("addOrderPrice").value.replace(/,/g, '').trim();
+            const depositVal = document.getElementById("addOrderDeposit").value.replace(/,/g, '').trim();
+            const paymentVal = document.getElementById("addOrderPayment").value;
+            const statusVal = document.getElementById("addOrderStatus").value;
+
+            if (!priceVal || parseFloat(priceVal) <= 0) {
+                alert("成交價格不可為空白或 0，請填寫正確金額！");
+                document.getElementById("addOrderPrice").focus();
+                return;
+            }
+            if (depositVal === '') {
+                alert("請填寫已付訂金（尚未收訂金請輸入 0）！");
+                document.getElementById("addOrderDeposit").focus();
+                return;
+            }
+            if (!paymentVal) {
+                alert("請選擇付款方式！");
+                document.getElementById("addOrderPayment").focus();
+                return;
+            }
+            if (!statusVal) {
+                alert("請選擇訂單狀態！");
+                document.getElementById("addOrderStatus").focus();
+                return;
+            }
+
+            const deliveryVal = document.getElementById("addOrderDeliveryDate").value;
+            if (!deliveryVal) {
+                alert("請選擇預計交車日期！");
+                document.getElementById("addOrderDeliveryDate").focus();
+                return;
+            }
             const requestBody = {
-                customerName: document.getElementById("orderModalCustomerInput").value,
-                customerPhone: document.getElementById("addOrderCustomerPhone").textContent.replace("聯絡電話：", ""),
-                customerEmail: document.getElementById("addOrderCustomerEmail").textContent.replace("電子郵件：", ""),
-                licensePlate: document.getElementById("orderModalPlateInput").value,
+                customerId: currentAddCustomerId,
+                vehicleId: currentAddVehicleId,
                 totalAmount: parseFloat(document.getElementById("addOrderPrice").value.replace(/,/g, '') || 0),
                 depositAmount: parseFloat(document.getElementById("addOrderDeposit").value.replace(/,/g, '') || 0),
                 paymentMethod: document.getElementById("addOrderPayment").value,
@@ -170,11 +233,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 orderStatus: document.getElementById("addOrderStatus").value,
                 note: document.getElementById("addOrderNotes").value
             };
-
-            if (!requestBody.customerName || !requestBody.licensePlate) {
-                alert("請確實填寫「客戶姓名」與「車牌號碼」！");
-                return;
-            }
 
 
             fetch('/api/orders', {
@@ -187,7 +245,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     return response.json();
                 })
                 .then(savedOrder => {
-                    alert(`🎉 訂單新增成功！編號為：${savedOrder.orderId}`);
+                    alert(`訂單新增成功！編號為：${savedOrder.orderId}`);
 
                     // 關閉 Modal
                     let addModal = document.getElementById("addOrderModal");
@@ -209,6 +267,8 @@ document.addEventListener("DOMContentLoaded", function () {
                     document.getElementById("customerEmptyState").classList.remove("hidden");
                     document.getElementById("vehicleDataState").classList.add("hidden");
                     document.getElementById("vehicleEmptyState").classList.remove("hidden");
+                    currentAddCustomerId = null;
+                    currentAddVehicleId = null;
                 })
                 .catch(error => {
                     console.error('儲存時發生錯誤:', error);
@@ -216,12 +276,27 @@ document.addEventListener("DOMContentLoaded", function () {
                 });
         });
     }
+    
     const btnSubmitEditOrder = document.getElementById("btnSubmitEditOrder");
     if (btnSubmitEditOrder) {
         btnSubmitEditOrder.addEventListener("click", function () {
 
+            const currentOrder = orderData?.[currentEditOrderId];
+            if (currentOrder && !isOrderEditable(currentOrder)) {
+                alert('此訂單已成交且合約已建檔，無法再編輯。');
+                return;
+            }
+
+            const editPriceVal = document.getElementById("editPrice").value.replace(/,/g, '').trim();
+            if (!editPriceVal || parseFloat(editPriceVal) <= 0) {
+                alert("成交價格不可為空白或 0，請填寫正確金額！");
+                document.getElementById("editPrice").focus();
+                return;
+            }
+
             const requestBody = {
                 customerId: currentEditCustomerId,
+                customerName: document.getElementById("editCustomerInput").value,
                 vehicleId: currentEditVehicleId,
                 totalAmount: parseFloat(document.getElementById("editPrice").value.replace(/,/g, '') || 0),
                 depositAmount: parseFloat(document.getElementById("editDeposit").value.replace(/,/g, '') || 0),
@@ -290,7 +365,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
         // 如果是查看、編輯或刪除 Modal，帶入資料
         if (openid === "editOrderModal") {
-            openEditModal(btn);
+            const orderId = btn.getAttribute("data-order-id");
+            const currentOrder = orderData?.[orderId];
+            const isLockedForEdit = currentOrder && !isOrderEditable(currentOrder);
+            if (isLockedForEdit) {
+                openEditModal(btn, true);
+            } else {
+                openEditModal(btn, false);
+            }
         } else if (openid === "deleteOrderModal") {
             let orderId = btn.getAttribute("data-order-id");
             currentDeleteOrderId = orderId;
@@ -322,16 +404,19 @@ document.addEventListener("DOMContentLoaded", function () {
                     // 帶入查看訂單編號標題
                     document.getElementById("viewOrderSubtitle").textContent
                         = "訂單編號：" + vieworderid.replace("ORD", "ORD-");
+                    const createdDate = detailData.createdAt ? detailData.createdAt.split('T')[0] : '-';
                     document.getElementById("viewOrderDate").textContent
-                        = "建立日期：" + detailData.createdAt;
-
+                        = "建立日期：" + createdDate;
                     // 帶入訂單資訊
                     document.getElementById("viewOrderCustomerName").textContent = detailData.customerName;
                     document.getElementById("viewOrderCustomerPhone").textContent = detailData.customerPhone;
                     document.getElementById("viewOrderCustomerEmail").textContent = detailData.customerEmail;
                     document.getElementById("viewOrderCustomerSales").textContent = detailData.employeeName;
-                    document.getElementById("viewOrderCustomerStatus").textContent = detailData.orderStatus;
-
+                    document.getElementById("viewOrderCustomerStatus").textContent =
+                        detailData.orderStatus === "COMPLETED" ? "已成交" :
+                            detailData.orderStatus === "PENDING" ? "待處理" :
+                                detailData.orderStatus === "CANCELLED" ? "已取消" :
+                                    detailData.orderStatus;
                     // 帶入車輛資訊
                     document.getElementById("viewOrderVehiclePlate").textContent = detailData.licensePlate;
                     document.getElementById("viewOrderVehicleModel").textContent = detailData.modelName;
@@ -396,12 +481,41 @@ document.addEventListener("DOMContentLoaded", function () {
     };
 
     //點擊編輯按鈕後帶入資料
-    function openEditModal(btn) {
+    function openEditModal(btn, isReadOnlyMode = false) {
         let editorderid = btn.getAttribute("data-order-id");
         currentEditOrderId = editorderid; // 記住現在編輯的是哪一筆
 
-
         if (editorderid) {
+            const currentOrder = orderData?.[editorderid];
+            const lockedForEdit = Boolean(currentOrder) && !isOrderEditable(currentOrder);
+            const shouldDisable = isReadOnlyMode || lockedForEdit;
+
+            const formElements = [
+                document.getElementById("editCustomerInput"),
+                document.getElementById("editPayment"),
+                document.getElementById("editDeliveryDate"),
+                document.getElementById("editPlateInput"),
+                document.getElementById("editPrice"),
+                document.getElementById("editDeposit"),
+                document.getElementById("editStatus"),
+                document.getElementById("editNotes")
+            ];
+
+            formElements.forEach(el => {
+                if (!el) return;
+                el.disabled = shouldDisable;
+                el.classList.toggle('bg-surface-container-low', shouldDisable);
+                el.classList.toggle('cursor-not-allowed', shouldDisable);
+                el.classList.toggle('opacity-70', shouldDisable);
+            });
+
+            const actionButton = document.getElementById("btnSubmitEditOrder");
+            if (actionButton) {
+                actionButton.disabled = shouldDisable;
+                actionButton.classList.toggle('opacity-50', shouldDisable);
+                actionButton.classList.toggle('cursor-not-allowed', shouldDisable);
+            }
+
             fetch(`/api/orders/${editorderid}`)
                 .then(response => {
                     if (!response.ok) throw new Error('無法取得訂單明細');
@@ -411,11 +525,10 @@ document.addEventListener("DOMContentLoaded", function () {
                     document.getElementById("editOrderSubtitle").textContent
                         = "訂單編號：" + editorderid.replace("ORD", "ORD-");
                     document.getElementById("editOrderDate").textContent
-                        = "建立日期：" + detailData.createdAt;
+                        = "建立日期：" + (detailData.createdAt ? detailData.createdAt.split('T')[0] : '-');
 
                     currentEditCustomerId = detailData.customerId;
                     currentEditVehicleId = detailData.vehicleId;
-
 
                     // 客戶卡片
                     document.getElementById("editCustomerInput").value = detailData.customerName;
@@ -543,6 +656,48 @@ document.addEventListener('DOMContentLoaded', function () {
 // 新增訂單 Modal：一鍵帶入邏輯 (全域函數)
 // ==========================================
 
+function applyCustomerSelection(customerData, targetPrefix) {
+    const nameElem = document.getElementById(`${targetPrefix}CustomerName`);
+    const phoneElem = document.getElementById(`${targetPrefix}CustomerPhone`);
+    const emailElem = document.getElementById(`${targetPrefix}CustomerEmail`);
+    const salesElem = document.getElementById(`${targetPrefix}Sales`);
+    const inputElem = targetPrefix === 'edit'
+        ? document.getElementById('editCustomerInput')
+        : document.getElementById('orderModalCustomerInput');
+
+    const selectedName = customerData.customerName || customerData.customerId || '-';
+
+    if (nameElem) nameElem.textContent = selectedName;
+    if (phoneElem) phoneElem.textContent = "聯絡電話：" + (customerData.phone || '-');
+    if (emailElem) emailElem.textContent = "電子郵件：" + (customerData.email || '-');
+    if (salesElem) salesElem.textContent = "業務：" + (customerData.salespersonName || '無');
+    if (inputElem) inputElem.value = selectedName;
+
+    if (targetPrefix === 'edit') {
+        currentEditCustomerId = customerData.customerId || null;
+    } else if (targetPrefix === 'addOrder') {
+        currentAddCustomerId = customerData.customerId || null;
+    }
+}
+
+function showCustomerSelectionModal(customerList, targetPrefix) {
+    const selectedCustomer = window.prompt(
+        customerList.map((customer, index) => `${index + 1}. ${customer.customerName || customer.customerId} (${customer.phone || '-'})`).join('\n'),
+        '1'
+    );
+
+    if (!selectedCustomer) return;
+
+    const index = Number(selectedCustomer) - 1;
+    if (!Number.isInteger(index) || index < 0 || index >= customerList.length) {
+        alert('請輸入有效的選項編號！');
+        return;
+    }
+
+    const customerData = customerList[index];
+    applyCustomerSelection(customerData, targetPrefix);
+}
+
 window.orderModalFillCustomer = function () {
     const inputValue = document.getElementById("orderModalCustomerInput").value;
 
@@ -551,33 +706,58 @@ window.orderModalFillCustomer = function () {
         return;
     }
 
-    // ✨隱藏空狀態，顯示資料狀態
-    /*document.getElementById("customerEmptyState").classList.add("hidden");
-    document.getElementById("customerDataState").classList.remove("hidden");
-
-    let fakeCustomerData = {
-        name: "測試客戶",
-        phone: "0900000000",
-        email: "test@example.com",
-        sales: "王大明"
-    };*/
-
-    // ✨ 發送 GET 請求，呼叫後端的客戶查詢 API (路徑依據 Controller 修改)
-    fetch(`/api/customers/search?name=${inputValue}`)
+    fetch(`/api/orders/customers/search?name=${encodeURIComponent(inputValue)}`)
         .then(response => {
             if (!response.ok) throw new Error('找不到此客戶');
             return response.json();
         })
-        .then(customerData => {
-            // 隱藏空狀態，顯示資料狀態
+        .then(customerList => {
+            if (!Array.isArray(customerList) || customerList.length === 0) {
+                alert("找不到該客戶資料，請確認姓名是否正確！");
+                return;
+            }
+
             document.getElementById("customerEmptyState").classList.add("hidden");
             document.getElementById("customerDataState").classList.remove("hidden");
 
-            // ✨ 將後端傳回的真實資料填入畫面，替換成 Customer DTO 裡的變數名稱
-            document.getElementById("addOrderCustomerName").textContent = customerData.customerId;
-            document.getElementById("addOrderCustomerPhone").textContent = "聯絡電話：" + customerData.phone;
-            document.getElementById("addOrderCustomerEmail").textContent = "電子郵件：" + customerData.email;
-            document.getElementById("addOrderSales").textContent = "業務：" + (customerData.salespersonName || '無');
+            if (customerList.length === 1) {
+                applyCustomerSelection(customerList[0], 'addOrder');
+                return;
+            }
+
+            showCustomerSelectionModal(customerList, 'addOrder');
+        })
+        .catch(error => {
+            console.error('查詢客戶失敗:', error);
+            alert("找不到該客戶資料，請確認姓名是否正確！");
+        });
+};
+
+window.editModalFillCustomer = function () {
+    const inputValue = document.getElementById("editCustomerInput").value;
+
+    if (!inputValue) {
+        alert("請先輸入客戶姓名！");
+        return;
+    }
+
+    fetch(`/api/orders/customers/search?name=${encodeURIComponent(inputValue)}`)
+        .then(response => {
+            if (!response.ok) throw new Error('找不到此客戶');
+            return response.json();
+        })
+        .then(customerList => {
+            if (!Array.isArray(customerList) || customerList.length === 0) {
+                alert("找不到該客戶資料，請確認姓名是否正確！");
+                return;
+            }
+
+            if (customerList.length === 1) {
+                applyCustomerSelection(customerList[0], 'edit');
+                return;
+            }
+
+            showCustomerSelectionModal(customerList, 'edit');
         })
         .catch(error => {
             console.error('查詢客戶失敗:', error);
@@ -589,21 +769,68 @@ window.orderModalFillVehicle = function () {
     const inputValue = document.getElementById("orderModalPlateInput").value;
 
     if (!inputValue) {
-        alert("請先輸入車籍資料！");
+        alert("請先輸入車牌號碼！");
         return;
     }
 
-    // ✨ 隱藏空狀態，顯示資料狀態
-    document.getElementById("vehicleEmptyState").classList.add("hidden");
-    document.getElementById("vehicleDataState").classList.remove("hidden");
+    fetch(`/api/vehicles/search-by-plate?plate=${encodeURIComponent(inputValue)}`)
+        .then(response => {
+            if (response.status === 404) {
+                alert("查無此車牌，請確認輸入是否正確！");
+                return null;
+            }
+            return response.json().then(data => ({ ok: response.ok, data }));
+        })
+        .then(result => {
+            if (!result) return;
+            const { ok, data } = result;
+            if (!ok) {
+                alert(data.unavailableReason || "此車輛目前無法帶入！");
+                return;
+            }
+            currentAddVehicleId = data.vehicleId;
+            document.getElementById("vehicleEmptyState").classList.add("hidden");
+            document.getElementById("vehicleDataState").classList.remove("hidden");
+            document.getElementById("addOrderVehicleTitle").textContent = (data.brand || '') + ' ' + (data.modelName || '');
+            document.getElementById("addOrderVehicleVin").textContent = "車牌：" + (data.licensePlate || '-');
+            document.getElementById("addOrderVehicleModel").textContent = "型號：" + (data.manufactureYear || '-') + ' / ' + (data.modelName || '-');
+        })
+        .catch(error => {
+            console.error('查詢車輛失敗:', error);
+            alert("查詢車輛時發生錯誤！");
+        });
+};
 
-    let fakeVehicleData = {
-        title: "Toyota",
-        plate: inputValue,
-        model: "Altis"
-    };
+window.editModalFillVehicle = function () {
+    const inputValue = document.getElementById("editPlateInput").value;
 
-    document.getElementById("addOrderVehicleTitle").textContent = fakeVehicleData.title;
-    document.getElementById("addOrderVehicleVin").textContent = "車牌：" + fakeVehicleData.plate;
-    document.getElementById("addOrderVehicleModel").textContent = "型號：" + fakeVehicleData.model;
+    if (!inputValue) {
+        alert("請先輸入車牌號碼！");
+        return;
+    }
+
+    fetch(`/api/vehicles/search-by-plate?plate=${encodeURIComponent(inputValue)}`)
+        .then(response => {
+            if (response.status === 404) {
+                alert("查無此車牌，請確認輸入是否正確！");
+                return null;
+            }
+            return response.json().then(data => ({ ok: response.ok, data }));
+        })
+        .then(result => {
+            if (!result) return;
+            const { ok, data } = result;
+            if (!ok) {
+                alert(data.unavailableReason || "此車輛目前無法帶入！");
+                return;
+            }
+            currentEditVehicleId = data.vehicleId;
+            document.getElementById("editVehicleTitle").textContent = (data.brand || '') + ' ' + (data.modelName || '');
+            document.getElementById("editVehicleColor").textContent = "車色：" + (data.color || '-');
+            document.getElementById("editVehicleModel").textContent = "年份 / 型號：" + (data.manufactureYear || '-') + ' / ' + (data.modelName || '-');
+        })
+        .catch(error => {
+            console.error('查詢車輛失敗:', error);
+            alert("查詢車輛時發生錯誤！");
+        });
 };

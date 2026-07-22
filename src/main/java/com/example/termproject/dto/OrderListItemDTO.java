@@ -28,5 +28,7 @@ public class OrderListItemDTO {
 
     //前端Table會有的合約資料
     private String documentId;
+    // 'ONLINE' = 線上合約；其他值 = 已上傳的實際檔案路徑
+    private String filePath;
 
 }

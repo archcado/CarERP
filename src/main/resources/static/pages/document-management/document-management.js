@@ -6,6 +6,49 @@ document.addEventListener("DOMContentLoaded", function () {
     fetchDocumentList();
     fetchEligibleOrders();
 
+    // ==========================================
+    // Dropzone 點擊與拖曳上傳
+    // ==========================================
+    const dropzone = document.getElementById('contractDropzone');
+    const contractFileInput = document.getElementById('contractFile');
+    const contractFileNameEl = document.getElementById('contractFileName');
+
+    function showFileName(file) {
+        if (contractFileNameEl) contractFileNameEl.textContent = '已選擇：' + file.name;
+    }
+
+    if (dropzone && contractFileInput) {
+        dropzone.addEventListener('click', () => contractFileInput.click());
+
+        dropzone.addEventListener('dragover', function (e) {
+            e.preventDefault();
+            dropzone.classList.add('bg-surface-container-low', 'border-secondary');
+        });
+        dropzone.addEventListener('dragleave', function () {
+            dropzone.classList.remove('bg-surface-container-low', 'border-secondary');
+        });
+        dropzone.addEventListener('drop', function (e) {
+            e.preventDefault();
+            dropzone.classList.remove('bg-surface-container-low', 'border-secondary');
+            const file = e.dataTransfer.files[0];
+            if (!file) return;
+            const allowedTypes = ['image/png', 'image/jpeg', 'application/pdf'];
+            const allowedExts = /\.(png|jpg|jpeg|pdf)$/i;
+            if (!allowedTypes.includes(file.type) && !allowedExts.test(file.name)) {
+                alert('僅支援 PNG、JPG、PDF 格式的檔案！');
+                return;
+            }
+            const dt = new DataTransfer();
+            dt.items.add(file);
+            contractFileInput.files = dt.files;
+            showFileName(file);
+        });
+
+        contractFileInput.addEventListener('change', function () {
+            if (contractFileInput.files[0]) showFileName(contractFileInput.files[0]);
+        });
+    }
+
     function fetchDocumentList() {
         const tbody = document.getElementById('documentSalesListBody');
         if (!tbody) return;
@@ -21,6 +64,12 @@ document.addEventListener("DOMContentLoaded", function () {
                 data.forEach(doc => {
                     let formattedDate = doc.createdAt ? doc.createdAt.split('T')[0] : '-';
 
+                    // 線上合約 → PDF預覽頁；離線上傳 → 直接開啟檔案
+                    const isOnline = !doc.filePath || doc.filePath === 'ONLINE';
+                    const viewUrl = isOnline
+                        ? `/pages/order-management/order-pdf-preview.html?orderId=${doc.orderId}`
+                        : `/api/documents/${doc.documentId}/file`;
+
                     const rowHtml = `
                 <tr class="border-b border-surface-border hover:bg-surface-container/50 transition-colors">
                     <td class="py-4 px-6">${doc.orderId}</td>
@@ -30,7 +79,11 @@ document.addEventListener("DOMContentLoaded", function () {
                     <td class="py-4 px-6">
                         <div class="erp-table-actions">
                             <button class="erp-btn-sm is-secondary" onclick="
-                            window.open('../order-management/order-pdf-preview.html?orderId=${doc.orderId}', '_blank');
+                            const currentUser = window.CurrentUser?.getCurrentUser ? window.CurrentUser.getCurrentUser() : null;
+                            if (currentUser?.token) {
+                                localStorage.setItem('carErpCurrentUser', JSON.stringify(currentUser));
+                            }
+                            window.open('${viewUrl}', '_blank', 'noopener,noreferrer');
                             ">
                                 查看
                             </button>
@@ -89,6 +142,13 @@ document.addEventListener("DOMContentLoaded", function () {
                 alert("請選擇要上傳的檔案！");
                 return;
             }
+            const allowedTypes = ['image/png', 'image/jpeg', 'application/pdf'];
+            const allowedExts = /\.(png|jpg|jpeg|pdf)$/i;
+            if (!allowedTypes.includes(file.type) && !allowedExts.test(file.name)) {
+                alert("僅支援 PNG、JPG、PDF 格式的檔案！");
+                fileInput.value = '';
+                return;
+            }
 
             fetch(`/api/orders/${selectedOrderId}`)
                 .then(response => {
@@ -133,6 +193,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 .then(response => {
                     if (!response.ok) throw new Error('建立合約失敗');
                     alert('✅ 合約已成功建立並存檔！');
+                    document.getElementById('addDocumentModal')?.classList.replace('flex', 'hidden');
                     fetchDocumentList();
                 })
                 .catch(error => {

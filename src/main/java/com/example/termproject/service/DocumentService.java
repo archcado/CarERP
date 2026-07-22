@@ -59,6 +59,9 @@ public class DocumentService {
             dto.setCustomerName(customer.getCustomerName());
             dto.setEmployeeName(employee.getEmployeeName());
             dto.setDocumentId(document.getDocumentId());
+            dto.setFilePath(document.getFilePath());
+            dto.setCustomerSign(document.getCustomerSign());
+            dto.setSaleSign(document.getSaleSign());
 
             result.add(dto);
         }
@@ -81,6 +84,8 @@ public class DocumentService {
             dto.setSellerName(procurement.getSellerName());
             dto.setEmployeeName(employee.getEmployeeName());
             dto.setDocumentId(document.getDocumentId());
+            dto.setCustomerSign(document.getCustomerSign());
+            dto.setSaleSign(document.getSaleSign());
 
             result.add(dto);
         }
@@ -99,8 +104,7 @@ public class DocumentService {
         document.setFilePath(dto.getFilePath());
         document.setNote(dto.getNote());
         document.setSignDate(LocalDateTime.now());
-        document.setCustomerSign(1);
-        document.setSaleSign(1);
+        // customer_sign / sale_sign 初始為 null（待簽署）
 
         return documentRepository.saveAndFlush(document);
     }
@@ -115,8 +119,7 @@ public class DocumentService {
         document.setFilePath(dto.getFilePath());
         document.setNote(dto.getNote());
         document.setSignDate(LocalDateTime.now());
-        document.setCustomerSign(1);
-        document.setSaleSign(1);
+        // customer_sign / sale_sign 初始為 null（待簽署）
 
         return documentRepository.saveAndFlush(document);
     }
@@ -135,6 +138,41 @@ public class DocumentService {
         FileUploadResponseDTO response = new FileUploadResponseDTO();
         response.setFilePath(targetPath.toString());
         return response;
+    }
+
+    /**
+     * 上傳客戶簽名檔，更新 customer_sign
+     */
+    @Transactional
+    public Documents uploadCustomerSign(String documentId, MultipartFile file) throws IOException {
+        Documents document = findEntityOrThrow(documentId);
+        String savedPath = saveSignatureFile(file);
+        document.setCustomerSign(savedPath);
+        return documentRepository.saveAndFlush(document);
+    }
+
+    /**
+     * 上傳業務簽名檔，更新 sale_sign
+     */
+    @Transactional
+    public Documents uploadSaleSign(String documentId, MultipartFile file) throws IOException {
+        Documents document = findEntityOrThrow(documentId);
+        String savedPath = saveSignatureFile(file);
+        document.setSaleSign(savedPath);
+        return documentRepository.saveAndFlush(document);
+    }
+
+    private String saveSignatureFile(MultipartFile file) throws IOException {
+        String originalFilename = file.getOriginalFilename();
+        String extension = originalFilename.substring(originalFilename.lastIndexOf('.'));
+        String savedFilename = UUID.randomUUID() + extension;
+
+        Path uploadPath = Paths.get("uploads/documents");
+        Files.createDirectories(uploadPath);
+
+        Path targetPath = uploadPath.resolve(savedFilename);
+        file.transferTo(targetPath);
+        return targetPath.toString();
     }
 
 }

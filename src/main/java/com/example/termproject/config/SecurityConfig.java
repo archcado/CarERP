@@ -120,6 +120,15 @@ public class SecurityConfig {
                 .requestMatchers("/api/vehicles/**")
                     .hasAnyRole("ADMIN", "SALES", "ACCOUNTING")
 
+                .requestMatchers(HttpMethod.GET, "/api/customers/search")
+                    .permitAll()
+
+                /*
+                 * 簽名圖片：以 UUID 檔名保護，公開讀取供合約預覽頁顯示。
+                 */
+                .requestMatchers(HttpMethod.GET, "/api/documents/*/customer-sign/image", "/api/documents/*/sale-sign/image", "/api/documents/*/file")
+                    .permitAll()
+
                 .requestMatchers("/api/customers/**")
                     .hasAnyRole("ADMIN", "SALES")
 

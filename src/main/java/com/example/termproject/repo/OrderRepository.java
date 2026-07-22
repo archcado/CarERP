@@ -67,4 +67,7 @@ public interface OrderRepository extends JpaRepository<Orders, Integer> {
             "JOIN Salesperson s ON o.salespersonId = s.salespersonId")
     List<Object[]> findAllOrderListRaw();
 
+    // 查詢某車輛是否被指定狀態的訂單佔用
+    Optional<Orders> findFirstByVehicleIdAndOrderStatusIn(String vehicleId, List<OrderStatus> statuses);
+
 }

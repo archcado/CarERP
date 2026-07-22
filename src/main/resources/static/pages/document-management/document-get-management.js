@@ -5,6 +5,49 @@ document.addEventListener("DOMContentLoaded", function () {
     fetchDocumentList();
     fetchEligibleProcurements();
 
+    // ==========================================
+    // Dropzone 點擊與拖曳上傳
+    // ==========================================
+    const dropzone = document.getElementById('contractDropzone');
+    const contractFileInput = document.getElementById('contractFile');
+    const contractFileNameEl = document.getElementById('contractFileName');
+
+    function showFileName(file) {
+        if (contractFileNameEl) contractFileNameEl.textContent = '已選擇：' + file.name;
+    }
+
+    if (dropzone && contractFileInput) {
+        dropzone.addEventListener('click', () => contractFileInput.click());
+
+        dropzone.addEventListener('dragover', function (e) {
+            e.preventDefault();
+            dropzone.classList.add('bg-surface-container-low', 'border-secondary');
+        });
+        dropzone.addEventListener('dragleave', function () {
+            dropzone.classList.remove('bg-surface-container-low', 'border-secondary');
+        });
+        dropzone.addEventListener('drop', function (e) {
+            e.preventDefault();
+            dropzone.classList.remove('bg-surface-container-low', 'border-secondary');
+            const file = e.dataTransfer.files[0];
+            if (!file) return;
+            const allowedTypes = ['image/png', 'image/jpeg', 'application/pdf'];
+            const allowedExts = /\.(png|jpg|jpeg|pdf)$/i;
+            if (!allowedTypes.includes(file.type) && !allowedExts.test(file.name)) {
+                alert('僅支援 PNG、JPG、PDF 格式的檔案！');
+                return;
+            }
+            const dt = new DataTransfer();
+            dt.items.add(file);
+            contractFileInput.files = dt.files;
+            showFileName(file);
+        });
+
+        contractFileInput.addEventListener('change', function () {
+            if (contractFileInput.files[0]) showFileName(contractFileInput.files[0]);
+        });
+    }
+
     function fetchDocumentList() {
         const tbody = document.getElementById('documentProcurementListBody');
         if (!tbody) return;
@@ -95,6 +138,13 @@ document.addEventListener("DOMContentLoaded", function () {
                 alert("請選擇要上傳的檔案！");
                 return;
             }
+            const allowedTypes = ['image/png', 'image/jpeg', 'application/pdf'];
+            const allowedExts = /\.(png|jpg|jpeg|pdf)$/i;
+            if (!allowedTypes.includes(file.type) && !allowedExts.test(file.name)) {
+                alert("僅支援 PNG、JPG、PDF 格式的檔案！");
+                fileInput.value = '';
+                return;
+            }
 
             const selectedProcurement = procurementOptions.find(p => p.procurementId === selectedProcurementId);
 
@@ -130,6 +180,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 .then(response => {
                     if (!response.ok) throw new Error('建立合約失敗');
                     alert('✅ 合約已成功建立並存檔！');
+                    document.getElementById('addDocumentModal')?.classList.replace('flex', 'hidden');
                     fetchDocumentList();
                 })
                 .catch(error => {
