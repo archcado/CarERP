@@ -4022,7 +4022,7 @@ BEGIN TRY
          created_at, updated_at, sign_date, customer_sign, sale_sign)
     SELECT TOP (20)
         p.vehicle_id, NULL, NULL, p.procurement_id, p.buyer_employee_id,
-        'PROCUREMENT_CONTRACT', CONCAT('/documents/procurement/',p.procurement_id,'.pdf'),
+        'PROCUREMENT_CONTRACT', 'uploads/documents/demo-procurement-contract.pdf',
         N'已簽署收車契約（含雙方簽名）', CAST(p.created_at AS DATETIME), DATEADD(DAY,1,CAST(p.created_at AS DATETIME)),
         DATEADD(DAY,1,CAST(p.created_at AS DATETIME2(0))),
         CONCAT('/uploads/signatures/procurements/',p.procurement_id,'/customer-sign.png'),
