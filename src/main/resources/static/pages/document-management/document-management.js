@@ -99,16 +99,10 @@ document.addEventListener("DOMContentLoaded", function () {
                     <td class="py-4 px-6">${doc.employeeName}</td>
                     <td class="py-4 px-6 text-center">
                         <div class="erp-table-actions justify-center">
-                            <button class="erp-btn-sm is-secondary" onclick="
-                            const currentUser = window.CurrentUser?.getCurrentUser ? window.CurrentUser.getCurrentUser() : null;
-                            if (currentUser?.token) {
-                                localStorage.setItem('carErpCurrentUser', JSON.stringify(currentUser));
-                            }
-                            window.open('${viewUrl}', '_blank', 'noopener,noreferrer');
-                            ">
+                            <button class="erp-btn-sm is-secondary" data-document-view data-document-id="${doc.documentId}" data-document-url="${viewUrl}">
                                 查看
                             </button>
-                            <button class="erp-btn-sm is-primary" data-modal-open="deleteDocumentModal" data-document-id="${doc.documentId}" data-order-id="${doc.orderId}">
+                            <button class="erp-btn-sm is-primary" data-document-delete data-document-id="${doc.documentId}" data-order-id="${doc.orderId}">
                                 刪除
                             </button>
                         </div>
@@ -142,16 +136,10 @@ document.addEventListener("DOMContentLoaded", function () {
                     <td class="py-4 px-6">${doc.employeeName}</td>
                     <td class="py-4 px-6 text-center">
                         <div class="erp-table-actions justify-center">
-                            <button class="erp-btn-sm is-secondary" onclick="
-                            const currentUser = window.CurrentUser?.getCurrentUser ? window.CurrentUser.getCurrentUser() : null;
-                            if (currentUser?.token) {
-                                localStorage.setItem('carErpCurrentUser', JSON.stringify(currentUser));
-                            }
-                            window.open('${viewUrl}', '_blank', 'noopener,noreferrer');
-                            ">
+                            <button class="erp-btn-sm is-secondary" data-document-view data-document-id="${doc.documentId}" data-document-url="${viewUrl}">
                                 查看
                             </button>
-                            <button class="erp-btn-sm is-primary" data-modal-open="deleteDocumentModal" data-document-id="${doc.documentId}" data-order-id="${doc.orderId}">
+                            <button class="erp-btn-sm is-primary" data-document-delete data-document-id="${doc.documentId}" data-order-id="${doc.orderId}">
                                 刪除
                             </button>
                         </div>
@@ -286,8 +274,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
     function requestEmployeeId(actionLabel) {
-        const employeeId = window.prompt(`請輸入員工編號以${actionLabel}文件：`);
-        return employeeId === null ? null : employeeId.trim();
+        return window.EmployeeIdDialog.request(`${actionLabel}文件`);
     }
 
     function authorizeDocument(documentId, employeeId) {
@@ -303,18 +290,18 @@ document.addEventListener("DOMContentLoaded", function () {
     function bindProtectedActionButtons() {
         const tbody = document.getElementById('documentSalesListBody');
         const viewButtons = tbody.querySelectorAll('[data-document-view]');
-        const deleteButtons = tbody.querySelectorAll('[data-modal-open="deleteDocumentModal"]');
+        const deleteButtons = tbody.querySelectorAll('[data-document-delete]');
 
         viewButtons.forEach(function (btn) {
             btn.addEventListener("click", async function () {
                 const documentId = btn.getAttribute("data-document-id");
-                const orderId = btn.getAttribute("data-order-id");
-                const employeeId = requestEmployeeId("查看");
+                const viewUrl = btn.getAttribute("data-document-url");
+                const employeeId = await requestEmployeeId("查看");
                 if (!employeeId) return;
 
                 try {
                     await authorizeDocument(documentId, employeeId);
-                    window.open(`../order-management/order-pdf-preview.html?orderId=${encodeURIComponent(orderId)}`, '_blank');
+                    window.open(viewUrl, '_blank', 'noopener,noreferrer');
                 } catch (error) {
                     alert(error.message);
                 }
@@ -323,13 +310,23 @@ document.addEventListener("DOMContentLoaded", function () {
 
         deleteButtons.forEach(function (btn) {
             btn.addEventListener("click", async function () {
-                currentDeleteDocumentId = btn.getAttribute("data-document-id");
+                const documentId = btn.getAttribute("data-document-id");
                 const orderId = btn.getAttribute("data-order-id");
-                document.getElementById("deleteModalRecordId").textContent = orderId;
+                const employeeId = await requestEmployeeId("刪除");
+                if (!employeeId) return;
 
-                const modal = document.getElementById("deleteDocumentModal");
-                modal.classList.remove("hidden");
-                modal.classList.add("flex");
+                try {
+                    await authorizeDocument(documentId, employeeId);
+                    currentDeleteDocumentId = documentId;
+                    currentAuthorizedEmployeeId = employeeId;
+                    document.getElementById("deleteModalRecordId").textContent = orderId;
+
+                    const modal = document.getElementById("deleteDocumentModal");
+                    modal.classList.remove("hidden");
+                    modal.classList.add("flex");
+                } catch (error) {
+                    alert(error.message);
+                }
             });
         });
     }

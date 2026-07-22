@@ -941,9 +941,6 @@ async function initializePageData() {
       .trim()
       .toUpperCase();
     params.set("salespersonId", requestedSalespersonId);
-    const url = new URL(window.location.href);
-    url.searchParams.set("salespersonId", requestedSalespersonId);
-    window.history.replaceState(window.history.state, "", url);
   }
 
   if (!requestedSalespersonId) {

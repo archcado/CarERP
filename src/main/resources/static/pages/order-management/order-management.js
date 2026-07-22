@@ -16,6 +16,42 @@ function isOrderEditable(order) {
     return !(isCompletedOrderStatus(order.orderStatus) && Boolean(order.documentId));
 }
 
+async function openAuthorizedContract(button) {
+    const employeeId = await window.EmployeeIdDialog.request('查看合約');
+    if (!employeeId) return;
+
+    const normalizedEmployeeId = employeeId.trim();
+    const currentUser = window.CurrentUser?.getCurrentUser?.();
+    if (!currentUser?.employeeId || normalizedEmployeeId.toUpperCase() !== currentUser.employeeId.toUpperCase()) {
+        alert('員工編號與目前登入者不符。');
+        return;
+    }
+
+    const documentId = button.dataset.documentId;
+    if (documentId) {
+        const response = await fetch(`/api/documents/${encodeURIComponent(documentId)}/authorize`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ employeeId: normalizedEmployeeId })
+        });
+        if (!response.ok) {
+            alert('您沒有此合約的操作權限。');
+            return;
+        }
+    }
+
+    window.open(button.dataset.contractUrl, '_blank', 'noopener,noreferrer');
+}
+
+document.addEventListener('click', function (event) {
+    const button = event.target.closest('[data-contract-url]');
+    if (!button) return;
+    openAuthorizedContract(button).catch(error => {
+        console.error('合約驗證失敗：', error);
+        alert('合約驗證失敗，請稍後再試。');
+    });
+});
+
 //伊婷自己整理的js文件
 
 //查看、編輯、刪除的事件綁定
@@ -78,9 +114,9 @@ document.addEventListener("DOMContentLoaded", function () {
                             const contractUrl = isOnline
                                 ? previewUrl
                                 : `/api/documents/${order.documentId}/file`;
-                            contractCell = `<a target="_blank" rel="noopener noreferrer" href="${contractUrl}" class="text-primary underline">已簽署</a>`;
+                            contractCell = `<button type="button" data-contract-url="${contractUrl}" data-document-id="${order.documentId}" class="text-primary underline">已簽署</button>`;
                         } else {
-                            contractCell = `<a target="_blank" rel="noopener noreferrer" href="${previewUrl}" class="text-warning underline">待簽署</a>`;
+                            contractCell = `<button type="button" data-contract-url="${previewUrl}" data-document-id="" class="text-warning underline">待簽署</button>`;
                         }
                     }
 
@@ -149,9 +185,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 if (order.documentId) {
                     const isOnline = !order.filePath || order.filePath === 'ONLINE';
                     const contractUrl = isOnline ? previewUrl : `/api/documents/${order.documentId}/file`;
-                    contractCell = `<a target="_blank" rel="noopener noreferrer" href="${contractUrl}" class="text-primary underline">已簽署</a>`;
+                    contractCell = `<button type="button" data-contract-url="${contractUrl}" data-document-id="${order.documentId}" class="text-primary underline">已簽署</button>`;
                 } else {
-                    contractCell = `<a target="_blank" rel="noopener noreferrer" href="${previewUrl}" class="text-warning underline">待簽署</a>`;
+                    contractCell = `<button type="button" data-contract-url="${previewUrl}" data-document-id="" class="text-warning underline">待簽署</button>`;
                 }
             }
             let statusBadge = '';

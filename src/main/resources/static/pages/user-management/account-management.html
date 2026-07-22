@@ -207,17 +207,6 @@
 
       .account-management-page .account-table-wrap {
         overflow-x: auto;
-        scrollbar-width: thin;
-        scrollbar-color: #d2c3be transparent;
-      }
-
-      .account-management-page .account-table-wrap::-webkit-scrollbar {
-        height: 8px;
-      }
-
-      .account-management-page .account-table-wrap::-webkit-scrollbar-thumb {
-        background: #d2c3be;
-        border-radius: 9999px;
       }
 
       .account-management-page .account-table {
@@ -432,7 +421,7 @@
 
       <div class="erp-content-scroll">
         <main class="erp-page-container erp-page-a account-management-content" data-page-transition>
-          <div class="erp-main-page-header flex flex-wrap items-center justify-between gap-4">
+          <div class="erp-main-page-header flex flex-wrap items-end justify-between gap-4">
             <div>
               <h1 class="erp-main-page-title">帳號管理</h1>
               <p class="erp-main-page-desc">管理系統登入帳號、權限角色與啟用狀態</p>
@@ -445,7 +434,7 @@
           </div>
 
           <section
-            class="erp-page-filter bg-surface-elevated rounded-xl border border-surface-border ambient-shadow"
+            class="erp-page-filter bg-surface-elevated rounded-lg border border-surface-border shadow-ambient"
             aria-label="帳號篩選條件"
           >
             <div class="account-filter-controls">
@@ -506,7 +495,7 @@
           </section>
 
           <section
-            class="bg-surface-elevated rounded-xl ambient-shadow border border-surface-border overflow-hidden erp-table-card"
+            class="bg-surface-elevated rounded-lg shadow-ambient border border-surface-border overflow-hidden erp-table-card"
             aria-label="帳號資料列表"
           >
             <div class="account-table-wrap erp-table-responsive erp-table-container">
@@ -523,14 +512,14 @@
                 </colgroup>
                 <thead>
                   <tr class="border-b border-surface-border bg-surface-container-low erp-table-header">
-                    <th class="px-4 py-4 text-on-primary-fixed-variant whitespace-nowrap">員工編號</th>
-                    <th class="px-4 py-4 text-on-primary-fixed-variant whitespace-nowrap">登入帳號</th>
-                    <th class="px-4 py-4 text-on-primary-fixed-variant whitespace-nowrap">姓名</th>
-                    <th class="px-4 py-4 text-on-primary-fixed-variant whitespace-nowrap">Email</th>
-                    <th class="px-4 py-4 text-on-primary-fixed-variant whitespace-nowrap">權限角色</th>
-                    <th class="px-4 py-4 text-on-primary-fixed-variant whitespace-nowrap">啟用狀態</th>
-                    <th class="px-4 py-4 text-on-primary-fixed-variant whitespace-nowrap">最後登入</th>
-                    <th class="px-4 py-4 text-on-primary-fixed-variant text-center whitespace-nowrap">操作</th>
+                    <th class="px-6 py-4 text-on-primary-fixed-variant whitespace-nowrap">員工編號</th>
+                    <th class="px-6 py-4 text-on-primary-fixed-variant whitespace-nowrap">登入帳號</th>
+                    <th class="px-6 py-4 text-on-primary-fixed-variant whitespace-nowrap">姓名</th>
+                    <th class="px-6 py-4 text-on-primary-fixed-variant whitespace-nowrap">Email</th>
+                    <th class="px-6 py-4 text-on-primary-fixed-variant whitespace-nowrap">權限角色</th>
+                    <th class="px-6 py-4 text-on-primary-fixed-variant whitespace-nowrap">啟用狀態</th>
+                    <th class="px-6 py-4 text-on-primary-fixed-variant whitespace-nowrap">最後登入</th>
+                    <th class="px-6 py-4 text-on-primary-fixed-variant text-center whitespace-nowrap">操作</th>
                   </tr>
                 </thead>
                 <tbody id="accountTableBody" class="font-body-sm text-body-sm text-on-surface erp-table-body"></tbody>
@@ -952,24 +941,24 @@
       .map(
         (account) => `
           <tr class="border-b border-surface-border hover:bg-surface-container-lowest transition-colors">
-            <td class="px-4 py-4 whitespace-nowrap">${escapeHtml(account.employeeCode)}</td>
-            <td class="px-4 py-4 whitespace-nowrap">${escapeHtml(account.username)}</td>
-            <td class="px-4 py-4 whitespace-nowrap">${escapeHtml(account.displayName)}</td>
-            <td class="account-email-cell px-4 py-4" title="${escapeHtml(account.email)}">${escapeHtml(account.email)}</td>
-            <td class="px-4 py-4 whitespace-nowrap">
+            <td class="px-6 py-4 whitespace-nowrap">${escapeHtml(account.employeeCode)}</td>
+            <td class="px-6 py-4 whitespace-nowrap">${escapeHtml(account.username)}</td>
+            <td class="px-6 py-4 whitespace-nowrap">${escapeHtml(account.displayName)}</td>
+            <td class="account-email-cell px-6 py-4" title="${escapeHtml(account.email)}">${escapeHtml(account.email)}</td>
+            <td class="px-6 py-4 whitespace-nowrap">
               <span class="account-role-badge">${escapeHtml(getRoleLabel(account.role))}</span>
             </td>
-            <td class="px-4 py-4 whitespace-nowrap">
+            <td class="px-6 py-4 whitespace-nowrap">
               <span class="account-status-badge ${account.enabled ? "is-enabled" : "is-disabled"}">
                 ${account.enabled ? "啟用中" : "停用中"}
               </span>
             </td>
-            <td class="px-4 py-4 whitespace-nowrap">${escapeHtml(formatDateTime(account.lastLoginAt))}</td>
-            <td class="px-4 py-4 text-center whitespace-nowrap">
+            <td class="px-6 py-4 whitespace-nowrap">${escapeHtml(formatDateTime(account.lastLoginAt))}</td>
+            <td class="px-6 py-4 text-center whitespace-nowrap">
               <div class="account-action-group">
                 <button type="button" class="erp-btn-sm is-secondary" data-account-action="view" data-user-id="${escapeHtml(account.userId)}">查看</button>
                 <button type="button" class="erp-btn-sm is-secondary" data-account-action="edit" data-user-id="${escapeHtml(account.userId)}">編輯</button>
-                <button type="button" class="erp-btn-sm ${account.enabled ? "is-danger" : "is-secondary"}" data-account-action="toggle-status" data-user-id="${escapeHtml(account.userId)}">
+                <button type="button" class="erp-btn-sm ${account.enabled ? "is-primary" : "is-secondary"}" data-account-action="toggle-status" data-user-id="${escapeHtml(account.userId)}">
                   ${account.enabled ? "停用" : "啟用"}
                 </button>
               </div>

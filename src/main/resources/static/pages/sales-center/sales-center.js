@@ -44,10 +44,17 @@ function normalizeString(value) {
 }
 
 function buildCustomersPageUrl(salespersonId) {
+  const today = new Date();
   const params = new URLSearchParams({
     salespersonId,
     from: state.range.from,
     to: state.range.to,
+    calendarDate: [
+      today.getFullYear(),
+      String(today.getMonth() + 1).padStart(2, "0"),
+      String(today.getDate()).padStart(2, "0"),
+    ].join("-"),
+    calendarView: "month",
   });
   if (isDemoMode) params.set("demo", "1");
   return `./salesperson-customers.html?${params.toString()}`;

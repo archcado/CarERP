@@ -17,6 +17,7 @@
     customerManagement: "../customer-management/customer-management.html",
     orderManagement: "../order-management/order-management.html",
     salesCenter: "../sales-center/sales-center.html",
+    salesWorkspace: "../sales-center/salesperson-customers.html",
     accountingManagement: "../accounting-management/accounting-management.html",
     vehicleRegistry: "../vehicle-registry/vehicle-registry.html",
     documentManagement: "../document-management/document-management.html",
@@ -152,7 +153,11 @@
       const isActive = link.dataset.sidebarPage === currentPage;
 
       link.className = isActive ? ACTIVE_LINK_CLASS : INACTIVE_LINK_CLASS;
-      link.href = resolvePageUrl(link.dataset.sidebarHref);
+      const href =
+        role === "SALES" && link.dataset.sidebarPage === PAGE_KEYS.sales
+          ? ERP_ROUTES.salesWorkspace
+          : link.dataset.sidebarHref;
+      link.href = resolvePageUrl(href);
 
       if (icon) {
         icon.className = isActive ? ACTIVE_ICON_CLASS : INACTIVE_ICON_CLASS;
