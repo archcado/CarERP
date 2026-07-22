@@ -24,7 +24,7 @@ public class DocumentSalesListItemDTO {
     private String filePath;
 
     // 簽名圖片路徑；null = 尚未簽署
-    // 兩者皆非 null 才算「合約」，否則為「待簽署」
+    // 兩者皆非 null 才算「已簽署」，否則為「待簽署」
     private String customerSign;
     private String saleSign;
 }

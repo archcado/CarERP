@@ -201,6 +201,11 @@
       align-items: center;
       /* 讓內容垂直居中 */
     }
+
+    .erp-table th {
+      background-color: #faf8f6;
+    }
+
   </style>
   <link href="../../assets/css/layout.css" rel="stylesheet" />
   <link href="../../assets/css/components.css" rel="stylesheet" />
@@ -293,53 +298,51 @@
             <!-- Search Input -->
             <div class="erp-search-wrapper erp-header-search-wrapper w-full sm:w-64">
               <span class="material-symbols-outlined erp-search-icon erp-header-search-icon">search</span>
-              <input class="erp-search erp-header-search" placeholder="搜尋採購編號、車主姓名" type="text" />
+              <input id="getProcSearchKeyword" class="erp-search erp-header-search" placeholder="搜尋採購編號、車主姓名" type="text" />
             </div>
             <!-- Sales Dropdown -->
             <div class="relative w-full sm:w-auto">
-              <select class="erp-filter-control w-full sm:w-36 flex items-center justify-center py-0">
-                <option value="">所有採購</option>
-                <option value="1">王大明</option>
-                <option value="2">李佳玲</option>
+              <select id="getProcSearchEmployee" class="erp-filter-control w-full sm:w-36 flex items-center justify-center py-0">
+                <option value="">全部採購人員</option>
               </select>
               <span
                 class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
             </div>
             <!-- Date Range -->
             <div class="flex items-center gap-2 w-full sm:w-auto">
-              <input class="erp-filter-control w-full sm:w-36" type="date" placeholder="起始日期" />
+              <input id="getProcSearchDateFrom" class="erp-filter-control w-full sm:w-36" type="date" placeholder="起始日期" />
               <span class="text-on-surface-variant text-sm">—</span>
-              <input class="erp-filter-control w-full sm:w-36" type="date" placeholder="結束日期" />
+              <input id="getProcSearchDateTo" class="erp-filter-control w-full sm:w-36" type="date" placeholder="結束日期" />
             </div>
             <!-- Spacer -->
             <div class="flex-1"></div>
             <!-- Search Button -->
-            <button class="erp-btn-primary is-lg w-full sm:w-auto">
+            <button id="getProcBtnSearch" class="erp-btn-primary is-lg w-full sm:w-auto">
               <span class="material-symbols-outlined text-[18px]">search</span>
               搜尋
             </button>
           </div>
         </div>
         <!-- Data Table -->
-        <div class="border border-surface-border rounded-lg overflow-hidden erp-table-card">
-          <div class="erp-table-responsive">
-            <table class="w-full text-left border-collapse erp-status-table erp-table">
+        <div class="bg-surface-elevated rounded-lg shadow-ambient border border-surface-border">
+          <div class="overflow-x-auto erp-table-responsive erp-table-container">
+            <table class="w-full text-left border-collapse min-w-full erp-status-table erp-table">
               <thead class="bg-surface-container-low border-b border-surface-border erp-table-header">
                 <tr>
-                  <th class="py-4 px-6 font-label-md text-label-md text-on-surface-variant font-semibold">
+                  <th class="py-4 px-6 font-label-md text-label-md text-primary-container font-semibold whitespace-nowrap erp-col-amount">
                     採購編號
                   </th>
-                  <th class="py-4 px-6 font-label-md text-label-md text-on-surface-variant font-semibold">
+                  <th class="py-4 px-6 font-label-md text-label-md text-primary-container font-semibold whitespace-nowrap erp-col-amount-lg">
                     建立日期
                   </th>
-                  <th class="py-4 px-6 font-label-md text-label-md text-on-surface-variant font-semibold">
+                  <th class="py-4 px-6 font-label-md text-label-md text-primary-container font-semibold whitespace-nowrap erp-col-amount">
                     採購人員
                   </th>
-                  <th class="py-4 px-6 font-label-md text-label-md text-on-surface-variant font-semibold">
+                  <th class="py-4 px-6 font-label-md text-label-md text-primary-container font-semibold whitespace-nowrap erp-col-amount">
                     車主姓名
                   </th>
                   <th
-                    class="py-4 px-6 font-label-md text-label-md text-on-surface-variant font-semibold w-32 text-center">
+                    class="py-4 px-6 font-label-md text-label-md text-primary-container font-semibold whitespace-nowrap w-32 text-center erp-col-action">
                     操作
                   </th>
                 </tr>
@@ -352,8 +355,8 @@
                   <td class="py-4 px-6 text-on-surface-variant">2026/06/24</td>
                   <td class="py-4 px-6">新都汽車</td>
                   <td class="py-4 px-6">黃冠傑</td>
-                  <td class="py-4 px-6">
-                    <div class="erp-table-actions">
+                  <td class="py-4 px-6 text-center">
+                    <div class="erp-table-actions justify-center">
                       <button class="erp-btn-sm is-secondary" onclick="
                       window.open('./docunent-get-vehicle-pdf-preview.html', '_blank'); 
                       return false;
@@ -378,8 +381,8 @@
                   <td class="py-4 px-6 text-on-surface-variant">2026/06/20</td>
                   <td class="py-4 px-6">李承恩</td>
                   <td class="py-4 px-6">林志豪</td>
-                  <td class="py-4 px-6">
-                    <div class="erp-table-actions">
+                  <td class="py-4 px-6 text-center">
+                    <div class="erp-table-actions justify-center">
                       <button class="erp-btn-sm is-secondary" onclick="
                       window.open('./docunent-get-vehicle-pdf-preview.html', '_blank'); 
                       return false;
@@ -404,8 +407,8 @@
                   <td class="py-4 px-6 text-on-surface-variant">2026/06/13</td>
                   <td class="py-4 px-6">吳美玲</td>
                   <td class="py-4 px-6">陳佩珊</td>
-                  <td class="py-4 px-6">
-                    <div class="erp-table-actions">
+                  <td class="py-4 px-6 text-center">
+                    <div class="erp-table-actions justify-center">
                       <button class="erp-btn-sm is-secondary" onclick="
                       window.open('./docunent-get-vehicle-pdf-preview.html', '_blank'); 
                       return false;
@@ -430,8 +433,8 @@
                   <td class="py-4 px-6 text-on-surface-variant">2026/06/10</td>
                   <td class="py-4 px-6">中區車輛拍賣場</td>
                   <td class="py-4 px-6">黃冠傑</td>
-                  <td class="py-4 px-6">
-                    <div class="erp-table-actions">
+                  <td class="py-4 px-6 text-center">
+                    <div class="erp-table-actions justify-center">
                       <button class="erp-btn-sm is-secondary" onclick="
                       window.open('./docunent-get-vehicle-pdf-preview.html', '_blank'); 
                       return false;
