@@ -1,4 +1,5 @@
 let currentDeleteDocumentId = null;
+let currentAuthorizedEmployeeId = null;
 
 document.addEventListener("DOMContentLoaded", function () {
 
@@ -86,7 +87,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     `;
                     tbody.insertAdjacentHTML('beforeend', rowHtml);
                 });
-                bindDeleteButtons();
+                bindProtectedActionButtons();
             })
             .catch(error => {
                 console.error('讀取文件列表失敗:', error);
@@ -190,12 +191,43 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    function bindDeleteButtons() {
+    function requestEmployeeId(actionLabel) {
+        const employeeId = window.prompt(`請輸入員工編號以${actionLabel}文件：`);
+        return employeeId === null ? null : employeeId.trim();
+    }
+
+    function authorizeDocument(documentId, employeeId) {
+        return fetch(`/api/documents/${encodeURIComponent(documentId)}/authorize`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ employeeId })
+        }).then(response => {
+            if (!response.ok) throw new Error('員工編號不符，或您沒有此文件的操作權限。');
+        });
+    }
+
+    function bindProtectedActionButtons() {
         const tbody = document.getElementById('documentProcurementListBody');
+        const viewButtons = tbody.querySelectorAll('[data-document-view]');
         const deleteButtons = tbody.querySelectorAll('[data-modal-open="deleteDocumentModal"]');
 
+        viewButtons.forEach(function (btn) {
+            btn.addEventListener("click", async function () {
+                const documentId = btn.getAttribute("data-document-id");
+                const employeeId = requestEmployeeId("查看");
+                if (!employeeId) return;
+
+                try {
+                    await authorizeDocument(documentId, employeeId);
+                    window.open('./docunent-get-vehicle-pdf-preview.html', '_blank');
+                } catch (error) {
+                    alert(error.message);
+                }
+            });
+        });
+
         deleteButtons.forEach(function (btn) {
-            btn.addEventListener("click", function () {
+            btn.addEventListener("click", async function () {
                 currentDeleteDocumentId = btn.getAttribute("data-document-id");
                 const procurementId = btn.getAttribute("data-procurement-id");
                 document.getElementById("deleteModalRecordId").textContent = procurementId;
@@ -209,7 +241,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const btnConfirmDeleteDocument = document.getElementById("btnConfirmDeleteDocument");
     if (btnConfirmDeleteDocument) {
         btnConfirmDeleteDocument.addEventListener("click", function () {
-            fetch(`/api/documents/${currentDeleteDocumentId}`, {
+            fetch(`/api/documents/${encodeURIComponent(currentDeleteDocumentId)}?employeeId=${encodeURIComponent(currentAuthorizedEmployeeId)}`, {
                 method: 'DELETE'
             })
                 .then(response => {

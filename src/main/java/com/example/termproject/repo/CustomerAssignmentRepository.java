@@ -12,6 +12,7 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
 import com.example.termproject.dto.CustomerAssignmentResponse;
+import com.example.termproject.dto.CustomerAssignmentSummaryResponse;
 import com.example.termproject.dto.UnassignedCustomerResponse;
 
 @Repository
@@ -71,6 +72,22 @@ public class CustomerAssignmentRepository {
             VALUES (?, ?, ?, GETDATE(), 1, ?, GETDATE())
             """;
 
+    private static final String SUMMARY_SQL = """
+            SELECT
+                COUNT_BIG(DISTINCT c.customer_id) AS total_customers,
+                COUNT_BIG(DISTINCT CASE
+                    WHEN ca.customer_id IS NOT NULL THEN c.customer_id
+                END) AS assigned_customers,
+                COUNT_BIG(DISTINCT CASE
+                    WHEN ca.customer_id IS NULL THEN c.customer_id
+                END) AS unassigned_customers
+            FROM dbo.customers AS c
+            LEFT JOIN dbo.customer_assignments AS ca
+                ON ca.customer_id = c.customer_id
+               AND ca.is_current = 1
+            WHERE c.customer_is_deleted = 0
+            """;
+
     private final JdbcTemplate jdbcTemplate;
     private final AssignmentRowMapper assignmentRowMapper = new AssignmentRowMapper();
 
@@ -88,6 +105,15 @@ public class CustomerAssignmentRepository {
                         rs.getString("preferred_brand"),
                         rs.getString("preferred_model"),
                         toLocalDateTime(rs.getTimestamp("created_at"))));
+    }
+
+    public CustomerAssignmentSummaryResponse getSummary() {
+        return jdbcTemplate.queryForObject(
+                SUMMARY_SQL,
+                (rs, rowNum) -> new CustomerAssignmentSummaryResponse(
+                        rs.getLong("total_customers"),
+                        rs.getLong("assigned_customers"),
+                        rs.getLong("unassigned_customers")));
     }
 
     public List<CustomerAssignmentResponse> findAssignments(

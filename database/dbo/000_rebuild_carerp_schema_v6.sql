@@ -1,4 +1,4 @@
-﻿/* ============================================================================
+﻿    /* ============================================================================
    CarERP Schema V6 aligned master DDL
 
    V6 核心修正：
@@ -270,6 +270,10 @@ CHECK (
     )
 );
 GO
+
+ALTER TABLE vehicles
+ADD purchase_price DECIMAL(12,0) NOT NULL
+CONSTRAINT DF_vehicles_purchase_price DEFAULT(0);
 
 EXEC sp_addextendedproperty
     @name = N'MS_Description',

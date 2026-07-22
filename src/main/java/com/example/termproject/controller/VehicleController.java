@@ -115,4 +115,14 @@ public class VehicleController {
         vehicleService.delete(vehicleId);
         return ResponseEntity.noContent().build(); // 回傳 204 No Content 代表刪除成功
     }
+
+    /**
+     * 10. 依車牌查詢車輛簡易資訊及可用狀態
+     * GET /api/vehicles/search-by-plate?plate=ABC-1234
+     */
+    @GetMapping("/search-by-plate")
+    public ResponseEntity<VehiclePlateQueryDto> searchByPlate(@RequestParam("plate") String plate) {
+        VehiclePlateQueryDto result = vehicleService.searchByPlate(plate);
+        return ResponseEntity.ok(result);
+    }
 }

@@ -20,6 +20,7 @@ const state = {
   assignments: [],
   opportunities: [],
   dictionaries: null,
+  assignmentSummary: null,
 
   customerRows: [],
   filteredRows: [],
@@ -104,6 +105,36 @@ function getDisplayValue(value, fallback = "—") {
   return String(value);
 }
 
+// 此頁專用的來源顯示名稱，兼容資料庫 camelCase 與舊版前端代碼。
+const CUSTOMER_SOURCE_LABELS = new Map([
+  ["officialWebsite", "官方網站"],
+  ["website", "官方網站"],
+  ["googleSearch", "Google 搜尋"],
+  ["google", "Google 搜尋"],
+  ["facebook", "Facebook 廣告"],
+  ["instagram", "Instagram"],
+  ["lineOfficial", "LINE 官方帳號"],
+  ["line", "LINE 官方帳號"],
+  ["walkIn", "門市來客"],
+  ["customerReferral", "客戶轉介"],
+  ["referral", "客戶轉介"],
+  ["event", "活動名單"],
+  ["other", "其他"],
+  ["auto8891", "8891 汽車平台"],
+  ["sumPlatform", "SUM 汽車平台"],
+  ["hotPlatform", "HOT 大聯盟"],
+  ["phoneInquiry", "電話來詢"],
+]);
+
+function getCustomerSourceLabel(sourceCode) {
+  if (sourceCode === null || sourceCode === undefined || sourceCode === "") {
+    return "—";
+  }
+
+  const code = String(sourceCode).trim();
+  return CUSTOMER_SOURCE_LABELS.get(code) || state.sourceLabelMap.get(code) || code;
+}
+
 function getPreferredVehicleLabel(customer) {
   if (!customer.preferredBrand || !customer.preferredModel) {
     return "尚未設定";
@@ -179,8 +210,7 @@ function deriveCustomerRows() {
         preferredBrand: customer.preferredBrand,
         preferredModel: customer.preferredModel,
         customerSource: customer.customerSource,
-        customerSourceLabel:
-          state.sourceLabelMap.get(customer.customerSource) || customer.customerSource,
+        customerSourceLabel: getCustomerSourceLabel(customer.customerSource),
         opportunityStage: opportunityStageCode,
         opportunityStageCode,
         opportunityStageLabel: opportunityStageCode
@@ -227,20 +257,49 @@ function rebuildDerivedState() {
 }
 
 function renderKpis() {
-  const activeRows = state.customerRows;
-  const assignedCount = activeRows.filter((row) => row.isAssigned).length;
-  const unassignedCount = activeRows.filter((row) => !row.isAssigned).length;
+  const assignedCount = Number(state.assignmentSummary?.assignedCustomers ?? 0);
+  const unassignedCount = Number(state.assignmentSummary?.unassignedCustomers ?? 0);
+  const totalCustomers = Number(state.assignmentSummary?.totalCustomers ?? 0);
   const activeSalespersonCount = state.activeSalespersons.length;
   const averageLoad =
     activeSalespersonCount > 0
       ? Number((assignedCount / activeSalespersonCount).toFixed(1))
       : 0;
 
-  setText("totalCustomersKpi", String(activeRows.length));
+  setText("totalCustomersKpi", String(totalCustomers));
   setText("unassignedCustomersKpi", String(unassignedCount));
   setText("assignedCustomersKpi", String(assignedCount));
   setText("activeEmployeesKpi", String(activeSalespersonCount));
   setText("averageLoadKpi", String(averageLoad));
+}
+
+async function getCustomerAssignmentSummary() {
+  const response = await fetch("/api/sales/customer-assignments/summary", {
+    headers: { Accept: "application/json" },
+  });
+
+  if (!response.ok) {
+    throw new Error(`客戶分配統計載入失敗（HTTP ${response.status}）`);
+  }
+
+  const summary = await response.json();
+  const totalCustomers = Number(summary?.totalCustomers);
+  const assignedCustomers = Number(summary?.assignedCustomers);
+  const unassignedCustomers = Number(summary?.unassignedCustomers);
+
+  if (
+    !Number.isInteger(totalCustomers) ||
+    !Number.isInteger(assignedCustomers) ||
+    !Number.isInteger(unassignedCustomers) ||
+    totalCustomers < 0 ||
+    assignedCustomers < 0 ||
+    unassignedCustomers < 0 ||
+    totalCustomers !== assignedCustomers + unassignedCustomers
+  ) {
+    throw new Error("客戶分配統計資料不一致");
+  }
+
+  return { totalCustomers, assignedCustomers, unassignedCustomers };
 }
 
 
@@ -1477,6 +1536,7 @@ async function initializePageData() {
     assignments,
     opportunities,
     dictionaries,
+    assignmentSummary,
   ] =
     await Promise.all([
       getSalespersons(),
@@ -1484,6 +1544,7 @@ async function initializePageData() {
       getCustomerAssignments(),
       getSalesOpportunities(),
       getSalesDictionaries(),
+      getCustomerAssignmentSummary(),
     ]);
 
   state.salespersons = salespersons;
@@ -1491,6 +1552,7 @@ async function initializePageData() {
   state.assignments = assignments;
   state.opportunities = opportunities;
   state.dictionaries = dictionaries;
+  state.assignmentSummary = assignmentSummary;
   state.sourceLabelMap = new Map(
     (dictionaries.customerSources || []).map((item) => [item.code, item.label]),
   );

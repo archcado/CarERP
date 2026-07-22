@@ -37,42 +37,33 @@ public class VehicleDetailDTO {
 
     private String note;
 
-
     /**
      * 相容舊前端欄位名稱，值與 suggestedPrice 同步。
      */
-    private Integer price;
-
+    // private Integer price;
 
     /**
      * 車輛目前狀態
      */
     private String currentStatus;
 
-
     // 新增
     private List<VehicleImageDTO> images;
-
 
     /**
      * 整備紀錄
      */
     private List<VehicleMaintenanceDTO> maintenanceRecords;
 
-
-
     // ===============================
     // 新增 KPI 計算欄位
     // ===============================
 
-
     /**
      * 收車價格
-     * 來源：procurements.purchase_price
+     * 來源：vehicles.purchase_price
      */
     private BigDecimal purchasePrice;
-
-
 
     /**
      * 整備總費用
@@ -80,14 +71,10 @@ public class VehicleDetailDTO {
      */
     private BigDecimal maintenanceTotal;
 
-
-
     /**
      * 車輛建議售價（對應 vehicles.suggested_price）
      */
     private BigDecimal suggestedPrice;
-
-
 
     /**
      * 預估毛利

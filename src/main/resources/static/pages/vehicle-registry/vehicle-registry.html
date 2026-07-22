@@ -313,7 +313,9 @@
           <div class="flex flex-col sm:flex-row gap-4 w-full md:w-auto">
             <div class="w-full sm:w-[320px] erp-search-wrapper erp-header-search-wrapper">
               <span class="material-symbols-outlined erp-search-icon erp-header-search-icon">search</span>
-              <input class="erp-search erp-header-search" placeholder="搜尋車牌、編號或底盤..." type="text" />
+              <!-- 🌟 在這裡補上了 id="searchKeyword" 與 oninput="filterVehicles()" -->
+              <input id="searchKeyword" oninput="filterVehicles()" class="erp-search erp-header-search"
+                placeholder="搜尋車牌、編號或底盤..." type="text" />
             </div>
             <div class="relative min-w-[160px]">
               <select id="filterStatus" onchange="filterVehicles()"
@@ -528,7 +530,7 @@
           <!-- 收車價格 -->
           <div class="space-y-1.5">
             <label class="font-label-sm text-label-sm text-on-surface-variant">收車價格（NT$）</label>
-            <input id="addPrice"
+            <input id="addPurchasePrice"
               class="w-full px-3 py-2 border border-surface-border rounded font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-gold-accent focus:ring-1 focus:ring-gold-accent transition-all"
               type="text" placeholder="" />
           </div>
@@ -630,7 +632,7 @@
                   支援 JPG / PNG
                 </p>
               </div>
-              
+
             </div>
 
           </div>
@@ -719,7 +721,7 @@
 
           <div class="space-y-1.5">
             <label class="font-label-sm text-label-sm text-on-surface-variant">收車價格（NT$）</label>
-            <input id="editPrice" class="w-full px-3 py-2 border border-surface-border rounded" type="text" />
+            <input id="editPurchasePrice" class="w-full px-3 py-2 border border-surface-border rounded" type="text" />
           </div>
 
           <div class="space-y-1.5 relative">
@@ -922,9 +924,8 @@
               <p class="font-label-md text-label-md text-on-surface-variant">
                 收車價格（NT$）
               </p>
-              <p id="viewPrice" class="font-body-md text-body-md text-gold-accent font-semibold">
+              <p id="viewPurchasePrice" class="font-body-md text-body-md text-gold-accent font-semibold">
               </p>
-
             </div>
             <div>
               <p class="font-label-md text-label-md text-on-surface-variant">
@@ -996,7 +997,7 @@
   </div>
 
 
-  <script>
+<script>
     // 核心設定：後端 API 基礎路徑
     const API_URL = '/api/vehicles';
     const DEFAULT_CAR_IMAGE = "/assets/images/default-car.jpg";
@@ -1040,9 +1041,10 @@
       return window.getVehicleMainImage(vehicle);
     }
 
-    // 分頁設定
+    // 分頁與資料變態設定
     const PAGE_SIZE = 10;
-    let vehicleFullList = [];   // 目前篩選/搜尋後的完整清單
+    let originalVehicleList = []; // 🌟 新增：保存從後端 API 撈取的完整原始資料
+    let vehicleFullList = [];     // 目前篩選/搜尋後的清單
     let vehicleCurrentPage = 1;
     let editVehicleId = null;
 
@@ -1061,6 +1063,46 @@
     }
 
     // ==========================================
+    // 🌟 核心功能：搜尋與狀態複合過濾邏輯
+    // ==========================================
+    function filterVehicles() {
+      const keywordInput = document.getElementById("searchKeyword");
+      const statusSelect = document.getElementById("filterStatus");
+
+      const keyword = keywordInput ? keywordInput.value.trim().toUpperCase() : "";
+      const selectedStatus = statusSelect ? statusSelect.value : "all";
+
+      const filtered = originalVehicleList.filter(vehicle => {
+        // 1. 狀態選單篩選 (Mapping 後端狀態)
+        let matchStatus = true;
+        if (selectedStatus === "selling") {
+          matchStatus = vehicle.currentStatus === "STOCK";
+        } else if (selectedStatus === "prep") {
+          matchStatus = vehicle.currentStatus === "PREPARING";
+        } else if (selectedStatus === "sold") {
+          matchStatus = vehicle.currentStatus === "SOLD";
+        }
+
+        // 2. 關鍵字比對 (支援：車牌、車輛編號 ID、車架號碼 VIN/底盤)
+        let matchKeyword = true;
+        if (keyword) {
+          const plate = (vehicle.licensePlate || "").toUpperCase();
+          const vId = (vehicle.vehicleId ? String(vehicle.vehicleId) : "").toUpperCase();
+          const vin = (vehicle.vin || "").toUpperCase();
+
+          // 車牌、編號或 VIN 只要任一包含關鍵字即符合條件
+          matchKeyword = plate.includes(keyword) || vId.includes(keyword) || vin.includes(keyword);
+        }
+
+        return matchStatus && matchKeyword;
+      });
+
+      // 過濾後切回第一頁並渲染
+      vehicleCurrentPage = 1;
+      renderVehicleTable(filtered);
+    }
+
+    // ==========================================
     // 1. 列表渲染邏輯
     // ==========================================
     function renderVehicleTable(dtoList) {
@@ -1075,7 +1117,7 @@
       tbody.innerHTML = "";
 
       if (!vehicleFullList.length) {
-        tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-8 text-center text-on-surface-variant">目前資料庫中無車籍紀錄</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-8 text-center text-on-surface-variant">目前無符合條件的車籍紀錄</td></tr>`;
         renderVehiclePagination();
         return;
       }
@@ -1113,7 +1155,7 @@
             <td class="px-4 py-3 erp-col-brand">${vehicle.brand}</td>
             <td class="px-4 py-3 erp-col-model">${vehicle.modelName}</td>
             <td class="px-4 py-3 erp-col-mileage">${vehicle.mileage ? Number(vehicle.mileage).toLocaleString() : 0}</td>
-            <td class="px-4 py-3 font-medium erp-col-amount-lg">${formatCurrency(vehicle.suggestedPrice || vehicle.price || 0)}</td>
+            <td class="px-4 py-3 font-medium erp-col-amount-lg">${formatCurrency(vehicle.purchasePrice ?? 0)}</td>
             <td class="px-4 py-3 erp-col-status">
                 <span class="erp-badge ${statusClass} inline-flex justify-center">
                     ${statusText}
@@ -1178,8 +1220,13 @@
         const response = await fetch(API_URL);
         if (!response.ok) throw new Error("撈取列表失敗");
         const data = await response.json();
+        
+        // 保存一份完整原始備份
+        originalVehicleList = data || [];
         vehicleCurrentPage = 1;
-        renderVehicleTable(data);
+        
+        // 執行過濾與渲染
+        filterVehicles();
       } catch (error) {
         console.error("API 連線錯誤:", error);
       }
@@ -1195,11 +1242,11 @@
         const reader = new FileReader();
         reader.onload = function (event) {
           if (previewImg) {
-            previewImg.src = event.target.result; // 將圖片 DataURL 帶入 src
-            previewImg.removeAttribute("hidden");  // 顯示圖片
+            previewImg.src = event.target.result;
+            previewImg.removeAttribute("hidden");
           }
           if (placeholderIcon) {
-            placeholderIcon.setAttribute("hidden", "true"); // 隱藏汽車 Icon
+            placeholderIcon.setAttribute("hidden", "true");
           }
         };
         reader.readAsDataURL(file);
@@ -1222,7 +1269,7 @@
         fuelType: document.getElementById("addFuelType").value,
         certificationStatus: document.getElementById("addCertification").value,
         note: document.getElementById("addRemark").value.trim(),
-        suggestedPrice: parseInt(document.getElementById("addPrice").value, 10) || 0
+        purchasePrice: Number(document.getElementById("addPurchasePrice").value) || 0,
       };
 
       const formData = new FormData();
@@ -1243,7 +1290,7 @@
           alert("新增成功");
           closeaddModal();
           fetchVehicles();
-          notifyVehicleDataChanged(); // 通知其他模組刷新
+          notifyVehicleDataChanged();
         } else {
           const errMsg = await response.text();
           alert("新增失敗：" + errMsg);
@@ -1283,7 +1330,8 @@
         document.getElementById("viewMileage").innerText = Number(vehicle.mileage || 0).toLocaleString() + " KM";
         document.getElementById("viewCC").innerText = (vehicle.displacement || 0) + " cc";
         document.getElementById("viewVin").innerText = vehicle.vin || "-";
-        document.getElementById("viewPrice").innerText = formatCurrency(vehicle.suggestedPrice || vehicle.price || 0);
+        document.getElementById("viewPurchasePrice").innerText =
+          formatCurrency(vehicle.purchasePrice ?? 0);
 
         const viewFuelType = document.getElementById("viewFuel");
         if (viewFuelType) {
@@ -1373,7 +1421,9 @@
         document.getElementById("editVin").value = vehicle.vin || "";
         document.getElementById("editDisplacement").value = vehicle.displacement || 0;
         document.getElementById("editRemark").value = vehicle.note || "";
-        document.getElementById("editPrice").value = vehicle.suggestedPrice || vehicle.price || '';
+        document.getElementById("editPurchasePrice").value =
+          vehicle.purchasePrice ?? "";
+
         document.getElementById("editFuelType").value = vehicle.fuelType || "";
         document.getElementById("editCertification").value = vehicle.certificationStatus || "";
 
@@ -1405,7 +1455,7 @@
         fuelType: document.getElementById("editFuelType").value,
         certificationStatus: document.getElementById("editCertification").value,
         note: document.getElementById("editRemark").value.trim(),
-        suggestedPrice: parseInt(document.getElementById("editPrice").value, 10) || 0
+        purchasePrice: Number(document.getElementById("editPurchasePrice").value) || 0,
       };
 
       const formData = new FormData();
@@ -1440,7 +1490,7 @@
         alert("修改成功");
         closeModal();
         fetchVehicles();
-        notifyVehicleDataChanged(); // 通知其他頁面/模組圖片與資料已變更！
+        notifyVehicleDataChanged();
       } catch (e) {
         console.error(e);
         alert("修改失敗：" + e.message);
@@ -1535,6 +1585,12 @@
     if (document.getElementById("deleteModalCancelBtn")) document.getElementById("deleteModalCancelBtn").addEventListener("click", closeDeleteModal);
     if (document.getElementById("deleteModalConfirmBtn")) document.getElementById("deleteModalConfirmBtn").addEventListener("click", confirmDelete);
 
+    // 🌟 搜尋框事件動態綁定 (雙重保險)
+    const searchKeywordInput = document.getElementById("searchKeyword");
+    if (searchKeywordInput) {
+      searchKeywordInput.addEventListener("input", filterVehicles);
+    }
+
     // 頁碼切換
     document.getElementById("vehiclePrevPageBtn")?.addEventListener("click", () => {
       if (vehicleCurrentPage > 1) {
@@ -1574,7 +1630,7 @@
 
     // 啟動加載
     fetchVehicles();
-  </script>
+</script>
 </body>
 
 </html>

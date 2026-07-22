@@ -66,7 +66,7 @@
       <span class="material-symbols-outlined">receipt_long</span>
       <span class="font-label-md text-label-md">訂單管理</span>
     </a>
-    <a data-sidebar-roles="ADMIN,ACCOUNTING,SALES" data-sidebar-page="${PAGE_KEYS.sales}" data-sidebar-href="${ERP_ROUTES.salesCenter}" href="${ERP_ROUTES.salesCenter}">
+    <a data-sidebar-roles="ADMIN,SALES" data-sidebar-page="${PAGE_KEYS.sales}" data-sidebar-href="${ERP_ROUTES.salesCenter}" href="${ERP_ROUTES.salesCenter}">
       <span class="material-symbols-outlined">badge</span>
       <span class="font-label-md text-label-md">業務中心</span>
     </a>
