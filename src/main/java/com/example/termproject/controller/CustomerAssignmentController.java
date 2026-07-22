@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.example.termproject.dto.CreateCustomerAssignmentRequest;
 import com.example.termproject.dto.CustomerAssignmentResponse;
+import com.example.termproject.dto.CustomerAssignmentSummaryResponse;
 import com.example.termproject.dto.ReassignCustomerRequest;
 import com.example.termproject.dto.UnassignedCustomerResponse;
 import com.example.termproject.service.CustomerAssignmentService;
@@ -34,6 +35,11 @@ public class CustomerAssignmentController {
     @GetMapping("/unassigned")
     public List<UnassignedCustomerResponse> getUnassignedCustomers() {
         return customerAssignmentService.getUnassignedCustomers();
+    }
+
+    @GetMapping("/summary")
+    public CustomerAssignmentSummaryResponse getSummary() {
+        return customerAssignmentService.getSummary();
     }
 
     @GetMapping
