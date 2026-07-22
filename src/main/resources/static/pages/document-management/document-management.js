@@ -1,5 +1,6 @@
 let orderOptions = [];
 let allDocuments = [];
+let currentDocPage = 1;
 let currentDeleteDocumentId = null;
 let currentAuthorizedEmployeeId = null;
 
@@ -95,8 +96,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 <tr class="border-b border-surface-border hover:bg-surface-container/50 transition-colors">
                     <td class="py-4 px-6">${doc.orderId}</td>
                     <td class="py-4 px-6 text-on-surface-variant">${formattedDate}</td>
-                    <td class="py-4 px-6">${doc.customerName}</td>
                     <td class="py-4 px-6">${doc.employeeName}</td>
+                    <td class="py-4 px-6">${doc.customerName}</td>
                     <td class="py-4 px-6 text-center">
                         <div class="erp-table-actions justify-center">
                             <button class="erp-btn-sm is-secondary" data-document-view data-document-id="${doc.documentId}" data-document-url="${viewUrl}">
@@ -111,18 +112,74 @@ document.addEventListener("DOMContentLoaded", function () {
                 `;
                     tbody.insertAdjacentHTML('beforeend', rowHtml);
                 });
-                bindProtectedActionButtons();
+                currentDocPage = 1;
+                renderDocuments(data);
             })
             .catch(error => {
                 console.error('讀取文件列表失敗:', error);
             });
     }
 
+    function buildPageNumbers(current, total) {
+        if (total <= 7) return Array.from({length: total}, (_, i) => i + 1);
+        if (current <= 4) return [1, 2, 3, 4, 5, '...', total];
+        if (current >= total - 3) return [1, '...', total - 4, total - 3, total - 2, total - 1, total];
+        return [1, '...', current - 1, current, current + 1, '...', total];
+    }
+
+    function renderDocPagination(total, activePage, onPageChange) {
+        const pageSize = 20;
+        const totalPages = Math.max(1, Math.ceil(total / pageSize));
+        const start = total === 0 ? 0 : (activePage - 1) * pageSize + 1;
+        const end = Math.min(activePage * pageSize, total);
+        const infoEl = document.getElementById('docPaginationInfo');
+        if (infoEl) infoEl.textContent = total === 0 ? '目前無符合條件的資料' : `顯示第 ${start} 至 ${end} 筆，共 ${total} 筆資料`;
+        const pagesEl = document.getElementById('docPaginationPages');
+        if (!pagesEl) return;
+        pagesEl.innerHTML = '';
+        const prevBtn = document.createElement('button');
+        prevBtn.className = 'w-8 h-8 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container transition-colors disabled:opacity-50 erp-page';
+        prevBtn.innerHTML = '<span class="material-symbols-outlined text-[20px]">chevron_left</span>';
+        prevBtn.disabled = activePage <= 1;
+        if (activePage > 1) prevBtn.addEventListener('click', () => onPageChange(activePage - 1));
+        pagesEl.appendChild(prevBtn);
+        buildPageNumbers(activePage, totalPages).forEach(p => {
+            if (p === '...') {
+                const span = document.createElement('span');
+                span.className = 'w-8 h-8 flex items-center justify-center text-on-surface-variant font-label-sm text-label-sm';
+                span.textContent = '...';
+                pagesEl.appendChild(span);
+            } else {
+                const btn = document.createElement('button');
+                btn.textContent = p;
+                if (p === activePage) {
+                    btn.className = 'w-8 h-8 flex items-center justify-center rounded bg-primary-container text-surface-bright font-label-sm text-label-sm erp-page is-active';
+                } else {
+                    btn.className = 'w-8 h-8 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container transition-colors font-label-sm text-label-sm erp-page';
+                    btn.addEventListener('click', () => onPageChange(p));
+                }
+                pagesEl.appendChild(btn);
+            }
+        });
+        const nextBtn = document.createElement('button');
+        nextBtn.className = 'w-8 h-8 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container transition-colors erp-page';
+        nextBtn.innerHTML = '<span class="material-symbols-outlined text-[20px]">chevron_right</span>';
+        nextBtn.disabled = activePage >= totalPages;
+        if (activePage < totalPages) nextBtn.addEventListener('click', () => onPageChange(activePage + 1));
+        pagesEl.appendChild(nextBtn);
+    }
+
     function renderDocuments(docs) {
+        const PAGE_SIZE = 20;
+        const total = docs.length;
+        const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+        if (currentDocPage > totalPages) currentDocPage = 1;
+        const start = (currentDocPage - 1) * PAGE_SIZE;
+        const pageItems = docs.slice(start, start + PAGE_SIZE);
         const tbody = document.getElementById('documentSalesListBody');
         if (!tbody) return;
         tbody.innerHTML = '';
-        docs.forEach(doc => {
+        pageItems.forEach(doc => {
             let formattedDate = doc.createdAt ? doc.createdAt.split('T')[0] : '-';
             const isOnline = !doc.filePath || doc.filePath === 'ONLINE';
             const viewUrl = isOnline
@@ -132,8 +189,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 <tr class="border-b border-surface-border hover:bg-surface-container/50 transition-colors">
                     <td class="py-4 px-6">${doc.orderId}</td>
                     <td class="py-4 px-6 text-on-surface-variant">${formattedDate}</td>
-                    <td class="py-4 px-6">${doc.customerName}</td>
                     <td class="py-4 px-6">${doc.employeeName}</td>
+                    <td class="py-4 px-6">${doc.customerName}</td>
                     <td class="py-4 px-6 text-center">
                         <div class="erp-table-actions justify-center">
                             <button class="erp-btn-sm is-secondary" data-document-view data-document-id="${doc.documentId}" data-document-url="${viewUrl}">
@@ -149,6 +206,7 @@ document.addEventListener("DOMContentLoaded", function () {
             tbody.insertAdjacentHTML('beforeend', rowHtml);
         });
         bindProtectedActionButtons();
+        renderDocPagination(total, currentDocPage, (page) => { currentDocPage = page; renderDocuments(docs); });
     }
 
     function applyDocFilters() {
@@ -170,6 +228,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }
             return true;
         });
+        currentDocPage = 1;
         renderDocuments(filtered);
     }
 

@@ -304,7 +304,7 @@
             <!-- Sales Dropdown -->
             <div class="relative w-full sm:w-auto">
               <select id="docSearchEmployee" class="erp-filter-control w-full sm:w-36 flex items-center justify-center py-0">
-                <option value="">全部業務</option>
+                <option value="">全部業務人員</option>
               </select>
               <span
                 class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[20px]">expand_more</span>
@@ -435,10 +435,10 @@
           </div>
           <!-- Pagination -->
           <div class="px-6 py-4 border-t border-surface-border flex items-center justify-between erp-pagination">
-            <div class="font-body-sm text-body-sm text-on-surface-variant erp-pagination-info">
+            <div id="docPaginationInfo" class="font-body-sm text-body-sm text-on-surface-variant erp-pagination-info">
               顯示第 1 至 4 筆，共128筆資料
             </div>
-            <div class="flex items-center gap-1 erp-pagination-pages">
+            <div id="docPaginationPages" class="flex items-center gap-1 erp-pagination-pages">
               <button
                 class="w-8 h-8 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container transition-colors disabled:opacity-50 erp-page"
                 disabled="">
