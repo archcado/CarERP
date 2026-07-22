@@ -1,6 +1,6 @@
 /* ============================================================================
-   智富車庫 CarERP｜完整跨模組 Demo Seed v1
-   檔名：001_full_demo_seed_v1.sql
+    智富車庫 CarERP｜完整跨模組 Demo Seed v3
+    檔名：001_full_demo_seed_v3.sql
 
    唯一前置：先執行 database/dbo/000_rebuild_carerp_schema_v6.sql
 
@@ -14,8 +14,8 @@
    - 固定 S001～S005 五位業務
    - 80 位客戶、60 筆分配、60 筆商機、100 筆活動、45 筆追蹤
    - 50 輛車、50 筆車源、65 筆整備
-   - 28 筆訂單：20 完成、4 待處理、4 取消
-   - 40 筆文件：20 售車、20 收車
+    - 28 筆訂單：20 完成、4 待處理、4 取消
+    - 40 筆文件：20 售車、20 收車
    - 跨 2026-01～2026-07 的銷售、採購、帳務與佣金資料
    - 2026-07-01～2026-07-31 具備客戶、商機、活動、訂單、採購與帳務資料
    - 大量基礎資料採集合式 INSERT，避免逐筆 WHILE 造成執行時間過長
@@ -3908,9 +3908,9 @@ BEGIN TRY
         '2026-07-01T09:00:00','2026-07-03T17:00:00'
     FROM dbo.vehicles v ORDER BY v.vehicle_seq;
 
-    /* ------------------------------------------------------------------------
-       F. 新增 25 筆訂單，使總訂單 28：完成 20、待處理 4、取消 4
-       ------------------------------------------------------------------------ */
+     /* ------------------------------------------------------------------------
+         F. 新增 25 筆訂單，使總訂單 28：完成 20、待處理 4、取消 4
+         ------------------------------------------------------------------------ */
     CREATE TABLE #new_order_seed
     (
         seed_order INT NOT NULL PRIMARY KEY,
@@ -3951,16 +3951,18 @@ BEGIN TRY
     ORDER BY seed.seed_order;
 
     /* ------------------------------------------------------------------------
-       G. 售車文件 20 筆＋收車文件 20 筆
+    G. 售車文件 20 筆＋收車文件 20 筆
        ------------------------------------------------------------------------ */
     INSERT INTO dbo.documents
         (vehicle_id, customer_id, order_id, procurement_id, employee_id, doc_type, file_path, note,
          created_at, updated_at, sign_date, customer_sign, sale_sign)
     SELECT TOP (20)
         o.vehicle_id, o.customer_id, o.order_id, NULL, s.employee_id,
-        'SALES_CONTRACT', CONCAT('/documents/sales/',o.order_id,'.pdf'),
-        N'已簽署售車契約', CAST(o.created_at AS DATETIME), DATEADD(DAY,1,CAST(o.created_at AS DATETIME)),
-        DATEADD(DAY,1,CAST(o.created_at AS DATETIME2(0))),1,1
+        'SALES_CONTRACT', 'ONLINE',
+        N'已簽署售車契約（含雙方簽名）', CAST(o.created_at AS DATETIME), DATEADD(DAY,1,CAST(o.created_at AS DATETIME)),
+        DATEADD(DAY,1,CAST(o.created_at AS DATETIME2(0))),
+        CONCAT('/uploads/signatures/orders/',o.order_id,'/customer-sign.png'),
+        CONCAT('/uploads/signatures/orders/',o.order_id,'/sale-sign.png')
     FROM dbo.orders o
     INNER JOIN dbo.salespersons s ON s.salesperson_id = o.salesperson_id
     WHERE o.order_status = 'COMPLETED'
@@ -3972,8 +3974,10 @@ BEGIN TRY
     SELECT TOP (20)
         p.vehicle_id, NULL, NULL, p.procurement_id, p.buyer_employee_id,
         'PROCUREMENT_CONTRACT', CONCAT('/documents/procurement/',p.procurement_id,'.pdf'),
-        N'已簽署收車契約', CAST(p.created_at AS DATETIME), DATEADD(DAY,1,CAST(p.created_at AS DATETIME)),
-        DATEADD(DAY,1,CAST(p.created_at AS DATETIME2(0))),1,1
+        N'已簽署收車契約（含雙方簽名）', CAST(p.created_at AS DATETIME), DATEADD(DAY,1,CAST(p.created_at AS DATETIME)),
+        DATEADD(DAY,1,CAST(p.created_at AS DATETIME2(0))),
+        CONCAT('/uploads/signatures/procurements/',p.procurement_id,'/customer-sign.png'),
+        CONCAT('/uploads/signatures/procurements/',p.procurement_id,'/sale-sign.png')
     FROM dbo.procurements p
     WHERE p.procurement_status = 'COMPLETED'
     ORDER BY p.procurement_id;
@@ -4068,7 +4072,7 @@ BEGIN TRY
     ORDER BY ap.accounting_purchase_pk DESC;
 
     /* ------------------------------------------------------------------------
-       I. 銷售帳務與佣金：20 筆成交＋4 筆取消訂金案例
+    I. 銷售帳務與佣金：20 筆成交＋4 筆取消訂金案例
        ------------------------------------------------------------------------ */
     DECLARE @salesAccountingStart BIGINT = ISNULL((SELECT MAX(accounting_sales_pk) FROM dbo.accounting_sales),0);
 
