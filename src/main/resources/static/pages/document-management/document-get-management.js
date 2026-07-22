@@ -1,4 +1,5 @@
 let allProcDocuments = [];
+let currentProcDocPage = 1;
 let currentDeleteDocumentId = null;
 let currentAuthorizedEmployeeId = null;
 
@@ -11,16 +12,20 @@ document.addEventListener("DOMContentLoaded", function () {
     document.getElementById('getProcSearchKeyword')?.addEventListener('keydown', function(e) {
         if (e.key === 'Enter') applyProcFilters();
     });
-    fetch('/api/sales/salespersons')
+    fetch('/api/procurements')
         .then(r => r.json())
         .then(list => {
             const sel = document.getElementById('getProcSearchEmployee');
             if (!sel) return;
-            list.forEach(sp => {
-                const opt = document.createElement('option');
-                opt.value = sp.employeeName;
-                opt.textContent = sp.employeeName;
-                sel.appendChild(opt);
+            const seen = new Set();
+            list.forEach(p => {
+                if (p.buyerEmployeeName && !seen.has(p.buyerEmployeeName)) {
+                    seen.add(p.buyerEmployeeName);
+                    const opt = document.createElement('option');
+                    opt.value = p.buyerEmployeeName;
+                    opt.textContent = p.buyerEmployeeName;
+                    sel.appendChild(opt);
+                }
             });
         })
         .catch(() => {});
@@ -110,18 +115,74 @@ document.addEventListener("DOMContentLoaded", function () {
                     `;
                     tbody.insertAdjacentHTML('beforeend', rowHtml);
                 });
-                bindProtectedActionButtons();
+                currentProcDocPage = 1;
+                renderProcDocuments(data);
             })
             .catch(error => {
                 console.error('讀取文件列表失敗:', error);
             });
     }
 
+    function buildPageNumbers(current, total) {
+        if (total <= 7) return Array.from({length: total}, (_, i) => i + 1);
+        if (current <= 4) return [1, 2, 3, 4, 5, '...', total];
+        if (current >= total - 3) return [1, '...', total - 4, total - 3, total - 2, total - 1, total];
+        return [1, '...', current - 1, current, current + 1, '...', total];
+    }
+
+    function renderProcDocPagination(total, activePage, onPageChange) {
+        const pageSize = 20;
+        const totalPages = Math.max(1, Math.ceil(total / pageSize));
+        const start = total === 0 ? 0 : (activePage - 1) * pageSize + 1;
+        const end = Math.min(activePage * pageSize, total);
+        const infoEl = document.getElementById('procDocPaginationInfo');
+        if (infoEl) infoEl.textContent = total === 0 ? '目前無符合條件的資料' : `顯示第 ${start} 至 ${end} 筆，共 ${total} 筆資料`;
+        const pagesEl = document.getElementById('procDocPaginationPages');
+        if (!pagesEl) return;
+        pagesEl.innerHTML = '';
+        const prevBtn = document.createElement('button');
+        prevBtn.className = 'w-8 h-8 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container transition-colors disabled:opacity-50 erp-page';
+        prevBtn.innerHTML = '<span class="material-symbols-outlined text-[20px]">chevron_left</span>';
+        prevBtn.disabled = activePage <= 1;
+        if (activePage > 1) prevBtn.addEventListener('click', () => onPageChange(activePage - 1));
+        pagesEl.appendChild(prevBtn);
+        buildPageNumbers(activePage, totalPages).forEach(p => {
+            if (p === '...') {
+                const span = document.createElement('span');
+                span.className = 'w-8 h-8 flex items-center justify-center text-on-surface-variant font-label-sm text-label-sm';
+                span.textContent = '...';
+                pagesEl.appendChild(span);
+            } else {
+                const btn = document.createElement('button');
+                btn.textContent = p;
+                if (p === activePage) {
+                    btn.className = 'w-8 h-8 flex items-center justify-center rounded bg-primary-container text-surface-bright font-label-sm text-label-sm erp-page is-active';
+                } else {
+                    btn.className = 'w-8 h-8 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container transition-colors font-label-sm text-label-sm erp-page';
+                    btn.addEventListener('click', () => onPageChange(p));
+                }
+                pagesEl.appendChild(btn);
+            }
+        });
+        const nextBtn = document.createElement('button');
+        nextBtn.className = 'w-8 h-8 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container transition-colors erp-page';
+        nextBtn.innerHTML = '<span class="material-symbols-outlined text-[20px]">chevron_right</span>';
+        nextBtn.disabled = activePage >= totalPages;
+        if (activePage < totalPages) nextBtn.addEventListener('click', () => onPageChange(activePage + 1));
+        pagesEl.appendChild(nextBtn);
+    }
+
     function renderProcDocuments(docs) {
+        const PAGE_SIZE = 20;
+        const total = docs.length;
+        const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+        if (currentProcDocPage > totalPages) currentProcDocPage = 1;
+        const start = (currentProcDocPage - 1) * PAGE_SIZE;
+        const pageItems = docs.slice(start, start + PAGE_SIZE);
         const tbody = document.getElementById('documentProcurementListBody');
         if (!tbody) return;
         tbody.innerHTML = '';
-        docs.forEach(doc => {
+        pageItems.forEach(doc => {
             let formattedDate = doc.createdAt ? doc.createdAt.split('T')[0] : '-';
             const rawNum = parseInt((doc.procurementId || '').replace(/\D/g, ''), 10);
             const shortProcId = isNaN(rawNum) ? (doc.procurementId || '-') : 'PUR' + String(rawNum).padStart(3, '0');
@@ -150,6 +211,7 @@ document.addEventListener("DOMContentLoaded", function () {
             tbody.insertAdjacentHTML('beforeend', rowHtml);
         });
         bindProtectedActionButtons();
+        renderProcDocPagination(total, currentProcDocPage, (page) => { currentProcDocPage = page; renderProcDocuments(docs); });
     }
 
     function applyProcFilters() {
@@ -173,6 +235,7 @@ document.addEventListener("DOMContentLoaded", function () {
             }
             return true;
         });
+        currentProcDocPage = 1;
         renderProcDocuments(filtered);
     }
 
