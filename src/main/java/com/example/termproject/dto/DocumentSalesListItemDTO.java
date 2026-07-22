@@ -19,4 +19,12 @@ public class DocumentSalesListItemDTO {
 
     //其他會用到的資料
     private String documentId;
+
+    // 'ONLINE' = 線上合約（PDF預覽頁）；其他值 = 實際上傳的檔案
+    private String filePath;
+
+    // 簽名圖片路徑；null = 尚未簽署
+    // 兩者皆非 null 才算「合約」，否則為「待簽署」
+    private String customerSign;
+    private String saleSign;
 }
