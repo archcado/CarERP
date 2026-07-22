@@ -6,6 +6,8 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>智富車庫 ERP - 訂單帳務管理</title>
+<link rel="icon" type="image/svg+xml" href="/assets/images/brand/zhifu-garage-car-favicon.svg">
+<link rel="alternate icon" type="image/x-icon" href="/favicon.ico">
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
@@ -197,6 +199,11 @@
 
       .erp-table-wide {
         min-width: unset;
+      }
+
+      .accounting-table-scroll.erp-table-container {
+        overflow-x: auto;
+        overflow-y: auto;
       }
 
       .erp-modal-overlay {
@@ -704,6 +711,17 @@
         vertical-align: middle;
       }
 
+      .accounting-ledger-table thead th {
+        background: #faf8f6;
+        box-shadow: inset 0 -1px 0 #efe6e1;
+      }
+
+      .accounting-ledger-table tbody td {
+        height: auto;
+        padding-top: 12px;
+        padding-bottom: 12px;
+      }
+
       .accounting-cost-cell {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -866,6 +884,7 @@
       window.currentPage = "accounting";
     </script>
 <script src="../../assets/js/current-user.js"></script>
+<script src="../../assets/layouts/user-settings-menu.js"></script>
 <div data-sidebar=""></div>
 <script src="../../assets/layouts/sidebar.js"></script>
 <div class="erp-app-main flex-1 min-w-0 flex flex-col h-screen min-h-0 overflow-hidden">
@@ -990,7 +1009,7 @@
                 匯出報表
               </button>
 </div>
-<div class="erp-table-responsive erp-table-container">
+<div class="erp-table-responsive erp-table-container accounting-table-scroll">
 <table class="accounting-ledger-table text-left border-collapse erp-table">
 <colgroup>
 <col style="width: 150px"/>

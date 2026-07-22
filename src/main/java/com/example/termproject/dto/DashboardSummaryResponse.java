@@ -28,5 +28,14 @@ public record DashboardSummaryResponse(
             long outstandingReceivables
     ) {}
 
+<<<<<<< HEAD
     public record VehicleMetrics(long preparingVehicles, LocalDateTime lastUpdatedAt) {}
+=======
+    public record VehicleMetrics(
+            long stockVehicles,
+            long soldVehicles,
+            long preparingVehicles,
+            LocalDateTime lastUpdatedAt
+    ) {}
+>>>>>>> master
 }

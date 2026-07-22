@@ -6,6 +6,7 @@ public record SalespersonPerformanceResponse(
         String employeeName,
         Boolean acceptingAssignments,
         int currentCustomerCount,
+        int periodAssignedCustomerCount,
         int monthlyWonOpportunityCount,
         long monthlyWonOpportunityAmount) {
 }

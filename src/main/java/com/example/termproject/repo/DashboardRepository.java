@@ -60,6 +60,15 @@ public class DashboardRepository {
                    FROM dbo.vw_sales_accounting_summary_v3 v) AS outstanding_receivables,
                 (SELECT COUNT_BIG(1)
                    FROM dbo.vehicles v
+<<<<<<< HEAD
+=======
+                  WHERE v.current_status = 'STOCK') AS stock_vehicles,
+                (SELECT COUNT_BIG(1)
+                   FROM dbo.vehicles v
+                  WHERE v.current_status = 'SOLD') AS sold_vehicles,
+                (SELECT COUNT_BIG(1)
+                   FROM dbo.vehicles v
+>>>>>>> master
                   WHERE v.current_status = 'PREPARING') AS preparing_vehicles,
                 (SELECT MAX(CAST(v.updated_at AS DATETIME2(0)))
                    FROM dbo.vehicles v) AS vehicle_last_updated_at
@@ -84,6 +93,11 @@ public class DashboardRepository {
                         rs.getLong("monthly_receipts"),
                         rs.getLong("monthly_expenses"),
                         rs.getLong("outstanding_receivables"),
+<<<<<<< HEAD
+=======
+                        rs.getLong("stock_vehicles"),
+                        rs.getLong("sold_vehicles"),
+>>>>>>> master
                         rs.getLong("preparing_vehicles"),
                         toLocalDateTime(rs.getTimestamp("vehicle_last_updated_at"))),
                 start,
@@ -112,6 +126,11 @@ public class DashboardRepository {
             long monthlyReceipts,
             long monthlyExpenses,
             long outstandingReceivables,
+<<<<<<< HEAD
+=======
+            long stockVehicles,
+            long soldVehicles,
+>>>>>>> master
             long preparingVehicles,
             LocalDateTime vehicleLastUpdatedAt
     ) {}

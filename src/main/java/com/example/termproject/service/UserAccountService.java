@@ -136,6 +136,16 @@ public class UserAccountService {
         }
 
         UserAccount account = requireAccount(userId);
+<<<<<<< HEAD
+=======
+        String remark = request.remark() == null ? null : request.remark().trim();
+        if (remark != null && remark.length() > 500) {
+            throw badRequest("帳號備註不可超過 500 個字元。");
+        }
+        if (remark != null && remark.isEmpty()) {
+            remark = null;
+        }
+>>>>>>> master
         Role newRole = requireRole(request.role());
         boolean newEnabled = request.enabled() == null
                 ? Boolean.TRUE.equals(account.getActive()) : request.enabled();
@@ -147,6 +157,11 @@ public class UserAccountService {
         if (request.password() != null && !request.password().isBlank()) {
             account.setPasswordHash(passwordEncoder.encode(validatePassword(request.password(), false)));
         }
+<<<<<<< HEAD
+=======
+        account.getEmployee().setNote(remark);
+        account.getEmployee().setUpdatedAt(LocalDateTime.now());
+>>>>>>> master
         account.setUpdatedAt(LocalDateTime.now());
         return toResponse(userAccountRepo.save(account));
     }

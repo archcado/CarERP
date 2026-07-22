@@ -22,8 +22,10 @@ public class SalesPerformanceController {
 
     @GetMapping("/performance-summary")
     public SalesPerformanceSummaryResponse getPerformanceSummary(
-            @RequestParam(name = "period", required = false) String period) {
+            @RequestParam(name = "period", required = false) String period,
+            @RequestParam(name = "from", required = false) String from,
+            @RequestParam(name = "to", required = false) String to) {
 
-        return salesPerformanceService.getPerformanceSummary(period);
+        return salesPerformanceService.getPerformanceSummary(period, from, to);
     }
 }

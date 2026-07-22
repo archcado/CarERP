@@ -54,7 +54,7 @@
       <span class="material-symbols-outlined">dashboard</span>
       <span class="font-label-md text-label-md">儀表板</span>
     </a>
-    <a data-sidebar-roles="ADMIN,SALES" data-sidebar-page="${PAGE_KEYS.vehicle}" data-sidebar-href="${ERP_ROUTES.vehicleManagement}" href="${ERP_ROUTES.vehicleManagement}">
+    <a data-sidebar-roles="ADMIN,ACCOUNTING,SALES" data-sidebar-page="${PAGE_KEYS.vehicle}" data-sidebar-href="${ERP_ROUTES.vehicleManagement}" href="${ERP_ROUTES.vehicleManagement}">
       <span class="material-symbols-outlined">directions_car</span>
       <span class="font-label-md text-label-md">車輛管理</span>
     </a>
@@ -74,7 +74,7 @@
       <span class="material-symbols-outlined">shopping_cart</span>
       <span class="font-label-md text-label-md">帳務管理</span>
     </a>
-    <a data-sidebar-roles="ADMIN,SALES" data-sidebar-page="${PAGE_KEYS.registry}" data-sidebar-href="${ERP_ROUTES.vehicleRegistry}" href="${ERP_ROUTES.vehicleRegistry}">
+    <a data-sidebar-roles="ADMIN,ACCOUNTING,SALES" data-sidebar-page="${PAGE_KEYS.registry}" data-sidebar-href="${ERP_ROUTES.vehicleRegistry}" href="${ERP_ROUTES.vehicleRegistry}">
       <span class="material-symbols-outlined">credit_card</span>
       <span class="font-label-md text-label-md">車籍資料</span>
     </a>

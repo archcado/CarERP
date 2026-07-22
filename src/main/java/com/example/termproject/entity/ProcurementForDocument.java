@@ -29,6 +29,11 @@ public class ProcurementForDocument {
     @Column(name = "seller_name",nullable = false, length = 100)
     private String sellerName;
 
+<<<<<<< HEAD
 
+=======
+    @Column(name = "buyer_employee_id", length = 6)
+    private String buyerEmployeeId;
+>>>>>>> master
 
 }

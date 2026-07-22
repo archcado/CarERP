@@ -11,6 +11,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.example.termproject.dto.CreateCustomerAssignmentRequest;
 import com.example.termproject.dto.CustomerAssignmentResponse;
+import com.example.termproject.dto.CustomerAssignmentSummaryResponse;
 import com.example.termproject.dto.ReassignCustomerRequest;
 import com.example.termproject.dto.UnassignedCustomerResponse;
 import com.example.termproject.repo.CustomerAssignmentRepository;
@@ -30,6 +31,10 @@ public class CustomerAssignmentService {
 
     public List<UnassignedCustomerResponse> getUnassignedCustomers() {
         return customerAssignmentRepository.findUnassignedCustomers();
+    }
+
+    public CustomerAssignmentSummaryResponse getSummary() {
+        return customerAssignmentRepository.getSummary();
     }
 
     public List<CustomerAssignmentResponse> getAssignments(

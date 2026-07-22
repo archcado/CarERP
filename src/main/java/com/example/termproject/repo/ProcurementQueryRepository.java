@@ -29,6 +29,9 @@ public class ProcurementQueryRepository {
                 v.model_name,
                 v.manufacture_year,
                 v.color,
+                v.displacement,
+                v.mileage,
+                v.current_status,
                 p.procurement_date,
                 p.purchase_price,
                 p.buyer_employee_id,
@@ -80,6 +83,13 @@ public class ProcurementQueryRepository {
             WHERE p.procurement_id = ?
             """;
 
+    private static final String FIND_PURCHASE_PRICE_BY_VEHICLE_ID_SQL = """
+            SELECT TOP (1) p.purchase_price
+            FROM dbo.procurements p
+            WHERE p.vehicle_id = ?
+            ORDER BY p.procurement_date DESC, p.procurement_id DESC
+            """;
+
     private final JdbcTemplate jdbcTemplate;
 
     public ProcurementQueryRepository(JdbcTemplate jdbcTemplate) {
@@ -99,6 +109,14 @@ public class ProcurementQueryRepository {
         return rows.stream().findFirst();
     }
 
+    public Optional<BigDecimal> findPurchasePriceByVehicleId(String vehicleId) {
+        List<BigDecimal> rows = jdbcTemplate.query(
+                FIND_PURCHASE_PRICE_BY_VEHICLE_ID_SQL,
+                (rs, rowNum) -> rs.getBigDecimal("purchase_price"),
+                vehicleId);
+        return rows.stream().findFirst();
+    }
+
     private static final RowMapper<ProcurementResponse> PROCUREMENT_ROW_MAPPER =
             new RowMapper<>() {
                 @Override
@@ -112,6 +130,9 @@ public class ProcurementQueryRepository {
                             rs.getString("model_name"),
                             getShort(rs, "manufacture_year"),
                             rs.getString("color"),
+                            getInteger(rs, "displacement"),
+                            getInteger(rs, "mileage"),
+                            rs.getString("current_status"),
                             toLocalDate(rs.getDate("procurement_date")),
                             rs.getBigDecimal("purchase_price"),
                             rs.getString("buyer_employee_id"),
@@ -140,6 +161,11 @@ public class ProcurementQueryRepository {
                     return rs.wasNull() ? null : value;
                 }
 
+                private Integer getInteger(ResultSet rs, String column) throws SQLException {
+                    int value = rs.getInt(column);
+                    return rs.wasNull() ? null : value;
+                }
+
                 private LocalDate toLocalDate(Date date) {
                     return date == null ? null : date.toLocalDate();
                 }
@@ -149,4 +175,3 @@ public class ProcurementQueryRepository {
                 }
             };
 }
-

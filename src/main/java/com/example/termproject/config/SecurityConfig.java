@@ -69,7 +69,9 @@ public class SecurityConfig {
                  */
                 .requestMatchers(
                     HttpMethod.POST,
-                    "/api/auth/login"
+                    "/api/auth/login",
+                    "/api/auth/quick-login",
+                    "/api/auth/forgot-password"
                 )
                     .permitAll()
 
@@ -109,10 +111,30 @@ public class SecurityConfig {
                  * 業務 API。
                  * 系統管理員與業務人員可以使用。
                  */
+                .requestMatchers("/api/sales/customer-assignments/**")
+                    .hasRole("ADMIN")
+
+                .requestMatchers(HttpMethod.GET, "/api/sales/**")
+                    .hasAnyRole("ADMIN", "SALES")
+
                 .requestMatchers("/api/sales/**")
                     .hasAnyRole("ADMIN", "SALES")
 
-                .requestMatchers("/api/vehicles/**", "/api/customers/**")
+                .requestMatchers(HttpMethod.GET, "/api/vehicles/**")
+                    .hasAnyRole("ADMIN", "SALES", "ACCOUNTING")
+
+                .requestMatchers(HttpMethod.GET, "/api/customers/search")
+                    .permitAll()
+
+                /*
+                 * 簽名圖片：以 UUID 檔名保護，公開讀取供合約預覽頁顯示。
+                 */
+                .requestMatchers(HttpMethod.GET, "/api/documents/*/customer-sign/image", "/api/documents/*/sale-sign/image", "/api/documents/*/file")
+                    .permitAll()
+                .requestMatchers("/api/vehicles/**")
+                    .hasAnyRole("ADMIN", "ACCOUNTING")
+
+                .requestMatchers("/api/customers/**")
                     .hasAnyRole("ADMIN", "SALES")
 
                 /*

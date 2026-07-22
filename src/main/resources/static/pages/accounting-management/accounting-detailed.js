@@ -7,10 +7,9 @@
  */
 
 const PAYMENT_METHOD_LABELS = {
-  CASH: "現金",
-  BANK_TRANSFER: "銀行匯款",
-  BANK_LOAN: "銀行貸款",
-  LEASE: "企業租賃",
+  CASH: "現金付款",
+  LOAN: "銀行貸款",
+  CREDIT: "信用卡付款",
 };
 
 const ACCOUNTING_STATUS_LABELS = {
@@ -90,7 +89,9 @@ function mapSalesDetail(source) {
     grossMarginRate: toAmount(pick(record, ["grossMarginRate"])),
     contributionProfit: toAmount(pick(record, ["contributionProfit"])),
     paymentStatus: pick(record, ["paymentStatus"]),
-    paymentMethodCode: pick(record, ["paymentMethodCode"]),
+    orderPaymentMethodCode: normalizePaymentMethodCode(
+      pick(record, ["orderPaymentMethodCode"]),
+    ),
     depositAmount: toAmount(pick(record, ["depositAmount"])),
     orderStatus: pick(record, ["orderStatus"], "COMPLETED"),
   };
@@ -104,7 +105,9 @@ function mapSalesEntry(source) {
     entryTypeCode: pick(entry, ["entryTypeCode"]),
     entryTypeName: pick(entry, ["entryTypeName"], pick(entry, ["entryTypeCode"])),
     amount: toAmount(pick(entry, ["amount"])),
-    paymentMethodCode: pick(entry, ["paymentMethodCode"]),
+    paymentMethodCode: normalizePaymentMethodCode(
+      pick(entry, ["paymentMethodCode"]),
+    ),
     referenceNo: pick(entry, ["referenceNo"]),
     isVoided: Boolean(pick(entry, ["isVoided"], false)),
     voidReason: pick(entry, ["voidReason"]),
@@ -161,9 +164,20 @@ function renderVehicleSummary(record, vehicle, vehicleName) {
 
   const image = getElement("summary-vehicle-image");
   const imageWrap = getElement("summary-vehicle-image-wrap");
-  if (image && imageWrap && vehicle.imageUrl) {
+  const vehicleImageUrl = vehicle.imageUrl || (
+    record.vehicleId
+      ? `/assets/images/vehicles/${encodeURIComponent(record.vehicleId)}/main.jpg`
+      : ""
+  );
+  if (image && imageWrap && vehicleImageUrl) {
     image.hidden = false;
-    image.src = vehicle.imageUrl;
+    image.alt = `${vehicleName} 車輛照片`;
+    image.onerror = () => {
+      image.hidden = true;
+      image.removeAttribute("src");
+      imageWrap.classList.remove("has-image");
+    };
+    image.src = vehicleImageUrl;
     imageWrap.classList.add("has-image");
   }
 
@@ -175,7 +189,12 @@ function renderSourceOrder(record) {
   setText("source-order-id", `訂單 ${record.orderId || "—"}`);
   setText("source-order-status", record.accountingStatus === "VOIDED" ? "帳務已作廢" : "已成交");
   setText("source-customer", record.customerName || "—");
-  setText("source-payment", PAYMENT_METHOD_LABELS[record.paymentMethodCode] || record.paymentMethodCode || record.paymentStatus || "—");
+  setText(
+    "source-payment",
+    PAYMENT_METHOD_LABELS[record.orderPaymentMethodCode]
+      || record.orderPaymentMethodCode
+      || "—",
+  );
   setText("source-deposit", formatCurrency(record.depositAmount));
 
   const status = getElement("source-order-status");
@@ -249,6 +268,9 @@ function renderErrorState(message) {
 function getAccountingIdFromUrl() {
   const params = new URLSearchParams(window.location.search);
   return params.get("id") || params.get("accountingId") || "";
+}
+function normalizePaymentMethodCode(value) {
+  return String(value ?? "").trim().toUpperCase();
 }
 function normalizeOrderId(value) { return String(value ?? "").replace(/^ORD-/, "ORD"); }
 function formatDate(value) { const m = String(value ?? "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[1]}/${m[2]}/${m[3]}` : String(value ?? "—"); }

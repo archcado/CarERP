@@ -10,6 +10,10 @@ import lombok.Data;
 @Data
 public class OrderUpdateRequestDTO {
     private String customerId;
+<<<<<<< HEAD
+=======
+    private String customerName;
+>>>>>>> master
     private String vehicleId;
     private String paymentMethod;
     private LocalDate deliveryDate;

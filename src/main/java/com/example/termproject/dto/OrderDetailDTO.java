@@ -30,18 +30,36 @@ public class OrderDetailDTO {
     private String customerName;
     private String customerPhone;
     private String customerEmail;
+<<<<<<< HEAD
+=======
+    private String customerNationalId;
+>>>>>>> master
 
     // 查看MODAL會有的業務資料
     // 原本以為要跟 Entity 欄位名字一樣
     // 但它只是一個單純裝資料的欄位,不需要跟來源 Entity 的欄位名稱一模一樣!!
     private String employeeName;
 
+<<<<<<< HEAD
     // 查看MODAL會有的車籍資料
+=======
+    // 查看車籍資料
+>>>>>>> master
     private String licensePlate;
     private String modelName;
     private String color;
     private Short manufactureYear;
     private Integer mileage;
     private Integer displacement;
+<<<<<<< HEAD
+=======
+    private String vin;
+    private String brand;
+
+    // 合約文件資訊
+    private String documentId;
+    private String customerSign;
+    private String saleSign;
+>>>>>>> master
 
 }

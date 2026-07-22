@@ -2,23 +2,26 @@ import {
   getSalespersons,
   getSalesPerformanceSummary,
 } from "../../assets/js/services/sales-data-service.js";
+import {
+  buildSalesDateRangeFromInclusiveDates,
+  getSalesRangeFromUrl,
+  setSalesRangeInUrl,
+} from "../../assets/js/utils/sales-period.js";
 
 const SALESPERSON_API_URL =
   "http://localhost:8080/api/sales/salespersons";
 const queryParams = new URLSearchParams(window.location.search);
 const isDemoMode = queryParams.get("demo") === "1";
-const PERFORMANCE_PERIOD = "2026-06";
 const SALES_PROFILE_API_URL = "http://localhost:8080/api/sales/me";
 
 const state = {
   salespersons: [],
   rowViewModels: [],
   salespersonMap: new Map(),
+  range: getSalesRangeFromUrl(),
 };
 
 const currencyFormatter = new Intl.NumberFormat("zh-TW", {
-  style: "currency",
-  currency: "TWD",
   maximumFractionDigits: 0,
 });
 
@@ -33,7 +36,7 @@ function formatCurrency(value) {
     return "—";
   }
 
-  return currencyFormatter.format(value);
+  return `NT$ ${currencyFormatter.format(value)}`;
 }
 
 function normalizeString(value) {
@@ -41,7 +44,11 @@ function normalizeString(value) {
 }
 
 function buildCustomersPageUrl(salespersonId) {
-  const params = new URLSearchParams({ salespersonId });
+  const params = new URLSearchParams({
+    salespersonId,
+    from: state.range.from,
+    to: state.range.to,
+  });
   if (isDemoMode) params.set("demo", "1");
   return `./salesperson-customers.html?${params.toString()}`;
 }
@@ -195,7 +202,8 @@ function buildSalespersonRowViewModel(salesperson, summary) {
     employmentStatus: salesperson.employmentStatus,
     maxActiveOpportunities: salesperson.maxActiveOpportunities,
     acceptingAssignments: salesperson.acceptingAssignments,
-    currentCustomerCount: summary?.currentCustomerCount ?? 0,
+    currentCustomerCount:
+      summary?.periodAssignedCustomerCount ?? summary?.currentCustomerCount ?? 0,
     monthlyWonOpportunityCount: summary?.monthlyWonOpportunityCount ?? 0,
     monthlyWonOpportunityAmount: summary?.monthlyWonOpportunityAmount ?? 0,
   };
@@ -243,14 +251,17 @@ function buildSalespersonRowViewModels(salespersons, performanceSummary) {
   );
 }
 
-async function getSalesCenterSummarySafely() {
+async function getSalesCenterSummarySafely(range) {
   try {
-    return await getSalesPerformanceSummary(PERFORMANCE_PERIOD);
+    return await getSalesPerformanceSummary(range);
   } catch (error) {
     console.warn("無法取得業務中心 KPI 摘要：", error);
 
     return {
-      period: PERFORMANCE_PERIOD,
+      period: null,
+      from: range.from,
+      to: range.to,
+      loadError: error,
       summary: {
         totalSalespersonCount: 0,
         monthlyWonOpportunityCount: 0,
@@ -262,10 +273,47 @@ async function getSalesCenterSummarySafely() {
   }
 }
 
-function updateSalesCenterKpis(summary, totalSalespersonCount) {
+function updatePeriodPresentation() {
+  const fromInput = document.getElementById("salesRangeFromInput");
+  const toInput = document.getElementById("salesRangeToInput");
+  if (fromInput) fromInput.value = state.range.from;
+  if (toInput) toInput.value = state.range.inclusiveTo;
+  setText("wonOpportunityKpiTitle", "成交商機");
+  setText("wonAmountKpiTitle", "成交金額");
+}
+
+async function refreshPerformanceSummary() {
+  const applyButton = document.getElementById("applySalesRangeButton");
+  if (applyButton) applyButton.disabled = true;
+  setText("salesPeriodStatus", "正在載入所選期間績效……");
+
+  const performanceSummary = await getSalesCenterSummarySafely(state.range);
+  state.rowViewModels = buildSalespersonRowViewModels(
+    state.salespersons,
+    performanceSummary,
+  );
+  updateSalesCenterKpis(performanceSummary.summary, state.salespersons);
+  renderSalespersonRows();
+
+  setText(
+    "salesPeriodStatus",
+    performanceSummary.loadError
+      ? `載入失敗：${performanceSummary.loadError.message || "請稍後再試"}`
+      : `${state.range.label} 統計已更新`,
+  );
+  if (applyButton) applyButton.disabled = false;
+}
+
+function updateSalesCenterKpis(summary, salespersons = []) {
+  const assignableSalespersonCount = Array.isArray(salespersons)
+    ? salespersons.filter(
+        (salesperson) => salesperson.acceptingAssignments,
+      ).length
+    : 0;
+
   setText(
     "totalSalespersonsKpi",
-    String(summary?.totalSalespersonCount ?? totalSalespersonCount ?? 0),
+    String(assignableSalespersonCount),
   );
   setText(
     "monthlyWonVehiclesKpi",
@@ -275,7 +323,6 @@ function updateSalesCenterKpis(summary, totalSalespersonCount) {
     "monthlyWonAmountKpi",
     formatCurrency(summary?.monthlyWonOpportunityAmount ?? 0),
   );
-  setText("monthlyCommissionKpi", "—");
 }
 
 function renderTableMessage(message) {
@@ -787,14 +834,35 @@ function bindTableEvents() {
 
 function bindEvents() {
   bindTableEvents();
+  document.getElementById("applySalesRangeButton")?.addEventListener("click", async () => {
+    try {
+      const from = document.getElementById("salesRangeFromInput")?.value;
+      const inclusiveTo = document.getElementById("salesRangeToInput")?.value;
+      const range = buildSalesDateRangeFromInclusiveDates(from, inclusiveTo);
+      state.range = setSalesRangeInUrl(range, { replace: false });
+      updatePeriodPresentation();
+      await refreshPerformanceSummary();
+    } catch (error) {
+      setText("salesPeriodStatus", error.message || "日期區間無效");
+    }
+  });
+  window.addEventListener("popstate", async () => {
+    const range = getSalesRangeFromUrl();
+    if (range.from === state.range.from && range.to === state.range.to) return;
+    state.range = range;
+    updatePeriodPresentation();
+    await refreshPerformanceSummary();
+  });
 }
 
 async function initializeSalesCenterPage() {
   renderTableMessage("正在載入業務人員資料……");
+  state.range = setSalesRangeInUrl(state.range);
+  updatePeriodPresentation();
 
   const [salespersons, performanceSummary] = await Promise.all([
     getSalespersonsForCurrentMode(),
-    getSalesCenterSummarySafely(),
+    getSalesCenterSummarySafely(state.range),
   ]);
 
   const rowViewModels = buildSalespersonRowViewModels(
@@ -811,8 +879,14 @@ async function initializeSalesCenterPage() {
   );
   state.rowViewModels = rowViewModels;
 
-  updateSalesCenterKpis(performanceSummary.summary, salespersons.length);
+  updateSalesCenterKpis(performanceSummary.summary, salespersons);
   renderSalespersonRows();
+  setText(
+    "salesPeriodStatus",
+    performanceSummary.loadError
+      ? `載入失敗：${performanceSummary.loadError.message || "請稍後再試"}`
+      : `${state.range.label} 統計已更新`,
+  );
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -830,7 +904,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         monthlyWonOpportunityAmount: 0,
         monthlyTotalCommission: null,
       },
-      0,
+      [],
     );
 
     renderTableMessage(

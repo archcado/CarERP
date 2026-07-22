@@ -1,60 +1,203 @@
-// package com.example.termproject.service;
+package com.example.termproject.service;
 
-// import com.example.termproject.entity.Documents;
-// import com.example.termproject.repo.DocumentRepository;
-// import org.springframework.beans.factory.annotation.Autowired;
-// import org.springframework.stereotype.Service;
-// import org.springframework.transaction.annotation.Transactional;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 
-// import java.time.LocalDateTime;
-// import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
-// @Service
-// public class DocumentService {
+import com.example.termproject.dto.DocumentProcurementCreateRequestDTO;
+import com.example.termproject.dto.DocumentProcurementListItemDTO;
+import com.example.termproject.dto.DocumentSalesCreateRequestDTO;
+import com.example.termproject.dto.DocumentSalesListItemDTO;
+import com.example.termproject.dto.FileUploadResponseDTO;
+import com.example.termproject.dto.AuthPrincipal;
+import com.example.termproject.entity.CustomerForOrder;
+import com.example.termproject.entity.Documents;
+import com.example.termproject.entity.Employees;
+import com.example.termproject.entity.ProcurementForDocument;
+import com.example.termproject.exception.DocumentNotFoundException;
+import com.example.termproject.repo.DocumentRepository;
 
-//     @Autowired
-//     private DocumentRepository documentRepository;
+@Service
+public class DocumentService {
 
-//    @Transactional
-// public Documents createDocument(Documents document) {
-//     // 1. 必填檢查：vehicleId 不能為空
-//     if (document.getVehicleId() == null || document.getVehicleId().trim().isEmpty()) {
-//         throw new IllegalArgumentException("錯誤：文件必須關聯一台車輛");
-//     }
+    @Autowired
+    private DocumentRepository documentRepository;
 
-//     // 2. 判斷合約類型並進行關聯驗證
-//     boolean hasCustomer = document.getCustomerId() != null && !document.getCustomerId().trim().isEmpty();
-//     boolean hasOrder = document.getOrderId() != null && !document.getOrderId().trim().isEmpty();
-//     boolean hasProcurement = document.getProcurementId() != null && !document.getProcurementId().trim().isEmpty();
+    private Documents findEntityOrThrow(String documentId) {
+        return documentRepository.findByDocumentId(documentId)
+                .orElseThrow(() -> new DocumentNotFoundException(documentId));
+    }
 
-//     // 邏輯規則：
-//     // 情境 A (售車)：必須要有 customerId 與 orderId，且不能有 procurementId
-//     // 情境 B (收車)：必須要有 procurementId，且不能有 customerId 與 orderId
-    
-//     if (hasProcurement) {
-//         // 收車合約檢查
-//         if (hasCustomer || hasOrder) {
-//             throw new IllegalArgumentException("錯誤：收車合約不能填寫 customerId 或 orderId");
-//         }
-//     } else if (hasCustomer || hasOrder) {
-//         // 售車合約檢查 (如果不是收車，就視為售車)
-//         if (!hasCustomer || !hasOrder) {
-//             throw new IllegalArgumentException("錯誤：售車合約必須同時填寫 customerId 與 orderId");
-//         }
-//     } else {
-//         throw new IllegalArgumentException("錯誤：必須指定採購編號 (收車) 或客戶與訂單編號 (售車)");
-//     }
+    public void assertDocumentAccess(String documentId, String enteredEmployeeId, AuthPrincipal principal) {
+        if (principal == null || principal.employeeId() == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "登入狀態無效。");
+        }
 
-//     // 3. 自動處理簽署時間
-//     if (document.getSignDate() == null) {
-//         document.setSignDate(LocalDateTime.now());
-//     }
+        String normalizedEmployeeId = enteredEmployeeId == null ? "" : enteredEmployeeId.trim();
+        if (normalizedEmployeeId.isEmpty()
+                || !normalizedEmployeeId.equalsIgnoreCase(principal.employeeId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "員工編號與目前登入者不符。");
+        }
 
-//     return documentRepository.saveAndFlush(document);
-// }
+        Documents document = findEntityOrThrow(documentId);
+        boolean isAdmin = "ADMIN".equalsIgnoreCase(principal.roleCode());
+        boolean isOwner = document.getEmployeeId() != null
+                && document.getEmployeeId().equalsIgnoreCase(normalizedEmployeeId);
 
-//     @Transactional(readOnly = true)
-//     public List<Documents> getDocumentsByOrderId(String orderId) {
-//         return documentRepository.findByOrderId(orderId);
-//     }
-// }
+        if (!isAdmin && !isOwner) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "只有文件經辦人或系統管理員可以執行此操作。");
+        }
+    }
+
+    // 刪除文件
+    @Transactional
+    public void delete(String documentId, String enteredEmployeeId, AuthPrincipal principal) {
+        assertDocumentAccess(documentId, enteredEmployeeId, principal);
+        Documents document = findEntityOrThrow(documentId);
+        documentRepository.delete(document);
+    }
+
+    public List<DocumentSalesListItemDTO> getSalesList() {
+        List<Object[]> rows = documentRepository.findAllSalesListRaw();
+        List<DocumentSalesListItemDTO> result = new ArrayList<>();
+
+        for (Object[] row : rows) {
+            Documents document = (Documents) row[0];
+            CustomerForOrder customer = (CustomerForOrder) row[1];
+            Employees employee = (Employees) row[2];
+
+            DocumentSalesListItemDTO dto = new DocumentSalesListItemDTO();
+            dto.setOrderId(document.getOrderId());
+            dto.setCreatedAt(document.getCreatedAt());
+            dto.setCustomerName(customer.getCustomerName());
+            dto.setEmployeeName(employee.getEmployeeName());
+            dto.setDocumentId(document.getDocumentId());
+            dto.setFilePath(document.getFilePath());
+            dto.setCustomerSign(document.getCustomerSign());
+            dto.setSaleSign(document.getSaleSign());
+
+            result.add(dto);
+        }
+
+        return result;
+    }
+
+    public List<DocumentProcurementListItemDTO> getProcurementList() {
+        List<Object[]> rows = documentRepository.findAllSellerListRaw();
+        List<DocumentProcurementListItemDTO> result = new ArrayList<>();
+
+        for (Object[] row : rows) {
+            Documents document = (Documents) row[0];
+            ProcurementForDocument procurement = (ProcurementForDocument) row[1];
+            Employees employee = (Employees) row[2];
+
+            DocumentProcurementListItemDTO dto = new DocumentProcurementListItemDTO();
+            dto.setProcurementId(document.getProcurementId());
+            dto.setCreatedAt(document.getCreatedAt());
+            dto.setSellerName(procurement.getSellerName());
+            dto.setEmployeeName(employee.getEmployeeName());
+            dto.setDocumentId(document.getDocumentId());
+            dto.setCustomerSign(document.getCustomerSign());
+            dto.setSaleSign(document.getSaleSign());
+
+            result.add(dto);
+        }
+
+        return result;
+    }
+
+    @Transactional
+    public Documents createSalesDocument(DocumentSalesCreateRequestDTO dto) {
+        Documents document = new Documents();
+        document.setVehicleId(dto.getVehicleId());
+        document.setCustomerId(dto.getCustomerId());
+        document.setOrderId(dto.getOrderId());
+        document.setEmployeeId(dto.getEmployeeId());
+        document.setDocType(dto.getDocType());
+        document.setFilePath(dto.getFilePath());
+        document.setNote(dto.getNote());
+        document.setSignDate(LocalDateTime.now());
+        // customer_sign / sale_sign 初始為 null（待簽署）
+
+        return documentRepository.saveAndFlush(document);
+    }
+
+    @Transactional
+    public Documents createProcurementDocument(DocumentProcurementCreateRequestDTO dto) {
+        Documents document = new Documents();
+        document.setVehicleId(dto.getVehicleId());
+        document.setProcurementId(dto.getProcurementId());
+        document.setEmployeeId(dto.getEmployeeId());
+        document.setDocType(dto.getDocType());
+        document.setFilePath(dto.getFilePath());
+        document.setNote(dto.getNote());
+        document.setSignDate(LocalDateTime.now());
+        // customer_sign / sale_sign 初始為 null（待簽署）
+
+        return documentRepository.saveAndFlush(document);
+    }
+
+    public FileUploadResponseDTO uploadFile(MultipartFile file) throws IOException {
+        String originalFilename = file.getOriginalFilename();
+        String extension = originalFilename.substring(originalFilename.lastIndexOf('.'));
+        String savedFilename = UUID.randomUUID() + extension;
+
+        Path uploadPath = Paths.get("uploads/documents");
+        Files.createDirectories(uploadPath);
+
+        Path targetPath = uploadPath.resolve(savedFilename);
+        file.transferTo(targetPath);
+
+        FileUploadResponseDTO response = new FileUploadResponseDTO();
+        response.setFilePath(targetPath.toString());
+        return response;
+    }
+
+    /**
+     * 上傳客戶簽名檔，更新 customer_sign
+     */
+    @Transactional
+    public Documents uploadCustomerSign(String documentId, MultipartFile file) throws IOException {
+        Documents document = findEntityOrThrow(documentId);
+        String savedPath = saveSignatureFile(file);
+        document.setCustomerSign(savedPath);
+        return documentRepository.saveAndFlush(document);
+    }
+
+    /**
+     * 上傳業務簽名檔，更新 sale_sign
+     */
+    @Transactional
+    public Documents uploadSaleSign(String documentId, MultipartFile file) throws IOException {
+        Documents document = findEntityOrThrow(documentId);
+        String savedPath = saveSignatureFile(file);
+        document.setSaleSign(savedPath);
+        return documentRepository.saveAndFlush(document);
+    }
+
+    private String saveSignatureFile(MultipartFile file) throws IOException {
+        String originalFilename = file.getOriginalFilename();
+        String extension = originalFilename.substring(originalFilename.lastIndexOf('.'));
+        String savedFilename = UUID.randomUUID() + extension;
+
+        Path uploadPath = Paths.get("uploads/documents");
+        Files.createDirectories(uploadPath);
+
+        Path targetPath = uploadPath.resolve(savedFilename);
+        file.transferTo(targetPath);
+        return targetPath.toString();
+    }
+
+}
