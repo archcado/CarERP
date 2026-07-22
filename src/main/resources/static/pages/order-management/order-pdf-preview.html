@@ -196,11 +196,12 @@
         <!-- Action Bar -->
         <div class="no-print w-full max-w-[800px] flex justify-between items-center mb-6">
             <h1 class="font-title-lg text-title-lg text-on-surface">銷售合約預覽</h1>
-            <div class="flex gap-3">
-                <button class="erp-btn erp-btn-primary gap-2">
+            <div class="flex gap-3 flex-col items-end">
+                <button id="btnSaveContract" class="erp-btn erp-btn-primary gap-2">
                     <span class="material-symbols-outlined text-[18px]">save</span>
-                    保存
+                    儲存合約
                 </button>
+                <span id="saveWarning" class="hidden text-xs text-red-600"></span>
             </div>
         </div>
         <!-- A4 Document Canvas -->
@@ -277,11 +278,11 @@
                 <!-- 聲明區塊改為簡單的列表，去除底色 -->
                 <div class="text-body-md text-on-surface-variant space-y-2 pt-4">
                     <label class="flex items-start gap-3 cursor-pointer">
-                        <input type="checkbox" class="mt-1 rounded border-outline-variant">
+                        <input id="chk1" type="checkbox" class="mt-1 rounded border-outline-variant">
                         <span>買受人已確實檢視本車輛之車身號碼 (VIN) 及里程數，並確認車況符合雙方約定。</span>
                     </label>
                     <label class="flex items-start gap-3 cursor-pointer">
-                        <input type="checkbox" class="mt-1 rounded border-outline-variant">
+                        <input id="chk2" type="checkbox" class="mt-1 rounded border-outline-variant">
                         <span>本車輛係依現況交車。買受人已充分了解車況，同意簽名後即視為交車完成，並同意排除後續無關重大瑕疵之擔保責任。</span>
                     </label>
                 </div>
@@ -324,21 +325,25 @@
             <!-- Signature Section -->
             <div class="mt-auto grid grid-cols-2 gap-16 pt-10 print-no-break">
                 <div>
-                    <div class="font-label-md text-on-surface-variant mb-10 uppercase tracking-tight">業務代表簽名 /
+                    <div class="font-label-md text-on-surface-variant mb-4 uppercase tracking-tight">業務代表簽名 /
                         Authorized Signature</div>
-                    <div class="flex items-center gap-3">
-                        <button
-                            class="no-print px-5 py-2 rounded-full bg-secondary-container text-on-surface font-label-md text-label-md hover:opacity-80 transition">確認上傳</button>
-                        <span class="font-label-md text-on-surface-variant">（簽名）</span>
+                    <img id="saleSignImg" class="hidden max-h-20 mb-2 border border-outline-variant rounded" alt="業務簽名" />
+                    <div id="saleSignUploadArea" class="no-print flex items-center gap-3">
+                        <input type="file" id="saleSignFile" accept="image/*" class="hidden">
+                        <button id="btnUploadSaleSign"
+                            class="px-5 py-2 rounded-full bg-secondary-container text-on-surface font-label-md text-label-md hover:opacity-80 transition">上傳業務簽名</button>
+                        <span id="saleSignStatus" class="font-label-md text-on-surface-variant">（尚未簽名）</span>
                     </div>
                 </div>
                 <div>
-                    <div class="font-label-md text-on-surface-variant mb-10 uppercase tracking-tight">客戶確認簽名 / Customer
+                    <div class="font-label-md text-on-surface-variant mb-4 uppercase tracking-tight">客戶確認簽名 / Customer
                         Signature</div>
-                    <div class="flex items-center gap-3">
-                        <button
-                            class="no-print px-5 py-2 rounded-full bg-secondary-container text-on-surface font-label-md text-label-md hover:opacity-80 transition">確認上傳</button>
-                        <span class="font-label-md text-on-surface-variant">（簽名）</span>
+                    <img id="customerSignImg" class="hidden max-h-20 mb-2 border border-outline-variant rounded" alt="客戶簽名" />
+                    <div id="customerSignUploadArea" class="no-print flex items-center gap-3">
+                        <input type="file" id="customerSignFile" accept="image/*" class="hidden">
+                        <button id="btnUploadCustomerSign"
+                            class="px-5 py-2 rounded-full bg-secondary-container text-on-surface font-label-md text-label-md hover:opacity-80 transition">上傳客戶簽名</button>
+                        <span id="customerSignStatus" class="font-label-md text-on-surface-variant">（尚未簽名）</span>
                     </div>
                 </div>
             </div>

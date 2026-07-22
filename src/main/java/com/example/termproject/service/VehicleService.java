@@ -34,7 +34,6 @@ public class VehicleService {
     private final VehicleMaintenanceRepo maintenanceRepo;
     private final VehicleDependencyQueryRepository dependencyQueryRepository;
 
-
     @PersistenceContext
     private EntityManager entityManager;
 
@@ -216,6 +215,51 @@ public class VehicleService {
         Vehicles updatedVehicle = vehicleRepo.saveAndFlush(vehicle);
         entityManager.refresh(updatedVehicle);
         return convertToDetailDTO(updatedVehicle);
+    }
+
+    /**
+     * 依車牌查詢車輛 (使用彈性比對)
+     */
+    public VehiclePlateQueryDto searchByPlate(String plate) {
+        if (plate == null || plate.trim().isEmpty()) {
+            throw new IllegalArgumentException("請輸入車牌號碼");
+        }
+
+        // 1. 查詢車輛
+        Vehicles vehicle = vehicleRepo.findByFlexibleLicensePlate(plate.trim())
+                .orElseThrow(() -> new RuntimeException("查無此車牌 [" + plate + "] 之車輛資料"));
+
+        // 2. 判斷車輛狀態與不可用原因
+        boolean isAvailable = false;
+        String reason = null;
+
+        VehicleStatus status = vehicle.getCurrentStatus();
+
+        // 假設只有 STOCK (在庫) 是可用狀態（請依據你的業務邏輯調整）
+        if (status == VehicleStatus.STOCK) {
+            isAvailable = true;
+        } else if (status == VehicleStatus.SOLD) {
+            isAvailable = false;
+            reason = "該車輛已售出";
+        } else if (status == VehicleStatus.PREPARING) {
+            isAvailable = true;
+            reason = "該車輛正在整備中，可交易但須等整備完成才可交車";
+        } else {
+            isAvailable = false;
+            reason = "該車輛目前狀態為：" + status;
+        }
+
+        // 3. 組裝 DTO 回傳
+        return VehiclePlateQueryDto.builder()
+                .vehicleId(vehicle.getVehicleId())
+                .brand(vehicle.getBrand())
+                .modelName(vehicle.getModelName())
+                .color(vehicle.getColor())
+                .manufactureYear(vehicle.getManufactureYear())
+                .licensePlate(vehicle.getLicensePlate())
+                .available(isAvailable)
+                .unavailableReason(reason)
+                .build();
     }
 
     /**
