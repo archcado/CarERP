@@ -14,12 +14,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 import com.example.termproject.dto.DocumentProcurementCreateRequestDTO;
+import com.example.termproject.dto.DocumentAccessRequest;
 import com.example.termproject.dto.DocumentProcurementListItemDTO;
 import com.example.termproject.dto.DocumentSalesCreateRequestDTO;
 import com.example.termproject.dto.DocumentSalesListItemDTO;
 import com.example.termproject.dto.FileUploadResponseDTO;
+import com.example.termproject.dto.AuthPrincipal;
 import com.example.termproject.entity.Documents;
 import com.example.termproject.service.DocumentService;
 
@@ -51,9 +54,21 @@ public class DocumentController {
         return ResponseEntity.ok(documentService.createProcurementDocument(request));
     }
 
+    @PostMapping("/{documentId}/authorize")
+    public ResponseEntity<Void> authorizeDocumentAction(
+            @PathVariable String documentId,
+            @RequestBody DocumentAccessRequest request,
+            @AuthenticationPrincipal AuthPrincipal principal) {
+        documentService.assertDocumentAccess(documentId, request.employeeId(), principal);
+        return ResponseEntity.noContent().build();
+    }
+
     @DeleteMapping("/{documentId}")
-    public ResponseEntity<Void> deleteDocument(@PathVariable String documentId) {
-        documentService.delete(documentId);
+    public ResponseEntity<Void> deleteDocument(
+            @PathVariable String documentId,
+            @RequestParam String employeeId,
+            @AuthenticationPrincipal AuthPrincipal principal) {
+        documentService.delete(documentId, employeeId, principal);
         return ResponseEntity.noContent().build();
     }
 

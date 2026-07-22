@@ -203,6 +203,27 @@
       min-width: unset;
     }
 
+    .procurement-table-scroll.erp-table-container {
+      overflow-x: auto;
+      overflow-y: auto;
+    }
+
+    .procurement-data-table {
+      min-width: 1040px;
+      table-layout: auto;
+    }
+
+    .procurement-data-table thead th {
+      background: #faf8f6;
+      box-shadow: inset 0 -1px 0 #efe6e1;
+    }
+
+    .procurement-data-table tbody td {
+      height: auto;
+      padding-top: 12px;
+      padding-bottom: 12px;
+    }
+
     .erp-modal-overlay {
       background: rgba(20, 8, 4, 0.45);
       backdrop-filter: blur(4px);
@@ -511,8 +532,8 @@
 </div>
 <button class="erp-btn-secondary is-md" id="procurementExportButton" type="button"><span class="material-symbols-outlined text-[18px]">download</span> 匯出採購案件</button>
 </div>
-<div class="erp-table-responsive erp-table-container">
-<table class="w-full text-left border-collapse erp-table" style="table-layout:auto">
+<div class="erp-table-responsive erp-table-container procurement-table-scroll">
+<table class="w-full text-left border-collapse erp-table procurement-data-table">
 <thead>
 <tr class="border-b border-surface-border bg-surface-container-low/50 erp-table-header">
 <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">編號</th>

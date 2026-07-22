@@ -8,6 +8,7 @@
   const fileName =
     window.location.pathname.split("/").pop() || "sales-center.html";
   const currentParams = new URLSearchParams(window.location.search);
+  const currentUserRole = window.CurrentUser?.getCurrentUser()?.role || "";
 
   function buildModuleHref(href, params = currentParams) {
     if (module !== "sales") return href;
@@ -43,6 +44,7 @@
           page: "distribute",
           href: "customer-distribute.html",
           label: "客戶分配",
+          roles: ["ADMIN"],
         },
         {
           page: "funnel",
@@ -87,6 +89,7 @@
   const linkClass = (page) =>
     activePage === page ? activeClass : inactiveClass;
   const navMarkup = config.items
+    .filter(({ roles }) => !roles || roles.includes(currentUserRole))
     .map(
       ({ page, href, label }) =>
         `<a class="${linkClass(page)}" href="${buildModuleHref(href)}" data-sales-module-link data-base-href="${href}">${label}</a>`,

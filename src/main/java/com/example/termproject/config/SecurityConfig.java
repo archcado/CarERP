@@ -111,14 +111,20 @@ public class SecurityConfig {
                  * 業務 API。
                  * 系統管理員與業務人員可以使用。
                  */
+                .requestMatchers("/api/sales/customer-assignments/**")
+                    .hasRole("ADMIN")
+
                 .requestMatchers(HttpMethod.GET, "/api/sales/**")
-                    .hasAnyRole("ADMIN", "SALES", "ACCOUNTING")
+                    .hasAnyRole("ADMIN", "SALES")
 
                 .requestMatchers("/api/sales/**")
                     .hasAnyRole("ADMIN", "SALES")
 
-                .requestMatchers("/api/vehicles/**")
+                .requestMatchers(HttpMethod.GET, "/api/vehicles/**")
                     .hasAnyRole("ADMIN", "SALES", "ACCOUNTING")
+
+                .requestMatchers("/api/vehicles/**")
+                    .hasAnyRole("ADMIN", "ACCOUNTING")
 
                 .requestMatchers("/api/customers/**")
                     .hasAnyRole("ADMIN", "SALES")

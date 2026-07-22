@@ -13,12 +13,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.example.termproject.dto.DocumentProcurementCreateRequestDTO;
 import com.example.termproject.dto.DocumentProcurementListItemDTO;
 import com.example.termproject.dto.DocumentSalesCreateRequestDTO;
 import com.example.termproject.dto.DocumentSalesListItemDTO;
 import com.example.termproject.dto.FileUploadResponseDTO;
+import com.example.termproject.dto.AuthPrincipal;
 import com.example.termproject.entity.CustomerForOrder;
 import com.example.termproject.entity.Documents;
 import com.example.termproject.entity.Employees;
@@ -37,9 +40,31 @@ public class DocumentService {
                 .orElseThrow(() -> new DocumentNotFoundException(documentId));
     }
 
+    public void assertDocumentAccess(String documentId, String enteredEmployeeId, AuthPrincipal principal) {
+        if (principal == null || principal.employeeId() == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "登入狀態無效。");
+        }
+
+        String normalizedEmployeeId = enteredEmployeeId == null ? "" : enteredEmployeeId.trim();
+        if (normalizedEmployeeId.isEmpty()
+                || !normalizedEmployeeId.equalsIgnoreCase(principal.employeeId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "員工編號與目前登入者不符。");
+        }
+
+        Documents document = findEntityOrThrow(documentId);
+        boolean isAdmin = "ADMIN".equalsIgnoreCase(principal.roleCode());
+        boolean isOwner = document.getEmployeeId() != null
+                && document.getEmployeeId().equalsIgnoreCase(normalizedEmployeeId);
+
+        if (!isAdmin && !isOwner) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "只有文件經辦人或系統管理員可以執行此操作。");
+        }
+    }
+
     // 刪除文件
     @Transactional
-    public void delete(String documentId) {
+    public void delete(String documentId, String enteredEmployeeId, AuthPrincipal principal) {
+        assertDocumentAccess(documentId, enteredEmployeeId, principal);
         Documents document = findEntityOrThrow(documentId);
         documentRepository.delete(document);
     }
