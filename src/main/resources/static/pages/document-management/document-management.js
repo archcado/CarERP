@@ -1,4 +1,5 @@
 let orderOptions = [];
+let allDocuments = [];
 let currentDeleteDocumentId = null;
 let currentAuthorizedEmployeeId = null;
 
@@ -6,6 +7,24 @@ document.addEventListener("DOMContentLoaded", function () {
 
     fetchDocumentList();
     fetchEligibleOrders();
+
+    document.getElementById('docBtnSearch')?.addEventListener('click', applyDocFilters);
+    document.getElementById('docSearchKeyword')?.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') applyDocFilters();
+    });
+    fetch('/api/sales/salespersons')
+        .then(r => r.json())
+        .then(list => {
+            const sel = document.getElementById('docSearchEmployee');
+            if (!sel) return;
+            list.forEach(sp => {
+                const opt = document.createElement('option');
+                opt.value = sp.employeeName;
+                opt.textContent = sp.employeeName;
+                sel.appendChild(opt);
+            });
+        })
+        .catch(() => {});
 
     // ==========================================
     // Dropzone 點擊與拖曳上傳
@@ -60,6 +79,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 return response.json();
             })
             .then(data => {
+                allDocuments = data;
                 tbody.innerHTML = '';
 
                 data.forEach(doc => {
@@ -77,8 +97,8 @@ document.addEventListener("DOMContentLoaded", function () {
                     <td class="py-4 px-6 text-on-surface-variant">${formattedDate}</td>
                     <td class="py-4 px-6">${doc.customerName}</td>
                     <td class="py-4 px-6">${doc.employeeName}</td>
-                    <td class="py-4 px-6">
-                        <div class="erp-table-actions">
+                    <td class="py-4 px-6 text-center">
+                        <div class="erp-table-actions justify-center">
                             <button class="erp-btn-sm is-secondary" onclick="
                             const currentUser = window.CurrentUser?.getCurrentUser ? window.CurrentUser.getCurrentUser() : null;
                             if (currentUser?.token) {
@@ -103,6 +123,68 @@ document.addEventListener("DOMContentLoaded", function () {
                 console.error('讀取文件列表失敗:', error);
             });
     }
+
+    function renderDocuments(docs) {
+        const tbody = document.getElementById('documentSalesListBody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        docs.forEach(doc => {
+            let formattedDate = doc.createdAt ? doc.createdAt.split('T')[0] : '-';
+            const isOnline = !doc.filePath || doc.filePath === 'ONLINE';
+            const viewUrl = isOnline
+                ? `/pages/order-management/order-pdf-preview.html?orderId=${doc.orderId}`
+                : `/api/documents/${doc.documentId}/file`;
+            const rowHtml = `
+                <tr class="border-b border-surface-border hover:bg-surface-container/50 transition-colors">
+                    <td class="py-4 px-6">${doc.orderId}</td>
+                    <td class="py-4 px-6 text-on-surface-variant">${formattedDate}</td>
+                    <td class="py-4 px-6">${doc.customerName}</td>
+                    <td class="py-4 px-6">${doc.employeeName}</td>
+                    <td class="py-4 px-6 text-center">
+                        <div class="erp-table-actions justify-center">
+                            <button class="erp-btn-sm is-secondary" onclick="
+                            const currentUser = window.CurrentUser?.getCurrentUser ? window.CurrentUser.getCurrentUser() : null;
+                            if (currentUser?.token) {
+                                localStorage.setItem('carErpCurrentUser', JSON.stringify(currentUser));
+                            }
+                            window.open('${viewUrl}', '_blank', 'noopener,noreferrer');
+                            ">
+                                查看
+                            </button>
+                            <button class="erp-btn-sm is-primary" data-modal-open="deleteDocumentModal" data-document-id="${doc.documentId}" data-order-id="${doc.orderId}">
+                                刪除
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                `;
+            tbody.insertAdjacentHTML('beforeend', rowHtml);
+        });
+        bindProtectedActionButtons();
+    }
+
+    function applyDocFilters() {
+        const keyword = (document.getElementById('docSearchKeyword')?.value || '').trim().toLowerCase();
+        const employee = document.getElementById('docSearchEmployee')?.value || '';
+        const dateFrom = document.getElementById('docSearchDateFrom')?.value || '';
+        const dateTo = document.getElementById('docSearchDateTo')?.value || '';
+        const filtered = allDocuments.filter(doc => {
+            if (keyword) {
+                const matchOrder = (doc.orderId || '').toLowerCase().includes(keyword);
+                const matchCustomer = (doc.customerName || '').toLowerCase().includes(keyword);
+                if (!matchOrder && !matchCustomer) return false;
+            }
+            if (employee && doc.employeeName !== employee) return false;
+            if (dateFrom || dateTo) {
+                const docDate = doc.createdAt ? doc.createdAt.split('T')[0] : '';
+                if (dateFrom && docDate < dateFrom) return false;
+                if (dateTo && docDate > dateTo) return false;
+            }
+            return true;
+        });
+        renderDocuments(filtered);
+    }
+
     function fetchEligibleOrders() {
         fetch('/api/orders')
             .then(response => {
