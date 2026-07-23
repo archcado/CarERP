@@ -103,9 +103,6 @@ document.addEventListener("DOMContentLoaded", function () {
                             <button class="erp-btn-sm is-secondary" data-document-view data-document-id="${doc.documentId}" data-document-url="${viewUrl}">
                                 查看
                             </button>
-                            <button class="erp-btn-sm is-primary" data-document-delete data-document-id="${doc.documentId}" data-order-id="${doc.orderId}">
-                                刪除
-                            </button>
                         </div>
                     </td>
                 </tr>
@@ -195,9 +192,6 @@ document.addEventListener("DOMContentLoaded", function () {
                         <div class="erp-table-actions justify-center">
                             <button class="erp-btn-sm is-secondary" data-document-view data-document-id="${doc.documentId}" data-document-url="${viewUrl}">
                                 查看
-                            </button>
-                            <button class="erp-btn-sm is-primary" data-document-delete data-document-id="${doc.documentId}" data-order-id="${doc.orderId}">
-                                刪除
                             </button>
                         </div>
                     </td>
