@@ -1,33 +1,57 @@
 package com.example.termproject.service;
 
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.Locale;
 
+import com.example.termproject.dto.ForgotPasswordCodeRequest;
 import com.example.termproject.dto.ForgotPasswordRequest;
 import com.example.termproject.dto.AuthPrincipal;
 import com.example.termproject.dto.ChangePasswordRequest;
 import com.example.termproject.dto.LoginRequest;
 import com.example.termproject.dto.LoginResponse;
+import com.example.termproject.dto.VerifyForgotPasswordCodeRequest;
 import com.example.termproject.entity.Employees;
+import com.example.termproject.entity.PasswordResetCode;
 import com.example.termproject.entity.UserAccount;
 import com.example.termproject.exception.LoginException;
+import com.example.termproject.repo.PasswordResetCodeRepo;
 import com.example.termproject.repo.UserAccountRepo;
 
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.mail.MailException;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @RequiredArgsConstructor
 public class AuthService {
 
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+    private static final int CODE_EXPIRY_MINUTES = 10;
+    private static final int MAX_CODE_ATTEMPTS = 5;
+    private static final int RESEND_INTERVAL_SECONDS = 60;
+
     private final UserAccountRepo userAccountRepo;
+    private final PasswordResetCodeRepo passwordResetCodeRepo;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final JavaMailSender mailSender;
+
+    @Value("${carerp.mail.from}")
+    private String mailFrom;
+
+    @Value("${spring.mail.password:}")
+    private String mailPassword;
 
     @Transactional
     public LoginResponse login(LoginRequest request) {
@@ -161,11 +185,81 @@ public class AuthService {
     }
 
     @Transactional
+    public void sendForgotPasswordCode(ForgotPasswordCodeRequest request) {
+        if (mailFrom == null || mailFrom.isBlank()
+                || mailPassword == null || mailPassword.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    "Gmail App Password 尚未設定。");
+        }
+        if (request == null
+                || request.account() == null || request.account().isBlank()
+                || request.email() == null || request.email().isBlank()) {
+            throw new LoginException("Please provide account and email.");
+        }
+
+        UserAccount account = userAccountRepo
+                .findByLoginAccountIgnoreCase(request.account().trim())
+                .orElseThrow(() -> new LoginException("Unable to verify account information."));
+        Employees employee = account.getEmployee();
+        if (!Boolean.TRUE.equals(account.getActive())
+                || employee == null
+                || employee.getEmployeeEmail() == null
+                || !employee.getEmployeeEmail().trim().equalsIgnoreCase(request.email().trim())) {
+            throw new LoginException("Unable to verify account information.");
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        passwordResetCodeRepo
+                .findTopByUserAccountUserIdOrderByResetIdDesc(account.getUserId())
+                .filter(previous -> previous.getLastSentAt()
+                        .isAfter(now.minusSeconds(RESEND_INTERVAL_SECONDS)))
+                .ifPresent(previous -> {
+                    throw new LoginException("Please wait 60 seconds before requesting another code.");
+                });
+
+        String code = String.format(Locale.ROOT, "%06d", SECURE_RANDOM.nextInt(1_000_000));
+        PasswordResetCode resetCode = new PasswordResetCode();
+        resetCode.setUserAccount(account);
+        resetCode.setCodeHash(passwordEncoder.encode(code));
+        resetCode.setExpiresAt(now.plusMinutes(CODE_EXPIRY_MINUTES));
+        resetCode.setAttemptCount(0);
+        resetCode.setLastSentAt(now);
+        passwordResetCodeRepo.save(resetCode);
+
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom(mailFrom);
+        message.setTo(employee.getEmployeeEmail());
+        message.setSubject("智富車庫 ERP 密碼重設驗證碼");
+        message.setText(
+                "您的密碼重設驗證碼為：" + code
+                        + "\n\n驗證碼將於 10 分鐘後失效。若非本人操作，請忽略此郵件。");
+        try {
+            mailSender.send(message);
+        } catch (MailException ex) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY,
+                    "無法連線至 Gmail 郵件服務，請檢查網路與 Java 憑證設定。");
+        }
+    }
+
+    @Transactional(noRollbackFor = LoginException.class)
+    public void verifyForgotPasswordCode(VerifyForgotPasswordCodeRequest request) {
+        if (request == null
+                || request.account() == null || request.account().isBlank()
+                || request.email() == null || request.email().isBlank()
+                || request.verificationCode() == null || request.verificationCode().isBlank()) {
+            throw new LoginException("Please provide account, email, and verification code.");
+        }
+        verifyResetCode(request.account(), request.email(), request.verificationCode());
+    }
+
+    @Transactional(noRollbackFor = LoginException.class)
     public void resetForgottenPassword(ForgotPasswordRequest request) {
         if (request == null
                 || request.account() == null || request.account().isBlank()
                 || request.email() == null || request.email().isBlank()
-                || request.nationalId() == null || request.nationalId().isBlank()
+                || request.verificationCode() == null || request.verificationCode().isBlank()
                 || request.newPassword() == null || request.newPassword().isBlank()) {
             throw new LoginException("Please provide all required reset information.");
         }
@@ -173,24 +267,55 @@ public class AuthService {
         String newPassword = request.newPassword();
         validateNewPassword(newPassword);
 
+        PasswordResetCode resetCode = verifyResetCode(
+                request.account(),
+                request.email(),
+                request.verificationCode());
+        UserAccount account = resetCode.getUserAccount();
+        LocalDateTime now = LocalDateTime.now();
+        resetCode.setUsedAt(now);
+        passwordResetCodeRepo.save(resetCode);
+        account.setPasswordHash(passwordEncoder.encode(newPassword));
+        account.setUpdatedAt(now);
+        userAccountRepo.save(account);
+    }
+
+    private PasswordResetCode verifyResetCode(
+            String accountValue,
+            String emailValue,
+            String verificationCode) {
         UserAccount account = userAccountRepo
-                .findByLoginAccountIgnoreCase(request.account().trim())
+                .findByLoginAccountIgnoreCase(accountValue.trim())
                 .orElseThrow(() -> new LoginException("Unable to verify account information."));
         Employees employee = account.getEmployee();
         boolean identityMatches = employee != null
                 && employee.getEmployeeEmail() != null
-                && employee.getNationalId() != null
-                && employee.getEmployeeEmail().trim().equalsIgnoreCase(request.email().trim())
-                && employee.getNationalId().trim().toUpperCase(Locale.ROOT)
-                        .equals(request.nationalId().trim().toUpperCase(Locale.ROOT));
+                && employee.getEmployeeEmail().trim().equalsIgnoreCase(emailValue.trim())
+                && Boolean.TRUE.equals(account.getActive());
 
-        if (!identityMatches || !Boolean.TRUE.equals(account.getActive())) {
+        if (!identityMatches) {
             throw new LoginException("Unable to verify account information.");
         }
 
-        account.setPasswordHash(passwordEncoder.encode(newPassword));
-        account.setUpdatedAt(LocalDateTime.now());
-        userAccountRepo.save(account);
+        PasswordResetCode resetCode = passwordResetCodeRepo
+                .findTopByUserAccountUserIdOrderByResetIdDesc(account.getUserId())
+                .orElseThrow(() -> new LoginException("Please request a verification code first."));
+        LocalDateTime now = LocalDateTime.now();
+        if (resetCode.getUsedAt() != null || !resetCode.getExpiresAt().isAfter(now)) {
+            throw new LoginException("Verification code has expired. Please request a new code.");
+        }
+        if (resetCode.getAttemptCount() >= MAX_CODE_ATTEMPTS) {
+            throw new LoginException("Too many verification attempts. Please request a new code.");
+        }
+
+        resetCode.setAttemptCount(resetCode.getAttemptCount() + 1);
+        if (!passwordEncoder.matches(verificationCode.trim(), resetCode.getCodeHash())) {
+            passwordResetCodeRepo.save(resetCode);
+            throw new LoginException("Invalid verification code.");
+        }
+
+        passwordResetCodeRepo.save(resetCode);
+        return resetCode;
     }
 
     @Transactional

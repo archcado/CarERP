@@ -180,7 +180,7 @@ BEGIN TRY
     /* ---------- 3. 本機管理員與帳務員工 ---------- */
     INSERT INTO [dbo].[employees]
         ([employee_name], [national_id], [employee_phone], [employee_email], [position_id], [employment_status], [note])
-    SELECT N'系統管理員', 'A100000001', '0900000101', 'admin@carerp.test', ep.[position_id], 'ACTIVE', N'Local auth demo'
+    SELECT N'系統管理員', 'A100000001', '0900000101', 'x732542@gmail.com', ep.[position_id], 'ACTIVE', N'Local auth demo'
     FROM [dbo].[employee_positions] ep
     WHERE ep.[position_name] = CONVERT(VARCHAR(50), N'系統管理員');
 
@@ -241,7 +241,7 @@ BEGIN TRY
     USING (
         SELECT e.[employee_id], v.[account], v.[password_hash], r.[role_id]
         FROM (VALUES
-            ('admin@carerp.test', 'admin', '$2a$10$NbHoQiFZBLG/N6G3hcqz/uV0fxvRc/KC1g1YmjXj4XaATXujzwXWq', 'ADMIN'),
+            ('x732542@gmail.com', 'admin', '$2a$10$NbHoQiFZBLG/N6G3hcqz/uV0fxvRc/KC1g1YmjXj4XaATXujzwXWq', 'ADMIN'),
             ('accounting@carerp.test', 'accounting', '$2a$10$84/cPFVcrUXVc8NAI7Co/.LDhp9juu2YZ3n73ryLWfGSRf1MUDEB.', 'ACCOUNTING')
         ) v ([employee_email], [account], [password_hash], [role_code])
         INNER JOIN [dbo].[employees] e ON e.[employee_email] = v.[employee_email]

@@ -415,6 +415,7 @@
         </div>
 
         <div class="space-y-4">
+          <div id="forgotIdentityFields" class="space-y-4">
           <label class="block font-title-sm text-title-sm text-on-surface">
             登入帳號
             <input id="forgotAccount" class="erp-input mt-2 w-full h-[48px] px-4 rounded-lg bg-surface font-body-md text-body-md" autocomplete="username" required type="text" />
@@ -423,10 +424,20 @@
             員工 Email
             <input id="forgotEmail" class="erp-input mt-2 w-full h-[48px] px-4 rounded-lg bg-surface font-body-md text-body-md" autocomplete="email" required type="email" />
           </label>
+          <button id="sendVerificationCodeButton" type="button" class="w-full h-[44px] rounded-lg border border-primary-container text-primary-container font-title-sm" onclick="sendForgotPasswordCode()">
+            寄送驗證碼
+          </button>
+          </div>
+          <div id="forgotCodeFields" class="space-y-4">
           <label class="block font-title-sm text-title-sm text-on-surface">
-            身分證字號
-            <input id="forgotNationalId" class="erp-input mt-2 w-full h-[48px] px-4 rounded-lg bg-surface font-body-md text-body-md uppercase" maxlength="10" required type="text" />
+            Email 驗證碼
+            <input id="forgotVerificationCode" class="erp-input mt-2 w-full h-[48px] px-4 rounded-lg bg-surface font-body-md text-body-md tracking-[0.3em]" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required type="text" />
           </label>
+          <button id="verifyCodeButton" type="button" class="w-full h-[44px] rounded-lg border border-primary-container text-primary-container font-title-sm" onclick="verifyForgotPasswordCode()">
+            確認驗證碼
+          </button>
+          </div>
+          <div id="forgotPasswordFields" class="hidden space-y-4">
           <label class="block font-title-sm text-title-sm text-on-surface">
             新密碼
             <div class="relative mt-2">
@@ -445,12 +456,13 @@
               </button>
             </div>
           </label>
+          </div>
         </div>
 
         <div id="forgotPasswordAlert" class="hidden mt-4 p-3 rounded-lg font-body-sm text-body-sm text-center" role="status" aria-live="polite"></div>
         <div class="flex justify-end gap-3 mt-6">
           <button type="button" class="px-5 h-[44px] rounded-lg border border-outline-variant text-on-surface" onclick="closeForgotPassword()">取消</button>
-          <button type="submit" class="erp-btn-primary px-5 h-[44px] rounded-lg bg-primary-container">重設密碼</button>
+          <button id="resetPasswordButton" type="submit" class="hidden erp-btn-primary px-5 h-[44px] rounded-lg bg-primary-container">重設密碼</button>
         </div>
       </form>
     </dialog>
@@ -472,6 +484,12 @@
       const FORGOT_PASSWORD_API_URL = window.location.port === "5500"
         ? "http://localhost:8080/api/auth/forgot-password"
         : "/api/auth/forgot-password";
+      const FORGOT_PASSWORD_CODE_API_URL = window.location.port === "5500"
+        ? "http://localhost:8080/api/auth/forgot-password/send-code"
+        : "/api/auth/forgot-password/send-code";
+      const VERIFY_FORGOT_PASSWORD_CODE_API_URL = window.location.port === "5500"
+        ? "http://localhost:8080/api/auth/forgot-password/verify-code"
+        : "/api/auth/forgot-password/verify-code";
 
       function restoreRememberedAccount() {
         const rememberedAccount = localStorage.getItem(REMEMBERED_ACCOUNT_KEY);
@@ -595,9 +613,21 @@
 
       function openForgotPassword(event) {
         event?.preventDefault();
+        resetForgotPasswordFlow();
         const account = document.getElementById("account").value.trim();
         document.getElementById("forgotAccount").value = account;
         document.getElementById("forgotPasswordDialog").showModal();
+      }
+
+      function resetForgotPasswordFlow() {
+        document.getElementById("forgotPasswordForm").reset();
+        document.getElementById("forgotPasswordFields").classList.add("hidden");
+        document.getElementById("resetPasswordButton").classList.add("hidden");
+        ["forgotAccount", "forgotEmail", "forgotVerificationCode"].forEach((inputId) => {
+          document.getElementById(inputId).disabled = false;
+        });
+        document.getElementById("verifyCodeButton").classList.remove("hidden");
+        document.getElementById("forgotPasswordAlert").classList.add("hidden");
       }
 
       function closeForgotPassword() {
@@ -612,6 +642,7 @@
             button.setAttribute("aria-label", "顯示密碼");
           }
         });
+        resetForgotPasswordFlow();
         document.getElementById("forgotPasswordDialog").close();
       }
 
@@ -623,6 +654,74 @@
           type === "error" ? "bg-error-container" : "bg-primary-container/10",
           type === "error" ? "text-on-error-container" : "text-primary-container",
         );
+      }
+
+      async function sendForgotPasswordCode() {
+        const accountInput = document.getElementById("forgotAccount");
+        const emailInput = document.getElementById("forgotEmail");
+        const button = document.getElementById("sendVerificationCodeButton");
+        if (!accountInput.reportValidity() || !emailInput.reportValidity()) return;
+
+        button.disabled = true;
+        button.classList.add("opacity-60", "cursor-not-allowed");
+        try {
+          const response = await fetch(FORGOT_PASSWORD_CODE_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              account: accountInput.value.trim(),
+              email: emailInput.value.trim(),
+            }),
+          });
+          const payload = await response.json().catch(() => null);
+          if (!response.ok || !payload?.success) {
+            throw new Error(payload?.message || "無法寄送驗證碼");
+          }
+          showForgotPasswordAlert("驗證碼已寄出，請於 10 分鐘內完成重設", "success");
+          document.getElementById("forgotVerificationCode").focus();
+        } catch (error) {
+          showForgotPasswordAlert(error.message || "無法寄送驗證碼", "error");
+        } finally {
+          button.disabled = false;
+          button.classList.remove("opacity-60", "cursor-not-allowed");
+        }
+      }
+
+      async function verifyForgotPasswordCode() {
+        const codeInput = document.getElementById("forgotVerificationCode");
+        const button = document.getElementById("verifyCodeButton");
+        if (!codeInput.reportValidity()) return;
+
+        button.disabled = true;
+        button.classList.add("opacity-60", "cursor-not-allowed");
+        try {
+          const response = await fetch(VERIFY_FORGOT_PASSWORD_CODE_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              account: document.getElementById("forgotAccount").value.trim(),
+              email: document.getElementById("forgotEmail").value.trim(),
+              verificationCode: codeInput.value.trim(),
+            }),
+          });
+          const payload = await response.json().catch(() => null);
+          if (!response.ok || !payload?.success) {
+            throw new Error(payload?.message || "驗證碼錯誤");
+          }
+          ["forgotAccount", "forgotEmail", "forgotVerificationCode"].forEach((inputId) => {
+            document.getElementById(inputId).disabled = true;
+          });
+          button.classList.add("hidden");
+          document.getElementById("forgotPasswordFields").classList.remove("hidden");
+          document.getElementById("resetPasswordButton").classList.remove("hidden");
+          showForgotPasswordAlert("驗證成功，請設定新密碼", "success");
+          document.getElementById("forgotNewPassword").focus();
+        } catch (error) {
+          showForgotPasswordAlert(error.message || "無法確認驗證碼", "error");
+        } finally {
+          button.disabled = false;
+          button.classList.remove("opacity-60", "cursor-not-allowed");
+        }
       }
 
       async function handleForgotPassword(event) {
@@ -646,7 +745,7 @@
             body: JSON.stringify({
               account: document.getElementById("forgotAccount").value.trim(),
               email: document.getElementById("forgotEmail").value.trim(),
-              nationalId: document.getElementById("forgotNationalId").value.trim(),
+              verificationCode: document.getElementById("forgotVerificationCode").value.trim(),
               newPassword,
             }),
           });

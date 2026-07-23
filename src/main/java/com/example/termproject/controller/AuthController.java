@@ -12,8 +12,10 @@ import com.example.termproject.dto.ApiResponse;
 import com.example.termproject.dto.AuthPrincipal;
 import com.example.termproject.dto.ChangePasswordRequest;
 import com.example.termproject.dto.ForgotPasswordRequest;
+import com.example.termproject.dto.ForgotPasswordCodeRequest;
 import com.example.termproject.dto.LoginRequest;
 import com.example.termproject.dto.LoginResponse;
+import com.example.termproject.dto.VerifyForgotPasswordCodeRequest;
 import com.example.termproject.service.AuthService;
 
 import lombok.RequiredArgsConstructor;
@@ -57,6 +59,24 @@ public class AuthController {
         authService.resetForgottenPassword(request);
         return ResponseEntity.ok(
                 ApiResponse.success("Password reset successfully.", null)
+        );
+    }
+
+    @PostMapping("/forgot-password/send-code")
+    public ResponseEntity<ApiResponse<Void>> sendForgotPasswordCode(
+            @RequestBody ForgotPasswordCodeRequest request) {
+        authService.sendForgotPasswordCode(request);
+        return ResponseEntity.ok(
+                ApiResponse.success("Verification code sent.", null)
+        );
+    }
+
+    @PostMapping("/forgot-password/verify-code")
+    public ResponseEntity<ApiResponse<Void>> verifyForgotPasswordCode(
+            @RequestBody VerifyForgotPasswordCodeRequest request) {
+        authService.verifyForgotPasswordCode(request);
+        return ResponseEntity.ok(
+                ApiResponse.success("Verification code confirmed.", null)
         );
     }
 }

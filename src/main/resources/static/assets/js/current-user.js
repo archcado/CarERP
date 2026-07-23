@@ -6,6 +6,13 @@
   const LOGIN_PATH = "/pages/login/login.html";
   const DASHBOARD_PATH = "/pages/dashboard/dashboard.html";
   const originalFetch = window.fetch.bind(window);
+  const PUBLIC_AUTH_PATHS = new Set([
+    "/api/auth/login",
+    "/api/auth/quick-login",
+    "/api/auth/forgot-password",
+    "/api/auth/forgot-password/send-code",
+    "/api/auth/forgot-password/verify-code",
+  ]);
 
   const PAGE_ROLES = Object.freeze({
     "/pages/dashboard/": ["ADMIN", "ACCOUNTING", "SALES"],
@@ -167,7 +174,8 @@
     try {
       const rawUrl = typeof input === "string" ? input : input.url;
       const url = new URL(rawUrl, window.location.href);
-      return url.pathname.startsWith("/api/");
+      return url.pathname.startsWith("/api/")
+        && !PUBLIC_AUTH_PATHS.has(url.pathname);
     } catch (_error) {
       return false;
     }
