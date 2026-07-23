@@ -693,23 +693,29 @@
         // ==========================================
         const imgElement = document.getElementById("vehicle-image");
 
-        // 1. 定義預設圖片的正確根路徑
-        const DEFAULT_CAR_IMAGE = "/assets/images/default-car.jpg";
+        // 1. 預設備用圖
+        const DEFAULT_CAR_IMAGE = "/assets/images/default-car.jpg"; // 請確認專案中有這張圖，若無可換成預設圖網址
 
-        // 2. 依據 Spring Boot static 結構，動態產生該 vehicleId 的主圖路徑
-        const dynamicMainUrl = `/assets/images/vehicles/${vehicle.vehicleId}/main.jpg`;
-
-        // 3. 加上 onerror 防禦機制：如果 main.jpg 找不到，會轉向預設圖，且 this.onerror=null 確保絕不回圈報錯
+        // 2.  onerror 防禦：若載入失敗，顯示預設圖，並防止無限循環
         imgElement.onerror = function () {
           this.onerror = null;
           this.src = DEFAULT_CAR_IMAGE;
         };
 
-        // 4. 設定圖片來源（若後端回傳了自訂的有效 imageUrl 則優先使用，否則使用動態拼接的本地路徑）
-        if (vehicle.imageUrls && vehicle.imageUrls.length > 0 && !vehicle.imageUrls[0].includes('default')) {
-          imgElement.src = vehicle.imageUrls[0];
+        // 3. 判斷後端傳回的 images 陣列
+        if (vehicle.images && vehicle.images.length > 0) {
+          // 後端 images 陣列第一個元素的 url (或 filePath)
+          const firstImage = vehicle.images[0];
+          const imageUrl = typeof firstImage === 'object' ? (firstImage.imageUrl || firstImage.url || firstImage.filePath) : firstImage;
+
+          if (imageUrl) {
+            imgElement.src = imageUrl;
+          } else {
+            imgElement.src = `/assets/images/vehicles/${vehicle.vehicleId}/main.jpg`;
+          }
         } else {
-          imgElement.src = dynamicMainUrl;
+          // 如果完全沒有圖片紀錄，讀取預設路徑
+          imgElement.src = `/assets/images/vehicles/${vehicle.vehicleId}/main.jpg`;
         }
         // ==========================================
 
