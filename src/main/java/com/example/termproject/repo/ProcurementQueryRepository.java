@@ -33,7 +33,7 @@ public class ProcurementQueryRepository {
                 v.mileage,
                 v.current_status,
                 p.procurement_date,
-                p.purchase_price,
+                v.purchase_price AS purchase_price,
                 p.buyer_employee_id,
                 buyer.employee_name AS buyer_employee_name,
                 p.seller_type,
@@ -84,10 +84,9 @@ public class ProcurementQueryRepository {
             """;
 
     private static final String FIND_PURCHASE_PRICE_BY_VEHICLE_ID_SQL = """
-            SELECT TOP (1) p.purchase_price
-            FROM dbo.procurements p
-            WHERE p.vehicle_id = ?
-            ORDER BY p.procurement_date DESC, p.procurement_id DESC
+            SELECT v.purchase_price
+            FROM dbo.vehicles v
+            WHERE v.vehicle_id = ?
             """;
 
     private final JdbcTemplate jdbcTemplate;
