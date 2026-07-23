@@ -106,9 +106,6 @@ document.addEventListener("DOMContentLoaded", function () {
                                 ">
                                     查看
                                 </button>
-                                <button class="erp-btn-sm is-primary" data-modal-open="deleteDocumentModal" data-document-id="${doc.documentId}" data-procurement-id="${doc.procurementId}">
-                                    刪除
-                                </button>
                             </div>
                         </td>
                     </tr>
@@ -200,9 +197,6 @@ document.addEventListener("DOMContentLoaded", function () {
                             window.open('/api/documents/${doc.documentId}/file', '_blank', 'noopener,noreferrer');
                             ">
                                 查看
-                            </button>
-                            <button class="erp-btn-sm is-primary" data-modal-open="deleteDocumentModal" data-document-id="${doc.documentId}" data-procurement-id="${doc.procurementId}">
-                                刪除
                             </button>
                         </div>
                     </td>
