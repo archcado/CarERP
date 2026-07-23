@@ -21,7 +21,9 @@ public class DashboardRepository {
                   WHERE o.status_code = 'open') AS open_opportunities,
                 (SELECT COUNT_BIG(1)
                    FROM dbo.orders o
-                  WHERE o.order_status = 'COMPLETED') AS completed_orders,
+                  WHERE o.order_status = 'COMPLETED'
+                    AND o.created_at >= ?
+                    AND o.created_at < ?) AS completed_orders,
                 (SELECT COALESCE(SUM(CAST(p.purchase_price AS BIGINT)), 0)
                    FROM dbo.procurements p
                   WHERE p.procurement_status = 'COMPLETED'
@@ -54,10 +56,28 @@ public class DashboardRepository {
                     AND e.entry_date >= ?
                     AND e.entry_date < ?) AS monthly_expenses,
                 (SELECT COALESCE(SUM(CAST(
-                            CASE WHEN v.recognized_revenue > v.net_cash_received
-                                 THEN v.recognized_revenue - v.net_cash_received
-                                 ELSE 0 END AS BIGINT)), 0)
+                             CASE WHEN v.recognized_revenue > v.net_cash_received
+                                  THEN v.recognized_revenue - v.net_cash_received
+                                  ELSE 0 END AS BIGINT)), 0)
                    FROM dbo.vw_sales_accounting_summary_v3 v) AS outstanding_receivables,
+                (SELECT COUNT_BIG(1)
+                   FROM dbo.orders o
+                  WHERE o.order_status <> 'CANCELLED'
+                    AND o.created_at >= ?
+                    AND o.created_at < ?) AS monthly_created_orders,
+                (SELECT COUNT_BIG(1)
+                   FROM dbo.orders o
+                  WHERE o.order_status = 'PENDING') AS pending_orders,
+                (SELECT COUNT_BIG(1)
+                   FROM dbo.orders o
+                  WHERE o.order_status = 'COMPLETED'
+                    AND o.created_at >= ?
+                    AND o.created_at < ?) AS monthly_completed_orders,
+                (SELECT COUNT_BIG(1)
+                   FROM dbo.orders o
+                  WHERE o.order_status = 'CANCELLED'
+                    AND o.created_at >= ?
+                    AND o.created_at < ?) AS monthly_cancelled_orders,
                 (SELECT COUNT_BIG(1)
                    FROM dbo.vehicles v
                   WHERE v.current_status = 'STOCK') AS stock_vehicles,
@@ -90,10 +110,22 @@ public class DashboardRepository {
                         rs.getLong("monthly_receipts"),
                         rs.getLong("monthly_expenses"),
                         rs.getLong("outstanding_receivables"),
+                        rs.getLong("monthly_created_orders"),
+                        rs.getLong("pending_orders"),
+                        rs.getLong("monthly_completed_orders"),
+                        rs.getLong("monthly_cancelled_orders"),
                         rs.getLong("stock_vehicles"),
                         rs.getLong("sold_vehicles"),
                         rs.getLong("preparing_vehicles"),
                         toLocalDateTime(rs.getTimestamp("vehicle_last_updated_at"))),
+                start,
+                endExclusive,
+                start,
+                endExclusive,
+                start,
+                endExclusive,
+                start,
+                endExclusive,
                 start,
                 endExclusive,
                 start,
@@ -120,6 +152,10 @@ public class DashboardRepository {
             long monthlyReceipts,
             long monthlyExpenses,
             long outstandingReceivables,
+            long monthlyCreatedOrders,
+            long pendingOrders,
+            long monthlyCompletedOrders,
+            long monthlyCancelledOrders,
             long stockVehicles,
             long soldVehicles,
             long preparingVehicles,

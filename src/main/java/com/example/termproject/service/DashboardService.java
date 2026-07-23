@@ -13,6 +13,7 @@ import com.example.termproject.dto.DashboardSummaryResponse;
 import com.example.termproject.dto.DashboardSummaryResponse.AccountingMetrics;
 import com.example.termproject.dto.DashboardSummaryResponse.AdminMetrics;
 import com.example.termproject.dto.DashboardSummaryResponse.OverviewMetrics;
+import com.example.termproject.dto.DashboardSummaryResponse.OrderMetrics;
 import com.example.termproject.dto.DashboardSummaryResponse.VehicleMetrics;
 import com.example.termproject.repo.DashboardRepository;
 import com.example.termproject.repo.DashboardRepository.DashboardSummaryRow;
@@ -57,6 +58,11 @@ public class DashboardService {
                                 row.monthlyExpenses(),
                                 row.outstandingReceivables())
                         : null,
+                new OrderMetrics(
+                        row.monthlyCreatedOrders(),
+                        row.pendingOrders(),
+                        row.monthlyCompletedOrders(),
+                        row.monthlyCancelledOrders()),
                 new VehicleMetrics(
                         row.stockVehicles(),
                         row.soldVehicles(),
