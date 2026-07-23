@@ -10,6 +10,8 @@
 const procurementState = {
   records: [],
   filteredRecords: [],
+  currentPage: 1,
+  pageSize: 10,
 };
 
 const VEHICLE_STATUS_CONFIG = {
@@ -68,6 +70,20 @@ function bindEvents() {
   getElement("procurementExportButton")?.addEventListener("click", exportCsv);
 
   document.addEventListener("click", (event) => {
+    const pageButton = event.target.closest("[data-page-number], [data-page-action]");
+    if (pageButton && !pageButton.disabled) {
+      const totalPages = getTotalPages();
+      if (pageButton.dataset.pageNumber) {
+        procurementState.currentPage = Number(pageButton.dataset.pageNumber);
+      } else if (pageButton.dataset.pageAction === "previous") {
+        procurementState.currentPage = Math.max(1, procurementState.currentPage - 1);
+      } else if (pageButton.dataset.pageAction === "next") {
+        procurementState.currentPage = Math.min(totalPages, procurementState.currentPage + 1);
+      }
+      renderCurrentPage();
+      return;
+    }
+
     const viewButton = event.target.closest('[data-modal-open="viewModal"]');
     if (viewButton) {
       openViewModal(viewButton.dataset.recordId ?? "");
@@ -221,13 +237,61 @@ function applyFilters() {
     );
   });
 
-  renderTable(procurementState.filteredRecords);
+  procurementState.currentPage = 1;
+  renderCurrentPage();
+}
+
+function getTotalPages() {
+  return Math.max(1, Math.ceil(procurementState.filteredRecords.length / procurementState.pageSize));
+}
+
+function renderCurrentPage() {
+  const totalRecords = procurementState.filteredRecords.length;
+  const totalPages = getTotalPages();
+  procurementState.currentPage = Math.min(Math.max(1, procurementState.currentPage), totalPages);
+
+  const startIndex = (procurementState.currentPage - 1) * procurementState.pageSize;
+  const endIndex = Math.min(startIndex + procurementState.pageSize, totalRecords);
+  const pageRecords = procurementState.filteredRecords.slice(startIndex, endIndex);
+
+  renderTable(pageRecords);
+  renderPagination(totalPages);
   setText(
     "procurementResultInfo",
-    procurementState.filteredRecords.length
-      ? `顯示 1 - ${procurementState.filteredRecords.length} 筆，共 ${procurementState.filteredRecords.length} 筆採購案件`
+    totalRecords
+      ? `顯示 ${startIndex + 1} - ${endIndex} 筆，共 ${totalRecords} 筆採購案件`
       : "共 0 筆採購案件",
   );
+}
+
+function renderPagination(totalPages) {
+  const container = getElement("procurementPagination");
+  if (!container) return;
+
+  const current = procurementState.currentPage;
+  const pages = getVisiblePageNumbers(current, totalPages);
+  const previousDisabled = current <= 1;
+  const nextDisabled = current >= totalPages;
+
+  container.innerHTML = `
+    <button class="p-2 rounded text-on-surface-variant flex items-center justify-center erp-page ${previousDisabled ? "opacity-40 cursor-not-allowed" : "hover:bg-surface-container-low"}"
+      data-page-action="previous" type="button" ${previousDisabled ? "disabled" : ""} aria-label="上一頁">
+      <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+    </button>
+    ${pages.map((page) => `
+      <button class="w-9 h-9 rounded font-label-md text-label-md flex items-center justify-center erp-page ${page === current ? "is-active bg-primary-container text-white" : "text-on-surface-variant hover:bg-surface-container-low"}"
+        data-page-number="${page}" type="button" aria-label="第 ${page} 頁" ${page === current ? 'aria-current="page"' : ""}>${page}</button>
+    `).join("")}
+    <button class="p-2 rounded text-on-surface-variant flex items-center justify-center erp-page ${nextDisabled ? "opacity-40 cursor-not-allowed" : "hover:bg-surface-container-low"}"
+      data-page-action="next" type="button" ${nextDisabled ? "disabled" : ""} aria-label="下一頁">
+      <span class="material-symbols-outlined text-[20px]">chevron_right</span>
+    </button>`;
+}
+
+function getVisiblePageNumbers(current, total) {
+  if (total <= 7) return Array.from({ length: total }, (_, index) => index + 1);
+  const start = Math.max(1, Math.min(current - 3, total - 6));
+  return Array.from({ length: 7 }, (_, index) => start + index);
 }
 
 function renderTable(records) {
@@ -250,8 +314,8 @@ function renderRow(record) {
 
   return `
     <tr class="border-b border-surface-border hover:bg-surface-container-low/30 transition-colors" data-row-id="${escapeHtml(record.procurementId)}">
-      <td class="py-3 px-4 whitespace-nowrap font-medium">${escapeHtml(record.procurementId)}</td>
-      <td class="py-3 px-4">
+      <td class="procurement-id-cell py-3 px-4 font-medium" title="${escapeHtml(record.procurementId)}">${escapeHtml(record.procurementId)}</td>
+      <td class="procurement-vehicle-data-cell py-3 px-4">
         <div class="procurement-vehicle-cell">
           <a class="procurement-vehicle-thumb" href="../vehicle-management/vehicle-management-detail.html?id=${encodeURIComponent(record.vehicleId)}" aria-label="查看車輛資料">
             <span class="material-symbols-outlined flex w-full h-full items-center justify-center text-on-surface-variant">directions_car</span>
@@ -262,16 +326,16 @@ function renderRow(record) {
           </div>
         </div>
       </td>
-      <td class="py-3 px-4 text-right font-semibold whitespace-nowrap tabular-nums">${formatNumber(record.purchasePrice)}</td>
-      <td class="py-3 px-4 whitespace-nowrap">${escapeHtml(formatDate(record.procurementDate))}</td>
-      <td class="py-3 px-4 whitespace-nowrap">
+      <td class="procurement-price-cell py-3 px-4 text-right font-semibold tabular-nums">${formatNumber(record.purchasePrice)}</td>
+      <td class="procurement-date-cell py-3 px-4">${escapeHtml(formatDate(record.procurementDate))}</td>
+      <td class="procurement-person-data-cell py-3 px-4">
         <div class="procurement-person-cell">
           <span class="procurement-person-name">${escapeHtml(record.buyerEmployeeName || "未指派")}</span>
           <span class="procurement-person-code">${escapeHtml(record.buyerEmployeeId || "—")}</span>
         </div>
       </td>
-      <td class="py-3 px-4 whitespace-nowrap"><span class="erp-badge ${status.badgeClass}">${escapeHtml(status.label)}</span></td>
-      <td class="py-3 px-4 text-center">
+      <td class="procurement-status-cell py-3 px-4"><span class="erp-badge ${status.badgeClass}">${escapeHtml(status.label)}</span></td>
+      <td class="procurement-action-cell py-3 px-2 text-center">
         <button class="erp-btn-sm is-secondary" data-modal-open="viewModal" data-record-id="${escapeHtml(record.procurementId)}" type="button">查看</button>
       </td>
     </tr>`;
