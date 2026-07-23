@@ -1,7 +1,4 @@
 <!doctype html>
-<!DOCTYPE html>
-
-<!DOCTYPE html>
 
 <html class="h-full" lang="zh-TW">
 <head>
@@ -203,14 +200,33 @@
       min-width: unset;
     }
 
+    .erp-table-card {
+      height: auto !important;
+      min-height: 0;
+    }
+
     .procurement-table-scroll.erp-table-container {
+      position: relative;
+      width: 100%;
+      max-width: 100%;
+      height: auto !important;
+      max-height: none !important;
       overflow-x: auto;
-      overflow-y: auto;
+      overflow-y: visible !important;
+      overscroll-behavior-inline: contain;
+      scrollbar-gutter: stable;
     }
 
     .procurement-data-table {
-      min-width: 1040px;
-      table-layout: auto;
+      width: 100%;
+      min-width: 1160px;
+      table-layout: fixed;
+    }
+
+    .procurement-data-table th,
+    .procurement-data-table td {
+      box-sizing: border-box;
+      vertical-align: middle;
     }
 
     .procurement-data-table thead th {
@@ -219,9 +235,46 @@
     }
 
     .procurement-data-table tbody td {
-      height: auto;
-      padding-top: 12px;
-      padding-bottom: 12px;
+      height: 68px;
+      padding-top: 10px;
+      padding-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .procurement-data-table th:last-child,
+    .procurement-data-table td:last-child {
+      padding-left: 8px;
+      padding-right: 8px;
+    }
+
+    .procurement-id-cell,
+    .procurement-price-cell,
+    .procurement-date-cell,
+    .procurement-status-cell,
+    .procurement-action-cell {
+      white-space: nowrap;
+    }
+
+    .procurement-id-cell {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .procurement-action-cell .erp-btn-sm {
+      min-width: 52px;
+      justify-content: center;
+    }
+
+    @media (max-width: 1100px) {
+      .procurement-data-table {
+        min-width: 1100px;
+      }
+    }
+
+    .erp-pagination {
+      position: relative;
+      z-index: 2;
+      background: #ffffff;
     }
 
     .erp-modal-overlay {
@@ -345,19 +398,22 @@
 
     .procurement-vehicle-cell {
       display: grid;
-      grid-template-columns: 72px minmax(180px, 1fr);
+      grid-template-columns: 64px minmax(0, 1fr);
       align-items: center;
-      gap: 12px;
-      min-width: 270px;
+      gap: 10px;
+      width: 100%;
+      min-width: 0;
     }
 
     .procurement-vehicle-thumb {
-      width: 72px;
-      height: 50px;
+      display: block;
+      width: 64px;
+      height: 44px;
       border-radius: 8px;
       overflow: hidden;
       background: #e8e1de;
       border: 1px solid #ebe1d9;
+      flex-shrink: 0;
     }
 
     .procurement-vehicle-thumb img {
@@ -368,16 +424,35 @@
 
     .procurement-vehicle-name {
       display: block;
+      max-width: 100%;
+      overflow: hidden;
       color: #1d1b1a;
       font-weight: 600;
       line-height: 20px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .procurement-vehicle-meta {
       display: block;
+      max-width: 100%;
+      overflow: hidden;
       color: #817570;
       font-size: 12px;
       line-height: 18px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 1100px) {
+      .procurement-vehicle-cell {
+        grid-template-columns: 56px minmax(0, 1fr);
+      }
+
+      .procurement-vehicle-thumb {
+        width: 56px;
+        height: 40px;
+      }
     }
 
     .procurement-view-vehicle {
@@ -417,9 +492,18 @@
 
     .procurement-person-cell {
       display: flex;
+      min-width: 0;
       flex-direction: column;
       gap: 2px;
-      min-width: 108px;
+    }
+
+    .procurement-person-name,
+    .procurement-person-code {
+      display: block;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .procurement-person-name {
@@ -427,14 +511,12 @@
       font-size: 14px;
       font-weight: 600;
       line-height: 1.4;
-      white-space: nowrap;
     }
 
     .procurement-person-code {
       color: #817570;
       font-size: 12px;
       line-height: 1.4;
-      white-space: nowrap;
     }
 
     .erp-action-toast {
@@ -534,6 +616,15 @@
 </div>
 <div class="erp-table-responsive erp-table-container procurement-table-scroll">
 <table class="w-full text-left border-collapse erp-table procurement-data-table">
+<colgroup>
+<col style="width: 150px"/>
+<col/>
+<col style="width: 150px"/>
+<col style="width: 136px"/>
+<col style="width: 164px"/>
+<col style="width: 112px"/>
+<col style="width: 88px"/>
+</colgroup>
 <thead>
 <tr class="border-b border-surface-border bg-surface-container-low/50 erp-table-header">
 <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">編號</th>
@@ -542,7 +633,7 @@
 <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">採購日期</th>
 <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">採購經辦人</th>
 <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">目前車況</th>
-<th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap text-center w-px">操作</th>
+<th class="py-3 px-2 font-label-md text-label-md text-primary whitespace-nowrap text-center">操作</th>
 </tr>
 </thead>
 <tbody class="font-body-sm text-body-sm text-on-surface erp-table-body" id="procurementTableBody">
@@ -555,20 +646,8 @@
 </table>
 </div>
 <div class="border-t border-surface-border px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 erp-pagination">
-<p class="font-body-sm text-body-sm text-on-surface-variant" id="procurementResultInfo">
-              正在載入資料...
-            </p>
-<div class="flex items-center gap-1 erp-pagination-pages">
-<button class="p-2 rounded text-on-surface-variant opacity-50 cursor-not-allowed flex items-center justify-center erp-page" disabled="" type="button">
-<span class="material-symbols-outlined text-[20px]">chevron_left</span>
-</button>
-<button class="w-8 h-8 rounded bg-gold-accent text-surface font-label-md text-label-md flex items-center justify-center erp-page is-active" type="button">
-                1
-              </button>
-<button class="p-2 rounded text-on-surface-variant opacity-50 cursor-not-allowed flex items-center justify-center erp-page" disabled="" type="button">
-<span class="material-symbols-outlined text-[20px]">chevron_right</span>
-</button>
-</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant" id="procurementResultInfo">正在載入資料...</p>
+<div class="flex items-center gap-1 erp-pagination-pages" id="procurementPagination"></div>
 </div>
 </section>
 </main>
