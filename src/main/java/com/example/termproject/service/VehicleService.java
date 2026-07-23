@@ -6,6 +6,7 @@ import com.example.termproject.exception.DuplicateVinException;
 import com.example.termproject.exception.InvalidVehicleStatusException;
 import com.example.termproject.exception.VehicleDeletionConflictException;
 import com.example.termproject.exception.VehicleNotFoundException;
+import com.example.termproject.repo.OrderRepository;
 import com.example.termproject.repo.VehicleDependencyQueryRepository;
 import com.example.termproject.repo.VehicleDependencySummary;
 import com.example.termproject.repo.VehicleMaintenanceRepo;
@@ -23,6 +24,7 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -34,6 +36,7 @@ public class VehicleService {
     private final VehicleRepo vehicleRepo;
     private final VehicleMaintenanceRepo maintenanceRepo;
     private final VehicleDependencyQueryRepository dependencyQueryRepository;
+    private final OrderRepository orderRepository; // 【對接】注入你的 OrderRepository
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -143,7 +146,7 @@ public class VehicleService {
     }
 
     /**
-     * 7. 修改車輛資料 (支援圖片檔案覆蓋/更新) - 【修復 409 錯誤】
+     * 7. 修改車輛資料 (支援圖片檔案覆蓋/更新)
      */
     @Transactional
     public VehicleDetailDTO update(String vehicleId, VehicleUpdateRequestDTO request, MultipartFile image) {
@@ -221,7 +224,7 @@ public class VehicleService {
     }
 
     /**
-     * 依車牌查詢車輛 (使用彈性比對)
+     * 依車牌查詢車輛 (使用彈性比對，並結合訂單連動鎖定機制)
      */
     public VehiclePlateQueryDto searchByPlate(String plate) {
         if (plate == null || plate.trim().isEmpty()) {
@@ -232,25 +235,8 @@ public class VehicleService {
         Vehicles vehicle = vehicleRepo.findByFlexibleLicensePlate(plate.trim())
                 .orElseThrow(() -> new RuntimeException("查無此車牌 [" + plate + "] 之車輛資料"));
 
-        // 2. 判斷車輛狀態與不可用原因
-        boolean isAvailable = false;
-        String reason = null;
-
-        VehicleStatus status = vehicle.getCurrentStatus();
-
-        // 假設只有 STOCK (在庫) 是可用狀態（請依據你的業務邏輯調整）
-        if (status == VehicleStatus.STOCK) {
-            isAvailable = true;
-        } else if (status == VehicleStatus.SOLD) {
-            isAvailable = false;
-            reason = "該車輛已售出";
-        } else if (status == VehicleStatus.PREPARING) {
-            isAvailable = true;
-            reason = "該車輛正在整備中，可交易但須等整備完成才可交車";
-        } else {
-            isAvailable = false;
-            reason = "該車輛目前狀態為：" + status;
-        }
+        // 2. 判斷車輛狀態與不可用原因（調用對接後的鎖定邏輯）
+        AvailabilityResult result = checkVehicleAvailability(vehicle);
 
         // 3. 組裝 DTO 回傳
         return VehiclePlateQueryDto.builder()
@@ -260,8 +246,8 @@ public class VehicleService {
                 .color(vehicle.getColor())
                 .manufactureYear(vehicle.getManufactureYear())
                 .licensePlate(vehicle.getLicensePlate())
-                .available(isAvailable)
-                .unavailableReason(reason)
+                .available(result.isAvailable())
+                .unavailableReason(result.getReason())
                 .build();
     }
 
@@ -451,7 +437,54 @@ public class VehicleService {
         return convertToDetailDTO(updatedVehicle);
     }
 
-    // ── 內部私有輔助方法 ──
+    // ── 內部私有輔助類別與方法 ──
+
+    /**
+     * 車輛可售性檢查結果之封裝物件
+     */
+    private static class AvailabilityResult {
+        private final boolean available;
+        private final String reason;
+
+        public AvailabilityResult(boolean available, String reason) {
+            this.available = available;
+            this.reason = reason;
+        }
+
+        public boolean isAvailable() { return available; }
+        public String getReason() { return reason; }
+    }
+
+    /**
+     * 【核心邏輯】綜合訂單與車輛狀態判斷車輛是否可販售
+     */
+    private AvailabilityResult checkVehicleAvailability(Vehicles vehicle) {
+        // 1. 定義會「鎖定」車輛的訂單狀態（待處理 PENDING, 已完成 COMPLETED）
+        List<OrderStatus> lockingStatuses = Arrays.asList(OrderStatus.PENDING, OrderStatus.COMPLETED);
+
+        // 2. 利用你的 OrderRepository 查詢該車輛是否有待處理或已完成的訂單
+        boolean hasLockingOrder = orderRepository
+                .findFirstByVehicleIdAndOrderStatusIn(vehicle.getVehicleId(), lockingStatuses)
+                .isPresent();
+
+        // 3. 優先判斷訂單鎖定狀態
+        if (hasLockingOrder) {
+            return new AvailabilityResult(false, "該車輛已有進行中（待處理）或已成交之訂單，暫無法販售");
+        }
+
+        // 4. 若無活躍訂單（或訂單已取消 CANCELLED），才依據車輛自身狀態（VehicleStatus）判定
+        VehicleStatus status = vehicle.getCurrentStatus();
+
+        if (status == VehicleStatus.STOCK) {
+            return new AvailabilityResult(true, null);
+        } else if (status == VehicleStatus.PREPARING) {
+            return new AvailabilityResult(true, "該車輛正在整備中，可交易但須等整備完成才可交車");
+        } else if (status == VehicleStatus.SOLD) {
+            return new AvailabilityResult(false, "該車輛已售出");
+        } else {
+            return new AvailabilityResult(false, "該車輛目前狀態為：" + status);
+        }
+    }
 
     private VehicleStatus parseVehicleStatus(String statusStr) {
         if (statusStr == null || statusStr.trim().isEmpty()) {
