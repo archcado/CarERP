@@ -21,6 +21,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.File;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -108,11 +109,13 @@ public class VehicleService {
         vehicle.setColor(request.getColor());
         vehicle.setVin(request.getVin() != null ? request.getVin().trim() : null);
         vehicle.setPurchasePrice(request.getPurchasePrice());
-        vehicle.setSuggestedPrice(request.getSuggestedPrice());
         vehicle.setNote(request.getNote());
         vehicle.setCurrentStatus(parseVehicleStatus(request.getCurrentStatus()));
         vehicle.setCertificationStatus(request.getCertificationStatus());
         vehicle.setFuelType(request.getFuelType());
+
+        // 【關鍵】強制由後端計算建議售價（忽視任何前端傳入值）
+        refreshSuggestedPrice(vehicle);
 
         // 先儲存取得 vehicleId
         Vehicles savedVehicle = vehicleRepo.saveAndFlush(vehicle);
@@ -173,12 +176,10 @@ public class VehicleService {
                 vehicle.setVin(newVin);
             }
         }
+
+        // 當收車價格變更時更新，並強制重新計算建議售價
         if (request.getPurchasePrice() != null) {
             vehicle.setPurchasePrice(request.getPurchasePrice());
-        }
-
-        if (request.getSuggestedPrice() != null) {
-            vehicle.setSuggestedPrice(request.getSuggestedPrice());
         }
 
         if (request.getNote() != null)
@@ -190,7 +191,10 @@ public class VehicleService {
         if (request.getCertificationStatus() != null)
             vehicle.setCertificationStatus(request.getCertificationStatus());
 
-        // 2. 處理新上傳圖片（修正 .clear() 導致 Data integrity violation 問題）
+        // 【關鍵】無論前端傳什麼，都強制根據最新狀態重新計算建議售價
+        refreshSuggestedPrice(vehicle);
+
+        // 2. 處理新上傳圖片
         if (image != null && !image.isEmpty()) {
             String newImageUrl = saveUploadedFile(image, vehicleId);
 
@@ -198,7 +202,6 @@ public class VehicleService {
                 vehicle.setImages(new ArrayList<>());
             }
 
-            // 若已有圖片紀錄，直接替換圖片路徑，不再呼叫 .clear()，避開 DB Constraint 衝突
             if (!vehicle.getImages().isEmpty()) {
                 VehicleImage mainImg = vehicle.getImages().get(0);
                 mainImg.setImageUrl(newImageUrl);
@@ -363,6 +366,7 @@ public class VehicleService {
         Vehicles vehicle = vehicleRepo.findByVehicleId(vehicleId)
                 .orElseThrow(() -> new VehicleNotFoundException(vehicleId));
 
+        // 1. 建立整備物件
         VehicleMaintenance newRecord = VehicleMaintenance.builder()
                 .vehicle(vehicle)
                 .vendorName(request.getVendorName())
@@ -373,13 +377,16 @@ public class VehicleService {
                 .maintenanceStatus(request.getMaintenanceStatus())
                 .build();
 
-        if (vehicle.getMaintenanceRecords() == null) {
-            vehicle.setMaintenanceRecords(new ArrayList<>());
-        }
-        vehicle.getMaintenanceRecords().add(newRecord);
+        // 2. 直接由 maintenanceRepo 儲存並 Flush，確保 SQL SUM() 能夠查到這一筆資料
+        maintenanceRepo.saveAndFlush(newRecord);
 
+        // 3. 重新計算 suggestedPrice 並存回車輛
+        refreshSuggestedPrice(vehicle);
         Vehicles savedVehicle = vehicleRepo.saveAndFlush(vehicle);
+
+        // 4. 清除 EntityManager 快取，確保回傳的 DetailDTO 能拿到最新關聯的 List
         entityManager.refresh(savedVehicle);
+
         return convertToDetailDTO(savedVehicle);
     }
 
@@ -404,6 +411,10 @@ public class VehicleService {
         record.setMaintenanceStatus(request.getMaintenanceStatus());
 
         Vehicles updatedVehicle = vehicleRepo.saveAndFlush(vehicle);
+
+        refreshSuggestedPrice(updatedVehicle);
+
+        updatedVehicle = vehicleRepo.saveAndFlush(updatedVehicle);
         entityManager.refresh(updatedVehicle);
         return convertToDetailDTO(updatedVehicle);
     }
@@ -424,8 +435,19 @@ public class VehicleService {
             vehicle.getMaintenanceRecords().remove(record);
         }
 
+        maintenanceRepo.delete(record);
+
+        maintenanceRepo.flush();
+
         Vehicles updatedVehicle = vehicleRepo.saveAndFlush(vehicle);
+
+        // DB刪除完成後重新計算
+        refreshSuggestedPrice(updatedVehicle);
+
+        updatedVehicle = vehicleRepo.saveAndFlush(updatedVehicle);
+
         entityManager.refresh(updatedVehicle);
+
         return convertToDetailDTO(updatedVehicle);
     }
 
@@ -496,4 +518,34 @@ public class VehicleService {
                 .maintenanceRecords(maintenanceDTOs)
                 .build();
     }
+
+    /**
+     * 更新建議售價
+     *
+     * 建議售價 = 收車價格 × 1.15 + 整備總額
+     */
+    private void refreshSuggestedPrice(Vehicles vehicle) {
+        BigDecimal purchasePrice = vehicle.getPurchasePrice();
+        if (purchasePrice == null) {
+            purchasePrice = BigDecimal.ZERO;
+        }
+
+        BigDecimal maintenanceTotal = BigDecimal.ZERO;
+        // 只有當 vehicleId 存在時才去 DB 查整備費用，避免新建物件時傳入 null
+        if (vehicle.getVehicleId() != null) {
+            BigDecimal dbTotal = maintenanceRepo.getTotalMaintenanceCost(vehicle.getVehicleId());
+            if (dbTotal != null) {
+                maintenanceTotal = dbTotal;
+            }
+        }
+
+        // 計算公式：purchasePrice * 1.15 + maintenanceTotal
+        BigDecimal suggestedPrice = purchasePrice
+                .multiply(new BigDecimal("1.15"))
+                .add(maintenanceTotal)
+                .setScale(0, RoundingMode.HALF_UP);
+
+        vehicle.setSuggestedPrice(suggestedPrice);
+    }
+
 }

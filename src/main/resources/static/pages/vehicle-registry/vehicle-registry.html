@@ -410,43 +410,6 @@
         <!-- 🌟 修正：讓 form 包裹整個欄位區域 -->
         <form class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
 
-          <!-- 車輛照片 -->
-          <div class="space-y-2 md:col-span-2">
-            <label class="font-label-sm text-label-sm text-on-surface-variant">
-              車輛照片
-            </label>
-
-            <div class="flex items-center gap-4">
-              <!-- 預覽區 (使用 Tailwind flex, items-center, justify-center 確保完全置中) -->
-              <div
-                class="vehicle-summary-image shrink-0 flex items-center justify-center bg-surface-variant rounded-xl overflow-hidden relative"
-                id="addVehicleImageWrap" style="width: 120px; height: 90px;">
-                <!-- 還沒放照片時顯示預設汽車 Icon -->
-                <span class="material-symbols-outlined vehicle-summary-placeholder select-none"
-                  id="addVehiclePlaceholder" style="font-size: 48px; color: #9e9e9e;">
-                  directions_car
-                </span>
-
-                <!-- 選取照片後才會顯示 img，預設 hidden -->
-                <img id="addVehiclePreview" alt="車輛照片預覽" class="w-full h-full object-cover" hidden />
-              </div>
-
-              <!-- 檔案上傳按鈕區塊 -->
-              <div class="space-y-1">
-                <input type="file" id="addVehicleImage" accept="image/*" class="hidden" />
-
-                <button type="button" onclick="document.getElementById('addVehicleImage').click()"
-                  class="erp-btn-secondary is-md">
-                  <span class="material-symbols-outlined text-[18px]">upload</span>
-                  選擇照片
-                </button>
-
-                <p class="text-xs text-on-surface-variant">
-                  支援 JPG / PNG
-                </p>
-              </div>
-            </div>
-          </div>
 
           <!-- 年份 -->
           <div class="space-y-1.5">
@@ -997,7 +960,7 @@
   </div>
 
 
-<script>
+  <script>
     // 核心設定：後端 API 基礎路徑
     const API_URL = '/api/vehicles';
     const DEFAULT_CAR_IMAGE = "/assets/images/default-car.jpg";
@@ -1220,11 +1183,11 @@
         const response = await fetch(API_URL);
         if (!response.ok) throw new Error("撈取列表失敗");
         const data = await response.json();
-        
+
         // 保存一份完整原始備份
         originalVehicleList = data || [];
         vehicleCurrentPage = 1;
-        
+
         // 執行過濾與渲染
         filterVehicles();
       } catch (error) {
@@ -1232,73 +1195,118 @@
       }
     }
 
-    // 新增圖片時的即時預覽
-    document.getElementById("addVehicleImage")?.addEventListener("change", function (e) {
-      const file = e.target.files[0];
-      const previewImg = document.getElementById("addVehiclePreview");
-      const placeholderIcon = document.getElementById("addVehiclePlaceholder");
 
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = function (event) {
-          if (previewImg) {
-            previewImg.src = event.target.result;
-            previewImg.removeAttribute("hidden");
-          }
-          if (placeholderIcon) {
-            placeholderIcon.setAttribute("hidden", "true");
-          }
-        };
-        reader.readAsDataURL(file);
-      }
-    });
 
     // ==========================================
     // 2. 儲存新增表單 (POST)
     // ==========================================
     async function saveVehicle() {
+
       const payload = {
         vin: document.getElementById("addVin").value.trim(),
         licensePlate: document.getElementById("addPlateNumber").value.trim(),
         brand: document.getElementById("addBrand").value.trim(),
         modelName: document.getElementById("addModel").value.trim(),
-        manufactureYear: parseInt(document.getElementById("addYear").value, 10),
-        color: document.getElementById("addColor").value.trim(),
-        displacement: parseInt(document.getElementById("addDisplacement").value, 10) || 0,
-        mileage: parseInt(document.getElementById("addMileage").value, 10) || 0,
-        fuelType: document.getElementById("addFuelType").value,
-        certificationStatus: document.getElementById("addCertification").value,
-        note: document.getElementById("addRemark").value.trim(),
-        purchasePrice: Number(document.getElementById("addPurchasePrice").value) || 0,
+
+        manufactureYear:
+          Number(document.getElementById("addYear").value),
+
+        color:
+          document.getElementById("addColor").value.trim(),
+
+        displacement:
+          Number(document.getElementById("addDisplacement").value) || 0,
+
+        mileage:
+          Number(document.getElementById("addMileage").value) || 0,
+
+        fuelType:
+          document.getElementById("addFuelType").value,
+
+        certificationStatus:
+          document.getElementById("addCertification").value,
+
+        note:
+          document.getElementById("addRemark").value.trim(),
+
+        purchasePrice:
+          Number(document.getElementById("addPurchasePrice").value) || 0
       };
 
-      const formData = new FormData();
-      formData.append("vehicle", new Blob([JSON.stringify(payload)], { type: "application/json" }));
 
-      const imageInput = document.getElementById("addVehicleImage");
-      if (imageInput && imageInput.files && imageInput.files.length > 0) {
-        formData.append("image", imageInput.files[0]);
+      const formData = new FormData();
+
+
+      // 車輛 JSON
+      formData.append(
+        "vehicle",
+        new Blob(
+          [
+            JSON.stringify(payload)
+          ],
+          {
+            type: "application/json"
+          }
+        )
+      );
+
+
+      // 圖片
+      const imageInput =
+        document.getElementById("addVehicleImage");
+
+
+      if (imageInput && imageInput.files.length > 0) {
+
+        formData.append(
+          "image",
+          imageInput.files[0]
+        );
+
       }
 
+
+
       try {
+
         const response = await fetch(API_URL, {
           method: "POST",
           body: formData
         });
 
+
+
         if (response.ok) {
+
           alert("新增成功");
+
           closeaddModal();
+
           fetchVehicles();
+
           notifyVehicleDataChanged();
+
+
         } else {
-          const errMsg = await response.text();
-          alert("新增失敗：" + errMsg);
+
+          const msg = await response.text();
+
+          alert(
+            "新增失敗："
+            + msg
+          );
+
         }
+
+
       } catch (error) {
+
         console.error(error);
+
         alert("無法連線後端");
+
       }
+
     }
 
     // ==========================================
@@ -1396,6 +1404,7 @@
 
     async function editVehicle(vehicleId) {
       editImageFile = null;
+
       try {
         const response = await fetch(`${API_URL}/${vehicleId}`);
         if (!response.ok) throw new Error("找不到車輛資料");
@@ -1534,17 +1543,17 @@
     // ==========================================
     const addmodal = document.getElementById("addmodal");
     function openaddModal() {
+
       if (addmodal) {
+
         const f = document.querySelector("#addmodal form");
-        if (f) f.reset();
 
-        const addPreview = document.getElementById("addVehiclePreview");
-        if (addPreview) addPreview.src = "";
-
-        const imgInput = document.getElementById("addVehicleImage");
-        if (imgInput) imgInput.value = "";
+        if (f) {
+          f.reset();
+        }
 
         addmodal.classList.add("active");
+
         document.body.style.overflow = "hidden";
       }
     }
@@ -1630,7 +1639,7 @@
 
     // 啟動加載
     fetchVehicles();
-</script>
+  </script>
 </body>
 
 </html>

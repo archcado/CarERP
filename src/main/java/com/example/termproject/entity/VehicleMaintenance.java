@@ -19,7 +19,10 @@ public class VehicleMaintenance {
     @Column(name = "maintenance_seq")
     private Long maintenanceSeq;
 
-    @Column(name = "maintenance_id")
+    // 💡 關鍵修改在這裡：加上 insertable = false, updatable = false
+    // 告訴 JPA 新增與修改時，不要寫入 maintenance_id，交給資料庫（計算欄位/Trigger）處理！
+    @Column(name = "maintenance_id", insertable = false, updatable = false)
+    @Generated // 告訴 Hibernate 在 insert 結束後，重新去資料庫 select 把自動產生的 maintenanceId 抓回來
     private String maintenanceId;
 
     // 雙向關聯：指向車輛主表（以 vehicle_id 欄位進行關聯）
