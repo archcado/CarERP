@@ -5,10 +5,11 @@ import com.example.termproject.entity.VehicleStatus;
 import com.example.termproject.service.VehicleService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.http.MediaType;
 
 import java.util.List;
 
@@ -74,9 +75,8 @@ public class VehicleController {
             @Valid @RequestPart("vehicle") VehicleCreateRequestDTO request,
             @RequestPart(value = "image", required = false) MultipartFile image) {
         
-        // 建議在 Service 層實作處理圖片的邏輯
         VehicleDetailDTO newVehicle = vehicleService.create(request, image);
-        return ResponseEntity.ok(newVehicle);
+        return ResponseEntity.status(HttpStatus.CREATED).body(newVehicle);
     }
 
     /**
@@ -89,7 +89,6 @@ public class VehicleController {
             @Valid @RequestPart("vehicle") VehicleUpdateRequestDTO request,
             @RequestPart(value = "image", required = false) MultipartFile image) {
         
-        // 建議在 Service 層實作更新圖片的邏輯
         VehicleDetailDTO updatedVehicle = vehicleService.update(vehicleId, request, image);
         return ResponseEntity.ok(updatedVehicle);
     }
@@ -118,11 +117,13 @@ public class VehicleController {
 
     /**
      * 10. 依車牌查詢車輛簡易資訊及可用狀態
-     * GET /api/vehicles/search-by-plate?plate=ABC-1234
+     * GET http://localhost:8080/api/vehicles/search-by-plate?plate=ABC-1234
      */
     @GetMapping("/search-by-plate")
     public ResponseEntity<VehiclePlateQueryDto> searchByPlate(@RequestParam("plate") String plate) {
         VehiclePlateQueryDto result = vehicleService.searchByPlate(plate);
         return ResponseEntity.ok(result);
     }
+
+
 }
