@@ -1900,7 +1900,43 @@ EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'預計交�
 GO
 
 
-/* ==================== 15_procurement ==================== */
+/* ==================== 15_sales_opportunity_order_links ==================== */
+-- 業務模組反向保存銷售商機與既有訂單的一對一關聯。
+-- 此表不修改 dbo.orders 結構，並供合約雙方簽署後同步 contractSigned。
+CREATE TABLE [dbo].[sales_opportunity_order_links] (
+    [opportunity_id]        VARCHAR(6)   NOT NULL,
+    [order_id]              VARCHAR(6)   NOT NULL,
+    [linked_by_employee_id] VARCHAR(6)   NOT NULL,
+    [linked_at]             DATETIME2(0) NOT NULL
+        CONSTRAINT [df_sales_opportunity_order_links_linked_at]
+            DEFAULT (SYSDATETIME()),
+
+    CONSTRAINT [pk_sales_opportunity_order_links]
+        PRIMARY KEY CLUSTERED ([opportunity_id] ASC),
+
+    CONSTRAINT [uq_sales_opportunity_order_links_order]
+        UNIQUE ([order_id]),
+
+    CONSTRAINT [fk_sales_opportunity_order_links_opportunity]
+        FOREIGN KEY ([opportunity_id])
+        REFERENCES [dbo].[sales_opportunities] ([opportunity_id]),
+
+    CONSTRAINT [fk_sales_opportunity_order_links_order]
+        FOREIGN KEY ([order_id])
+        REFERENCES [dbo].[orders] ([order_id]),
+
+    CONSTRAINT [fk_sales_opportunity_order_links_employee]
+        FOREIGN KEY ([linked_by_employee_id])
+        REFERENCES [dbo].[employees] ([employee_id])
+);
+GO
+
+CREATE INDEX [ix_sales_opportunity_order_links_linked_at]
+ON [dbo].[sales_opportunity_order_links] ([linked_at] DESC);
+GO
+
+
+/* ==================== 16_procurement ==================== */
 -- =====================================================================
 -- 檔案：120_create_procurement_tables_v3.sql
 -- 版本：Schema v3（帳務、訂單、採購與驗證整合版本）
@@ -3206,6 +3242,7 @@ GO
 IF OBJECT_ID(N'dbo.salespersons', N'U') IS NULL
  OR OBJECT_ID(N'dbo.customer_assignments', N'U') IS NULL
  OR OBJECT_ID(N'dbo.sales_opportunities', N'U') IS NULL
+ OR OBJECT_ID(N'dbo.sales_opportunity_order_links', N'U') IS NULL
  OR OBJECT_ID(N'dbo.sales_activities', N'U') IS NULL
  OR OBJECT_ID(N'dbo.customer_follow_ups', N'U') IS NULL
  OR OBJECT_ID(N'dbo.procurements', N'U') IS NULL

@@ -5,6 +5,33 @@ let currentAuthorizedEmployeeId = null;
 
 document.addEventListener("DOMContentLoaded", function () {
 
+    const todayStr = new Date().toISOString().split('T')[0];
+    const getProcSearchDateTo = document.getElementById('getProcSearchDateTo');
+    if (getProcSearchDateTo) {
+        getProcSearchDateTo.max = todayStr;
+        if (getProcSearchDateTo.value && getProcSearchDateTo.value > todayStr) {
+            getProcSearchDateTo.value = todayStr;
+        }
+        getProcSearchDateTo.addEventListener('change', function () {
+            if (getProcSearchDateTo.value && getProcSearchDateTo.value > todayStr) {
+                getProcSearchDateTo.value = todayStr;
+            }
+        });
+    }
+
+    const getProcSearchDateFrom = document.getElementById('getProcSearchDateFrom');
+    if (getProcSearchDateFrom) {
+        getProcSearchDateFrom.max = todayStr;
+        if (getProcSearchDateFrom.value && getProcSearchDateFrom.value > todayStr) {
+            getProcSearchDateFrom.value = todayStr;
+        }
+        getProcSearchDateFrom.addEventListener('change', function () {
+            if (getProcSearchDateFrom.value && getProcSearchDateFrom.value > todayStr) {
+                getProcSearchDateFrom.value = todayStr;
+            }
+        });
+    }
+
     fetchDocumentList();
     fetchEligibleProcurements();
 
@@ -321,7 +348,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 })
                 .then(response => {
                     if (!response.ok) throw new Error('建立合約失敗');
-                    alert('✅ 合約已成功建立並存檔！');
+                    alert('合約已成功建立並存檔！');
                     document.getElementById('addDocumentModal')?.classList.replace('flex', 'hidden');
                     fetchDocumentList();
                 })
@@ -387,7 +414,7 @@ document.addEventListener("DOMContentLoaded", function () {
             })
                 .then(response => {
                     if (!response.ok) throw new Error('刪除失敗');
-                    alert('✅ 文件已刪除！');
+                    alert('文件已刪除！');
                     fetchDocumentList();
                 })
                 .catch(error => {

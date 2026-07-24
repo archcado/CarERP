@@ -1243,9 +1243,10 @@
         }
       }
     </style>
+    <link href="../../assets/css/sales-responsive.css?v=20260724-2" rel="stylesheet" />
   </head>
 
-  <body class="bg-surface-bright h-screen overflow-hidden text-on-surface flex">
+  <body class="salesperson-customers-page bg-surface-bright h-screen overflow-hidden text-on-surface flex">
     <!-- 共用側邊欄 -->
     <script>
       window.currentPage = "sales";
@@ -1403,7 +1404,7 @@
             </div>
 
             <div
-              class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter"
+              class="sales-work-kpi-grid"
             >
               <button
                 type="button"
@@ -1964,6 +1965,65 @@
               <dt>負責業務</dt>
               <dd id="modalSalespersonName">-</dd>
             </div>
+            <div class="customer-detail-item md:col-span-2">
+              <dt>銷售階段推進</dt>
+              <dd class="mt-2 flex flex-col gap-3">
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-end">
+                  <div>
+                    <label
+                      for="modalCurrentCustomerStage"
+                      class="mb-2 block text-xs font-medium text-on-surface-variant"
+                    >
+                      目前階段
+                    </label>
+                    <select
+                      id="modalCurrentCustomerStage"
+                      class="w-full rounded-lg border border-surface-border bg-surface px-3 py-2.5 text-sm font-semibold text-sidebar-bg disabled:cursor-not-allowed disabled:opacity-100"
+                      disabled
+                      aria-label="目前銷售階段"
+                    >
+                      <option value="">—</option>
+                    </select>
+                  </div>
+
+                  <div class="flex h-10 items-center justify-center text-on-surface-variant sm:pb-0.5" aria-hidden="true">
+                    <span class="material-symbols-outlined rotate-90 sm:rotate-0">arrow_forward</span>
+                  </div>
+
+                  <div>
+                    <label
+                      for="modalNextCustomerStage"
+                      class="mb-2 block text-xs font-medium text-on-surface-variant"
+                    >
+                      下一階段（依流程鎖定）
+                    </label>
+                    <select
+                      id="modalNextCustomerStage"
+                      class="w-full rounded-lg border border-surface-border bg-surface-container-low px-3 py-2.5 text-sm font-semibold text-sidebar-bg disabled:cursor-not-allowed disabled:opacity-100"
+                      disabled
+                      aria-label="下一個銷售階段"
+                    >
+                      <option value="">—</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <span
+                    id="modalCustomerStageMessage"
+                    class="text-sm text-on-surface-variant"
+                    aria-live="polite"
+                  ></span>
+                  <button
+                    id="modalSaveCustomerStageButton"
+                    type="button"
+                    class="erp-btn-secondary is-sm shrink-0"
+                  >
+                    確認推進
+                  </button>
+                </div>
+              </dd>
+            </div>
             <div class="customer-detail-item">
               <dt>最後聯絡</dt>
               <dd id="modalLastContact">-</dd>
@@ -1973,8 +2033,43 @@
               <dd id="modalNextFollowUp">-</dd>
             </div>
             <div class="customer-detail-item md:col-span-2">
-              <dt>訂單資訊</dt>
+              <dt>商機資訊</dt>
               <dd id="modalOrderStatus">-</dd>
+            </div>
+            <div class="customer-detail-item md:col-span-2">
+              <dt>關聯訂單</dt>
+              <dd class="mt-2 space-y-3">
+                <p
+                  id="modalOpportunityOrderLinkStatus"
+                  class="text-sm text-on-surface-variant"
+                  aria-live="polite"
+                >
+                  尚未讀取訂單關聯
+                </p>
+                <div
+                  id="modalOpportunityOrderLinkControls"
+                  class="hidden flex-col sm:flex-row gap-3 sm:items-center"
+                >
+                  <select
+                    id="modalEligibleOrderSelect"
+                    class="min-w-[260px] rounded-lg border border-surface-border bg-surface px-3 py-2 text-sidebar-bg focus:border-gold-accent focus:ring-1 focus:ring-gold-accent"
+                  >
+                    <option value="">請選擇可綁定訂單</option>
+                  </select>
+                  <button
+                    id="modalLinkOrderButton"
+                    type="button"
+                    class="erp-btn-secondary is-sm"
+                  >
+                    綁定訂單
+                  </button>
+                </div>
+                <p
+                  id="modalOpportunityOrderLinkMessage"
+                  class="text-sm text-on-surface-variant"
+                  aria-live="polite"
+                ></p>
+              </dd>
             </div>
             <div class="customer-detail-item md:col-span-2">
               <dt>業務備註</dt>
@@ -2006,6 +2101,101 @@
             class="erp-btn-primary is-md"
           >
             前往客戶管理
+          </button>
+        </footer>
+      </section>
+    </div>
+
+    <!-- 銷售階段推進確認 Modal -->
+    <div
+      id="stageAdvanceConfirmModal"
+      class="erp-modal-shell fixed inset-0 z-[120] flex items-center justify-center p-4"
+      aria-hidden="true"
+    >
+      <div
+        class="absolute inset-0 bg-sidebar-bg/55 backdrop-blur-sm"
+        data-stage-advance-confirm-close
+      ></div>
+
+      <section
+        class="erp-modal-panel relative z-10 w-full max-w-[560px] overflow-hidden rounded-xl border border-surface-border bg-surface-elevated shadow-[0_28px_80px_rgba(20,8,4,0.30)]"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="stageAdvanceConfirmTitle"
+        aria-describedby="stageAdvanceConfirmDescription"
+      >
+        <header class="flex items-start justify-between gap-4 border-b border-surface-border bg-surface-container-lowest px-6 py-5">
+          <div>
+            <p class="mb-1 font-label-sm text-label-sm text-on-surface-variant">
+              銷售流程確認
+            </p>
+            <h2
+              id="stageAdvanceConfirmTitle"
+              class="font-headline-md text-headline-md text-sidebar-bg"
+            >
+              確認推進銷售階段
+            </h2>
+          </div>
+          <button
+            type="button"
+            class="flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-sidebar-bg"
+            aria-label="關閉階段推進確認"
+            data-stage-advance-confirm-close
+          >
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </header>
+
+        <div class="px-6 py-6">
+          <div class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch gap-3">
+            <div class="rounded-xl border border-surface-border bg-surface px-4 py-4">
+              <p class="text-xs font-medium text-on-surface-variant">目前階段</p>
+              <p
+                id="stageAdvanceConfirmCurrent"
+                class="mt-2 text-base font-semibold text-sidebar-bg"
+              >
+                —
+              </p>
+            </div>
+
+            <div class="flex items-center justify-center text-gold-accent" aria-hidden="true">
+              <span class="material-symbols-outlined">arrow_forward</span>
+            </div>
+
+            <div class="rounded-xl border border-gold-accent/40 bg-surface-container-low px-4 py-4">
+              <p class="text-xs font-medium text-on-surface-variant">下一階段</p>
+              <p
+                id="stageAdvanceConfirmNext"
+                class="mt-2 text-base font-semibold text-sidebar-bg"
+              >
+                —
+              </p>
+            </div>
+          </div>
+
+          <div
+            id="stageAdvanceConfirmDescription"
+            class="mt-5 flex items-start gap-3 rounded-lg border border-surface-border bg-surface-container-low px-4 py-3 text-sm text-on-surface-variant"
+          >
+            <span class="material-symbols-outlined mt-0.5 text-[18px] text-gold-accent">info</span>
+            <p>階段只能依序向前推進，完成後不可在業務工作台倒退。</p>
+          </div>
+        </div>
+
+        <footer class="flex items-center justify-end gap-3 border-t border-surface-border bg-surface-container-low px-6 py-5">
+          <button
+            type="button"
+            class="erp-btn-secondary is-md"
+            data-stage-advance-confirm-close
+          >
+            取消
+          </button>
+          <button
+            id="stageAdvanceConfirmSubmitButton"
+            type="button"
+            class="erp-btn-primary is-md"
+          >
+            確認推進
           </button>
         </footer>
       </section>

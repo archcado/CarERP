@@ -378,7 +378,12 @@
                 </th>
                 <th
                   class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap erp-col-amount-lg">
-                  訂單日期
+                  <span class="inline-flex items-center gap-1">
+                    訂單日期
+                    <button id="orderDateSortBtn" type="button" class="inline-flex items-center justify-center rounded p-0.5 hover:bg-surface-container transition-colors" aria-label="日期排序：新到舊">
+                      <span id="orderDateSortIcon" class="material-symbols-outlined text-[16px] leading-none">arrow_downward</span>
+                    </button>
+                  </span>
                 </th>
                 <th
                   class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap erp-col-amount">
@@ -418,7 +423,6 @@
         <!-- Pagination -->
         <div class="px-6 py-4 border-t border-surface-border flex items-center justify-between erp-pagination">
           <div id="orderPaginationInfo" class="font-body-sm text-body-sm text-on-surface-variant erp-pagination-info">
-            顯示第 1 至 4 筆，共128筆資料
           </div>
           <div id="orderPaginationPages" class="flex items-center gap-1 erp-pagination-pages">
             <button
@@ -485,7 +489,7 @@
               </div>
               <!-- 客戶姓名 -->
               <div class="space-y-1.5">
-                <label class="font-label-md text-label-md text-on-surface-variant block"><span class="text-error mr-0.5">*</span>客戶姓名</label>
+                <label class="font-label-md text-label-md text-on-surface-variant block"><span class="text-error mr-0.5"></span>客戶姓名</label>
                 <div class="flex gap-3">
                   <input type="text" id="orderModalCustomerInput" placeholder="請輸入客戶姓名"
                     class="flex-1 bg-surface-container-lowest border-2 border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary outline-none transition-all" />
@@ -531,7 +535,7 @@
               <!-- 付款方式 -->
               <div class="grid gap-4">
                 <div class="space-y-1.5">
-                  <label class="font-label-md text-label-md text-on-surface-variant block"><span class="text-error mr-0.5">*</span>付款方式</label>
+                  <label class="font-label-md text-label-md text-on-surface-variant block"><span class="text-error mr-0.5"></span>付款方式</label>
                   <div class="relative">
                     <select id="addOrderPayment"
                       class="appearance-none bg-none w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all pr-10">
@@ -546,7 +550,7 @@
                 </div>
                 <!-- 預計交車日期 -->
                 <div class="space-y-1.5">
-                  <label class="font-label-md text-label-md text-on-surface-variant block"><span class="text-error mr-0.5">*</span>預計交車日期</label>
+                  <label class="font-label-md text-label-md text-on-surface-variant block"><span class="text-error mr-0.5"></span>預計交車日期</label>
                   <div class="relative">
                     <input id="addOrderDeliveryDate" type="date"
                       class="w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all" />
@@ -563,7 +567,7 @@
               </div>
               <!-- 車籍資料 -->
               <div class="space-y-1.5">
-                <label class="font-label-md text-label-md text-on-surface-variant block"><span class="text-error mr-0.5">*</span>車籍資料</label>
+                <label class="font-label-md text-label-md text-on-surface-variant block"><span class="text-error mr-0.5"></span>車籍資料</label>
                 <div class="flex gap-3">
                   <input type="text" id="orderModalPlateInput" placeholder="請輸入車牌號碼"
                     class="flex-1 bg-surface-container-lowest border-2 border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:border-secondary outline-none transition-all" />
@@ -590,7 +594,7 @@
                     <span id="addOrderVehicleModel" class="vehicle-model">-</span>
                   </div>
                   <div class="mt-1">
-                    <span
+                    <span id="addOrderVehicleAvailabilityBadge"
                       class="inline-flex items-center px-2.5 py-1 rounded-full text-label-sm font-label-sm bg-secondary-fixed text-on-secondary-fixed-variant">預計在庫</span>
                   </div>
                 </div>
@@ -600,7 +604,7 @@
               <!-- 成交價格 & 訂金價格 -->
               <div class="grid grid-cols-2 gap-4">
                 <div class="space-y-1.5">
-                  <label class="font-label-md text-label-md text-on-surface-variant block"><span class="text-error mr-0.5">*</span>成交價格</label>
+                  <label class="font-label-md text-label-md text-on-surface-variant block"><span class="text-error mr-0.5"></span>成交價格</label>
                   <div class="relative">
                     <span
                       class="absolute left-3 top-1/2 -translate-y-1/2 font-body-sm text-body-sm text-on-surface-variant">NT$</span>
@@ -609,7 +613,7 @@
                   </div>
                 </div>
                 <div class="space-y-1.5">
-                  <label class="font-label-md text-label-md text-on-surface-variant block"><span class="text-error mr-0.5">*</span>已付訂金</label>
+                  <label class="font-label-md text-label-md text-on-surface-variant block"><span class="text-error mr-0.5"></span>已付訂金</label>
                   <div class="relative">
                     <span
                       class="absolute left-3 top-1/2 -translate-y-1/2 font-body-sm text-body-sm text-on-surface-variant">NT$</span>
@@ -619,7 +623,7 @@
                 </div>
               </div>
               <div class="space-y-1.5 col-span-2">
-                <label class="font-label-md text-label-md text-on-surface-variant block"><span class="text-error mr-0.5">*</span>訂單狀態</label>
+                <label class="font-label-md text-label-md text-on-surface-variant block"><span class="text-error mr-0.5"></span>訂單狀態</label>
                 <div class="relative">
                   <select id="addOrderStatus"
                     class="appearance-none bg-none w-full bg-surface-container-lowest border border-outline-variant rounded px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-all pr-10">

@@ -3,8 +3,76 @@ let allDocuments = [];
 let currentDocPage = 1;
 let currentDeleteDocumentId = null;
 let currentAuthorizedEmployeeId = null;
+let currentDocSortDirection = 'desc';
+let currentFilteredDocuments = [];
 
 document.addEventListener("DOMContentLoaded", function () {
+
+    const docDateSortBtn = document.getElementById('docDateSortBtn');
+    const docDateSortIcon = document.getElementById('docDateSortIcon');
+
+    function getDocumentCreatedTimestamp(doc) {
+        const raw = doc?.createdAt;
+        if (!raw) return 0;
+        const ts = Date.parse(raw);
+        return Number.isNaN(ts) ? 0 : ts;
+    }
+
+    function sortDocumentsByDate(docs) {
+        return [...docs].sort((a, b) => {
+            const diff = getDocumentCreatedTimestamp(a) - getDocumentCreatedTimestamp(b);
+            return currentDocSortDirection === 'desc' ? -diff : diff;
+        });
+    }
+
+    function updateDocDateSortButton() {
+        if (docDateSortIcon) {
+            docDateSortIcon.textContent = currentDocSortDirection === 'desc' ? 'arrow_downward' : 'arrow_upward';
+        }
+        if (docDateSortBtn) {
+            docDateSortBtn.setAttribute('aria-label', currentDocSortDirection === 'desc' ? '日期排序：新到舊' : '日期排序：舊到新');
+            docDateSortBtn.title = currentDocSortDirection === 'desc' ? '新到舊' : '舊到新';
+        }
+    }
+
+    function renderSortedDocuments() {
+        renderDocuments(sortDocumentsByDate(currentFilteredDocuments));
+    }
+
+    updateDocDateSortButton();
+    docDateSortBtn?.addEventListener('click', function () {
+        currentDocSortDirection = currentDocSortDirection === 'desc' ? 'asc' : 'desc';
+        currentDocPage = 1;
+        updateDocDateSortButton();
+        renderSortedDocuments();
+    });
+
+    const todayStr = new Date().toISOString().split('T')[0];
+    const docSearchDateTo = document.getElementById('docSearchDateTo');
+    if (docSearchDateTo) {
+        docSearchDateTo.max = todayStr;
+        if (docSearchDateTo.value && docSearchDateTo.value > todayStr) {
+            docSearchDateTo.value = todayStr;
+        }
+        docSearchDateTo.addEventListener('change', function () {
+            if (docSearchDateTo.value && docSearchDateTo.value > todayStr) {
+                docSearchDateTo.value = todayStr;
+            }
+        });
+    }
+
+    const docSearchDateFrom = document.getElementById('docSearchDateFrom');
+    if (docSearchDateFrom) {
+        docSearchDateFrom.max = todayStr;
+        if (docSearchDateFrom.value && docSearchDateFrom.value > todayStr) {
+            docSearchDateFrom.value = todayStr;
+        }
+        docSearchDateFrom.addEventListener('change', function () {
+            if (docSearchDateFrom.value && docSearchDateFrom.value > todayStr) {
+                docSearchDateFrom.value = todayStr;
+            }
+        });
+    }
 
     fetchDocumentList();
     fetchEligibleOrders();
@@ -81,6 +149,7 @@ document.addEventListener("DOMContentLoaded", function () {
             })
             .then(data => {
                 allDocuments = data;
+                currentFilteredDocuments = data;
                 tbody.innerHTML = '';
 
                 data.forEach(doc => {
@@ -110,7 +179,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     tbody.insertAdjacentHTML('beforeend', rowHtml);
                 });
                 currentDocPage = 1;
-                renderDocuments(data);
+                renderSortedDocuments();
             })
             .catch(error => {
                 console.error('讀取文件列表失敗:', error);
@@ -222,8 +291,9 @@ document.addEventListener("DOMContentLoaded", function () {
             }
             return true;
         });
+        currentFilteredDocuments = filtered;
         currentDocPage = 1;
-        renderDocuments(filtered);
+        renderSortedDocuments();
     }
 
     function fetchEligibleOrders() {
@@ -316,7 +386,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 .then(response => {
                     if (!response.ok) throw new Error('建立合約失敗');
-                    alert('✅ 合約已成功建立並存檔！');
+                    alert('合約已成功建立並存檔！');
                     document.getElementById('addDocumentModal')?.classList.replace('flex', 'hidden');
                     fetchDocumentList();
                 })
@@ -392,7 +462,7 @@ document.addEventListener("DOMContentLoaded", function () {
             })
                 .then(response => {
                     if (!response.ok) throw new Error('刪除失敗');
-                    alert('✅ 文件已刪除！');
+                    alert('文件已刪除！');
                     fetchDocumentList();
                 })
                 .catch(error => {

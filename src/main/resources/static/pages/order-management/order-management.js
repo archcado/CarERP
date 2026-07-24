@@ -7,6 +7,8 @@ let currentEditVehicleId = null;
 let currentDeleteOrderId = null;
 let currentAddCustomerId = null;
 let currentAddVehicleId = null;
+let currentOrderSortDirection = 'desc';
+let currentFilteredOrders = [];
 
 function isCompletedOrderStatus(status) {
     return status === 'COMPLETED' || status === '已成交';
@@ -15,6 +17,25 @@ function isCompletedOrderStatus(status) {
 function isOrderEditable(order) {
     if (!order) return true;
     return !(isCompletedOrderStatus(order.orderStatus) && Boolean(order.documentId));
+}
+
+// 待處理(PENDING) 尚未收訂金 -> 訂金欄位鎖住；已成交(COMPLETED) 才能填寫已付訂金
+function applyDepositFieldLock(statusValue, depositInput) {
+    if (!depositInput) return;
+    const locked = !isCompletedOrderStatus(statusValue);
+    depositInput.disabled = locked;
+    depositInput.classList.toggle('bg-surface-container-low', locked);
+    depositInput.classList.toggle('cursor-not-allowed', locked);
+    depositInput.classList.toggle('opacity-70', locked);
+}
+
+// 使用者手動切換訂單狀態時：切回待處理要順便清空已填的訂金
+function handleOrderStatusChange(statusSelect, depositInput) {
+    if (!statusSelect || !depositInput) return;
+    applyDepositFieldLock(statusSelect.value, depositInput);
+    if (statusSelect.value === "PENDING") {
+        depositInput.value = '';
+    }
 }
 
 async function openAuthorizedContract(button) {
@@ -59,6 +80,89 @@ document.addEventListener('click', function (event) {
 //幫文件加入一個監聽事件，等 DOM 載入完成這件事發生後，就執行裡面的程式碼
 document.addEventListener("DOMContentLoaded", function () {
 
+    const todayStr = new Date().toISOString().split('T')[0];
+
+    function enforceMinDate(input) {
+        if (!input) return;
+        input.min = todayStr;
+        if (input.value && input.value < todayStr) {
+            input.value = todayStr;
+        }
+        input.addEventListener('change', function () {
+            if (input.value && input.value < todayStr) {
+                input.value = todayStr;
+            }
+        });
+    }
+
+    const orderSearchDateTo = document.getElementById('searchDateTo');
+    if (orderSearchDateTo) {
+        orderSearchDateTo.max = todayStr;
+        if (orderSearchDateTo.value && orderSearchDateTo.value > todayStr) {
+            orderSearchDateTo.value = todayStr;
+        }
+        orderSearchDateTo.addEventListener('change', function () {
+            if (orderSearchDateTo.value && orderSearchDateTo.value > todayStr) {
+                orderSearchDateTo.value = todayStr;
+            }
+        });
+    }
+
+    const orderSearchDateFrom = document.getElementById('searchDateFrom');
+    if (orderSearchDateFrom) {
+        orderSearchDateFrom.max = todayStr;
+        if (orderSearchDateFrom.value && orderSearchDateFrom.value > todayStr) {
+            orderSearchDateFrom.value = todayStr;
+        }
+        orderSearchDateFrom.addEventListener('change', function () {
+            if (orderSearchDateFrom.value && orderSearchDateFrom.value > todayStr) {
+                orderSearchDateFrom.value = todayStr;
+            }
+        });
+    }
+
+    enforceMinDate(document.getElementById('addOrderDeliveryDate'));
+    enforceMinDate(document.getElementById('editDeliveryDate'));
+
+    const orderDateSortBtn = document.getElementById('orderDateSortBtn');
+    const orderDateSortIcon = document.getElementById('orderDateSortIcon');
+
+    function getOrderCreatedTimestamp(order) {
+        const raw = order?.createdAt;
+        if (!raw) return 0;
+        const ts = Date.parse(raw);
+        return Number.isNaN(ts) ? 0 : ts;
+    }
+
+    function sortOrdersByDate(orders) {
+        return [...orders].sort((a, b) => {
+            const diff = getOrderCreatedTimestamp(a) - getOrderCreatedTimestamp(b);
+            return currentOrderSortDirection === 'desc' ? -diff : diff;
+        });
+    }
+
+    function updateOrderDateSortButton() {
+        if (orderDateSortIcon) {
+            orderDateSortIcon.textContent = currentOrderSortDirection === 'desc' ? 'arrow_downward' : 'arrow_upward';
+        }
+        if (orderDateSortBtn) {
+            orderDateSortBtn.setAttribute('aria-label', currentOrderSortDirection === 'desc' ? '日期排序：新到舊' : '日期排序：舊到新');
+            orderDateSortBtn.title = currentOrderSortDirection === 'desc' ? '新到舊' : '舊到新';
+        }
+    }
+
+    function renderSortedOrders() {
+        renderOrders(sortOrdersByDate(currentFilteredOrders));
+    }
+
+    updateOrderDateSortButton();
+    orderDateSortBtn?.addEventListener('click', function () {
+        currentOrderSortDirection = currentOrderSortDirection === 'desc' ? 'asc' : 'desc';
+        currentOrderPage = 1;
+        updateOrderDateSortButton();
+        renderSortedOrders();
+    });
+
     // 1. 網頁載入後，第一件事就是去呼叫後端拿資料
     fetchOrderList();
     document.getElementById('btnSearch')?.addEventListener('click', applyFilters);
@@ -95,6 +199,7 @@ document.addEventListener("DOMContentLoaded", function () {
             })
             .then(data => {
                 allOrders = data;
+                currentFilteredOrders = data;
                 tbody.innerHTML = ''; // 清空表格
                 orderData = {}; // 清空全域變數
 
@@ -163,7 +268,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
                 currentOrderPage = 1;
-                renderOrders(data);
+                renderSortedOrders();
             })
             .catch(error => {
                 console.error('抓取資料失敗:', error);
@@ -302,8 +407,9 @@ document.addEventListener("DOMContentLoaded", function () {
             if (contractStatus === 'unsigned' && (order.documentId || order.orderStatus !== 'COMPLETED')) return false;
             return true;
         });
+        currentFilteredOrders = filtered;
         currentOrderPage = 1;
-        renderOrders(filtered);
+        renderSortedOrders();
     }
 
     // ==========================================
@@ -368,6 +474,24 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });*/
 
+    // 訂單狀態切換時，同步鎖住/開放「已付訂金」欄位
+    const addOrderStatusEl = document.getElementById("addOrderStatus");
+    const addOrderDepositEl = document.getElementById("addOrderDeposit");
+    if (addOrderStatusEl && addOrderDepositEl) {
+        applyDepositFieldLock(addOrderStatusEl.value, addOrderDepositEl);
+        addOrderStatusEl.addEventListener("change", function () {
+            handleOrderStatusChange(addOrderStatusEl, addOrderDepositEl);
+        });
+    }
+
+    const editStatusEl = document.getElementById("editStatus");
+    const editDepositEl = document.getElementById("editDeposit");
+    if (editStatusEl && editDepositEl) {
+        editStatusEl.addEventListener("change", function () {
+            handleOrderStatusChange(editStatusEl, editDepositEl);
+        });
+    }
+
     // ==========================================
     // 新增訂單的儲存邏輯
     // ==========================================
@@ -394,19 +518,19 @@ document.addEventListener("DOMContentLoaded", function () {
                 document.getElementById("addOrderPrice").focus();
                 return;
             }
-            if (depositVal === '') {
-                alert("請填寫已付訂金（尚未收訂金請輸入 0）！");
+            if (!statusVal) {
+                alert("請選擇訂單狀態！");
+                document.getElementById("addOrderStatus").focus();
+                return;
+            }
+            if (statusVal === "COMPLETED" && (depositVal === '' || parseFloat(depositVal) <= 0)) {
+                alert("訂單已成交，必須填寫已付訂金（大於 0）！");
                 document.getElementById("addOrderDeposit").focus();
                 return;
             }
             if (!paymentVal) {
                 alert("請選擇付款方式！");
                 document.getElementById("addOrderPayment").focus();
-                return;
-            }
-            if (!statusVal) {
-                alert("請選擇訂單狀態！");
-                document.getElementById("addOrderStatus").focus();
                 return;
             }
 
@@ -416,11 +540,17 @@ document.addEventListener("DOMContentLoaded", function () {
                 document.getElementById("addOrderDeliveryDate").focus();
                 return;
             }
+            if (deliveryVal < todayStr) {
+                alert("預計交車日期不可早於今天！");
+                document.getElementById("addOrderDeliveryDate").value = todayStr;
+                document.getElementById("addOrderDeliveryDate").focus();
+                return;
+            }
             const requestBody = {
                 customerId: currentAddCustomerId,
                 vehicleId: currentAddVehicleId,
                 totalAmount: parseFloat(document.getElementById("addOrderPrice").value.replace(/,/g, '') || 0),
-                depositAmount: parseFloat(document.getElementById("addOrderDeposit").value.replace(/,/g, '') || 0),
+                depositAmount: statusVal === "PENDING" ? 0 : parseFloat(depositVal || 0),
                 paymentMethod: document.getElementById("addOrderPayment").value,
                 deliveryDate: document.getElementById("addOrderDeliveryDate").value,
                 orderStatus: document.getElementById("addOrderStatus").value,
@@ -487,15 +617,36 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
+            const editDepositVal = document.getElementById("editDeposit").value.replace(/,/g, '').trim();
+            const editStatusVal = document.getElementById("editStatus").value;
+            if (editStatusVal === "COMPLETED" && (editDepositVal === '' || parseFloat(editDepositVal) <= 0)) {
+                alert("訂單已成交，必須填寫已付訂金（大於 0）！");
+                document.getElementById("editDeposit").focus();
+                return;
+            }
+
+            const editDeliveryVal = document.getElementById("editDeliveryDate").value;
+            if (!editDeliveryVal) {
+                alert("請選擇預計交車日期！");
+                document.getElementById("editDeliveryDate").focus();
+                return;
+            }
+            if (editDeliveryVal < todayStr) {
+                alert("預計交車日期不可早於今天！");
+                document.getElementById("editDeliveryDate").value = todayStr;
+                document.getElementById("editDeliveryDate").focus();
+                return;
+            }
+
             const requestBody = {
                 customerId: currentEditCustomerId,
                 customerName: document.getElementById("editCustomerInput").value,
                 vehicleId: currentEditVehicleId,
                 totalAmount: parseFloat(document.getElementById("editPrice").value.replace(/,/g, '') || 0),
-                depositAmount: parseFloat(document.getElementById("editDeposit").value.replace(/,/g, '') || 0),
+                depositAmount: editStatusVal === "PENDING" ? 0 : parseFloat(editDepositVal || 0),
                 paymentMethod: document.getElementById("editPayment").value,
                 deliveryDate: document.getElementById("editDeliveryDate").value,
-                orderStatus: document.getElementById("editStatus").value,
+                orderStatus: editStatusVal,
                 note: document.getElementById("editNotes").value
             };
 
@@ -509,7 +660,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     return response.json();
                 })
                 .then(updatedOrder => {
-                    alert(`✅ 訂單更新成功！`);
+                    alert(`訂單更新成功！`);
                     fetchOrderList(); // 重新整理列表
                 })
                 .catch(error => {
@@ -568,6 +719,13 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         } else if (openid === "deleteOrderModal") {
             let orderId = btn.getAttribute("data-order-id");
+            const currentOrder = orderData?.[orderId];
+            if (currentOrder && isCompletedOrderStatus(currentOrder.orderStatus)) {
+                result.classList.remove("flex");
+                result.classList.add("hidden");
+                alert('已成交的訂單不可刪除。');
+                return;
+            }
             currentDeleteOrderId = orderId;
             document.getElementById("deleteModalRecordId").textContent = orderId.replace("ORD", "ORD-");
         } else if (openid === "viewOrderModal") {
@@ -741,8 +899,14 @@ document.addEventListener("DOMContentLoaded", function () {
                     document.getElementById("editDeposit").value = detailData.depositAmount;
                     document.getElementById("editPayment").value = detailData.paymentMethod;
                     document.getElementById("editDeliveryDate").value = detailData.deliveryDate;
+                    if (detailData.deliveryDate && detailData.deliveryDate < todayStr) {
+                        document.getElementById("editDeliveryDate").value = todayStr;
+                    }
                     document.getElementById("editNotes").value = detailData.note;
                     document.getElementById("editStatus").value = detailData.orderStatus;
+                    if (!shouldDisable) {
+                        applyDepositFieldLock(detailData.orderStatus, document.getElementById("editDeposit"));
+                    }
                 })
                 .catch(error => {
                     console.error('讀取編輯資料發生錯誤:', error);
@@ -912,6 +1076,8 @@ window.orderModalFillVehicle = function () {
         return;
     }
 
+    currentAddVehicleId = null;
+
     fetch(`/api/vehicles/search-by-plate?plate=${encodeURIComponent(inputValue)}`)
         .then(response => {
             if (response.status === 404) {
@@ -922,17 +1088,34 @@ window.orderModalFillVehicle = function () {
         })
         .then(result => {
             if (!result) return;
-            const { ok, data } = result;
-            if (!ok) {
-                alert(data.unavailableReason || "此車輛目前無法帶入！");
-                return;
-            }
-            currentAddVehicleId = data.vehicleId;
+            const { data } = result;
             document.getElementById("vehicleEmptyState").classList.add("hidden");
             document.getElementById("vehicleDataState").classList.remove("hidden");
             document.getElementById("addOrderVehicleTitle").textContent = (data.brand || '') + ' ' + (data.modelName || '');
             document.getElementById("addOrderVehicleColor").textContent = "車色：" + (data.color || '-');
             document.getElementById("addOrderVehicleModel").textContent = "年份 / 型號：" + (data.manufactureYear || '-') + ' / ' + (data.modelName || '-');
+
+            const availabilityBadge = document.getElementById("addOrderVehicleAvailabilityBadge");
+            const isAvailable = data.available === true;
+            const advisoryMessage = typeof data.unavailableReason === 'string' ? data.unavailableReason.trim() : '';
+
+            if (availabilityBadge) {
+                availabilityBadge.className = isAvailable
+                    ? "inline-flex items-center px-2.5 py-1 rounded-full text-label-sm font-label-sm bg-secondary-fixed text-on-secondary-fixed-variant"
+                    : "inline-flex items-center px-2.5 py-1 rounded-full text-label-sm font-label-sm bg-error-container text-error";
+                availabilityBadge.textContent = isAvailable ? "可帶入" : "已鎖定";
+            }
+
+            if (!isAvailable) {
+                currentAddVehicleId = null;
+                alert(advisoryMessage || "此車輛目前無法帶入！");
+                return;
+            }
+
+            currentAddVehicleId = data.vehicleId;
+            if (advisoryMessage) {
+                alert(advisoryMessage);
+            }
         })
         .catch(error => {
             console.error('查詢車輛失敗:', error);
@@ -948,6 +1131,8 @@ window.editModalFillVehicle = function () {
         return;
     }
 
+    currentEditVehicleId = null;
+
     fetch(`/api/vehicles/search-by-plate?plate=${encodeURIComponent(inputValue)}`)
         .then(response => {
             if (response.status === 404) {
@@ -958,8 +1143,9 @@ window.editModalFillVehicle = function () {
         })
         .then(result => {
             if (!result) return;
-            const { ok, data } = result;
-            if (!ok) {
+            const { data } = result;
+            const isAvailable = data.available === true;
+            if (!isAvailable) {
                 alert(data.unavailableReason || "此車輛目前無法帶入！");
                 return;
             }
