@@ -232,9 +232,10 @@
     </style>
     <link href="../../assets/css/layout.css" rel="stylesheet" />
     <link href="../../assets/css/components.css" rel="stylesheet" />
+    <link href="../../assets/css/sales-responsive.css?v=20260724-2" rel="stylesheet" />
   </head>
   <body
-    class="bg-surface text-on-surface antialiased overflow-hidden flex h-screen"
+    class="sales-center-page bg-surface text-on-surface antialiased overflow-hidden flex h-screen"
   >
     <!-- SideNavBar -->
     <script>
@@ -258,29 +259,29 @@
         >
           <!-- Page Header -->
           <div
-            class="erp-main-page-header flex flex-col md:flex-row md:items-end justify-between gap-6"
+            class="erp-main-page-header sales-range-header"
           >
             <div>
               <h3 class="erp-main-page-title">業務中心</h3>
               <p class="erp-main-page-desc">管理業務人員與銷售績效</p>
             </div>
-            <div class="flex flex-col sm:items-end gap-1.5">
-              <div class="flex flex-col sm:flex-row sm:items-end gap-2">
-                <label for="salesRangeFromInput" class="flex flex-col gap-1 font-label-md text-label-md text-on-surface-variant">
+            <div class="sales-range-panel flex flex-col sm:items-end gap-1.5">
+              <div class="sales-range-form">
+                <label for="salesRangeFromInput" class="sales-date-field flex flex-col gap-1 font-label-md text-label-md text-on-surface-variant">
                   開始日期
-                  <input id="salesRangeFromInput" type="date" class="rounded-lg border border-surface-border bg-surface-elevated px-3 py-2 text-on-surface focus:border-gold-accent focus:ring-1 focus:ring-gold-accent" />
+                  <input id="salesRangeFromInput" type="date" class="sales-date-input rounded-lg border border-surface-border bg-surface-elevated px-3 py-2 text-on-surface focus:border-gold-accent focus:ring-1 focus:ring-gold-accent" />
                 </label>
-                <label for="salesRangeToInput" class="flex flex-col gap-1 font-label-md text-label-md text-on-surface-variant">
+                <label for="salesRangeToInput" class="sales-date-field flex flex-col gap-1 font-label-md text-label-md text-on-surface-variant">
                   結束日期
-                  <input id="salesRangeToInput" type="date" class="rounded-lg border border-surface-border bg-surface-elevated px-3 py-2 text-on-surface focus:border-gold-accent focus:ring-1 focus:ring-gold-accent" />
+                  <input id="salesRangeToInput" type="date" class="sales-date-input rounded-lg border border-surface-border bg-surface-elevated px-3 py-2 text-on-surface focus:border-gold-accent focus:ring-1 focus:ring-gold-accent" />
                 </label>
                 <button id="applySalesRangeButton" type="button" class="erp-btn-primary is-md">套用</button>
               </div>
-              <p id="salesPeriodStatus" class="min-h-5 font-body-sm text-body-sm text-on-surface-variant" role="status" aria-live="polite"></p>
+              <p id="salesPeriodStatus" class="sales-range-status min-h-5 font-body-sm text-body-sm text-on-surface-variant" role="status" aria-live="polite"></p>
             </div>
           </div>
           <!-- KPI Grid -->
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-6">
+          <div class="sales-summary-grid">
             <div class="erp-kpi-card">
               <div class="erp-kpi-head">
                 <p class="erp-kpi-title">可分配業務人數</p>
@@ -305,7 +306,7 @@
                 <span class="erp-kpi-unit">筆</span>
               </div>
             </div>
-            <div class="erp-kpi-card">
+            <div class="erp-kpi-card sales-summary-card--amount">
               <div class="erp-kpi-head">
                 <p id="wonAmountKpiTitle" class="erp-kpi-title">成交金額</p>
                 <div class="erp-kpi-icon">

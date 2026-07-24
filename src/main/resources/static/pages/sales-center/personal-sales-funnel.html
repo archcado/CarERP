@@ -447,8 +447,9 @@
         }
       }
     </style>
+    <link href="../../assets/css/sales-responsive.css?v=20260724-2" rel="stylesheet" />
   </head>
-  <body class="bg-surface text-on-surface flex h-screen overflow-hidden">
+  <body class="sales-funnel-page bg-surface text-on-surface flex h-screen overflow-hidden">
     <!-- SideNavBar -->
     <script>
       window.currentPage = "sales";
@@ -466,22 +467,22 @@
       <!-- Page Content -->
       <main class="erp-content-scroll bg-surface">
         <div class="erp-page-container erp-page-b" data-page-transition>
-          <div class="erp-main-page-header flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+          <div class="erp-main-page-header sales-range-header">
             <div>
               <h3 class="erp-main-page-title">銷售漏斗分析</h3>
               <p class="erp-main-page-desc">依商機已到達的銷售階段累積呈現</p>
             </div>
-            <div class="flex flex-col sm:items-end gap-1.5">
-              <div class="flex flex-col sm:flex-row sm:items-end gap-2">
-                <label for="funnelRangeFromInput" class="flex flex-col gap-1 font-label-md text-label-md text-on-surface-variant">開始日期
-                  <input id="funnelRangeFromInput" type="date" class="rounded-lg border border-surface-border bg-surface-elevated px-3 py-2 text-on-surface focus:border-gold-accent focus:ring-1 focus:ring-gold-accent" />
+            <div class="sales-range-panel flex flex-col sm:items-end gap-1.5">
+              <div class="sales-range-form">
+                <label for="funnelRangeFromInput" class="sales-date-field flex flex-col gap-1 font-label-md text-label-md text-on-surface-variant">開始日期
+                  <input id="funnelRangeFromInput" type="date" class="sales-date-input rounded-lg border border-surface-border bg-surface-elevated px-3 py-2 text-on-surface focus:border-gold-accent focus:ring-1 focus:ring-gold-accent" />
                 </label>
-                <label for="funnelRangeToInput" class="flex flex-col gap-1 font-label-md text-label-md text-on-surface-variant">結束日期
-                  <input id="funnelRangeToInput" type="date" class="rounded-lg border border-surface-border bg-surface-elevated px-3 py-2 text-on-surface focus:border-gold-accent focus:ring-1 focus:ring-gold-accent" />
+                <label for="funnelRangeToInput" class="sales-date-field flex flex-col gap-1 font-label-md text-label-md text-on-surface-variant">結束日期
+                  <input id="funnelRangeToInput" type="date" class="sales-date-input rounded-lg border border-surface-border bg-surface-elevated px-3 py-2 text-on-surface focus:border-gold-accent focus:ring-1 focus:ring-gold-accent" />
                 </label>
                 <button id="applyFunnelRangeButton" type="button" class="erp-btn-primary is-md">套用</button>
               </div>
-              <p id="funnelRangeStatus" class="min-h-5 font-body-sm text-body-sm text-on-surface-variant" role="status" aria-live="polite"></p>
+              <p id="funnelRangeStatus" class="sales-range-status min-h-5 font-body-sm text-body-sm text-on-surface-variant" role="status" aria-live="polite"></p>
             </div>
           </div>
           <div
