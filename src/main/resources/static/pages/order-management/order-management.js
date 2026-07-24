@@ -7,6 +7,8 @@ let currentEditVehicleId = null;
 let currentDeleteOrderId = null;
 let currentAddCustomerId = null;
 let currentAddVehicleId = null;
+let currentOrderSortDirection = 'desc';
+let currentFilteredOrders = [];
 
 function isCompletedOrderStatus(status) {
     return status === 'COMPLETED' || status === '已成交';
@@ -103,6 +105,45 @@ document.addEventListener("DOMContentLoaded", function () {
     enforceMinDate(document.getElementById('addOrderDeliveryDate'));
     enforceMinDate(document.getElementById('editDeliveryDate'));
 
+    const orderDateSortBtn = document.getElementById('orderDateSortBtn');
+    const orderDateSortIcon = document.getElementById('orderDateSortIcon');
+
+    function getOrderCreatedTimestamp(order) {
+        const raw = order?.createdAt;
+        if (!raw) return 0;
+        const ts = Date.parse(raw);
+        return Number.isNaN(ts) ? 0 : ts;
+    }
+
+    function sortOrdersByDate(orders) {
+        return [...orders].sort((a, b) => {
+            const diff = getOrderCreatedTimestamp(a) - getOrderCreatedTimestamp(b);
+            return currentOrderSortDirection === 'desc' ? -diff : diff;
+        });
+    }
+
+    function updateOrderDateSortButton() {
+        if (orderDateSortIcon) {
+            orderDateSortIcon.textContent = currentOrderSortDirection === 'desc' ? 'arrow_downward' : 'arrow_upward';
+        }
+        if (orderDateSortBtn) {
+            orderDateSortBtn.setAttribute('aria-label', currentOrderSortDirection === 'desc' ? '日期排序：新到舊' : '日期排序：舊到新');
+            orderDateSortBtn.title = currentOrderSortDirection === 'desc' ? '新到舊' : '舊到新';
+        }
+    }
+
+    function renderSortedOrders() {
+        renderOrders(sortOrdersByDate(currentFilteredOrders));
+    }
+
+    updateOrderDateSortButton();
+    orderDateSortBtn?.addEventListener('click', function () {
+        currentOrderSortDirection = currentOrderSortDirection === 'desc' ? 'asc' : 'desc';
+        currentOrderPage = 1;
+        updateOrderDateSortButton();
+        renderSortedOrders();
+    });
+
     // 1. 網頁載入後，第一件事就是去呼叫後端拿資料
     fetchOrderList();
     document.getElementById('btnSearch')?.addEventListener('click', applyFilters);
@@ -139,6 +180,7 @@ document.addEventListener("DOMContentLoaded", function () {
             })
             .then(data => {
                 allOrders = data;
+                currentFilteredOrders = data;
                 tbody.innerHTML = ''; // 清空表格
                 orderData = {}; // 清空全域變數
 
@@ -207,7 +249,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
                 currentOrderPage = 1;
-                renderOrders(data);
+                renderSortedOrders();
             })
             .catch(error => {
                 console.error('抓取資料失敗:', error);
@@ -346,8 +388,9 @@ document.addEventListener("DOMContentLoaded", function () {
             if (contractStatus === 'unsigned' && (order.documentId || order.orderStatus !== 'COMPLETED')) return false;
             return true;
         });
+        currentFilteredOrders = filtered;
         currentOrderPage = 1;
-        renderOrders(filtered);
+        renderSortedOrders();
     }
 
     // ==========================================

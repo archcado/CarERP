@@ -3,8 +3,49 @@ let allDocuments = [];
 let currentDocPage = 1;
 let currentDeleteDocumentId = null;
 let currentAuthorizedEmployeeId = null;
+let currentDocSortDirection = 'desc';
+let currentFilteredDocuments = [];
 
 document.addEventListener("DOMContentLoaded", function () {
+
+    const docDateSortBtn = document.getElementById('docDateSortBtn');
+    const docDateSortIcon = document.getElementById('docDateSortIcon');
+
+    function getDocumentCreatedTimestamp(doc) {
+        const raw = doc?.createdAt;
+        if (!raw) return 0;
+        const ts = Date.parse(raw);
+        return Number.isNaN(ts) ? 0 : ts;
+    }
+
+    function sortDocumentsByDate(docs) {
+        return [...docs].sort((a, b) => {
+            const diff = getDocumentCreatedTimestamp(a) - getDocumentCreatedTimestamp(b);
+            return currentDocSortDirection === 'desc' ? -diff : diff;
+        });
+    }
+
+    function updateDocDateSortButton() {
+        if (docDateSortIcon) {
+            docDateSortIcon.textContent = currentDocSortDirection === 'desc' ? 'arrow_downward' : 'arrow_upward';
+        }
+        if (docDateSortBtn) {
+            docDateSortBtn.setAttribute('aria-label', currentDocSortDirection === 'desc' ? '日期排序：新到舊' : '日期排序：舊到新');
+            docDateSortBtn.title = currentDocSortDirection === 'desc' ? '新到舊' : '舊到新';
+        }
+    }
+
+    function renderSortedDocuments() {
+        renderDocuments(sortDocumentsByDate(currentFilteredDocuments));
+    }
+
+    updateDocDateSortButton();
+    docDateSortBtn?.addEventListener('click', function () {
+        currentDocSortDirection = currentDocSortDirection === 'desc' ? 'asc' : 'desc';
+        currentDocPage = 1;
+        updateDocDateSortButton();
+        renderSortedDocuments();
+    });
 
     const todayStr = new Date().toISOString().split('T')[0];
     const docSearchDateTo = document.getElementById('docSearchDateTo');
@@ -108,6 +149,7 @@ document.addEventListener("DOMContentLoaded", function () {
             })
             .then(data => {
                 allDocuments = data;
+                currentFilteredDocuments = data;
                 tbody.innerHTML = '';
 
                 data.forEach(doc => {
@@ -137,7 +179,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     tbody.insertAdjacentHTML('beforeend', rowHtml);
                 });
                 currentDocPage = 1;
-                renderDocuments(data);
+                renderSortedDocuments();
             })
             .catch(error => {
                 console.error('讀取文件列表失敗:', error);
@@ -249,8 +291,9 @@ document.addEventListener("DOMContentLoaded", function () {
             }
             return true;
         });
+        currentFilteredDocuments = filtered;
         currentDocPage = 1;
-        renderDocuments(filtered);
+        renderSortedDocuments();
     }
 
     function fetchEligibleOrders() {
