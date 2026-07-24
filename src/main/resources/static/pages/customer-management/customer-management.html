@@ -323,10 +323,25 @@
       border-color: #b9a8a0;
       background: #f3ecea;
     }
+
+    /* 243 */
+    .erp-table-container {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .customer-table .erp-table {
+      min-width: 900px;
+      /* 給表格一個最小寬度，逼出橫向卷軸 */
+    }
+
+    /* /243 */
   </style>
 </head>
 
-<body class="customer-management-page bg-surface text-on-surface antialiased overflow-hidden flex h-screen">
+
+<!-- 255:原本的 -->
+<!-- <body class="customer-management-page bg-surface text-on-surface antialiased overflow-hidden flex h-screen">
   <script>
     window.currentPage = "customer";
   </script>
@@ -370,8 +385,120 @@
           </div>
         </button>
       </div>
+    </header> -->
+
+
+<!-- /255 -->
+
+
+
+<!-- 256:訂單的 -->
+
+<!-- <body class="bg-background text-on-surface font-body-md h-screen overflow-hidden flex">
+  SideNavBar (Shared Component)
+  <script>
+    window.currentPage = "order";
+  </script>
+  <div data-sidebar></div>
+  <script src="../../assets/js/current-user.js"></script>
+  <script src="../../assets/layouts/user-settings-menu.js"></script>
+  <script src="../../assets/layouts/sidebar.js"></script>
+  Main Content Wrapper
+  <main class="erp-app-main min-w-0 h-screen min-h-0 flex flex-col overflow-hidden">
+    TopNavBar (Shared Component)
+    <header
+      class="erp-topbar h-[70px] shrink-0 bg-sidebar-bg border-b border-primary-container flex items-center justify-between px-4 md:px-6 lg:px-margin-desktop sticky top-0 z-40 w-full shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)]">
+      <div class="flex items-center min-w-0 gap-2 lg:hidden">
+        <button type="button"
+          class="erp-mobile-menu-button lg:hidden p-2 text-on-primary-container hover:text-gold-accent transition-colors rounded-full hover:bg-primary-container active:scale-95"
+          data-sidebar-toggle aria-label="開啟主選單" aria-expanded="false" aria-controls="erp-sidebar">
+          <span class="material-symbols-outlined">menu</span>
+        </button>
+        <span class="lg:hidden font-label-md text-label-md text-on-primary whitespace-nowrap">智富車庫 ERP</span>
+      </div>
+      <div class="ml-auto flex shrink-0 items-center justify-end gap-4" data-user-settings>
+        TODO: Restore the notification trigger when the notification center is implemented.
+        <button type="button"
+          class="p-2 text-on-primary-container hover:text-gold-accent transition-colors rounded-full hover:bg-primary-container relative"
+          data-topbar-notification hidden aria-label="通知">
+          <span class="material-symbols-outlined">notifications</span>
+          <span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full"></span>
+        </button>
+        <button type="button"
+          class="p-2 text-on-primary-container hover:text-gold-accent transition-colors rounded-full hover:bg-primary-container"
+          data-user-settings-trigger="gear" aria-label="個人設定">
+          <span class="material-symbols-outlined">settings</span>
+        </button>
+        <div class="hidden lg:block h-8 w-px bg-primary-container"></div>
+        <button type="button"
+          class="hidden lg:flex shrink-0 items-center gap-3 hover:bg-primary-container p-1.5 rounded-full transition-colors"
+          data-user-settings-trigger="user" aria-label="開啟個人設定">
+          <img alt="Profile" class="w-10 h-10 shrink-0 rounded-full object-cover border border-primary-container"
+            data-alt="A professional headshot of an Asian male executive in a sharp navy suit, clean corporate background, high key lighting, crisp focus, projecting authority and approachability suitable for an enterprise dashboard profile picture."
+            src="../../assets/images/avatar-default.jpg" data-current-user-avatar />
+          <div class="text-left hidden md:block">
+            <p class="text-label-md font-label-md text-on-primary"><span data-current-user-name></span></p>
+            <p class="text-[10px] font-label-sm text-on-primary-container">
+              <span data-current-user-role></span>
+            </p>
+          </div>
+        </button>
+      </div>
+    </header> -->
+    <!-- /256 -->
+
+
+    <!-- 257:新的客戶 -->
+
+<body class="customer-management-page bg-surface text-on-surface antialiased overflow-hidden flex h-screen">
+  <script>
+    window.currentPage = "customer";
+  </script>
+
+  <div data-sidebar></div>
+  <script src="../../assets/js/current-user.js"></script>
+  <script src="../../assets/layouts/sidebar.js"></script>
+
+  <main class="erp-app-main min-w-0 flex-1 h-screen min-h-0 flex flex-col overflow-hidden bg-surface relative">
+    <header
+      class="h-[70px] shrink-0 bg-sidebar-bg border-b border-primary-container flex items-center justify-between px-4 md:px-6 lg:px-margin-desktop z-40 shadow-[0_8px_20px_-12px_rgba(20,8,4,0.45)]">
+      <div class="flex items-center min-w-0 gap-2 lg:hidden">
+        <button type="button"
+          class="erp-mobile-menu-button p-2 text-on-primary-container hover:text-gold-accent transition-colors rounded-full hover:bg-primary-container active:scale-95"
+          data-sidebar-toggle aria-label="開啟主選單" aria-expanded="false" aria-controls="erp-sidebar">
+          <span class="material-symbols-outlined">menu</span>
+        </button>
+        <span class="font-label-md text-label-md text-on-primary whitespace-nowrap">智富車庫 ERP</span>
+      </div>
+
+      <div class="ml-auto flex items-center justify-end gap-4">
+        <button type="button"
+          class="p-2 text-on-primary-container hover:text-gold-accent transition-colors rounded-full hover:bg-primary-container relative"
+          aria-label="通知">
+          <!-- <span class="material-symbols-outlined">notifications</span> -->
+          <!-- <span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full"></span> -->
+        </button>
+        <button type="button"
+          class="p-2 text-on-primary-container hover:text-gold-accent transition-colors rounded-full hover:bg-primary-container"
+          aria-label="系統設定">
+          <span class="material-symbols-outlined">settings</span>
+        </button>
+        <div class="hidden lg:block h-8 w-px bg-primary-container"></div>
+        <button type="button"
+          class="hidden lg:flex items-center gap-3 hover:bg-primary-container p-1.5 rounded-full pr-4 transition-colors">
+          <img alt="Profile" class="w-10 h-10 rounded-full object-cover border border-primary-container"
+            src="../../assets/images/avatar-default.jpg" />
+          <div class="text-left hidden md:block">
+            <!-- <p class="text-label-md font-label-md text-on-primary">王大明</p> -->
+             <p class="text-label-md font-label-md text-on-primary"><span data-current-user-name></span></p>
+            <p class="text-[10px] font-label-sm text-on-primary-container">系統管理員</p>
+          </div>
+        </button>
+      </div>
     </header>
 
+    
+    <!-- /257 -->
     <div class="erp-content-scroll">
       <div class="erp-page-container flex flex-col gap-8 erp-page-a" data-page-transition>
         <div class="erp-main-page-header flex flex-col md:flex-row md:items-end justify-between gap-6">
@@ -426,12 +553,20 @@
             </div>
 
             <div class="flex-1"></div>
-
-            <button type="button" onclick="handleSearch()" class="erp-btn-primary is-lg w-full sm:w-auto">
+            <!-- 228 -->
+            <!-- <button type="button" onclick="handleSearch()" class="erp-btn-primary is-lg w-full sm:w-auto">
 
               <span class="material-symbols-outlined text-[18px]">search</span>
               搜尋
+            </button> -->
+            <button type="button" id="btnSearchCustomer" class="erp-btn-primary is-lg w-full sm:w-auto">
+              <span class="material-symbols-outlined text-[18px]">search</span>
+              搜尋
             </button>
+
+
+
+            <!-- /228 -->
           </div>
         </section>
 
@@ -1507,7 +1642,28 @@
     });
 
 
+    // 233
+    // function exportToExcel() {
+    //   // 1. 自動抓取網頁上目前選取的篩選與搜尋條件
+    //   const keyword = document.getElementById("searchKeyword")?.value || "";
+    //   const status = document.getElementById("filterStatus")?.value || "";
+    //   const startDate = document.getElementById("startDate")?.value || "";
+    //   const endDate = document.getElementById("endDate")?.value || "";
 
+    //   // 2. 組合後端接口網址並帶入查詢參數
+    //   const baseUrl = "http://localhost:8080/api/customers/export";
+    //   const params = new URLSearchParams({
+    //     keyword: keyword,
+    //     status: status,
+    //     startDate: startDate,
+    //     endDate: endDate
+    //   });
+
+    //   const exportUrl = `${baseUrl}?${params.toString()}`;
+
+    //   // 3. 讓瀏覽器直接導向該網址以觸發自動下載
+    //   window.location.href = exportUrl;
+    // }
     function exportToExcel() {
       // 1. 自動抓取網頁上目前選取的篩選與搜尋條件
       const keyword = document.getElementById("searchKeyword")?.value || "";
@@ -1523,14 +1679,32 @@
         startDate: startDate,
         endDate: endDate
       });
-
       const exportUrl = `${baseUrl}?${params.toString()}`;
 
-      // 3. 讓瀏覽器直接導向該網址以觸發自動下載
-      window.location.href = exportUrl;
+      // 3. 用 fetch 帶上驗證 Token 呼叫後端，取得檔案內容後再觸發下載
+      fetch(exportUrl, {
+        method: 'GET',
+        headers: getAuthHeaders()
+      })
+        .then(response => {
+          if (!response.ok) throw new Error("匯出失敗，狀態碼：" + response.status);
+          return response.blob();
+        })
+        .then(blob => {
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'customer_export.xlsx';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          window.URL.revokeObjectURL(url);
+        })
+        .catch(err => {
+          alert("匯出失敗：" + err.message);
+        });
     }
-
-
+    // /233
   </script>
 
 
@@ -1921,25 +2095,126 @@
     //==========================================
     // 🌟 新增功能：監聽搜尋按鈕，執行 Excel 10 種複合篩選邏輯
     // ==========================================
+
+    // 227
+    // document.addEventListener("DOMContentLoaded", function () {
+    //   // 1. 精準抓取您的「搜尋」按鈕 (利用 Class 屬性)
+    //   const searchBtn = document.querySelector("button.erp-btn-primary.is-lg");
+    //   if (!searchBtn) return;
+
+    //   searchBtn.addEventListener("click", function (e) {
+    //     e.preventDefault();
+
+    //     // 2. 抓取畫面上您定義的所有篩選條件
+    //     const keywordInput = document.querySelector("input.erp-search"); // 姓名/電話輸入框
+    //     const statusSelect = document.querySelector("select.erp-filter-control"); // 狀態選單
+    //     const dateInputs = document.querySelectorAll("input[type='date'].erp-filter-control"); // 日期框
+
+    //     const keyword = keywordInput ? keywordInput.value.trim() : "";
+    //     const status = statusSelect ? statusSelect.value.trim() : "";
+
+    //     // 抓取開始與結束日期
+    //     const startDate = dateInputs[0] ? dateInputs[0].value : "";
+    //     const endDate = dateInputs[1] ? dateInputs[1].value : "";
+
+    //     // 3. 安全性驗證：如果日期只填一個，跳出提示
+    //     if ((startDate && !endDate) || (!startDate && endDate)) {
+    //       alert("⚠️ 提示：若要使用日期篩選，必須同時選擇「起始日期」與「結束日期」！");
+    //       return;
+    //     }
+
+    //     // 直接呼叫已經修好的 loadCustomerTable,避免重複邏輯互相打架
+    //     loadCustomerTable(keyword, status, startDate, endDate);
+    //   }); // <-- 補上這行，用來結束 searchBtn 的 click 監聽器
+    // });     // <-- 補上這行，用來結束 document 的 DOMContentLoaded 監聽器
+    // 230
+    // document.addEventListener("DOMContentLoaded", function () {
+    //   // 限制搜尋的起始/結束日期，最多只能選到今天
+    //   const today = new Date();
+    //   const yyyy = today.getFullYear();
+    //   const mm = String(today.getMonth() + 1).padStart(2, '0');
+    //   const dd = String(today.getDate()).padStart(2, '0');
+    //   const todayStr = `${yyyy}-${mm}-${dd}`;
+
+    //   const startDateInput = document.getElementById("startDate");
+    //   const endDateInput = document.getElementById("endDate");
+    //   if (startDateInput) startDateInput.max = todayStr;
+    //   if (endDateInput) endDateInput.max = todayStr;
+
+    //   // 1. 精準抓取您的「搜尋」按鈕 (利用 Class 屬性)
+
+    //   // 229
+    //   // const searchBtn = document.querySelector("button.erp-btn-primary.is-lg");
+    //   const searchBtn = document.getElementById("btnSearchCustomer");
+    //   // /229
+    //   if (!searchBtn) return;
+
+    //   searchBtn.addEventListener("click", function (e) {
+    //     e.preventDefault();
+
+    //     // 2. 抓取畫面上您定義的所有篩選條件
+    //     const keywordInput = document.querySelector("input.erp-search"); // 姓名/電話輸入框
+    //     const statusSelect = document.querySelector("select.erp-filter-control"); // 狀態選單
+    //     const dateInputs = document.querySelectorAll("input[type='date'].erp-filter-control"); // 日期框
+
+    //     const keyword = keywordInput ? keywordInput.value.trim() : "";
+    //     const status = statusSelect ? statusSelect.value.trim() : "";
+
+    //     // 抓取開始與結束日期
+    //     const startDate = dateInputs[0] ? dateInputs[0].value : "";
+    //     const endDate = dateInputs[1] ? dateInputs[1].value : "";
+
+    //     // 3. 安全性驗證：如果日期只填一個，跳出提示
+    //     if ((startDate && !endDate) || (!startDate && endDate)) {
+    //       alert("⚠️ 提示：若要使用日期篩選，必須同時選擇「起始日期」與「結束日期」！");
+    //       return;
+    //     }
+
+    //     // 4. 安全性驗證：日期不可超過今天
+    //     if (startDate && startDate > todayStr) {
+    //       alert("⚠️ 起始日期不可超過今天！");
+    //       return;
+    //     }
+    //     if (endDate && endDate > todayStr) {
+    //       alert("⚠️ 結束日期不可超過今天！");
+    //       return;
+    //     }
+
+    //     // 直接呼叫已經修好的 loadCustomerTable,避免重複邏輯互相打架
+    //     loadCustomerTable(keyword, status, startDate, endDate);
+    //   }); // <-- 補上這行，用來結束 searchBtn 的 click 監聽器
+    // });     // <-- 補上這行，用來結束 document 的 DOMContentLoaded 監聽器
+
     document.addEventListener("DOMContentLoaded", function () {
-      // 1. 精準抓取您的「搜尋」按鈕 (利用 Class 屬性)
-      const searchBtn = document.querySelector("button.erp-btn-primary.is-lg");
+      // 限制搜尋的起始/結束日期，最多只能選到今天
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      const todayStr = `${yyyy}-${mm}-${dd}`;
+
+      const startDateInput = document.getElementById("startDate");
+      const endDateInput = document.getElementById("endDate");
+      if (startDateInput) startDateInput.max = todayStr;
+      if (endDateInput) endDateInput.max = todayStr;
+
+      // 1. 用 id 精準抓取「搜尋」按鈕，不再用容易重複的 class
+      const searchBtn = document.getElementById("btnSearchCustomer");
       if (!searchBtn) return;
 
       searchBtn.addEventListener("click", function (e) {
         e.preventDefault();
 
-        // 2. 抓取畫面上您定義的所有篩選條件
-        const keywordInput = document.querySelector("input.erp-search"); // 姓名/電話輸入框
-        const statusSelect = document.querySelector("select.erp-filter-control"); // 狀態選單
-        const dateInputs = document.querySelectorAll("input[type='date'].erp-filter-control"); // 日期框
+        // 2. 用 id 精準抓取畫面上的篩選條件，不再用共用 class
+        const keywordInput = document.getElementById("searchKeyword");
+        const statusSelect = document.getElementById("filterStatus");
 
         const keyword = keywordInput ? keywordInput.value.trim() : "";
         const status = statusSelect ? statusSelect.value.trim() : "";
 
-        // 抓取開始與結束日期
-        const startDate = dateInputs[0] ? dateInputs[0].value : "";
-        const endDate = dateInputs[1] ? dateInputs[1].value : "";
+        // 抓取開始與結束日期（直接用 id，不再用 querySelectorAll 陣列）
+        const startDate = startDateInput ? startDateInput.value : "";
+        const endDate = endDateInput ? endDateInput.value : "";
 
         // 3. 安全性驗證：如果日期只填一個，跳出提示
         if ((startDate && !endDate) || (!startDate && endDate)) {
@@ -1947,13 +2222,24 @@
           return;
         }
 
-        // 直接呼叫已經修好的 loadCustomerTable,避免重複邏輯互相打架
+        // 4. 安全性驗證：日期不可超過今天
+        if (startDate && startDate > todayStr) {
+          alert("⚠️ 起始日期不可超過今天！");
+          return;
+        }
+        if (endDate && endDate > todayStr) {
+          alert("⚠️ 結束日期不可超過今天！");
+          return;
+        }
+
+        // 直接呼叫已經修好的 loadCustomerTable，避免重複邏輯互相打架
         loadCustomerTable(keyword, status, startDate, endDate);
-      }); // <-- 補上這行，用來結束 searchBtn 的 click 監聽器
-    });     // <-- 補上這行，用來結束 document 的 DOMContentLoaded 監聽器
+      });
+    });
 
 
-
+    // /230
+    // /227
 
   </script>
 
