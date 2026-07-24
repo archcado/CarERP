@@ -233,6 +233,9 @@
                 name="password"
                 autocomplete="current-password"
                 placeholder="請輸入密碼"
+                pattern="[A-Za-z0-9]+"
+                title="只能輸入英文字母與數字"
+                oninput="restrictPasswordCharacters(this)"
                 required
                 type="password"
               />
@@ -427,7 +430,7 @@
           <label class="block font-title-sm text-title-sm text-on-surface">
             新密碼
             <div class="relative mt-2">
-              <input id="forgotNewPassword" class="erp-input w-full h-[48px] pl-4 pr-12 rounded-lg bg-surface font-body-md text-body-md" autocomplete="new-password" minlength="8" maxlength="72" required type="password" />
+              <input id="forgotNewPassword" class="erp-input w-full h-[48px] pl-4 pr-12 rounded-lg bg-surface font-body-md text-body-md" autocomplete="new-password" minlength="8" maxlength="72" pattern="[A-Za-z0-9]+" title="只能輸入英文字母與數字" oninput="restrictPasswordCharacters(this)" required type="password" />
               <button class="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface transition-colors" type="button" onclick="togglePasswordField('forgotNewPassword', this)" aria-label="顯示新密碼" aria-pressed="false">
                 <span class="material-symbols-outlined">visibility</span>
               </button>
@@ -436,7 +439,7 @@
           <label class="block font-title-sm text-title-sm text-on-surface">
             確認新密碼
             <div class="relative mt-2">
-              <input id="forgotConfirmPassword" class="erp-input w-full h-[48px] pl-4 pr-12 rounded-lg bg-surface font-body-md text-body-md" autocomplete="new-password" minlength="8" maxlength="72" required type="password" />
+              <input id="forgotConfirmPassword" class="erp-input w-full h-[48px] pl-4 pr-12 rounded-lg bg-surface font-body-md text-body-md" autocomplete="new-password" minlength="8" maxlength="72" pattern="[A-Za-z0-9]+" title="只能輸入英文字母與數字" oninput="restrictPasswordCharacters(this)" required type="password" />
               <button class="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface transition-colors" type="button" onclick="togglePasswordField('forgotConfirmPassword', this)" aria-label="顯示確認新密碼" aria-pressed="false">
                 <span class="material-symbols-outlined">visibility</span>
               </button>
@@ -546,6 +549,10 @@
 
         pwdInput.type = showPassword ? "text" : "password";
         eyeIcon.textContent = showPassword ? "visibility_off" : "visibility";
+      }
+
+      function restrictPasswordCharacters(input) {
+        input.value = input.value.replace(/[^A-Za-z0-9]/g, "");
       }
 
       function togglePasswordField(inputId, button) {
