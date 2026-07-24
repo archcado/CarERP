@@ -61,6 +61,9 @@ public class CustomerRepository {
         c.setCustomer_created_at(rs.getTimestamp("customer_created_at"));
         // c.setCustomer_is_deleted((Integer) rs.getObject("customer_is_deleted"));//243
         c.setCustomer_is_deleted(toInteger(rs.getObject("customer_is_deleted")));
+        // 258
+        c.setDisplay_status(rs.getString("display_status"));
+        // /258
         return c;
     };
 
@@ -223,62 +226,127 @@ public class CustomerRepository {
     // params.toArray());
     // }
     // }
-    public List<Customer> findList(String keyword, String status, String startDate, String endDate) {
-        StringBuilder sql = new StringBuilder(
-                "SELECT c.* FROM customers c " +
-                        "LEFT JOIN ( " +
-                        "   SELECT customer_id, order_status, " +
-                        "   ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC) AS rn " +
-                        "   FROM orders WHERE order_status <> 'CANCELLED' " +
-                        ") o ON o.customer_id = c.customer_id AND o.rn = 1 " +
-                        "LEFT JOIN ( " +
-                        "   SELECT customer_id, stage_code, " +
-                        "   ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC) AS rn " +
-                        "   FROM sales_opportunities " +
-                        ") so ON so.customer_id = c.customer_id AND so.rn = 1 " +
-                        "WHERE c.customer_is_deleted = 0 " +
-                        "  AND ( o.order_status IS NOT NULL " +
-                        "     OR so.stage_code IN ('assignedCustomer','requirementConfirmed','storeExperienceCompleted','quotationSent') "
-                        +
-                        "  ) ");
-        List<Object> params = new ArrayList<>();
+    // 256
+    // public List<Customer> findList(String keyword, String status, String startDate, String endDate) {
+    //     StringBuilder sql = new StringBuilder(
+    //             "SELECT c.* FROM customers c " +
+    //                     "LEFT JOIN ( " +
+    //                     "   SELECT customer_id, order_status, " +
+    //                     "   ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC) AS rn " +
+    //                     "   FROM orders WHERE order_status <> 'CANCELLED' " +
+    //                     ") o ON o.customer_id = c.customer_id AND o.rn = 1 " +
+    //                     "LEFT JOIN ( " +
+    //                     "   SELECT customer_id, stage_code, " +
+    //                     "   ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC) AS rn " +
+    //                     "   FROM sales_opportunities " +
+    //                     ") so ON so.customer_id = c.customer_id AND so.rn = 1 " +
+    //                     "WHERE c.customer_is_deleted = 0 " +
+    //                     "  AND ( o.order_status IS NOT NULL " +
+    //                     "     OR so.stage_code IN ('assignedCustomer','requirementConfirmed','storeExperienceCompleted','quotationSent') "
+    //                     +
+    //                     "  ) ");
+    //     List<Object> params = new ArrayList<>();
 
-        if (keyword != null && !keyword.isEmpty()) {
-            sql.append("AND (c.customer_name LIKE ? OR c.customer_phone LIKE ?) ");
-            params.add("%" + keyword + "%");
-            params.add("%" + keyword + "%");
-        }
+    //     if (keyword != null && !keyword.isEmpty()) {
+    //         sql.append("AND (c.customer_name LIKE ? OR c.customer_phone LIKE ?) ");
+    //         params.add("%" + keyword + "%");
+    //         params.add("%" + keyword + "%");
+    //     }
 
-        if (status != null && !status.isEmpty() && !"客戶狀態".equals(status)) {
-            Integer statusIdFilter = null;
-            if ("待分配業務".equals(status))
-                statusIdFilter = 1;
-            else if ("需求已確認".equals(status))
-                statusIdFilter = 2;
-            else if ("已到店體驗".equals(status))
-                statusIdFilter = 3;
-            else if ("報價已送出".equals(status))
-                statusIdFilter = 4;
-            else if ("合約已簽署".equals(status))
-                statusIdFilter = 5;
-            else if ("交易已完成".equals(status))
-                statusIdFilter = 6;
-            if (statusIdFilter != null) {
-                sql.append("AND c.customer_status_id = ? ");
-                params.add(statusIdFilter);
-            }
-        }
+    //     if (status != null && !status.isEmpty() && !"客戶狀態".equals(status)) {
+    //         Integer statusIdFilter = null;
+    //         if ("待分配業務".equals(status))
+    //             statusIdFilter = 1;
+    //         else if ("需求已確認".equals(status))
+    //             statusIdFilter = 2;
+    //         else if ("已到店體驗".equals(status))
+    //             statusIdFilter = 3;
+    //         else if ("報價已送出".equals(status))
+    //             statusIdFilter = 4;
+    //         else if ("合約已簽署".equals(status))
+    //             statusIdFilter = 5;
+    //         else if ("交易已完成".equals(status))
+    //             statusIdFilter = 6;
+    //         if (statusIdFilter != null) {
+    //             sql.append("AND c.customer_status_id = ? ");
+    //             params.add(statusIdFilter);
+    //         }
+    //     }
 
-        if (startDate != null && !startDate.isEmpty() && endDate != null && !endDate.isEmpty()) {
-            sql.append("AND c.customer_created_at BETWEEN ? AND ? ");
-            params.add(startDate + " 00:00:00");
-            params.add(endDate + " 23:59:59");
-        }
+    //     if (startDate != null && !startDate.isEmpty() && endDate != null && !endDate.isEmpty()) {
+    //         sql.append("AND c.customer_created_at BETWEEN ? AND ? ");
+    //         params.add(startDate + " 00:00:00");
+    //         params.add(endDate + " 23:59:59");
+    //     }
 
-        sql.append("ORDER BY c.customer_id ASC");
+    //     sql.append("ORDER BY c.customer_id ASC");
 
-        return jdbcTemplate.query(sql.toString(), customerRowMapper, params.toArray());
+    //     return jdbcTemplate.query(sql.toString(), customerRowMapper, params.toArray());
+    // }
+
+public List<Customer> findList(String keyword, String status, String startDate, String endDate) {
+    StringBuilder sql = new StringBuilder(
+        "SELECT c.*, " +
+        "  CASE " +
+        "    WHEN o.order_status = 'PENDING' THEN N'交易已完成' " +
+        "    WHEN o.order_status = 'COMPLETED' THEN N'合約已簽署' " +
+        "    WHEN so.stage_code = 'assignedCustomer' THEN N'待分配業務' " +
+        "    WHEN so.stage_code = 'requirementConfirmed' THEN N'需求已確認' " +
+        "    WHEN so.stage_code = 'storeExperienceCompleted' THEN N'已到店體驗' " +
+        "    WHEN so.stage_code = 'quotationSent' THEN N'報價已送出' " +
+        "    WHEN so.stage_code = 'contractSigned' THEN N'合約已簽署' " +
+        "    WHEN so.stage_code = 'dealCompleted' THEN N'交易已完成' " +
+        "    ELSE N'待分配業務' " +
+        "  END AS display_status " +
+        "FROM customers c " +
+        "LEFT JOIN ( " +
+        "   SELECT customer_id, order_status, " +
+        "   ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC) AS rn " +
+        "   FROM orders WHERE order_status <> 'CANCELLED' " +
+        ") o ON o.customer_id = c.customer_id AND o.rn = 1 " +
+        "LEFT JOIN ( " +
+        "   SELECT customer_id, stage_code, " +
+        "   ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC) AS rn " +
+        "   FROM sales_opportunities " +
+        ") so ON so.customer_id = c.customer_id AND so.rn = 1 " +
+        "WHERE c.customer_is_deleted = 0 "
+    );
+    List<Object> params = new ArrayList<>();
+
+    if (keyword != null && !keyword.isEmpty()) {
+        sql.append("AND (c.customer_name LIKE ? OR c.customer_phone LIKE ?) ");
+        params.add("%" + keyword + "%");
+        params.add("%" + keyword + "%");
     }
 
+    if (status != null && !status.isEmpty() && !"客戶狀態".equals(status)) {
+        sql.append("AND ( CASE " +
+            "    WHEN o.order_status = 'PENDING' THEN N'交易已完成' " +
+            "    WHEN o.order_status = 'COMPLETED' THEN N'合約已簽署' " +
+            "    WHEN so.stage_code = 'assignedCustomer' THEN N'待分配業務' " +
+            "    WHEN so.stage_code = 'requirementConfirmed' THEN N'需求已確認' " +
+            "    WHEN so.stage_code = 'storeExperienceCompleted' THEN N'已到店體驗' " +
+            "    WHEN so.stage_code = 'quotationSent' THEN N'報價已送出' " +
+            "    WHEN so.stage_code = 'contractSigned' THEN N'合約已簽署' " +
+            "    WHEN so.stage_code = 'dealCompleted' THEN N'交易已完成' " +
+            "    ELSE N'待分配業務' " +
+            "  END = ? ) ");
+        params.add(status);
+    }
+
+    if (startDate != null && !startDate.isEmpty() && endDate != null && !endDate.isEmpty()) {
+        sql.append("AND c.customer_created_at BETWEEN ? AND ? ");
+        params.add(startDate + " 00:00:00");
+        params.add(endDate + " 23:59:59");
+    }
+
+    sql.append("ORDER BY c.customer_id ASC");
+
+    return jdbcTemplate.query(sql.toString(), customerRowMapper, params.toArray());
+}
+
+
+
+// /256
     // /242
 }

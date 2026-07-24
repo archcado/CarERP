@@ -660,7 +660,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     return response.json();
                 })
                 .then(updatedOrder => {
-                    alert(`✅ 訂單更新成功！`);
+                    alert(`訂單更新成功！`);
                     fetchOrderList(); // 重新整理列表
                 })
                 .catch(error => {

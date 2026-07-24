@@ -31,6 +31,9 @@ public class Customer {
     private String customer_note;
     private Timestamp customer_created_at;
     private Integer customer_is_deleted;
+    // 257
+    private String display_status;
+    // /257
 
     public String getCustomer_id() { return customer_id; }
     public void setCustomer_id(String customer_id) { this.customer_id = customer_id; }
@@ -91,4 +94,11 @@ public class Customer {
 
     public Integer getCustomer_is_deleted() { return customer_is_deleted; }
     public void setCustomer_is_deleted(Integer customer_is_deleted) { this.customer_is_deleted = customer_is_deleted; }
+
+
+// 258
+    public String getDisplay_status() { return display_status; }
+    public void setDisplay_status(String display_status) { this.display_status = display_status; }
+
+// /258
 }

@@ -65,19 +65,47 @@ public class CustomerService {
                 statusId = 6;
         }
 
+        // String sourceStr = data.get("source_id") != null ?
+        // data.get("source_id").toString().trim() : "";
+        // Integer sourceId = 1;
+        // if ("汽車論壇".equals(sourceStr))
+        // sourceId = 2;
+        // else if ("網路訊息".equals(sourceStr))
+        // sourceId = 3;
+        // else if ("親友介紹".equals(sourceStr))
+        // sourceId = 4;
+        // else if ("車主介紹".equals(sourceStr))
+        // sourceId = 5;
+        // else if ("其他".equals(sourceStr))
+        // sourceId = 6;
+        // 265
         String sourceStr = data.get("source_id") != null ? data.get("source_id").toString().trim() : "";
-        Integer sourceId = 1;
-        if ("汽車論壇".equals(sourceStr))
+        Integer sourceId = 1; // 官方網站（預設）
+        if ("Google 搜尋".equals(sourceStr))
             sourceId = 2;
-        else if ("網路訊息".equals(sourceStr))
+        else if ("Facebook".equals(sourceStr))
             sourceId = 3;
-        else if ("親友介紹".equals(sourceStr))
+        else if ("Instagram".equals(sourceStr))
             sourceId = 4;
-        else if ("車主介紹".equals(sourceStr))
+        else if ("LINE 官方帳號".equals(sourceStr))
             sourceId = 5;
-        else if ("其他".equals(sourceStr))
+        else if ("門市來客".equals(sourceStr))
             sourceId = 6;
-
+        else if ("客戶轉介".equals(sourceStr))
+            sourceId = 7;
+        else if ("活動名單".equals(sourceStr))
+            sourceId = 8;
+        else if ("其他".equals(sourceStr))
+            sourceId = 9;
+        else if ("8891 汽車平台".equals(sourceStr))
+            sourceId = 10;
+        else if ("SUM 汽車平台".equals(sourceStr))
+            sourceId = 11;
+        else if ("HOT 大聯盟".equals(sourceStr))
+            sourceId = 12;
+        else if ("電話來詢".equals(sourceStr))
+            sourceId = 13;
+// /265
         Object rawLoan = data.get("customer_loan_assistance_required");
         Object rawTrade = data.get("customer_trade_in_required");
         Boolean loanBit = rawLoan != null
