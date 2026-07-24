@@ -9,6 +9,7 @@ import com.example.termproject.exception.VehicleNotFoundException;
 import com.example.termproject.repo.OrderRepository;
 import com.example.termproject.repo.VehicleDependencyQueryRepository;
 import com.example.termproject.repo.VehicleDependencySummary;
+import com.example.termproject.repo.VehicleImageRepo;
 import com.example.termproject.repo.VehicleMaintenanceRepo;
 import com.example.termproject.repo.VehicleRepo;
 import jakarta.persistence.EntityManager;
@@ -36,7 +37,8 @@ public class VehicleService {
     private final VehicleRepo vehicleRepo;
     private final VehicleMaintenanceRepo maintenanceRepo;
     private final VehicleDependencyQueryRepository dependencyQueryRepository;
-    private final OrderRepository orderRepository; // 【對接】注入你的 OrderRepository
+    private final OrderRepository orderRepository;
+    private final VehicleImageRepo imageRepo; // 注入 VehicleImageRepo
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -117,7 +119,7 @@ public class VehicleService {
         vehicle.setCertificationStatus(request.getCertificationStatus());
         vehicle.setFuelType(request.getFuelType());
 
-        // 【關鍵】強制由後端計算建議售價（忽視任何前端傳入值）
+        // 強制由後端計算建議售價
         refreshSuggestedPrice(vehicle);
 
         // 先儲存取得 vehicleId
@@ -194,7 +196,7 @@ public class VehicleService {
         if (request.getCertificationStatus() != null)
             vehicle.setCertificationStatus(request.getCertificationStatus());
 
-        // 【關鍵】無論前端傳什麼，都強制根據最新狀態重新計算建議售價
+        // 無論前端傳什麼，都強制根據最新狀態重新計算建議售價
         refreshSuggestedPrice(vehicle);
 
         // 2. 處理新上傳圖片
@@ -235,7 +237,7 @@ public class VehicleService {
         Vehicles vehicle = vehicleRepo.findByFlexibleLicensePlate(plate.trim())
                 .orElseThrow(() -> new RuntimeException("查無此車牌 [" + plate + "] 之車輛資料"));
 
-        // 2. 判斷車輛狀態與不可用原因（調用對接後的鎖定邏輯）
+        // 2. 判斷車輛狀態與不可用原因
         AvailabilityResult result = checkVehicleAvailability(vehicle);
 
         // 3. 組裝 DTO 回傳
@@ -249,37 +251,6 @@ public class VehicleService {
                 .available(result.isAvailable())
                 .unavailableReason(result.getReason())
                 .build();
-    }
-
-    /**
-     * 輔助方法：將上傳的圖片檔案存至伺服器指定目錄，並回傳相對 URL
-     */
-    private String saveUploadedFile(MultipartFile file, String vehicleId) {
-        try {
-            String projectPath = System.getProperty("user.dir");
-            String uploadDir = projectPath + File.separator + "src" + File.separator + "main"
-                    + File.separator + "resources" + File.separator + "static"
-                    + File.separator + "assets" + File.separator + "images"
-                    + File.separator + "vehicles" + File.separator + vehicleId + File.separator;
-
-            File dir = new File(uploadDir);
-            if (!dir.exists()) {
-                dir.mkdirs();
-            }
-
-            String originalFilename = file.getOriginalFilename();
-            String extension = (originalFilename != null && originalFilename.contains("."))
-                    ? originalFilename.substring(originalFilename.lastIndexOf("."))
-                    : ".jpg";
-            String newFilename = "main_" + System.currentTimeMillis() + extension;
-
-            File destFile = new File(dir, newFilename);
-            file.transferTo(destFile);
-
-            return "/assets/images/vehicles/" + vehicleId + "/" + newFilename;
-        } catch (IOException e) {
-            throw new RuntimeException("圖片檔案儲存失敗：" + e.getMessage(), e);
-        }
     }
 
     /**
@@ -319,7 +290,81 @@ public class VehicleService {
         }
     }
 
-    // ── 以下為「整備紀錄」獨立 CRUD 功能 ──
+    // ── 🌟 車輛照片獨立管理功能 ──
+
+    /**
+     * 10. 批次上傳車輛照片
+     */
+    @Transactional
+    public VehicleDetailDTO uploadImages(String vehicleId, MultipartFile[] files) {
+        Vehicles vehicle = vehicleRepo.findByVehicleId(vehicleId)
+                .orElseThrow(() -> new VehicleNotFoundException(vehicleId));
+
+        if (files != null && files.length > 0) {
+            if (vehicle.getImages() == null) {
+                vehicle.setImages(new ArrayList<>());
+            }
+
+            int currentOrder = vehicle.getImages().size();
+            boolean hasMain = vehicle.getImages().stream().anyMatch(img -> Boolean.TRUE.equals(img.getIsMain()));
+
+            for (MultipartFile file : files) {
+                if (file.isEmpty()) continue;
+
+                String imageUrl = saveUploadedFile(file, vehicleId);
+
+                VehicleImage image = new VehicleImage();
+                image.setVehicle(vehicle);
+                image.setImageUrl(imageUrl);
+                image.setDisplayOrder(++currentOrder);
+
+                // 如果目前沒有主圖，把第一張設為主圖
+                if (!hasMain) {
+                    image.setIsMain(true);
+                    hasMain = true;
+                } else {
+                    image.setIsMain(false);
+                }
+
+                vehicle.getImages().add(image);
+            }
+
+            vehicleRepo.saveAndFlush(vehicle);
+            entityManager.refresh(vehicle);
+        }
+
+        return convertToDetailDTO(vehicle);
+    }
+
+    /**
+     * 11. 刪除指定的單張照片
+     */
+    @Transactional
+    public VehicleDetailDTO deleteImage(String vehicleId, Long imageId) {
+        Vehicles vehicle = vehicleRepo.findByVehicleId(vehicleId)
+                .orElseThrow(() -> new VehicleNotFoundException(vehicleId));
+
+        VehicleImage targetImage = imageRepo.findById(imageId)
+                .orElseThrow(() -> new IllegalArgumentException("找不到圖片 ID: " + imageId));
+
+        if (!targetImage.getVehicle().getVehicleId().equals(vehicleId)) {
+            throw new IllegalArgumentException("此照片不屬於該車輛！");
+        }
+
+        if (vehicle.getImages() != null) {
+            vehicle.getImages().remove(targetImage);
+        }
+
+        imageRepo.delete(targetImage);
+        imageRepo.flush();
+
+        Vehicles updatedVehicle = vehicleRepo.saveAndFlush(vehicle);
+        entityManager.refresh(updatedVehicle);
+
+        return convertToDetailDTO(updatedVehicle);
+    }
+
+    // ── 「整備紀錄」獨立 CRUD 功能 ──
 
     public VehicleMaintenanceDTO getMaintenance(String vehicleId, String maintenanceId) {
         vehicleRepo.findByVehicleId(vehicleId)
@@ -352,7 +397,6 @@ public class VehicleService {
         Vehicles vehicle = vehicleRepo.findByVehicleId(vehicleId)
                 .orElseThrow(() -> new VehicleNotFoundException(vehicleId));
 
-        // 1. 建立整備物件
         VehicleMaintenance newRecord = VehicleMaintenance.builder()
                 .vehicle(vehicle)
                 .vendorName(request.getVendorName())
@@ -363,14 +407,11 @@ public class VehicleService {
                 .maintenanceStatus(request.getMaintenanceStatus())
                 .build();
 
-        // 2. 直接由 maintenanceRepo 儲存並 Flush，確保 SQL SUM() 能夠查到這一筆資料
         maintenanceRepo.saveAndFlush(newRecord);
 
-        // 3. 重新計算 suggestedPrice 並存回車輛
         refreshSuggestedPrice(vehicle);
         Vehicles savedVehicle = vehicleRepo.saveAndFlush(vehicle);
 
-        // 4. 清除 EntityManager 快取，確保回傳的 DetailDTO 能拿到最新關聯的 List
         entityManager.refresh(savedVehicle);
 
         return convertToDetailDTO(savedVehicle);
@@ -422,16 +463,13 @@ public class VehicleService {
         }
 
         maintenanceRepo.delete(record);
-
         maintenanceRepo.flush();
 
         Vehicles updatedVehicle = vehicleRepo.saveAndFlush(vehicle);
 
-        // DB刪除完成後重新計算
         refreshSuggestedPrice(updatedVehicle);
 
         updatedVehicle = vehicleRepo.saveAndFlush(updatedVehicle);
-
         entityManager.refresh(updatedVehicle);
 
         return convertToDetailDTO(updatedVehicle);
@@ -439,9 +477,34 @@ public class VehicleService {
 
     // ── 內部私有輔助類別與方法 ──
 
-    /**
-     * 車輛可售性檢查結果之封裝物件
-     */
+    private String saveUploadedFile(MultipartFile file, String vehicleId) {
+        try {
+            String projectPath = System.getProperty("user.dir");
+            String uploadDir = projectPath + File.separator + "src" + File.separator + "main"
+                    + File.separator + "resources" + File.separator + "static"
+                    + File.separator + "assets" + File.separator + "images"
+                    + File.separator + "vehicles" + File.separator + vehicleId + File.separator;
+
+            File dir = new File(uploadDir);
+            if (!dir.exists()) {
+                dir.mkdirs();
+            }
+
+            String originalFilename = file.getOriginalFilename();
+            String extension = (originalFilename != null && originalFilename.contains("."))
+                    ? originalFilename.substring(originalFilename.lastIndexOf("."))
+                    : ".jpg";
+            String newFilename = "img_" + System.currentTimeMillis() + extension;
+
+            File destFile = new File(dir, newFilename);
+            file.transferTo(destFile);
+
+            return "/assets/images/vehicles/" + vehicleId + "/" + newFilename;
+        } catch (IOException e) {
+            throw new RuntimeException("圖片檔案儲存失敗：" + e.getMessage(), e);
+        }
+    }
+
     private static class AvailabilityResult {
         private final boolean available;
         private final String reason;
@@ -455,24 +518,17 @@ public class VehicleService {
         public String getReason() { return reason; }
     }
 
-    /**
-     * 【核心邏輯】綜合訂單與車輛狀態判斷車輛是否可販售
-     */
     private AvailabilityResult checkVehicleAvailability(Vehicles vehicle) {
-        // 1. 定義會「鎖定」車輛的訂單狀態（待處理 PENDING, 已完成 COMPLETED）
         List<OrderStatus> lockingStatuses = Arrays.asList(OrderStatus.PENDING, OrderStatus.COMPLETED);
 
-        // 2. 利用你的 OrderRepository 查詢該車輛是否有待處理或已完成的訂單
         boolean hasLockingOrder = orderRepository
                 .findFirstByVehicleIdAndOrderStatusIn(vehicle.getVehicleId(), lockingStatuses)
                 .isPresent();
 
-        // 3. 優先判斷訂單鎖定狀態
         if (hasLockingOrder) {
             return new AvailabilityResult(false, "該車輛已有進行中（待處理）或已成交之訂單，暫無法販售");
         }
 
-        // 4. 若無活躍訂單（或訂單已取消 CANCELLED），才依據車輛自身狀態（VehicleStatus）判定
         VehicleStatus status = vehicle.getCurrentStatus();
 
         if (status == VehicleStatus.STOCK) {
@@ -498,7 +554,6 @@ public class VehicleService {
     }
 
     private VehicleDetailDTO convertToDetailDTO(Vehicles vehicle) {
-
         List<VehicleImageDTO> imageDTOs = new ArrayList<>();
 
         if (vehicle.getImages() != null) {
@@ -540,10 +595,8 @@ public class VehicleService {
                 .color(vehicle.getColor())
                 .vin(vehicle.getVin())
                 .note(vehicle.getNote())
-
                 .purchasePrice(purchasePrice)
                 .suggestedPrice(suggestedPrice)
-
                 .currentStatus(statusStr)
                 .certificationStatus(vehicle.getCertificationStatus())
                 .fuelType(vehicle.getFuelType())
@@ -552,11 +605,6 @@ public class VehicleService {
                 .build();
     }
 
-    /**
-     * 更新建議售價
-     *
-     * 建議售價 = 收車價格 × 1.15 + 整備總額
-     */
     private void refreshSuggestedPrice(Vehicles vehicle) {
         BigDecimal purchasePrice = vehicle.getPurchasePrice();
         if (purchasePrice == null) {
@@ -564,7 +612,6 @@ public class VehicleService {
         }
 
         BigDecimal maintenanceTotal = BigDecimal.ZERO;
-        // 只有當 vehicleId 存在時才去 DB 查整備費用，避免新建物件時傳入 null
         if (vehicle.getVehicleId() != null) {
             BigDecimal dbTotal = maintenanceRepo.getTotalMaintenanceCost(vehicle.getVehicleId());
             if (dbTotal != null) {
@@ -572,7 +619,6 @@ public class VehicleService {
             }
         }
 
-        // 計算公式：purchasePrice * 1.15 + maintenanceTotal
         BigDecimal suggestedPrice = purchasePrice
                 .multiply(new BigDecimal("1.15"))
                 .add(maintenanceTotal)
@@ -580,5 +626,4 @@ public class VehicleService {
 
         vehicle.setSuggestedPrice(suggestedPrice);
     }
-
 }
