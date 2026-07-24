@@ -6,6 +6,33 @@ let currentAuthorizedEmployeeId = null;
 
 document.addEventListener("DOMContentLoaded", function () {
 
+    const todayStr = new Date().toISOString().split('T')[0];
+    const docSearchDateTo = document.getElementById('docSearchDateTo');
+    if (docSearchDateTo) {
+        docSearchDateTo.max = todayStr;
+        if (docSearchDateTo.value && docSearchDateTo.value > todayStr) {
+            docSearchDateTo.value = todayStr;
+        }
+        docSearchDateTo.addEventListener('change', function () {
+            if (docSearchDateTo.value && docSearchDateTo.value > todayStr) {
+                docSearchDateTo.value = todayStr;
+            }
+        });
+    }
+
+    const docSearchDateFrom = document.getElementById('docSearchDateFrom');
+    if (docSearchDateFrom) {
+        docSearchDateFrom.max = todayStr;
+        if (docSearchDateFrom.value && docSearchDateFrom.value > todayStr) {
+            docSearchDateFrom.value = todayStr;
+        }
+        docSearchDateFrom.addEventListener('change', function () {
+            if (docSearchDateFrom.value && docSearchDateFrom.value > todayStr) {
+                docSearchDateFrom.value = todayStr;
+            }
+        });
+    }
+
     fetchDocumentList();
     fetchEligibleOrders();
 

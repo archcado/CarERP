@@ -5,6 +5,33 @@ let currentAuthorizedEmployeeId = null;
 
 document.addEventListener("DOMContentLoaded", function () {
 
+    const todayStr = new Date().toISOString().split('T')[0];
+    const getProcSearchDateTo = document.getElementById('getProcSearchDateTo');
+    if (getProcSearchDateTo) {
+        getProcSearchDateTo.max = todayStr;
+        if (getProcSearchDateTo.value && getProcSearchDateTo.value > todayStr) {
+            getProcSearchDateTo.value = todayStr;
+        }
+        getProcSearchDateTo.addEventListener('change', function () {
+            if (getProcSearchDateTo.value && getProcSearchDateTo.value > todayStr) {
+                getProcSearchDateTo.value = todayStr;
+            }
+        });
+    }
+
+    const getProcSearchDateFrom = document.getElementById('getProcSearchDateFrom');
+    if (getProcSearchDateFrom) {
+        getProcSearchDateFrom.max = todayStr;
+        if (getProcSearchDateFrom.value && getProcSearchDateFrom.value > todayStr) {
+            getProcSearchDateFrom.value = todayStr;
+        }
+        getProcSearchDateFrom.addEventListener('change', function () {
+            if (getProcSearchDateFrom.value && getProcSearchDateFrom.value > todayStr) {
+                getProcSearchDateFrom.value = todayStr;
+            }
+        });
+    }
+
     fetchDocumentList();
     fetchEligibleProcurements();
 
