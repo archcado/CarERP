@@ -1964,6 +1964,35 @@
               <dt>負責業務</dt>
               <dd id="modalSalespersonName">-</dd>
             </div>
+            <div class="customer-detail-item md:col-span-2">
+              <dt>
+                <label for="modalCustomerStageSelect">銷售階段</label>
+              </dt>
+              <dd class="mt-2 flex flex-col sm:flex-row gap-3 sm:items-center">
+                <select
+                  id="modalCustomerStageSelect"
+                  class="min-w-[220px] rounded-lg border border-surface-border bg-surface px-3 py-2 text-sidebar-bg focus:border-gold-accent focus:ring-1 focus:ring-gold-accent"
+                >
+                  <option value="assignedCustomer">已分配客戶</option>
+                  <option value="requirementConfirmed">需求已確認</option>
+                  <option value="storeExperienceCompleted">已到店體驗</option>
+                  <option value="quotationSent">報價已送出</option>
+                  <option value="contractSigned">合約已簽署</option>
+                </select>
+                <button
+                  id="modalSaveCustomerStageButton"
+                  type="button"
+                  class="erp-btn-secondary is-sm"
+                >
+                  儲存階段
+                </button>
+                <span
+                  id="modalCustomerStageMessage"
+                  class="text-sm text-on-surface-variant"
+                  aria-live="polite"
+                ></span>
+              </dd>
+            </div>
             <div class="customer-detail-item">
               <dt>最後聯絡</dt>
               <dd id="modalLastContact">-</dd>

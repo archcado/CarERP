@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.termproject.dto.SalesOpportunityItemResponse;
+import com.example.termproject.dto.UpdateSalesOpportunityStageRequest;
 import com.example.termproject.repo.SalesOpportunityRepository;
 
 @Service
@@ -55,6 +56,55 @@ public class SalesOpportunityService {
                 range == null ? null : range.toExclusiveDateTime());
     }
 
+    @Transactional
+    public SalesOpportunityItemResponse updateStage(
+            String opportunityId,
+            UpdateSalesOpportunityStageRequest request) {
+
+        if (request == null) {
+            throw badRequest("request body is required");
+        }
+
+        String normalizedOpportunityId =
+                normalizeRequiredId(opportunityId, "opportunityId");
+        String normalizedSalespersonId =
+                normalizeRequiredSalespersonId(request.salespersonId());
+        String normalizedStage = normalizeEditableStage(request.stage());
+
+        SalesOpportunityItemResponse opportunity =
+                salesOpportunityRepository
+                        .findByIdAndSalespersonId(
+                                normalizedOpportunityId,
+                                normalizedSalespersonId)
+                        .orElseThrow(() -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "找不到此業務負責的銷售商機"));
+
+        if (!"open".equalsIgnoreCase(opportunity.status())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "只有進行中的商機可以修改銷售階段");
+        }
+
+        int updatedRows = salesOpportunityRepository.updateStage(
+                normalizedOpportunityId,
+                normalizedSalespersonId,
+                normalizedStage);
+        if (updatedRows != 1) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "商機狀態已變更，請重新整理後再試");
+        }
+
+        return salesOpportunityRepository
+                .findByIdAndSalespersonId(
+                        normalizedOpportunityId,
+                        normalizedSalespersonId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "更新後無法取得銷售商機"));
+    }
+
     private String normalizeOptionalSalespersonId(String value) {
         String normalized = normalizeOptionalTrimmed(value);
         if (normalized == null) {
@@ -91,6 +141,34 @@ public class SalesOpportunityService {
             throw badRequest("status is not a valid opportunity status code");
         }
         return lower;
+    }
+
+    private String normalizeRequiredId(String value, String fieldName) {
+        String normalized = normalizeOptionalTrimmed(value);
+        if (normalized == null) {
+            throw badRequest(fieldName + " is required");
+        }
+        return normalized;
+    }
+
+    private String normalizeRequiredSalespersonId(String value) {
+        String normalized = normalizeRequiredId(value, "salespersonId")
+                .toUpperCase(Locale.ROOT);
+        if (!normalized.matches("^S\\d{3}$")) {
+            throw badRequest("salespersonId must match ^S\\d{3}$");
+        }
+        return normalized;
+    }
+
+    private String normalizeEditableStage(String value) {
+        String normalized = normalizeRequiredId(value, "stage");
+        if (!VALID_STAGES.contains(normalized)) {
+            throw badRequest("stage is not a valid sales stage code");
+        }
+        if ("dealCompleted".equals(normalized)) {
+            throw badRequest("交易已完成必須由正式訂單流程更新");
+        }
+        return normalized;
     }
 
     private String normalizeOptionalTrimmed(String value) {

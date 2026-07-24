@@ -120,6 +120,7 @@ const state = {
   isLoading: false,
   loadError: null,
   isSavingFollowUp: false,
+  isSavingStage: false,
   range: getSalesRangeFromUrl(),
   activityItems: [],
   activityPage: 0,
@@ -2614,6 +2615,29 @@ function openCustomerDetail(customerId) {
   stageElement.textContent = buildStageText(customer.stage);
   stageElement.className = getStageBadgeClass(customer.stage);
 
+  const stageSelect = document.getElementById("modalCustomerStageSelect");
+  const saveStageButton = document.getElementById(
+    "modalSaveCustomerStageButton",
+  );
+  const stageMessage = document.getElementById("modalCustomerStageMessage");
+  const canEditStage =
+    Boolean(customer.opportunityId) &&
+    customer.opportunityStatus === "open" &&
+    customer.stage !== "dealCompleted";
+  stageSelect.value =
+    customer.stage && customer.stage !== "dealCompleted"
+      ? customer.stage
+      : "assignedCustomer";
+  stageSelect.disabled = !canEditStage;
+  saveStageButton.disabled = !canEditStage;
+  stageMessage.textContent = customer.opportunityId
+    ? customer.stage === "dealCompleted"
+      ? "交易完成階段由訂單流程維護"
+      : customer.opportunityStatus !== "open"
+        ? "已關閉的商機不可修改"
+        : ""
+    : "此客戶尚無可修改的銷售商機";
+
   const modal = document.getElementById("customerDetailModal");
   modal.classList.add("is-open");
   modal.setAttribute("aria-hidden", "false");
@@ -2622,6 +2646,75 @@ function openCustomerDetail(customerId) {
   window.setTimeout(() => {
     document.getElementById("modalCloseButton").focus();
   }, 0);
+}
+
+async function saveActiveCustomerStage() {
+  if (state.isSavingStage) return;
+  const customer = getCustomerById(state.activeCustomerId);
+  if (!customer?.opportunityId) {
+    window.alert("此客戶尚無可修改的銷售商機。");
+    return;
+  }
+
+  const stageSelect = document.getElementById("modalCustomerStageSelect");
+  const saveButton = document.getElementById(
+    "modalSaveCustomerStageButton",
+  );
+  const message = document.getElementById("modalCustomerStageMessage");
+  const selectedStage = stageSelect.value;
+  if (!SALES_STAGE_CODE_SET.has(selectedStage) ||
+      selectedStage === "dealCompleted") {
+    window.alert("請選擇可由工作台修改的銷售階段。");
+    return;
+  }
+  if (selectedStage === customer.stage) {
+    message.textContent = "目前已是此銷售階段";
+    return;
+  }
+
+  state.isSavingStage = true;
+  stageSelect.disabled = true;
+  saveButton.disabled = true;
+  saveButton.textContent = "儲存中…";
+  message.textContent = "";
+
+  try {
+    await requestJson(
+      `/api/sales/opportunities/${encodeURIComponent(customer.opportunityId)}/stage`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({
+          salespersonId: state.salespersonId,
+          stage: selectedStage,
+        }),
+      },
+    );
+    await reloadWorkspaceData();
+    const refreshedCustomer = getCustomerById(customer.customerId);
+    if (refreshedCustomer) {
+      state.activeCustomerId = refreshedCustomer.customerId;
+      openCustomerDetail(refreshedCustomer.customerId);
+      document.getElementById("modalCustomerStageMessage").textContent =
+        "銷售階段已更新";
+    }
+    updatePageMessage("客戶銷售階段已同步更新。", "info");
+  } catch (error) {
+    console.error("更新銷售階段失敗", error);
+    message.textContent = getApiErrorMessage(
+      error,
+      "更新失敗，請稍後再試。",
+    );
+  } finally {
+    state.isSavingStage = false;
+    const activeCustomer = getCustomerById(state.activeCustomerId);
+    const canEdit =
+      Boolean(activeCustomer?.opportunityId) &&
+      activeCustomer?.opportunityStatus === "open" &&
+      activeCustomer?.stage !== "dealCompleted";
+    stageSelect.disabled = !canEdit;
+    saveButton.disabled = !canEdit;
+    saveButton.textContent = "儲存階段";
+  }
 }
 
 function closeCustomerDetail() {
@@ -3257,6 +3350,10 @@ function bindEvents() {
       state.kpiFilter = "";
       applyFilters();
     });
+
+  document
+    .getElementById("modalSaveCustomerStageButton")
+    .addEventListener("click", saveActiveCustomerStage);
 
   document.querySelectorAll("[data-kpi-filter]").forEach((button) => {
     button.addEventListener("click", () => {

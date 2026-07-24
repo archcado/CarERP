@@ -7,6 +7,7 @@ import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -82,6 +83,63 @@ public class SalesOpportunityRepository {
                 endTimestamp,
                 startTimestamp,
                 endTimestamp);
+    }
+
+    public Optional<SalesOpportunityItemResponse> findByIdAndSalespersonId(
+            String opportunityId,
+            String salespersonId) {
+
+        String sql = """
+                SELECT
+                    opportunity.opportunity_id,
+                    opportunity.customer_id,
+                    opportunity.salesperson_id,
+                    opportunity.stage_code,
+                    opportunity.status_code,
+                    opportunity.expected_amount,
+                    opportunity.quoted_amount,
+                    opportunity.probability,
+                    opportunity.expected_close_date,
+                    opportunity.completed_at,
+                    opportunity.lost_at,
+                    opportunity.lost_stage_code,
+                    opportunity.closed_at,
+                    opportunity.lost_reason_code,
+                    opportunity.note,
+                    opportunity.created_at
+                FROM dbo.sales_opportunities AS opportunity
+                WHERE opportunity.opportunity_id = ?
+                  AND opportunity.salesperson_id = ?
+                """;
+
+        return jdbcTemplate.query(
+                        sql,
+                        new SalesOpportunityRowMapper(),
+                        opportunityId,
+                        salespersonId)
+                .stream()
+                .findFirst();
+    }
+
+    public int updateStage(
+            String opportunityId,
+            String salespersonId,
+            String stage) {
+
+        String sql = """
+                UPDATE dbo.sales_opportunities
+                SET stage_code = ?,
+                    updated_at = SYSUTCDATETIME()
+                WHERE opportunity_id = ?
+                  AND salesperson_id = ?
+                  AND status_code = 'open'
+                """;
+
+        return jdbcTemplate.update(
+                sql,
+                stage,
+                opportunityId,
+                salespersonId);
     }
 
     private Timestamp toTimestamp(LocalDateTime value) {
