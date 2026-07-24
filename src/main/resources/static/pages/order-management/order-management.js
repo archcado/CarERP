@@ -59,6 +59,50 @@ document.addEventListener('click', function (event) {
 //幫文件加入一個監聽事件，等 DOM 載入完成這件事發生後，就執行裡面的程式碼
 document.addEventListener("DOMContentLoaded", function () {
 
+    const todayStr = new Date().toISOString().split('T')[0];
+
+    function enforceMinDate(input) {
+        if (!input) return;
+        input.min = todayStr;
+        if (input.value && input.value < todayStr) {
+            input.value = todayStr;
+        }
+        input.addEventListener('change', function () {
+            if (input.value && input.value < todayStr) {
+                input.value = todayStr;
+            }
+        });
+    }
+
+    const orderSearchDateTo = document.getElementById('searchDateTo');
+    if (orderSearchDateTo) {
+        orderSearchDateTo.max = todayStr;
+        if (orderSearchDateTo.value && orderSearchDateTo.value > todayStr) {
+            orderSearchDateTo.value = todayStr;
+        }
+        orderSearchDateTo.addEventListener('change', function () {
+            if (orderSearchDateTo.value && orderSearchDateTo.value > todayStr) {
+                orderSearchDateTo.value = todayStr;
+            }
+        });
+    }
+
+    const orderSearchDateFrom = document.getElementById('searchDateFrom');
+    if (orderSearchDateFrom) {
+        orderSearchDateFrom.max = todayStr;
+        if (orderSearchDateFrom.value && orderSearchDateFrom.value > todayStr) {
+            orderSearchDateFrom.value = todayStr;
+        }
+        orderSearchDateFrom.addEventListener('change', function () {
+            if (orderSearchDateFrom.value && orderSearchDateFrom.value > todayStr) {
+                orderSearchDateFrom.value = todayStr;
+            }
+        });
+    }
+
+    enforceMinDate(document.getElementById('addOrderDeliveryDate'));
+    enforceMinDate(document.getElementById('editDeliveryDate'));
+
     // 1. 網頁載入後，第一件事就是去呼叫後端拿資料
     fetchOrderList();
     document.getElementById('btnSearch')?.addEventListener('click', applyFilters);
@@ -416,6 +460,12 @@ document.addEventListener("DOMContentLoaded", function () {
                 document.getElementById("addOrderDeliveryDate").focus();
                 return;
             }
+            if (deliveryVal < todayStr) {
+                alert("預計交車日期不可早於今天！");
+                document.getElementById("addOrderDeliveryDate").value = todayStr;
+                document.getElementById("addOrderDeliveryDate").focus();
+                return;
+            }
             const requestBody = {
                 customerId: currentAddCustomerId,
                 vehicleId: currentAddVehicleId,
@@ -484,6 +534,19 @@ document.addEventListener("DOMContentLoaded", function () {
             if (!editPriceVal || parseFloat(editPriceVal) <= 0) {
                 alert("成交價格不可為空白或 0，請填寫正確金額！");
                 document.getElementById("editPrice").focus();
+                return;
+            }
+
+            const editDeliveryVal = document.getElementById("editDeliveryDate").value;
+            if (!editDeliveryVal) {
+                alert("請選擇預計交車日期！");
+                document.getElementById("editDeliveryDate").focus();
+                return;
+            }
+            if (editDeliveryVal < todayStr) {
+                alert("預計交車日期不可早於今天！");
+                document.getElementById("editDeliveryDate").value = todayStr;
+                document.getElementById("editDeliveryDate").focus();
                 return;
             }
 
@@ -741,6 +804,9 @@ document.addEventListener("DOMContentLoaded", function () {
                     document.getElementById("editDeposit").value = detailData.depositAmount;
                     document.getElementById("editPayment").value = detailData.paymentMethod;
                     document.getElementById("editDeliveryDate").value = detailData.deliveryDate;
+                    if (detailData.deliveryDate && detailData.deliveryDate < todayStr) {
+                        document.getElementById("editDeliveryDate").value = todayStr;
+                    }
                     document.getElementById("editNotes").value = detailData.note;
                     document.getElementById("editStatus").value = detailData.orderStatus;
                 })
@@ -912,6 +978,8 @@ window.orderModalFillVehicle = function () {
         return;
     }
 
+    currentAddVehicleId = null;
+
     fetch(`/api/vehicles/search-by-plate?plate=${encodeURIComponent(inputValue)}`)
         .then(response => {
             if (response.status === 404) {
@@ -922,17 +990,34 @@ window.orderModalFillVehicle = function () {
         })
         .then(result => {
             if (!result) return;
-            const { ok, data } = result;
-            if (!ok) {
-                alert(data.unavailableReason || "此車輛目前無法帶入！");
-                return;
-            }
-            currentAddVehicleId = data.vehicleId;
+            const { data } = result;
             document.getElementById("vehicleEmptyState").classList.add("hidden");
             document.getElementById("vehicleDataState").classList.remove("hidden");
             document.getElementById("addOrderVehicleTitle").textContent = (data.brand || '') + ' ' + (data.modelName || '');
             document.getElementById("addOrderVehicleColor").textContent = "車色：" + (data.color || '-');
             document.getElementById("addOrderVehicleModel").textContent = "年份 / 型號：" + (data.manufactureYear || '-') + ' / ' + (data.modelName || '-');
+
+            const availabilityBadge = document.getElementById("addOrderVehicleAvailabilityBadge");
+            const isAvailable = data.available === true;
+            const advisoryMessage = typeof data.unavailableReason === 'string' ? data.unavailableReason.trim() : '';
+
+            if (availabilityBadge) {
+                availabilityBadge.className = isAvailable
+                    ? "inline-flex items-center px-2.5 py-1 rounded-full text-label-sm font-label-sm bg-secondary-fixed text-on-secondary-fixed-variant"
+                    : "inline-flex items-center px-2.5 py-1 rounded-full text-label-sm font-label-sm bg-error-container text-error";
+                availabilityBadge.textContent = isAvailable ? "可帶入" : "已鎖定";
+            }
+
+            if (!isAvailable) {
+                currentAddVehicleId = null;
+                alert(advisoryMessage || "此車輛目前無法帶入！");
+                return;
+            }
+
+            currentAddVehicleId = data.vehicleId;
+            if (advisoryMessage) {
+                alert(advisoryMessage);
+            }
         })
         .catch(error => {
             console.error('查詢車輛失敗:', error);
@@ -948,6 +1033,8 @@ window.editModalFillVehicle = function () {
         return;
     }
 
+    currentEditVehicleId = null;
+
     fetch(`/api/vehicles/search-by-plate?plate=${encodeURIComponent(inputValue)}`)
         .then(response => {
             if (response.status === 404) {
@@ -958,8 +1045,9 @@ window.editModalFillVehicle = function () {
         })
         .then(result => {
             if (!result) return;
-            const { ok, data } = result;
-            if (!ok) {
+            const { data } = result;
+            const isAvailable = data.available === true;
+            if (!isAvailable) {
                 alert(data.unavailableReason || "此車輛目前無法帶入！");
                 return;
             }
