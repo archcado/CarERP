@@ -60,6 +60,8 @@
           pointHoverRadius: 5,
           tension: 0.35,
           fill: false,
+          unit: dataset.unit || "currency",
+          yAxisID: dataset.unit === "count" ? "yCount" : "y",
         })),
       },
       options: {
@@ -68,11 +70,14 @@
         interaction: { mode: "index", intersect: false },
         scales: {
           x: { grid: { display: false }, ticks: { color: "#817570", font: { size: 10, weight: "600" } } },
-          y: { beginAtZero: true, grid: { color: "#EBE1D980" }, ticks: { color: "#817570", font: { size: 10 }, callback: (value) => Number(value) >= 10000 ? `${Number(value) / 10000}萬` : Number(value).toLocaleString("zh-TW") } },
+          y: { beginAtZero: true, position: "left", grid: { color: "#EBE1D980" }, ticks: { color: "#817570", font: { size: 10 }, callback: (value) => Number(value) >= 10000 ? `${Number(value) / 10000}萬` : Number(value).toLocaleString("zh-TW") } },
+          yCount: { beginAtZero: true, position: "right", grid: { drawOnChartArea: false }, ticks: { color: "#718C80", font: { size: 10 }, precision: 0, callback: (value) => `${Number(value).toLocaleString("zh-TW")} 筆` } },
         },
         plugins: {
           legend: { position: "bottom", labels: { usePointStyle: true, pointStyle: "circle", boxWidth: 7, boxHeight: 7, color: "#4F4541", padding: 16, font: { size: 11, weight: "600" } } },
-          tooltip: { callbacks: { label: (context) => ` ${context.dataset.label}：NT$ ${Number(context.parsed.y || 0).toLocaleString("zh-TW")}` } },
+          tooltip: { callbacks: { label: (context) => context.dataset.unit === "count"
+            ? ` ${context.dataset.label}：${Number(context.parsed.y || 0).toLocaleString("zh-TW")} 筆`
+            : ` ${context.dataset.label}：NT$ ${Number(context.parsed.y || 0).toLocaleString("zh-TW")}` } },
         },
       },
     });

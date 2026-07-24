@@ -107,6 +107,7 @@ public class AuthService {
                 account.getLoginAccount(),
                 employee.getEmployeeId(),
                 employee.getEmployeeName(),
+                employee.getEmployeeEmail(),
                 roleCode,
                 account.getRole().getRoleName()
         );
@@ -153,6 +154,7 @@ public class AuthService {
                 account.getLoginAccount(),
                 employee.getEmployeeId(),
                 employee.getEmployeeName(),
+                employee.getEmployeeEmail(),
                 roleCode,
                 account.getRole().getRoleName()
         );
@@ -169,9 +171,7 @@ public class AuthService {
         }
 
         String newPassword = request.newPassword();
-        if (newPassword.length() < 8 || newPassword.length() > 72) {
-            throw new LoginException("Password must be between 8 and 72 characters.");
-        }
+        validateNewPassword(newPassword);
 
         UserAccount account = userAccountRepo
                 .findByLoginAccountIgnoreCase(request.account().trim())
@@ -205,9 +205,7 @@ public class AuthService {
         }
 
         String newPassword = request.newPassword();
-        if (newPassword.length() < 8 || newPassword.length() > 72) {
-            throw new LoginException("新密碼長度必須介於 8 到 72 個字元。");
-        }
+        validateNewPassword(newPassword);
         if (newPassword.equals(request.currentPassword())) {
             throw new LoginException("新密碼不可與目前密碼相同。");
         }
@@ -225,5 +223,14 @@ public class AuthService {
         account.setPasswordHash(passwordEncoder.encode(newPassword));
         account.setUpdatedAt(LocalDateTime.now());
         userAccountRepo.save(account);
+    }
+
+    static void validateNewPassword(String newPassword) {
+        if (newPassword.length() < 8 || newPassword.length() > 72) {
+            throw new LoginException("新密碼長度必須介於 8 到 72 個字元。");
+        }
+        if (!newPassword.matches("[A-Za-z0-9]+")) {
+            throw new LoginException("密碼只能包含英文字母與數字。");
+        }
     }
 }

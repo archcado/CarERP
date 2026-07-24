@@ -26,14 +26,19 @@ import com.example.termproject.entity.CustomerForOrder;
 import com.example.termproject.entity.Documents;
 import com.example.termproject.entity.Employees;
 import com.example.termproject.entity.ProcurementForDocument;
+import com.example.termproject.entity.VehicleStatus;
 import com.example.termproject.exception.DocumentNotFoundException;
 import com.example.termproject.repo.DocumentRepository;
+import com.example.termproject.repo.VehicleRepo;
 
 @Service
 public class DocumentService {
 
     @Autowired
     private DocumentRepository documentRepository;
+
+    @Autowired
+    private VehicleRepo vehicleRepo;
 
     private Documents findEntityOrThrow(String documentId) {
         return documentRepository.findByDocumentId(documentId)
@@ -131,7 +136,17 @@ public class DocumentService {
         document.setSignDate(LocalDateTime.now());
         // customer_sign / sale_sign 初始為 null（待簽署）
 
-        return documentRepository.saveAndFlush(document);
+        Documents saved = documentRepository.saveAndFlush(document);
+
+        // 合約簽署完畢 -> 確保車輛寫入已售出（收訂金當下已鎖過一次，這裡再次確保一致）
+        if (dto.getVehicleId() != null) {
+            vehicleRepo.findByVehicleId(dto.getVehicleId()).ifPresent(vehicle -> {
+                vehicle.setCurrentStatus(VehicleStatus.SOLD);
+                vehicleRepo.saveAndFlush(vehicle);
+            });
+        }
+
+        return saved;
     }
 
     @Transactional

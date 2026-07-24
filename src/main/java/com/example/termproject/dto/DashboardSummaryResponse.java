@@ -8,6 +8,7 @@ public record DashboardSummaryResponse(
         OverviewMetrics overview,
         AdminMetrics admin,
         AccountingMetrics accounting,
+        OrderMetrics orders,
         VehicleMetrics vehicles
 ) {
     public record OverviewMetrics(
@@ -26,6 +27,13 @@ public record DashboardSummaryResponse(
             long monthlyReceipts,
             long monthlyExpenses,
             long outstandingReceivables
+    ) {}
+
+    public record OrderMetrics(
+            long monthlyCreatedOrders,
+            long pendingOrders,
+            long monthlyCompletedOrders,
+            long monthlyCancelledOrders
     ) {}
 
     public record VehicleMetrics(

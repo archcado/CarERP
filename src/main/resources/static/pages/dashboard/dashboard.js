@@ -148,8 +148,8 @@
     window.ErpDashboardCharts?.renderRoleTrend({
       labels: history.map((item) => formatPeriod(item.period)),
       datasets: [
-        { label: "成交金額", values: history.map((item) => toNumber(item.admin?.monthlyRecognizedRevenue)), tone: "gold" },
-        { label: "成交案件", values: history.map((item) => toNumber(item.overview?.completedOrders)), tone: "success" },
+        { label: "成交金額", values: history.map((item) => toNumber(item.admin?.monthlyRecognizedRevenue)), tone: "gold", unit: "currency" },
+        { label: "成交案件", values: history.map((item) => toNumber(item.overview?.completedOrders)), tone: "success", unit: "count" },
       ],
     });
   }
@@ -163,8 +163,8 @@
     window.ErpDashboardCharts?.renderRoleTrend({
       labels: history.map((item) => formatPeriod(item.period)),
       datasets: [
-        { label: "收款", values: history.map((item) => toNumber(item.accounting?.monthlyReceipts)), tone: "success" },
-        { label: "支出", values: history.map((item) => toNumber(item.accounting?.monthlyExpenses)), tone: "error" },
+        { label: "收款", values: history.map((item) => toNumber(item.accounting?.monthlyReceipts)), tone: "success", unit: "currency" },
+        { label: "支出", values: history.map((item) => toNumber(item.accounting?.monthlyExpenses)), tone: "error", unit: "currency" },
       ],
     });
   }

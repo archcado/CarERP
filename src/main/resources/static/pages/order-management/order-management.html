@@ -378,7 +378,12 @@
                 </th>
                 <th
                   class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap erp-col-amount-lg">
-                  訂單日期
+                  <span class="inline-flex items-center gap-1">
+                    訂單日期
+                    <button id="orderDateSortBtn" type="button" class="inline-flex items-center justify-center rounded p-0.5 hover:bg-surface-container transition-colors" aria-label="日期排序：新到舊">
+                      <span id="orderDateSortIcon" class="material-symbols-outlined text-[16px] leading-none">arrow_downward</span>
+                    </button>
+                  </span>
                 </th>
                 <th
                   class="font-label-md text-label-md text-primary-container py-4 px-6 font-semibold whitespace-nowrap erp-col-amount">
@@ -418,7 +423,6 @@
         <!-- Pagination -->
         <div class="px-6 py-4 border-t border-surface-border flex items-center justify-between erp-pagination">
           <div id="orderPaginationInfo" class="font-body-sm text-body-sm text-on-surface-variant erp-pagination-info">
-            顯示第 1 至 4 筆，共128筆資料
           </div>
           <div id="orderPaginationPages" class="flex items-center gap-1 erp-pagination-pages">
             <button
@@ -590,7 +594,7 @@
                     <span id="addOrderVehicleModel" class="vehicle-model">-</span>
                   </div>
                   <div class="mt-1">
-                    <span
+                    <span id="addOrderVehicleAvailabilityBadge"
                       class="inline-flex items-center px-2.5 py-1 rounded-full text-label-sm font-label-sm bg-secondary-fixed text-on-secondary-fixed-variant">預計在庫</span>
                   </div>
                 </div>
