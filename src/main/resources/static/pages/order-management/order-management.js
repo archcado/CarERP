@@ -19,6 +19,25 @@ function isOrderEditable(order) {
     return !(isCompletedOrderStatus(order.orderStatus) && Boolean(order.documentId));
 }
 
+// 待處理(PENDING) 尚未收訂金 -> 訂金欄位鎖住；已成交(COMPLETED) 才能填寫已付訂金
+function applyDepositFieldLock(statusValue, depositInput) {
+    if (!depositInput) return;
+    const locked = !isCompletedOrderStatus(statusValue);
+    depositInput.disabled = locked;
+    depositInput.classList.toggle('bg-surface-container-low', locked);
+    depositInput.classList.toggle('cursor-not-allowed', locked);
+    depositInput.classList.toggle('opacity-70', locked);
+}
+
+// 使用者手動切換訂單狀態時：切回待處理要順便清空已填的訂金
+function handleOrderStatusChange(statusSelect, depositInput) {
+    if (!statusSelect || !depositInput) return;
+    applyDepositFieldLock(statusSelect.value, depositInput);
+    if (statusSelect.value === "PENDING") {
+        depositInput.value = '';
+    }
+}
+
 async function openAuthorizedContract(button) {
     const employeeId = await window.EmployeeIdDialog.request('查看合約');
     if (!employeeId) return;
@@ -455,6 +474,24 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });*/
 
+    // 訂單狀態切換時，同步鎖住/開放「已付訂金」欄位
+    const addOrderStatusEl = document.getElementById("addOrderStatus");
+    const addOrderDepositEl = document.getElementById("addOrderDeposit");
+    if (addOrderStatusEl && addOrderDepositEl) {
+        applyDepositFieldLock(addOrderStatusEl.value, addOrderDepositEl);
+        addOrderStatusEl.addEventListener("change", function () {
+            handleOrderStatusChange(addOrderStatusEl, addOrderDepositEl);
+        });
+    }
+
+    const editStatusEl = document.getElementById("editStatus");
+    const editDepositEl = document.getElementById("editDeposit");
+    if (editStatusEl && editDepositEl) {
+        editStatusEl.addEventListener("change", function () {
+            handleOrderStatusChange(editStatusEl, editDepositEl);
+        });
+    }
+
     // ==========================================
     // 新增訂單的儲存邏輯
     // ==========================================
@@ -481,19 +518,19 @@ document.addEventListener("DOMContentLoaded", function () {
                 document.getElementById("addOrderPrice").focus();
                 return;
             }
-            if (depositVal === '') {
-                alert("請填寫已付訂金（尚未收訂金請輸入 0）！");
+            if (!statusVal) {
+                alert("請選擇訂單狀態！");
+                document.getElementById("addOrderStatus").focus();
+                return;
+            }
+            if (statusVal === "COMPLETED" && (depositVal === '' || parseFloat(depositVal) <= 0)) {
+                alert("訂單已成交，必須填寫已付訂金（大於 0）！");
                 document.getElementById("addOrderDeposit").focus();
                 return;
             }
             if (!paymentVal) {
                 alert("請選擇付款方式！");
                 document.getElementById("addOrderPayment").focus();
-                return;
-            }
-            if (!statusVal) {
-                alert("請選擇訂單狀態！");
-                document.getElementById("addOrderStatus").focus();
                 return;
             }
 
@@ -513,7 +550,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 customerId: currentAddCustomerId,
                 vehicleId: currentAddVehicleId,
                 totalAmount: parseFloat(document.getElementById("addOrderPrice").value.replace(/,/g, '') || 0),
-                depositAmount: parseFloat(document.getElementById("addOrderDeposit").value.replace(/,/g, '') || 0),
+                depositAmount: statusVal === "PENDING" ? 0 : parseFloat(depositVal || 0),
                 paymentMethod: document.getElementById("addOrderPayment").value,
                 deliveryDate: document.getElementById("addOrderDeliveryDate").value,
                 orderStatus: document.getElementById("addOrderStatus").value,
@@ -580,6 +617,14 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
+            const editDepositVal = document.getElementById("editDeposit").value.replace(/,/g, '').trim();
+            const editStatusVal = document.getElementById("editStatus").value;
+            if (editStatusVal === "COMPLETED" && (editDepositVal === '' || parseFloat(editDepositVal) <= 0)) {
+                alert("訂單已成交，必須填寫已付訂金（大於 0）！");
+                document.getElementById("editDeposit").focus();
+                return;
+            }
+
             const editDeliveryVal = document.getElementById("editDeliveryDate").value;
             if (!editDeliveryVal) {
                 alert("請選擇預計交車日期！");
@@ -598,10 +643,10 @@ document.addEventListener("DOMContentLoaded", function () {
                 customerName: document.getElementById("editCustomerInput").value,
                 vehicleId: currentEditVehicleId,
                 totalAmount: parseFloat(document.getElementById("editPrice").value.replace(/,/g, '') || 0),
-                depositAmount: parseFloat(document.getElementById("editDeposit").value.replace(/,/g, '') || 0),
+                depositAmount: editStatusVal === "PENDING" ? 0 : parseFloat(editDepositVal || 0),
                 paymentMethod: document.getElementById("editPayment").value,
                 deliveryDate: document.getElementById("editDeliveryDate").value,
-                orderStatus: document.getElementById("editStatus").value,
+                orderStatus: editStatusVal,
                 note: document.getElementById("editNotes").value
             };
 
@@ -852,6 +897,9 @@ document.addEventListener("DOMContentLoaded", function () {
                     }
                     document.getElementById("editNotes").value = detailData.note;
                     document.getElementById("editStatus").value = detailData.orderStatus;
+                    if (!shouldDisable) {
+                        applyDepositFieldLock(detailData.orderStatus, document.getElementById("editDeposit"));
+                    }
                 })
                 .catch(error => {
                     console.error('讀取編輯資料發生錯誤:', error);
