@@ -445,10 +445,10 @@
         </button>
       </div>
     </header> -->
-    <!-- /256 -->
+<!-- /256 -->
 
 
-    <!-- 257:新的客戶 -->
+<!-- 257:新的客戶 -->
 
 <body class="customer-management-page bg-surface text-on-surface antialiased overflow-hidden flex h-screen">
   <script>
@@ -490,14 +490,14 @@
             src="../../assets/images/avatar-default.jpg" />
           <div class="text-left hidden md:block">
             <!-- <p class="text-label-md font-label-md text-on-primary">王大明</p> -->
-             <p class="text-label-md font-label-md text-on-primary"><span data-current-user-name></span></p>
+            <p class="text-label-md font-label-md text-on-primary"><span data-current-user-name></span></p>
             <p class="text-[10px] font-label-sm text-on-primary-container">系統管理員</p>
           </div>
         </button>
       </div>
     </header>
 
-    
+
     <!-- /257 -->
     <div class="erp-content-scroll">
       <div class="erp-page-container flex flex-col gap-8 erp-page-a" data-page-transition>
@@ -532,13 +532,21 @@
               <select id="filterStatus" class="erp-filter-control w-full sm:w-36">
 
                 <option value="">客戶狀態</option>
-
-                <option>待分配業務</option>
+                <!-- 259 -->
+                <!-- <option>待分配業務</option>
                 <option>需求已確認</option>
                 <option>已到店體驗</option>
                 <option>報價已送出</option>
                 <option>合約已簽署</option>
+                <option>交易已完成</option> -->
+                <option>待分配業務</option>
+                <option>需求已確認</option>
+                <option>已到店體驗</option>
+                <option>報價已送出</option>
                 <option>交易已完成</option>
+                <option>合約已簽署</option>
+
+                <!-- /259 -->
               </select>
               <span
                 class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-[#9b8b83] pointer-events-none text-[20px]">expand_more</span>
@@ -1437,7 +1445,15 @@
       document.getElementById("modalPayment").value = customer.customer_payment_method || "";
       document.getElementById("modalLoan").value = customer.customer_loan_assistance_required ? "1" : "0";
       document.getElementById("modalTrade").value = customer.customer_trade_in_required ? "1" : "0";
-      document.getElementById("modalSource").value = customer.source_id || "";
+      // 264
+      // document.getElementById("modalSource").value = customer.source_id || "";
+      const sourceMap = {
+        1: "官方網站", 2: "Google 搜尋", 3: "Facebook", 4: "Instagram",
+        5: "LINE 官方帳號", 6: "門市來客", 7: "客戶轉介", 8: "活動名單",
+        9: "其他", 10: "8891 汽車平台", 11: "SUM 汽車平台", 12: "HOT 大聯盟", 13: "電話來詢"
+      };
+      // /264
+      document.getElementById("modalSource").value = sourceMap[customer.source_id] || "";
       document.getElementById("modalNote").value = customer.customer_note || "";
 
       // 依照 mode(view / edit)切換標題、鎖定狀態、按鈕
@@ -1935,13 +1951,26 @@
       const pagedData = allCustomerData.slice(startIndex, endIndex);
 
       pagedData.forEach(customer => {
-        let statusBadge = `<span class="erp-badge is-neutral">待分配業務</span>`;
-        if (customer.customer_status_id == 2) statusBadge = `<span class="erp-badge is-warning">需求已確認</span>`;
-        else if (customer.customer_status_id == 3) statusBadge = `<span class="erp-badge is-neutral">已到店體驗</span>`;
-        else if (customer.customer_status_id == 4) statusBadge = `<span class="erp-badge is-success">報價已送出</span>`;
-        else if (customer.customer_status_id == 5) statusBadge = `<span class="erp-badge is-danger">合約已簽署</span>`;
-        else if (customer.customer_status_id == 6) statusBadge = `<span class="erp-badge is-success">交易已完成</span>`;
 
+        // 260
+        // let statusBadge = `<span class="erp-badge is-neutral">待分配業務</span>`;
+        // if (customer.customer_status_id == 2) statusBadge = `<span class="erp-badge is-warning">需求已確認</span>`;
+        // else if (customer.customer_status_id == 3) statusBadge = `<span class="erp-badge is-neutral">已到店體驗</span>`;
+        // else if (customer.customer_status_id == 4) statusBadge = `<span class="erp-badge is-success">報價已送出</span>`;
+        // else if (customer.customer_status_id == 5) statusBadge = `<span class="erp-badge is-danger">合約已簽署</span>`;
+        // else if (customer.customer_status_id == 6) statusBadge = `<span class="erp-badge is-success">交易已完成</span>`;
+        const statusStyleMap = {
+          "待分配業務": "is-neutral",
+          "需求已確認": "is-warning",
+          "已到店體驗": "is-neutral",
+          "報價已送出": "is-success",
+          "合約已簽署": "is-danger",
+          "交易已完成": "is-success"
+        };
+        const statusText = customer.display_status || "待分配業務";
+        const statusStyle = statusStyleMap[statusText] || "is-neutral";
+        let statusBadge = `<span class="erp-badge ${statusStyle}">${statusText}</span>`;
+        // /260
 
         // 219
         // let sourceText = customer.source_id == 2 ? "汽車論壇"
