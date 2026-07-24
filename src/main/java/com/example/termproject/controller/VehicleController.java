@@ -125,5 +125,34 @@ public class VehicleController {
         return ResponseEntity.ok(result);
     }
 
+    // =========================================================================
+    // 🌟 新增：車輛照片獨立管理 API (對應 VehicleImage Entity)
+    // =========================================================================
 
+    /**
+     * 11. 單獨上傳/批次新增車輛照片
+     * POST http://localhost:8080/api/vehicles/VEH002/images
+     * Content-Type: multipart/form-data (欄位名稱: files)
+     */
+    @PostMapping(value = "/{vehicleId}/images", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<VehicleDetailDTO> uploadVehicleImages(
+            @PathVariable String vehicleId,
+            @RequestPart("files") MultipartFile[] files) {
+
+        VehicleDetailDTO updatedVehicle = vehicleService.uploadImages(vehicleId, files);
+        return ResponseEntity.ok(updatedVehicle);
+    }
+
+    /**
+     * 12. 刪除指定的車輛照片
+     * DELETE http://localhost:8080/api/vehicles/VEH002/images/1
+     */
+    @DeleteMapping("/{vehicleId}/images/{imageId}")
+    public ResponseEntity<VehicleDetailDTO> deleteVehicleImage(
+            @PathVariable String vehicleId,
+            @PathVariable Long imageId) {
+
+        VehicleDetailDTO updatedVehicle = vehicleService.deleteImage(vehicleId, imageId);
+        return ResponseEntity.ok(updatedVehicle);
+    }
 }

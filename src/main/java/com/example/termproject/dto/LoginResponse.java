@@ -5,6 +5,7 @@ public record LoginResponse(
         String loginAccount,
         String employeeId,
         String employeeName,
+        String email,
         String roleCode,
         String roleName
 ) {

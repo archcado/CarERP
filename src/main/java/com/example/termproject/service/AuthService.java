@@ -107,6 +107,7 @@ public class AuthService {
                 account.getLoginAccount(),
                 employee.getEmployeeId(),
                 employee.getEmployeeName(),
+                employee.getEmployeeEmail(),
                 roleCode,
                 account.getRole().getRoleName()
         );
@@ -153,6 +154,7 @@ public class AuthService {
                 account.getLoginAccount(),
                 employee.getEmployeeId(),
                 employee.getEmployeeName(),
+                employee.getEmployeeEmail(),
                 roleCode,
                 account.getRole().getRoleName()
         );

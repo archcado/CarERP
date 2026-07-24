@@ -1,5 +1,6 @@
 package com.example.termproject.service;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -45,6 +46,9 @@ public class OrderService {
     @Transactional
     public void delete(String orderId) {
         Orders orders = findEntityOrThrow(orderId);
+        if (orders.getOrderStatus() == OrderStatus.COMPLETED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "已成交的訂單不可刪除，請先將訂單狀態改為已取消");
+        }
         orderRepository.delete(orders);
     }
 
@@ -198,6 +202,23 @@ public class OrderService {
         return salespersonId;
     }
 
+    /**
+     * 訂單狀態決定訂金欄位規則：
+     * 待處理(PENDING) 尚未收訂金 -> 強制為 0；已成交(COMPLETED) 一定要有收到訂金 -> 不可為 0 或空白
+     */
+    private BigDecimal resolveDepositAmount(OrderStatus status, BigDecimal requestedDeposit) {
+        if (status == OrderStatus.PENDING) {
+            return BigDecimal.ZERO;
+        }
+        if (status == OrderStatus.COMPLETED) {
+            if (requestedDeposit == null || requestedDeposit.compareTo(BigDecimal.ZERO) <= 0) {
+                throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "訂單已成交，必須填寫已付訂金");
+            }
+            return requestedDeposit;
+        }
+        return requestedDeposit != null ? requestedDeposit : BigDecimal.ZERO;
+    }
+
     @Transactional
     public Orders createOrder(OrderCreateRequestDTO dto, String currentEmployeeId) {
         CustomerForOrder customer = customerForOrderRepository.findByCustomerId(dto.getCustomerId())
@@ -207,7 +228,7 @@ public class OrderService {
         order.setCustomerId(dto.getCustomerId());
         order.setVehicleId(dto.getVehicleId());
         order.setSalespersonId(resolveSalespersonId(customer, currentEmployeeId));
-        order.setDepositAmount(dto.getDepositAmount());
+        order.setDepositAmount(resolveDepositAmount(dto.getOrderStatus(), dto.getDepositAmount()));
         order.setTotalAmount(dto.getTotalAmount());
         order.setPaymentMethod(dto.getPaymentMethod());
         order.setDeliveryDate(dto.getDeliveryDate());
@@ -254,7 +275,7 @@ public class OrderService {
         order.setCustomerId(dto.getCustomerId());
         order.setVehicleId(dto.getVehicleId());
         order.setSalespersonId(resolveSalespersonId(customer, currentEmployeeId));
-        order.setDepositAmount(dto.getDepositAmount());
+        order.setDepositAmount(resolveDepositAmount(dto.getOrderStatus(), dto.getDepositAmount()));
         order.setTotalAmount(dto.getTotalAmount());
         order.setPaymentMethod(dto.getPaymentMethod());
         order.setDeliveryDate(dto.getDeliveryDate());
@@ -264,11 +285,19 @@ public class OrderService {
         orderRepository.saveAndFlush(order);
 
         if (dto.getOrderStatus() == OrderStatus.COMPLETED) {
+            // 收訂金當下即鎖為已售出；合約簽署時 DocumentService 會再次確保寫入已售出
             Vehicles vehicle = vehicleRepo.findByVehicleId(dto.getVehicleId())
                     .orElseThrow(() -> new VehicleNotFoundException(dto.getVehicleId()));
             vehicle.setCurrentStatus(VehicleStatus.SOLD);
             vehicleRepo.saveAndFlush(vehicle);
+        } else if (dto.getOrderStatus() == OrderStatus.CANCELLED) {
+            // 訂單取消 -> 車輛釋放回可販售
+            Vehicles vehicle = vehicleRepo.findByVehicleId(dto.getVehicleId())
+                    .orElseThrow(() -> new VehicleNotFoundException(dto.getVehicleId()));
+            vehicle.setCurrentStatus(VehicleStatus.STOCK);
+            vehicleRepo.saveAndFlush(vehicle);
         }
+        // 待處理(PENDING)：不動車輛狀態 -> 若車輛先前已因成交鎖為已售出，改回待處理不會釋放車輛
 
         return order;
     }
