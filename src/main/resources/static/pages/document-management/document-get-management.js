@@ -348,7 +348,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 })
                 .then(response => {
                     if (!response.ok) throw new Error('建立合約失敗');
-                    alert('✅ 合約已成功建立並存檔！');
+                    alert('合約已成功建立並存檔！');
                     document.getElementById('addDocumentModal')?.classList.replace('flex', 'hidden');
                     fetchDocumentList();
                 })
@@ -414,7 +414,7 @@ document.addEventListener("DOMContentLoaded", function () {
             })
                 .then(response => {
                     if (!response.ok) throw new Error('刪除失敗');
-                    alert('✅ 文件已刪除！');
+                    alert('文件已刪除！');
                     fetchDocumentList();
                 })
                 .catch(error => {

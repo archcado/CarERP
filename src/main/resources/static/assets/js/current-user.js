@@ -55,6 +55,7 @@
       id: String(user.employeeId || user.id || ""),
       employeeId: String(user.employeeId || user.id || ""),
       displayName: String(user.employeeName || user.displayName || user.name || ""),
+      email: String(user.email || user.employeeEmail || ""),
       role: String(user.roleCode || user.role || "").toUpperCase(),
       roleName: String(user.roleName || user.roleCode || user.role || ""),
       avatarUrl: String(user.avatarUrl || "../../assets/images/avatar-default.jpg"),

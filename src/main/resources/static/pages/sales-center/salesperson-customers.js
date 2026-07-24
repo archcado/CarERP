@@ -83,6 +83,12 @@ const SALES_STAGE_CODE_SET = new Set(
   SALES_STAGE_DEFINITIONS.map((stage) => stage.code),
 );
 
+const SALESPERSON_NEXT_STAGE_CODE_MAP = Object.freeze({
+  assignedCustomer: "requirementConfirmed",
+  requirementConfirmed: "storeExperienceCompleted",
+  storeExperienceCompleted: "quotationSent",
+});
+
 const PAGE_MESSAGE_CLASS =
   "mb-4 rounded-lg border border-surface-border bg-surface-elevated px-4 py-3 font-body-sm text-body-sm text-on-surface-variant";
 const PAGE_MESSAGE_HIDDEN_CLASS = "hidden";
@@ -120,6 +126,9 @@ const state = {
   isLoading: false,
   loadError: null,
   isSavingFollowUp: false,
+  isSavingStage: false,
+  pendingStageAdvance: null,
+  isLinkingOrder: false,
   range: getSalesRangeFromUrl(),
   activityItems: [],
   activityPage: 0,
@@ -1954,6 +1963,101 @@ function buildStageText(stageCode) {
   return state.stageLabelMap.get(stageCode) || stageCode;
 }
 
+function getNextSalespersonStageCode(stageCode) {
+  return SALESPERSON_NEXT_STAGE_CODE_MAP[stageCode] || null;
+}
+
+function setLockedCurrentStageOption(stageCode) {
+  const select = document.getElementById("modalCurrentCustomerStage");
+  select.innerHTML = "";
+
+  const option = document.createElement("option");
+  option.value = stageCode || "";
+  option.textContent = buildStageText(stageCode);
+  option.selected = true;
+  select.appendChild(option);
+
+  select.disabled = true;
+}
+
+function setLockedNextStageOption(stageCode, label) {
+  const select = document.getElementById("modalNextCustomerStage");
+  select.innerHTML = "";
+
+  const option = document.createElement("option");
+  option.value = stageCode || "";
+  option.textContent = label || "—";
+  option.selected = true;
+  select.appendChild(option);
+
+  select.disabled = true;
+  select.dataset.nextStageCode = stageCode || "";
+}
+
+function configureCustomerStageAdvanceControls(customer) {
+  setLockedCurrentStageOption(customer?.stage || "");
+
+  const advanceButton = document.getElementById(
+    "modalSaveCustomerStageButton",
+  );
+  const message = document.getElementById("modalCustomerStageMessage");
+  const nextStageCode = getNextSalespersonStageCode(customer?.stage);
+  const hasOpenOpportunity =
+    Boolean(customer?.opportunityId) && customer?.opportunityStatus === "open";
+  const canAdvance = hasOpenOpportunity && Boolean(nextStageCode);
+
+  if (canAdvance) {
+    setLockedNextStageOption(
+      nextStageCode,
+      `下一階段：${buildStageText(nextStageCode)}`,
+    );
+    advanceButton.disabled = false;
+    advanceButton.textContent = "確認推進";
+    message.textContent =
+      "下一階段已由系統鎖定。按下確認後，系統會再次要求確認才執行推進。";
+    return;
+  }
+
+  advanceButton.disabled = true;
+  advanceButton.textContent = "確認推進";
+
+  if (!customer?.opportunityId) {
+    setLockedNextStageOption("", "尚無可推進階段");
+    message.textContent = "此客戶尚無可修改的銷售商機";
+    return;
+  }
+  if (customer.opportunityStatus !== "open") {
+    setLockedNextStageOption("", "商機已關閉");
+    message.textContent = "已關閉的商機不可修改";
+    return;
+  }
+  if (customer.stage === "quotationSent") {
+    setLockedNextStageOption(
+      "contractSigned",
+      "下一階段：合約已簽署（系統同步）",
+    );
+    message.textContent =
+      "完成訂單關聯與雙方簽署後，系統會自動推進至合約已簽署。";
+    return;
+  }
+  if (customer.stage === "contractSigned") {
+    setLockedNextStageOption(
+      "dealCompleted",
+      "下一階段：交易已完成（尚未開放）",
+    );
+    message.textContent = "合約已簽署由訂單關聯與雙方簽署結果自動更新";
+    return;
+  }
+  if (customer.stage === "dealCompleted") {
+    setLockedNextStageOption("", "已達最終階段");
+    message.textContent = "交易完成階段由付款與交車流程維護";
+    return;
+  }
+
+  setLockedNextStageOption("", "目前無法推進");
+  message.textContent = "目前階段無法由業務工作台推進";
+}
+
 function buildOpportunityStatusText(statusCode) {
   if (!statusCode) {
     return "尚無商機";
@@ -2614,14 +2718,355 @@ function openCustomerDetail(customerId) {
   stageElement.textContent = buildStageText(customer.stage);
   stageElement.className = getStageBadgeClass(customer.stage);
 
+  configureCustomerStageAdvanceControls(customer);
+
   const modal = document.getElementById("customerDetailModal");
   modal.classList.add("is-open");
   modal.setAttribute("aria-hidden", "false");
   document.body.classList.add("modal-open");
 
+  void loadActiveCustomerOrderLink(customer);
+
   window.setTimeout(() => {
     document.getElementById("modalCloseButton").focus();
   }, 0);
+}
+
+function openStageAdvanceConfirmModal(customer, nextStageCode) {
+  state.pendingStageAdvance = {
+    customerId: customer.customerId,
+    opportunityId: customer.opportunityId,
+    currentStageCode: customer.stage,
+    nextStageCode,
+  };
+
+  setText("stageAdvanceConfirmCurrent", buildStageText(customer.stage));
+  setText("stageAdvanceConfirmNext", buildStageText(nextStageCode));
+
+  const modal = document.getElementById("stageAdvanceConfirmModal");
+  modal.classList.add("is-open");
+  modal.setAttribute("aria-hidden", "false");
+
+  window.setTimeout(() => {
+    document.getElementById("stageAdvanceConfirmSubmitButton")?.focus();
+  }, 0);
+}
+
+function closeStageAdvanceConfirmModal({ cancelled = false } = {}) {
+  const modal = document.getElementById("stageAdvanceConfirmModal");
+  modal.classList.remove("is-open");
+  modal.setAttribute("aria-hidden", "true");
+
+  if (cancelled) {
+    const message = document.getElementById("modalCustomerStageMessage");
+    if (message) message.textContent = "已取消本次階段推進。";
+  }
+
+  if (!state.isSavingStage) {
+    state.pendingStageAdvance = null;
+  }
+}
+
+function saveActiveCustomerStage() {
+  if (state.isSavingStage) return;
+  const customer = getCustomerById(state.activeCustomerId);
+  if (!customer?.opportunityId) {
+    window.alert("此客戶尚無可修改的銷售商機。");
+    return;
+  }
+
+  const message = document.getElementById("modalCustomerStageMessage");
+  const nextStageSelect = document.getElementById("modalNextCustomerStage");
+  const selectedStage = nextStageSelect.dataset.nextStageCode || "";
+  const expectedNextStage = getNextSalespersonStageCode(customer.stage);
+
+  if (!selectedStage || selectedStage !== expectedNextStage) {
+    message.textContent =
+      customer.stage === "quotationSent"
+        ? "下一階段由合約雙方簽署流程自動更新。"
+        : "目前階段不可由業務工作台推進。";
+    return;
+  }
+
+  openStageAdvanceConfirmModal(customer, selectedStage);
+}
+
+async function confirmActiveCustomerStageAdvance() {
+  if (state.isSavingStage || !state.pendingStageAdvance) return;
+
+  const pending = { ...state.pendingStageAdvance };
+  const customer = getCustomerById(pending.customerId);
+  const message = document.getElementById("modalCustomerStageMessage");
+  const saveButton = document.getElementById("modalSaveCustomerStageButton");
+  const confirmButton = document.getElementById(
+    "stageAdvanceConfirmSubmitButton",
+  );
+
+  if (
+    !customer ||
+    customer.opportunityId !== pending.opportunityId ||
+    customer.stage !== pending.currentStageCode ||
+    getNextSalespersonStageCode(customer.stage) !== pending.nextStageCode
+  ) {
+    closeStageAdvanceConfirmModal();
+    state.pendingStageAdvance = null;
+    message.textContent = "客戶階段資料已變更，請重新確認後再推進。";
+    return;
+  }
+
+  state.isSavingStage = true;
+  saveButton.disabled = true;
+  saveButton.textContent = "推進中…";
+  confirmButton.disabled = true;
+  confirmButton.textContent = "推進中…";
+  message.textContent = "";
+
+  try {
+    await requestJson(
+      `/api/sales/opportunities/${encodeURIComponent(customer.opportunityId)}/stage`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({
+          salespersonId: state.salespersonId,
+          stage: pending.nextStageCode,
+        }),
+      },
+    );
+
+    closeStageAdvanceConfirmModal();
+    state.pendingStageAdvance = null;
+    await reloadWorkspaceData();
+    const refreshedCustomer = getCustomerById(customer.customerId);
+    if (refreshedCustomer) {
+      state.activeCustomerId = refreshedCustomer.customerId;
+      openCustomerDetail(refreshedCustomer.customerId);
+      document.getElementById("modalCustomerStageMessage").textContent =
+        "銷售階段已更新";
+    }
+    updatePageMessage("客戶銷售階段已同步更新。", "info");
+  } catch (error) {
+    console.error("更新銷售階段失敗", error);
+    message.textContent = getApiErrorMessage(
+      error,
+      "更新失敗，請稍後再試。",
+    );
+  } finally {
+    state.isSavingStage = false;
+    confirmButton.disabled = false;
+    confirmButton.textContent = "確認推進";
+    const activeCustomer = getCustomerById(state.activeCustomerId);
+    if (activeCustomer) {
+      configureCustomerStageAdvanceControls(activeCustomer);
+    } else {
+      saveButton.disabled = true;
+      saveButton.textContent = "確認推進";
+    }
+  }
+}
+
+function setOrderLinkControlsVisible(visible) {
+  const controls = document.getElementById(
+    "modalOpportunityOrderLinkControls",
+  );
+  controls.classList.toggle("hidden", !visible);
+  controls.classList.toggle("flex", visible);
+}
+
+function resetOrderLinkPanel() {
+  setText("modalOpportunityOrderLinkStatus", "正在讀取訂單關聯…");
+  setText("modalOpportunityOrderLinkMessage", "");
+  const select = document.getElementById("modalEligibleOrderSelect");
+  select.innerHTML = '<option value="">請選擇可綁定訂單</option>';
+  select.disabled = false;
+  const button = document.getElementById("modalLinkOrderButton");
+  button.disabled = false;
+  button.textContent = "綁定訂單";
+  setOrderLinkControlsVisible(false);
+}
+
+function buildOrderStatusText(status) {
+  const normalized = String(status || "").trim().toUpperCase();
+  const labels = {
+    PENDING: "待處理",
+    COMPLETED: "已完成",
+    CANCELLED: "已取消",
+  };
+  return labels[normalized] || normalized || "未知狀態";
+}
+
+function buildSignatureStatusText(link) {
+  if (link?.fullySigned) return "雙方已簽署";
+  if (link?.customerSigned && !link?.saleSigned) return "待業務簽署";
+  if (!link?.customerSigned && link?.saleSigned) return "待客戶簽署";
+  return "等待雙方簽署";
+}
+
+async function loadActiveCustomerOrderLink(customer) {
+  resetOrderLinkPanel();
+
+  if (!customer?.opportunityId) {
+    setText("modalOpportunityOrderLinkStatus", "此客戶尚無銷售商機");
+    return;
+  }
+
+  const requestedCustomerId = customer.customerId;
+  const opportunityId = customer.opportunityId;
+  const salespersonId = state.salespersonId;
+  const linkBase = `/api/sales/opportunities/${encodeURIComponent(
+    opportunityId,
+  )}`;
+
+  try {
+    const link = await requestJson(
+      `${linkBase}/order-link?salespersonId=${encodeURIComponent(
+        salespersonId,
+      )}`,
+    );
+
+    if (state.activeCustomerId !== requestedCustomerId) return;
+
+    if (link) {
+      setText(
+        "modalOpportunityOrderLinkStatus",
+        [
+          `訂單：${link.orderId}`,
+          `訂單狀態：${buildOrderStatusText(link.orderStatus)}`,
+          `合約狀態：${buildSignatureStatusText(link)}`,
+        ].join("｜"),
+      );
+      setText(
+        "modalOpportunityOrderLinkMessage",
+        link.fullySigned
+          ? "雙方簽署完成後，銷售階段會由系統同步為合約已簽署。"
+          : "完成客戶與業務雙方簽署後，系統會在下次讀取工作台時同步階段。",
+      );
+      return;
+    }
+
+    if (customer.opportunityStatus !== "open") {
+      setText("modalOpportunityOrderLinkStatus", "已關閉的商機不可綁定訂單");
+      return;
+    }
+
+    if (customer.stage !== "quotationSent") {
+      setText(
+        "modalOpportunityOrderLinkStatus",
+        customer.stage === "contractSigned"
+          ? "此商機已進入合約已簽署；既有資料未建立訂單關聯"
+          : customer.stage === "dealCompleted"
+            ? "此商機已完成交易；既有資料未建立訂單關聯"
+            : "商機進入報價已送出後，才可綁定既有訂單",
+      );
+      return;
+    }
+
+    const eligibleOrders = await requestJson(
+      `${linkBase}/eligible-orders?salespersonId=${encodeURIComponent(
+        salespersonId,
+      )}`,
+    );
+
+    if (state.activeCustomerId !== requestedCustomerId) return;
+
+    const select = document.getElementById("modalEligibleOrderSelect");
+    const orders = Array.isArray(eligibleOrders) ? eligibleOrders : [];
+    orders.forEach((order) => {
+      const option = document.createElement("option");
+      option.value = order.orderId;
+      option.textContent = `${order.orderId}｜${buildOrderStatusText(
+        order.orderStatus,
+      )}｜${formatCurrency(Number(order.totalAmount))}`;
+      select.appendChild(option);
+    });
+
+    if (orders.length === 0) {
+      setText(
+        "modalOpportunityOrderLinkStatus",
+        "目前沒有符合相同客戶與負責業務的可綁定訂單",
+      );
+      return;
+    }
+
+    setText(
+      "modalOpportunityOrderLinkStatus",
+      `找到 ${orders.length} 筆可綁定訂單`,
+    );
+    setText(
+      "modalOpportunityOrderLinkMessage",
+      "請確認訂單後建立一對一關聯；建立後不可由此工作台解除。",
+    );
+    setOrderLinkControlsVisible(true);
+  } catch (error) {
+    if (state.activeCustomerId !== requestedCustomerId) return;
+    console.error("讀取訂單關聯失敗", error);
+    setText(
+      "modalOpportunityOrderLinkStatus",
+      getApiErrorMessage(error, "無法讀取訂單關聯，請稍後再試。"),
+    );
+    setOrderLinkControlsVisible(false);
+  }
+}
+
+async function linkActiveCustomerOrder() {
+  if (state.isLinkingOrder) return;
+
+  const customer = getCustomerById(state.activeCustomerId);
+  if (!customer?.opportunityId) {
+    window.alert("此客戶尚無可綁定訂單的銷售商機。");
+    return;
+  }
+
+  const select = document.getElementById("modalEligibleOrderSelect");
+  const button = document.getElementById("modalLinkOrderButton");
+  const message = document.getElementById(
+    "modalOpportunityOrderLinkMessage",
+  );
+  const orderId = String(select.value || "").trim();
+
+  if (!orderId) {
+    message.textContent = "請先選擇要綁定的訂單";
+    return;
+  }
+
+  state.isLinkingOrder = true;
+  select.disabled = true;
+  button.disabled = true;
+  button.textContent = "綁定中…";
+  message.textContent = "";
+
+  try {
+    await requestJson(
+      `/api/sales/opportunities/${encodeURIComponent(
+        customer.opportunityId,
+      )}/order-link`,
+      {
+        method: "POST",
+        body: JSON.stringify({
+          orderId,
+          salespersonId: state.salespersonId,
+        }),
+      },
+    );
+
+    await reloadWorkspaceData();
+    const refreshedCustomer = getCustomerById(customer.customerId);
+    if (refreshedCustomer) {
+      state.activeCustomerId = refreshedCustomer.customerId;
+      openCustomerDetail(refreshedCustomer.customerId);
+    }
+    updatePageMessage("銷售商機已成功綁定訂單。", "info");
+  } catch (error) {
+    console.error("綁定訂單失敗", error);
+    message.textContent = getApiErrorMessage(
+      error,
+      "綁定失敗，請稍後再試。",
+    );
+    select.disabled = false;
+    button.disabled = false;
+    button.textContent = "綁定訂單";
+  } finally {
+    state.isLinkingOrder = false;
+  }
 }
 
 function closeCustomerDetail() {
@@ -3258,6 +3703,27 @@ function bindEvents() {
       applyFilters();
     });
 
+  document
+    .getElementById("modalSaveCustomerStageButton")
+    .addEventListener("click", saveActiveCustomerStage);
+
+  document
+    .getElementById("stageAdvanceConfirmSubmitButton")
+    .addEventListener("click", confirmActiveCustomerStageAdvance);
+
+  document
+    .querySelectorAll("[data-stage-advance-confirm-close]")
+    .forEach((element) => {
+      element.addEventListener("click", () => {
+        if (state.isSavingStage) return;
+        closeStageAdvanceConfirmModal({ cancelled: true });
+      });
+    });
+
+  document
+    .getElementById("modalLinkOrderButton")
+    .addEventListener("click", linkActiveCustomerOrder);
+
   document.querySelectorAll("[data-kpi-filter]").forEach((button) => {
     button.addEventListener("click", () => {
       const requestedFilter = button.dataset.kpiFilter || "";
@@ -3504,6 +3970,15 @@ function bindEvents() {
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
+      const stageAdvanceConfirmModal = document.getElementById(
+        "stageAdvanceConfirmModal",
+      );
+      if (stageAdvanceConfirmModal.classList.contains("is-open")) {
+        if (!state.isSavingStage) {
+          closeStageAdvanceConfirmModal({ cancelled: true });
+        }
+        return;
+      }
       const calendarEventModal = document.getElementById("calendarEventModal");
       if (calendarEventModal.classList.contains("is-open")) {
         closeCalendarEventModal();
