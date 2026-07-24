@@ -46,6 +46,9 @@ public class OrderService {
     @Transactional
     public void delete(String orderId) {
         Orders orders = findEntityOrThrow(orderId);
+        if (orders.getOrderStatus() == OrderStatus.COMPLETED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "已成交的訂單不可刪除，請先將訂單狀態改為已取消");
+        }
         orderRepository.delete(orders);
     }
 
