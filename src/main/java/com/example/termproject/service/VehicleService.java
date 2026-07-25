@@ -477,6 +477,9 @@ public class VehicleService {
 
     // ── 內部私有輔助類別與方法 ──
 
+    /**
+     * 修改後的圖片儲存邏輯 (方案 B：固定儲存為 main.jpg 並覆蓋舊檔)
+     */
     private String saveUploadedFile(MultipartFile file, String vehicleId) {
         try {
             String projectPath = System.getProperty("user.dir");
@@ -490,13 +493,23 @@ public class VehicleService {
                 dir.mkdirs();
             }
 
+            // 🌟 1. 取得副檔名 (預設 .jpg)
             String originalFilename = file.getOriginalFilename();
             String extension = (originalFilename != null && originalFilename.contains("."))
                     ? originalFilename.substring(originalFilename.lastIndexOf("."))
                     : ".jpg";
-            String newFilename = "img_" + System.currentTimeMillis() + extension;
+
+            // 🌟 2. 固定檔名為 main (例如: main.jpg)
+            String newFilename = "main" + extension;
 
             File destFile = new File(dir, newFilename);
+            
+            // 🌟 3. 如果檔案已存在，先刪除舊圖 (確保徹底覆蓋)
+            if (destFile.exists()) {
+                destFile.delete();
+            }
+
+            // 寫入新圖檔
             file.transferTo(destFile);
 
             return "/assets/images/vehicles/" + vehicleId + "/" + newFilename;
@@ -504,6 +517,7 @@ public class VehicleService {
             throw new RuntimeException("圖片檔案儲存失敗：" + e.getMessage(), e);
         }
     }
+    
 
     private static class AvailabilityResult {
         private final boolean available;
