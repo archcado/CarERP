@@ -50,20 +50,8 @@ public class CustomerService {
             }
         }
 
+        // 客戶主檔狀態不再由客戶管理頁控制；銷售狀態由分配、商機及訂單推導。
         Integer statusId = 1;
-        if (data.get("customer_status_id") != null) {
-            String statusStr = data.get("customer_status_id").toString().trim();
-            if ("需求已確認".equals(statusStr))
-                statusId = 2;
-            else if ("已到店體驗".equals(statusStr))
-                statusId = 3;
-            else if ("報價已送出".equals(statusStr))
-                statusId = 4;
-            else if ("合約已簽署".equals(statusStr))
-                statusId = 5;
-            else if ("交易已完成".equals(statusStr))
-                statusId = 6;
-        }
 
         // String sourceStr = data.get("source_id") != null ?
         // data.get("source_id").toString().trim() : "";
@@ -156,7 +144,18 @@ public class CustomerService {
         customer.setCustomer_name((String) data.get("customer_name"));
         customer.setCustomer_email((String) data.get("customer_email"));
         customer.setCustomer_phone((String) data.get("customer_phone"));
-        customer.setCustomer_national_id((String) data.get("customer_national_id"));
+        String nationalId = data.get("customer_national_id") == null
+                ? null
+                : data.get("customer_national_id").toString().trim().toUpperCase();
+        boolean existingCustomer = customerRepository.existsById(customerId);
+        if (existingCustomer && (nationalId == null || nationalId.isBlank() || nationalId.contains("*"))) {
+            // 編輯既有客戶時，遮蔽值不得覆蓋資料庫中的完整身分證字號。
+            nationalId = null;
+        } else if (nationalId != null && !nationalId.isBlank()
+                && !nationalId.matches("^[A-Z][12][0-9]{8}$")) {
+            return "{\"status\": \"error\", \"message\": \"身分證字號格式不正確，請輸入 1 個英文字母與 9 位數字。\"}";
+        }
+        customer.setCustomer_national_id(nationalId);
         customer.setCustomer_type((String) data.get("customer_type"));
         customer.setCustomer_preferred_model((String) data.get("customer_preferred_model"));
         customer.setCustomer_budget_min(budgetMin);
@@ -171,7 +170,7 @@ public class CustomerService {
         customer.setCustomer_note((String) data.get("customer_note"));
 
         try {
-            if (customerRepository.existsById(customerId)) {
+            if (existingCustomer) {
                 System.out.println("檢查結果：編號已存在，執行新表 UPDATE 流程。");
                 customerRepository.updateCustomer(customer);
                 return "{\"status\": \"success\", \"message\": \"客戶新資料已成功更新！\"}";
@@ -196,6 +195,10 @@ public class CustomerService {
 
     public List<Customer> getCustomerList(String keyword, String status, String startDate, String endDate) {
         return customerRepository.findList(keyword, status, startDate, endDate);
+    }
+
+    public String getFullNationalIdForEdit(String customerId) {
+        return customerRepository.findFullNationalIdByCustomerId(customerId);
     }
 
     public String softDeleteCustomer(String id) {

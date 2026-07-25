@@ -5,6 +5,7 @@ import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -69,7 +70,7 @@ public class CustomerController {
             String startDate = requestParams.get("startDate") != null ? requestParams.get("startDate").trim() : "";
             String endDate = requestParams.get("endDate") != null ? requestParams.get("endDate").trim() : "";
 
-            if ("客戶狀態".equals(status)) {
+            if ("客戶狀態".equals(status) || "銷售狀態".equals(status)) {
                 status = "";
             }
             return customerService.getCustomerList(keyword, status, startDate, endDate);
@@ -248,25 +249,19 @@ public class CustomerController {
         // }
         // }
         StringBuilder sql = new StringBuilder(
-                "SELECT c.*, " +
+                        "SELECT c.*, " +
                         "  CASE " +
-                        "    WHEN o.order_status = 'PENDING' THEN N'交易已完成' " +
-                        "    WHEN o.order_status = 'COMPLETED' THEN N'合約已簽署' " +
-                        "    WHEN so.stage_code = 'assignedCustomer' THEN N'待分配業務' " +
+                        "    WHEN EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id) THEN N'進入合約程序' " +
+                        "    WHEN so.stage_code IN ('contractSigned', 'dealCompleted') THEN N'進入合約程序' " +
                         "    WHEN so.stage_code = 'requirementConfirmed' THEN N'需求已確認' " +
                         "    WHEN so.stage_code = 'storeExperienceCompleted' THEN N'已到店體驗' " +
                         "    WHEN so.stage_code = 'quotationSent' THEN N'報價已送出' " +
-                        "    WHEN so.stage_code = 'contractSigned' THEN N'合約已簽署' " +
-                        "    WHEN so.stage_code = 'dealCompleted' THEN N'交易已完成' " +
+                        "    WHEN so.stage_code = 'assignedCustomer' THEN N'已分配客戶' " +
+                        "    WHEN EXISTS (SELECT 1 FROM customer_assignments ca WHERE ca.customer_id = c.customer_id AND ca.is_current = 1) " +
+                        "      OR c.assigned_salesperson_id IS NOT NULL THEN N'已分配客戶' " +
                         "    ELSE N'待分配業務' " +
                         "  END AS display_status " +
                         "FROM customers c " +
-                        "LEFT JOIN ( " +
-                        "    SELECT customer_id, order_status, " +
-                        "           ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC) AS rn " +
-                        "    FROM orders " +
-                        "    WHERE order_status <> 'CANCELLED' " +
-                        ") o ON o.customer_id = c.customer_id AND o.rn = 1 " +
                         "LEFT JOIN ( " +
                         "    SELECT customer_id, stage_code, " +
                         "           ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC) AS rn " +
@@ -289,16 +284,17 @@ public class CustomerController {
             params.add(endDate.trim() + " 23:59:59");
         }
 
-        if (status != null && !status.trim().isEmpty() && !"客戶狀態".equals(status.trim())) {
+        if (status != null && !status.trim().isEmpty()
+                && !"客戶狀態".equals(status.trim()) && !"銷售狀態".equals(status.trim())) {
             sql.append("AND ( CASE " +
-                    "    WHEN o.order_status = 'PENDING' THEN N'交易已完成' " +
-                    "    WHEN o.order_status = 'COMPLETED' THEN N'合約已簽署' " +
-                    "    WHEN so.stage_code = 'assignedCustomer' THEN N'待分配業務' " +
+                    "    WHEN EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id) THEN N'進入合約程序' " +
+                    "    WHEN so.stage_code IN ('contractSigned', 'dealCompleted') THEN N'進入合約程序' " +
                     "    WHEN so.stage_code = 'requirementConfirmed' THEN N'需求已確認' " +
                     "    WHEN so.stage_code = 'storeExperienceCompleted' THEN N'已到店體驗' " +
                     "    WHEN so.stage_code = 'quotationSent' THEN N'報價已送出' " +
-                    "    WHEN so.stage_code = 'contractSigned' THEN N'合約已簽署' " +
-                    "    WHEN so.stage_code = 'dealCompleted' THEN N'交易已完成' " +
+                    "    WHEN so.stage_code = 'assignedCustomer' THEN N'已分配客戶' " +
+                    "    WHEN EXISTS (SELECT 1 FROM customer_assignments ca WHERE ca.customer_id = c.customer_id AND ca.is_current = 1) " +
+                    "      OR c.assigned_salesperson_id IS NOT NULL THEN N'已分配客戶' " +
                     "    ELSE N'待分配業務' " +
                     "  END = ? ) ");
             params.add(status.trim());
@@ -317,7 +313,7 @@ public class CustomerController {
                 "客戶編號", "建立日期", "客戶姓名", "電子信箱", "聯絡電話", "身分證字號",
                 "偏好車型", "預算區間", "出廠年份區間", "顏色偏好",
                 "偏好付款方式", "貸款協助需求", "是否需要舊換新", "客源管道", "備註",
-                "客戶狀態"
+                "銷售狀態"
         };
 
         org.apache.poi.ss.usermodel.Row headerRow = sheet.createRow(0);
@@ -360,7 +356,7 @@ public class CustomerController {
             row.createCell(col++).setCellValue(str(rowData.get("customer_name")));
             row.createCell(col++).setCellValue(str(rowData.get("customer_email")));
             row.createCell(col++).setCellValue(str(rowData.get("customer_phone")));
-            row.createCell(col++).setCellValue(str(rowData.get("customer_national_id")));
+            row.createCell(col++).setCellValue(maskNationalId(str(rowData.get("customer_national_id"))));
             row.createCell(col++).setCellValue(str(rowData.get("customer_preferred_model")));
 
             // 預算區間合併
@@ -403,6 +399,29 @@ public class CustomerController {
 
         workbook.write(response.getOutputStream());
         workbook.close();
+    }
+
+    /**
+     * 完整身分證字號只提供給實際編輯流程；清單與查看 API 一律維持遮蔽。
+     */
+    @GetMapping("/{id}/edit-national-id")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SALES')")
+    public Map<String, String> getNationalIdForEdit(@PathVariable String id) {
+        String nationalId = customerService.getFullNationalIdForEdit(id);
+        return Map.of("nationalId", nationalId == null ? "" : nationalId);
+    }
+
+    private String maskNationalId(String nationalId) {
+        if (nationalId == null || nationalId.isBlank()) {
+            return "";
+        }
+        String value = nationalId.trim().toUpperCase();
+        if (value.length() <= 5) {
+            return "*".repeat(value.length());
+        }
+        return value.substring(0, 1)
+                + "*".repeat(value.length() - 5)
+                + value.substring(value.length() - 4);
     }
 
     // === 輔助方法：安全轉字串，null 轉空字串 ===
