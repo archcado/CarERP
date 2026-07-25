@@ -966,7 +966,7 @@
     const DEFAULT_CAR_IMAGE = "/assets/images/default-car.jpg";
 
     // ==========================================
-    // 車輛主圖片取得 (掛載到 window 供 [車輛管理] 等其他模組調用)
+    // 車輛主圖片取得 (方案 B：固定檔名 + 破除快取)
     // ==========================================
     window.getVehicleMainImage = function (vehicle) {
       if (!vehicle || !vehicle.vehicleId) {
@@ -975,6 +975,7 @@
 
       let imageUrl = "";
 
+      // 1. 優先取後端 API 回傳的圖片路徑
       if (
         vehicle.images &&
         Array.isArray(vehicle.images) &&
@@ -989,12 +990,13 @@
         }
       }
 
-      // 若沒有從集合拿到，使用預設路徑規則
+      // 2. 若 API 沒有帶圖片，退回方案 B 的預設固定路徑
       if (!imageUrl) {
         imageUrl = `/assets/images/vehicles/${vehicle.vehicleId}/main.jpg`;
       }
 
-      // 加上時間戳記防快取 (若已經帶有 ? 則用 &)
+      // 3. 🌟 關鍵：加上動態時間戳記 (Cache Buster)
+      // 強迫瀏覽器忽略舊快取，重新向後端請求最新的 main.jpg
       const cacheBuster = `t=${new Date().getTime()}`;
       return imageUrl.includes('?') ? `${imageUrl}&${cacheBuster}` : `${imageUrl}?${cacheBuster}`;
     };
@@ -1405,6 +1407,10 @@
     async function editVehicle(vehicleId) {
       editImageFile = null;
 
+      // 🌟 新增：重置 input[type="file"] 的選擇，防止殘留
+      const fileInput = document.getElementById("editVehicleImage");
+      if (fileInput) fileInput.value = "";
+
       try {
         const response = await fetch(`${API_URL}/${vehicleId}`);
         if (!response.ok) throw new Error("找不到車輛資料");
@@ -1414,6 +1420,7 @@
 
         const editPreview = document.getElementById("editVehiclePreview");
         if (editPreview) {
+          // 透過更新後的 getMainImage 抓取圖片 (帶有時間戳記)
           editPreview.src = getMainImage(vehicle);
           editPreview.onerror = function () {
             this.onerror = null;
@@ -1421,6 +1428,7 @@
           };
         }
 
+        // 填入其他欄位資料...
         document.getElementById("editYear").value = vehicle.manufactureYear || "";
         document.getElementById("editPlateNumber").value = vehicle.licensePlate || "";
         document.getElementById("editBrand").value = vehicle.brand || "";
@@ -1430,9 +1438,7 @@
         document.getElementById("editVin").value = vehicle.vin || "";
         document.getElementById("editDisplacement").value = vehicle.displacement || 0;
         document.getElementById("editRemark").value = vehicle.note || "";
-        document.getElementById("editPurchasePrice").value =
-          vehicle.purchasePrice ?? "";
-
+        document.getElementById("editPurchasePrice").value = vehicle.purchasePrice ?? "";
         document.getElementById("editFuelType").value = vehicle.fuelType || "";
         document.getElementById("editCertification").value = vehicle.certificationStatus || "";
 
@@ -1445,6 +1451,7 @@
 
         openModal();
       } catch (error) {
+        console.error(error);
         alert("編輯載入失敗");
       }
     }

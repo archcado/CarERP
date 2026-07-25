@@ -399,385 +399,634 @@
       </main>
     </div>
   </div>
+<!-- 查看整備項目 Modal -->
+  <div id="viewMaintenanceModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 erp-modal-overlay">
+    <div
+      class="erp-modal-panel bg-surface-elevated w-full max-w-[720px] rounded-xl border border-surface-border overflow-hidden">
+
+      <!-- Header -->
+      <div class="px-6 py-5 border-b border-surface-border flex flex-col gap-1 bg-surface-container-low">
+        <div class="flex items-center justify-between">
+          <h3 class="font-headline-md text-headline-md text-on-surface">整備項目詳情</h3>
+          <button class="text-on-surface-variant hover:text-on-surface" data-modal-close type="button">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="p-6 overflow-y-auto max-h-[60vh] flex flex-col gap-6">
+
+        <!-- 整備資訊 -->
+        <div>
+          <div class="flex items-center gap-2 mb-3">
+            <div class="w-1 h-4 bg-secondary rounded-full"></div>
+            <p class="text-sm font-semibold text-on-surface">整備資訊</p>
+          </div>
+          <div class="border-t border-surface-border pt-3 grid grid-cols-3 gap-y-5">
+            <div>
+              <p class="text-xs text-on-surface-variant mb-1">整備日期</p>
+              <p id="view-date" class="text-sm font-semibold text-on-surface"></p>
+            </div>
+            <div>
+              <p class="text-xs text-on-surface-variant mb-1">整備狀態</p>
+              <p id="view-status" class="text-sm font-semibold text-on-surface"></p>
+            </div>
+            <div>
+              <p class="text-xs text-on-surface-variant mb-1">整備費用</p>
+              <p id="view-cost" class="text-sm font-semibold text-on-surface"></p>
+            </div>
+            <div>
+              <p class="text-xs text-on-surface-variant mb-1">廠商</p>
+              <p id="view-vendor" class="text-sm font-semibold text-on-surface"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 項目說明 -->
+        <div>
+          <div class="flex items-center gap-2 mb-3">
+            <div class="w-1 h-4 bg-secondary rounded-full"></div>
+            <p class="text-sm font-semibold text-on-surface">項目說明</p>
+          </div>
+          <div class="border-t border-surface-border pt-3">
+            <p class="text-xs text-on-surface-variant mb-1">整備項目</p>
+            <p id="view-item" class="text-sm font-semibold text-on-surface"></p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="px-6 py-4 border-t border-surface-border flex justify-end bg-surface-container-low">
+        <button class="erp-btn-secondary is-md" data-modal-close type="button">關閉</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 編輯整備項目 Modal -->
+  <div id="editMaintenanceModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 erp-modal-overlay">
+    <div
+      class="erp-modal-panel bg-surface-elevated w-full max-w-[720px] rounded-xl border border-surface-border overflow-hidden">
+      <div class="px-6 py-5 border-b border-surface-border flex items-center justify-between bg-surface-container-low">
+        <h3 class="font-headline-md text-headline-md text-on-surface">編輯整備項目</h3>
+        <button class="text-on-surface-variant hover:text-on-surface" data-modal-close type="button">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <label class="text-sm text-on-surface-variant">整備日期
+          <input class="erp-modal-input mt-2" id="edit-date" type="text" />
+        </label>
+        <label class="text-sm text-on-surface-variant">整備狀態
+          <select class="erp-modal-input mt-2" id="edit-status">
+            <option value="PENDING">待驗收</option>
+            <option value="IN_PROGRESS">進行中</option>
+            <option value="COMPLETED">已完成</option>
+            <!-- <option value="已取消">已取消</option> -->
+          </select>
+        </label>
+        <label class="text-sm text-on-surface-variant">整備項目
+          <input class="erp-modal-input mt-2" id="edit-item" type="text" />
+        </label>
+        <label class="text-sm text-on-surface-variant">整備費用（NT$）
+          <input class="erp-modal-input mt-2" id="edit-cost" type="number" />
+        </label>
+        <label class="text-sm text-on-surface-variant">廠商
+          <input class="erp-modal-input mt-2" id="edit-vendor" type="text" placeholder="請輸入廠商名稱" />
+        </label>
+      </div>
+      <div class="px-6 py-4 border-t border-surface-border flex justify-end gap-3 bg-surface-container-low">
+        <button class="erp-btn-secondary is-md" data-modal-close type="button">取消</button>
+        <button class="erp-btn-primary is-md" id="edit-save-btn" type="button">儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 刪除確認 Modal -->
+  <div id="deleteMaintenanceModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 erp-modal-overlay">
+    <div
+      class="erp-modal-panel bg-surface-elevated w-full max-w-[360px] rounded-2xl border border-surface-border overflow-hidden">
+      <div class="p-6 flex flex-col items-center gap-4 text-center">
+        <div class="w-16 h-16 rounded-2xl flex items-center justify-center" style="background-color:#ffdad6;">
+          <span class="material-symbols-outlined text-[32px]" style="color:#ba1a1a;">warning</span>
+        </div>
+        <div>
+          <p class="font-semibold text-lg text-on-surface mb-1">確認刪除記錄？</p>
+          <p class="text-sm text-on-surface-variant">
+            整備項目「<span id="delete-item-name" class="font-semibold text-on-surface"></span>」將被永久刪除且無法復原。
+          </p>
+        </div>
+      </div>
+      <div class="px-6 pb-6 flex gap-3">
+        <button class="erp-btn-secondary is-md flex-1" data-modal-close type="button">取消</button>
+        <button class="erp-btn-primary is-md flex-1" id="delete-confirm-btn" type="button"
+          style="background-color:#ba1a1a; border-color:#ba1a1a;">確認刪除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新增整備項目 Modal -->
+  <div id="addMaintenanceModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 erp-modal-overlay">
+    <div
+      class="erp-modal-panel bg-surface-elevated w-full max-w-[720px] rounded-xl border border-surface-border overflow-hidden">
+      <div class="px-6 py-5 border-b border-surface-border flex items-center justify-between bg-surface-container-low">
+        <h3 class="font-headline-md text-headline-md text-on-surface">新增整備項目</h3>
+        <button class="text-on-surface-variant hover:text-on-surface" data-modal-close type="button">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <label class="text-sm text-on-surface-variant">整備日期
+          <input class="erp-modal-input mt-2" id="add-date" type="text" placeholder="YYYY-MM-DD" />
+        </label>
+        <label class="text-sm text-on-surface-variant">整備狀態
+          <select class="erp-modal-input mt-2" id="add-status">
+            <option value="PENDING">待驗收</option>
+            <option value="IN_PROGRESS">進行中</option>
+            <option value="COMPLETED">已完成</option>
+            <!-- <option value="已取消">已取消</option> -->
+          </select>
+        </label>
+        <label class="text-sm text-on-surface-variant">整備項目
+          <input class="erp-modal-input mt-2" id="add-item" type="text" placeholder="請輸入整備項目" />
+        </label>
+        <label class="text-sm text-on-surface-variant">整備費用（NT$）
+          <input class="erp-modal-input mt-2" id="add-cost" type="number" placeholder="請輸入金額" />
+        </label>
+        <label class="text-sm text-on-surface-variant">廠商
+          <input class="erp-modal-input mt-2" id="add-vendor" type="text" placeholder="請輸入廠商名稱" />
+        </label>
+      </div>
+      <div class="px-6 py-4 border-t border-surface-border flex justify-end gap-3 bg-surface-container-low">
+        <button class="erp-btn-secondary is-md" data-modal-close type="button">取消</button>
+        <button class="erp-btn-primary is-md" id="add-save-btn" type="button">新增</button>
+      </div>
+    </div>
+  </div>
 
   <!-- JavaScript 邏輯區段 -->
-  <script>
-    (function () {
-      const API_URL = '/api/vehicles';
-      const DEFAULT_CAR_IMAGE = "/assets/images/default-car.jpg";
+<script>
+  (function () {
+    const API_URL = '/api/vehicles';
+    const DEFAULT_CAR_IMAGE = "/assets/images/default-car.jpg";
 
-      const urlParams = new URLSearchParams(window.location.search);
-      const vehicleId = urlParams.get("id");
+    const urlParams = new URLSearchParams(window.location.search);
+    const vehicleId = urlParams.get("id");
 
-      let currentVehicle = null;
-      let currentImageList = [];
-      let currentImageIndex = 0;
+    let currentVehicle = null;
+    let currentImageList = [];
+    let currentImageIndex = 0;
+    let pendingDeleteRecord = null; // 暫存準備刪除的資料
 
-      function parseImageUrl(rawUrl) {
-        if (!rawUrl) return "";
-        let url = rawUrl;
-        if (url.startsWith("/images/")) {
-          url = url.replace("/images/", "/assets/images/");
+    // ── 通用 Modal 控制 ──
+    function openModalById(modalId) {
+      const modal = document.getElementById(modalId);
+      if (modal) {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+    }
+
+    function closeModalObj(modal) {
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }
+
+    // 綁定所有點擊關閉 Modal 按鈕 (data-modal-close 屬性)
+    document.querySelectorAll('[data-modal-close]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        closeModalObj(btn.closest('.erp-modal-overlay'));
+      });
+    });
+
+    // 點擊背景遮罩關閉
+    document.querySelectorAll('.erp-modal-overlay').forEach(overlay => {
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) closeModalObj(overlay);
+      });
+    });
+
+    // ── 輔助函式 ──
+    function parseImageUrl(rawUrl) {
+      if (!rawUrl) return "";
+      let url = rawUrl;
+      if (url.startsWith("/images/")) {
+        url = url.replace("/images/", "/assets/images/");
+      }
+      if (url.startsWith("blob:") || url.startsWith("data:")) {
+        return url;
+      }
+      const cacheBuster = `t=${new Date().getTime()}`;
+      return url.includes('?') ? `${url}&${cacheBuster}` : `${url}?${cacheBuster}`;
+    }
+
+    function calculateAndRenderPrices(vehicle) {
+      const purchasePrice = Number(vehicle?.purchasePrice) || 0;
+      let maintenanceTotal = 0;
+      const records = vehicle?.maintenanceRecords || [];
+      records.forEach(r => {
+        if (String(r.maintenanceStatus).toUpperCase() !== "CANCELLED") {
+          maintenanceTotal += Number(r.maintenanceCost) || 0;
         }
-        if (url.startsWith("blob:") || url.startsWith("data:")) {
-          return url;
+      });
+
+      const calculatedSuggested = Math.round((purchasePrice * 1.15) + maintenanceTotal);
+
+      if (vehicle) vehicle.suggestedPrice = calculatedSuggested;
+
+      const kpiSaleEl = document.getElementById("kpi-sale-price");
+      const kpiPurchaseEl = document.getElementById("kpi-purchase-price");
+
+      if (kpiSaleEl) kpiSaleEl.textContent = calculatedSuggested > 0 ? formatMoney(calculatedSuggested) : "NT$ 0";
+      if (kpiPurchaseEl) kpiPurchaseEl.textContent = purchasePrice > 0 ? formatMoney(purchasePrice) : "NT$ 0";
+    }
+
+    function formatMoney(amount) {
+      const value = Number(amount);
+      if (!Number.isFinite(value)) return "NT$ 0";
+      return `NT$ ${(value / 10000).toLocaleString("zh-TW", { maximumFractionDigits: 1 })} 萬`;
+    }
+
+    function formatCurrency(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return "NT$ 0";
+      return `NT$ ${amount.toLocaleString("zh-TW")}`;
+    }
+
+    function maintenanceStatusText(status) {
+      switch (status) {
+        case "COMPLETED": return "已完成";
+        case "IN_PROGRESS": return "進行中";
+        case "PENDING": return "待驗收";
+        default: return status || "已完成";
+      }
+    }
+
+    function badgeClass(status) {
+      switch (status) {
+        case "COMPLETED":
+        case "已完成": return "is-success";
+        case "IN_PROGRESS":
+        case "進行中": return "is-warning";
+        default: return "is-neutral";
+      }
+    }
+
+    // ── 載入車輛詳細資料 ──
+    async function loadVehicleDetail() {
+      if (!vehicleId) return;
+
+      try {
+        const response = await fetch(`${API_URL}/${vehicleId}`, { cache: 'no-store' });
+        if (!response.ok) throw new Error(`後端回應 ${response.status}`);
+
+        currentVehicle = await response.json();
+        fillVehicleInfo(currentVehicle);
+        renderMaintenanceRows(currentVehicle.maintenanceRecords || []);
+      } catch (error) {
+        console.warn("後端未回應，以預設狀態載入", error);
+        if(!currentVehicle) {
+          currentVehicle = { vehicleId, purchasePrice: 0, maintenanceRecords: [] };
         }
-        const cacheBuster = `t=${new Date().getTime()}`;
-        return url.includes('?') ? `${url}&${cacheBuster}` : `${url}?${cacheBuster}`;
+      }
+    }
+
+    function fillVehicleInfo(vehicle) {
+      if (!vehicle) return;
+
+      const pageNameEl = document.getElementById("page-vehicle-name");
+      if (pageNameEl) {
+        pageNameEl.textContent = `${vehicle.brand || ""} ${vehicle.modelName || ""} （${vehicle.licensePlate || "無車牌"}）`;
       }
 
-      function getSuggestedPrice(vehicle) {
-        const value = Number(vehicle?.suggestedPrice ?? vehicle?.price);
-        return Number.isFinite(value) ? value : null;
-      }
+      renderVehicleGallery(vehicle);
 
-      function formatMoney(amount) {
-        const value = Number(amount);
-        if (!Number.isFinite(value)) return "資料不足";
-        return `NT$ ${(value / 10000).toLocaleString("zh-TW", { maximumFractionDigits: 1 })} 萬`;
-      }
+      document.getElementById("info-plate").textContent = vehicle.licensePlate || "-";
+      document.getElementById("info-year").textContent = vehicle.manufactureYear ? `${vehicle.manufactureYear} 年` : "-";
+      document.getElementById("info-brand").textContent = vehicle.brand || "-";
+      document.getElementById("info-model").textContent = vehicle.modelName || "-";
+      document.getElementById("info-displacement").textContent = vehicle.displacement ? `${vehicle.displacement} cc` : "-";
+      document.getElementById("info-color").textContent = vehicle.color || "-";
+      document.getElementById("info-vin").textContent = vehicle.vin || "-";
 
-      function formatCurrency(value) {
-        const amount = Number(value);
-        if (!Number.isFinite(amount)) return "NT$ 0";
-        return `NT$ ${amount.toLocaleString("zh-TW")}`;
-      }
+      calculateAndRenderPrices(vehicle);
 
-      function maintenanceStatusText(status) {
-        switch (status) {
-          case "COMPLETED": return "已完成";
-          case "IN_PROGRESS": return "進行中";
-          case "PENDING": return "待處理";
-          default: return status || "-";
-        }
-      }
-
-      function badgeClass(status) {
-        switch (status) {
-          case "COMPLETED":
-          case "已完成": return "is-success";
-          case "IN_PROGRESS":
-          case "進行中": return "is-warning";
-          default: return "is-neutral";
-        }
-      }
-
-      async function loadVehicleDetail() {
-        if (!vehicleId) {
-          alert("網址缺少車輛編號");
-          return;
-        }
-
-        try {
-          const response = await fetch(`${API_URL}/${vehicleId}`, { cache: 'no-store' });
-          if (!response.ok) throw new Error(`後端回應 ${response.status}`);
-
-          currentVehicle = await response.json();
-          fillVehicleInfo(currentVehicle);
-          renderMaintenanceRows(currentVehicle.maintenanceRecords || []);
-        } catch (error) {
-          console.error("載入車輛資料失敗:", error);
-        }
-      }
-
-      function fillVehicleInfo(vehicle) {
-        if (!vehicle) return;
-
-        document.getElementById("page-vehicle-name").textContent =
-          `${vehicle.brand} ${vehicle.modelName || ""} （${vehicle.licensePlate || "無車牌"}）`;
-
-        renderVehicleGallery(vehicle);
-
-        document.getElementById("info-plate").textContent = vehicle.licensePlate || "-";
-        document.getElementById("info-year").textContent = vehicle.manufactureYear ? `${vehicle.manufactureYear} 年` : "-";
-        document.getElementById("info-brand").textContent = vehicle.brand || "-";
-        document.getElementById("info-model").textContent = vehicle.modelName || "-";
-        document.getElementById("info-displacement").textContent = vehicle.displacement ? `${vehicle.displacement} cc` : "-";
-        document.getElementById("info-color").textContent = vehicle.color || "-";
-        document.getElementById("info-vin").textContent = vehicle.vin || "-";
-
-        const suggestedPrice = getSuggestedPrice(vehicle);
-        const rawPurchasePrice = vehicle.purchasePrice;
-        const hasPurchasePrice = rawPurchasePrice !== null && rawPurchasePrice !== undefined && Number.isFinite(Number(rawPurchasePrice));
-
-        document.getElementById("kpi-sale-price").textContent =
-          suggestedPrice !== null ? formatMoney(suggestedPrice) : "資料不足";
-
-        document.getElementById("kpi-purchase-price").textContent =
-          hasPurchasePrice ? formatMoney(rawPurchasePrice) : "尚未建立";
-
-        const statusEl = document.getElementById("info-status");
-        let text = "販售中";
-        let sold = false;
-
+      const statusEl = document.getElementById("info-status");
+      if (statusEl) {
+        let text = "在庫中";
+        let isSold = false;
         if (vehicle.currentStatus === "SOLD" || vehicle.status === "SOLD") {
           text = "已成交";
-          sold = true;
+          isSold = true;
         } else if (vehicle.currentStatus === "PREPARING" || vehicle.status === "PREPARING") {
           text = "整備中";
         }
-
         statusEl.textContent = text;
-        statusEl.className = "erp-badge " + (sold ? "is-neutral" : "is-success");
+        statusEl.className = "erp-badge " + (isSold ? "is-neutral" : "is-success");
+      }
+    }
+
+    // ── 照片 Gallery 邏輯 ──
+    function renderVehicleGallery(vehicle) {
+      currentImageList = [];
+
+      if (vehicle.images && Array.isArray(vehicle.images) && vehicle.images.length > 0) {
+        currentImageList = vehicle.images.map(img => {
+          const id = typeof img === 'object' ? (img.imageId || img.id) : null;
+          const rawUrl = typeof img === 'object' ? (img.imageUrl || img.url || img.filePath) : img;
+          const isMain = typeof img === 'object' ? !!img.isMain : false;
+          return { id, url: parseImageUrl(rawUrl), isMain };
+        }).filter(item => item.url !== "");
       }
 
-      // ==========================================
-      // 🌟 照片 Gallery、刪除按鈕 (叉叉) 與上傳邏輯
-      // ==========================================
-      function renderVehicleGallery(vehicle) {
-        currentImageList = [];
-
-        if (vehicle.images && Array.isArray(vehicle.images) && vehicle.images.length > 0) {
-          currentImageList = vehicle.images.map(img => {
-            const id = typeof img === 'object' ? (img.imageId || img.id) : null;
-            const rawUrl = typeof img === 'object' ? (img.imageUrl || img.url || img.filePath) : img;
-            const isMain = typeof img === 'object' ? !!img.isMain : false;
-            return { id, url: parseImageUrl(rawUrl), isMain };
-          }).filter(item => item.url !== "");
-        }
-
-        if (currentImageList.length === 0) {
-          const fallbackUrl = parseImageUrl(`/assets/images/vehicles/${vehicle.vehicleId}/main.jpg`);
-          currentImageList.push({ id: null, url: fallbackUrl, isMain: true });
-        }
-
-        const mainIdx = currentImageList.findIndex(img => img.isMain);
-        currentImageIndex = mainIdx >= 0 ? mainIdx : 0;
-
-        updateBigImageDisplay();
-        renderThumbnails();
+      if (currentImageList.length === 0) {
+        const fallbackUrl = parseImageUrl(`/assets/images/vehicles/${vehicle.vehicleId || 'default'}/main.jpg`);
+        currentImageList.push({ id: null, url: fallbackUrl, isMain: true });
       }
 
-      function updateBigImageDisplay() {
-        const imgElement = document.getElementById("vehicle-image");
-        const counterEl = document.getElementById("image-counter");
+      currentImageList.sort((a, b) => (b.isMain ? 1 : 0) - (a.isMain ? 1 : 0));
+      currentImageIndex = 0;
+      updateBigImageDisplay();
+      renderThumbnails();
+    }
 
-        if (!currentImageList || currentImageList.length === 0) {
-          imgElement.src = DEFAULT_CAR_IMAGE;
-          if (counterEl) counterEl.textContent = "0 / 0";
-          return;
-        }
+    function updateBigImageDisplay() {
+      const imgElement = document.getElementById("vehicle-image");
+      const counterEl = document.getElementById("image-counter");
 
-        if (currentImageIndex < 0) currentImageIndex = 0;
-        if (currentImageIndex >= currentImageList.length) currentImageIndex = currentImageList.length - 1;
-
-        imgElement.src = currentImageList[currentImageIndex].url;
-
-        if (counterEl) {
-          counterEl.textContent = `${currentImageIndex + 1} / ${currentImageList.length}`;
-        }
-
-        const galleryBox = document.getElementById("vehicle-gallery");
-        if (galleryBox) {
-          Array.from(galleryBox.children).forEach((child, index) => {
-            if (index === currentImageIndex) {
-              child.classList.add("border-amber-500", "scale-105");
-              child.classList.remove("border-transparent", "opacity-70");
-            } else {
-              child.classList.remove("border-amber-500", "scale-105");
-              child.classList.add("border-transparent", "opacity-70");
-            }
-          });
-        }
+      if (!currentImageList || currentImageList.length === 0) {
+        if (imgElement) imgElement.src = DEFAULT_CAR_IMAGE;
+        if (counterEl) counterEl.textContent = "0 / 0";
+        return;
       }
 
-      // 渲染縮圖（包含右上角刪除 ✖ 按鈕）
-      function renderThumbnails() {
-        const galleryBox = document.getElementById("vehicle-gallery");
-        if (!galleryBox) return;
+      if (currentImageIndex < 0) currentImageIndex = 0;
+      if (currentImageIndex >= currentImageList.length) currentImageIndex = currentImageList.length - 1;
 
-        galleryBox.innerHTML = "";
+      if (imgElement) imgElement.src = currentImageList[currentImageIndex].url;
+      if (counterEl) counterEl.textContent = `${currentImageIndex + 1} / ${currentImageList.length}`;
+    }
 
-        currentImageList.forEach((imgObj, index) => {
-          const thumbWrapper = document.createElement("div");
-          thumbWrapper.className = "relative group/thumb w-20 h-16 rounded-lg border-2 cursor-pointer transition-all shrink-0 " +
-            (index === currentImageIndex ? "border-amber-500 scale-105" : "border-transparent opacity-70 hover:opacity-100");
+    function renderThumbnails() {
+      const galleryBox = document.getElementById("vehicle-gallery");
+      if (!galleryBox) return;
 
-          const thumbImg = document.createElement("img");
-          thumbImg.src = imgObj.url;
-          thumbImg.className = "w-full h-full object-cover rounded-md";
-          thumbImg.onerror = function () {
-            this.onerror = null;
-            this.src = DEFAULT_CAR_IMAGE;
-          };
+      galleryBox.innerHTML = "";
 
-          thumbWrapper.onclick = function () {
-            currentImageIndex = index;
-            updateBigImageDisplay();
-          };
+      currentImageList.forEach((imgObj, index) => {
+        const thumbWrapper = document.createElement("div");
+        thumbWrapper.className = "relative group/thumb w-20 h-16 rounded-lg border-2 cursor-pointer transition-all shrink-0 " +
+          (index === currentImageIndex ? "border-amber-500 scale-105" : "border-transparent opacity-70 hover:opacity-100");
 
-          // 🌟 右上角小叉叉 (刪除按鈕)
-          const deleteBtn = document.createElement("button");
-          deleteBtn.type = "button";
-          deleteBtn.className = "absolute -top-2 -right-2 bg-red-600 hover:bg-red-700 text-white rounded-full w-5 h-5 flex items-center justify-center shadow-md transition-transform hover:scale-110 active:scale-95 z-10";
-          deleteBtn.innerHTML = `<span class="material-symbols-outlined text-[14px] leading-none">close</span>`;
-          deleteBtn.title = "刪除照片";
+        const thumbImg = document.createElement("img");
+        thumbImg.src = imgObj.url;
+        thumbImg.className = "w-full h-full object-cover rounded-md";
 
-          deleteBtn.onclick = async function (e) {
-            e.stopPropagation(); // 阻止點擊觸發選擇照片
-            if (confirm("確定要刪除這張照片嗎？")) {
-              await deleteImage(index, imgObj);
-            }
-          };
-
-          thumbWrapper.appendChild(thumbImg);
-          thumbWrapper.appendChild(deleteBtn);
-          galleryBox.appendChild(thumbWrapper);
-        });
-      }
-
-      // 刪除照片邏輯
-      async function deleteImage(index, imgObj) {
-        if (imgObj.id && vehicleId) {
-          try {
-            const response = await fetch(`${API_URL}/${vehicleId}/images/${imgObj.id}`, {
-              method: 'DELETE'
-            });
-            if (!response.ok) {
-              console.warn("後端刪除 API 回應異常，切換至前端刪除模式");
-            }
-          } catch (err) {
-            console.warn("無法連接刪除 API，從前端移除照片:", err);
-          }
+        if (imgObj.isMain) {
+          const mainBadge = document.createElement("span");
+          mainBadge.className = "absolute bottom-1 left-1 bg-amber-500 text-black text-[10px] font-bold px-1 rounded";
+          mainBadge.textContent = "主圖";
+          thumbWrapper.appendChild(mainBadge);
         }
 
-        // 從前端陣列中移除
-        currentImageList.splice(index, 1);
+        thumbWrapper.onclick = function () {
+          currentImageIndex = index;
+          updateBigImageDisplay();
+        };
 
-        if (currentImageIndex >= currentImageList.length) {
-          currentImageIndex = Math.max(0, currentImageList.length - 1);
-        }
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.className = "absolute -top-2 -right-2 bg-red-600 hover:bg-red-700 text-white rounded-full w-5 h-5 flex items-center justify-center shadow-md transition-transform hover:scale-110 active:scale-95 z-10";
+        deleteBtn.innerHTML = `<span class="material-symbols-outlined text-[14px] leading-none">close</span>`;
 
-        updateBigImageDisplay();
-        renderThumbnails();
-      }
-
-      // 左右切換箭頭
-      document.getElementById("btn-prev-img")?.addEventListener("click", () => {
-        if (currentImageList.length === 0) return;
-        currentImageIndex = (currentImageIndex - 1 + currentImageList.length) % currentImageList.length;
-        updateBigImageDisplay();
-      });
-
-      document.getElementById("btn-next-img")?.addEventListener("click", () => {
-        if (currentImageList.length === 0) return;
-        currentImageIndex = (currentImageIndex + 1) % currentImageList.length;
-        updateBigImageDisplay();
-      });
-
-      // 🌟 照片上傳邏輯
-      const uploadInput = document.getElementById("upload-image-input");
-      if (uploadInput) {
-        uploadInput.addEventListener("change", async (e) => {
-          const files = e.target.files;
-          if (!files || files.length === 0) return;
-
-          const formData = new FormData();
-          for (let i = 0; i < files.length; i++) {
-            formData.append("files", files[i]);
-          }
-
-          try {
-            const response = await fetch(`${API_URL}/${vehicleId}/images`, {
-              method: "POST",
-              body: formData
-            });
-
-            if (!response.ok) {
-              throw new Error(`伺服器錯誤 HTTP ${response.status}`);
-            }
-
-            alert("照片上傳成功！");
-            uploadInput.value = "";
-            await loadVehicleDetail();
-
-          } catch (error) {
-            console.warn("API 上傳失敗，啟用本地預覽模式:", error);
-            alert(`後端 API 未就緒 (${error.message})，先為您進行本地圖片預覽。`);
-
-            // 備用機制：若後端 API 回傳 404，先行透過 blob 呈現預覽畫面
-            for (let i = 0; i < files.length; i++) {
-              const localUrl = URL.createObjectURL(files[i]);
-              currentImageList.push({ id: null, url: localUrl, isMain: false });
-            }
-            currentImageIndex = currentImageList.length - 1;
+        deleteBtn.onclick = function (e) {
+          e.stopPropagation();
+          if (confirm("確定要刪除這張照片嗎？")) {
+            currentImageList.splice(index, 1);
             updateBigImageDisplay();
             renderThumbnails();
-            uploadInput.value = "";
           }
-        });
-      }
+        };
 
-      // ===============================
-      // 整備列表渲染邏輯
-      // ===============================
-      const tbody = document.querySelector("#maintenanceTable tbody");
+        thumbWrapper.appendChild(thumbImg);
+        thumbWrapper.appendChild(deleteBtn);
+        galleryBox.appendChild(thumbWrapper);
+      });
+    }
 
-      function buildRow(record) {
-        const tr = document.createElement("tr");
-        const costValue = Number(record.maintenanceCost) || 0;
-        const costText = formatCurrency(costValue);
+    const uploadInput = document.getElementById("upload-image-input");
+    if (uploadInput) {
+      uploadInput.addEventListener("change", (e) => {
+        const files = e.target.files;
+        if (!files || files.length === 0) return;
 
-        tr.dataset.maintenanceId = record.maintenanceId ?? "";
-        tr.dataset.date = record.startDate ?? "";
-        tr.dataset.status = record.maintenanceStatus ?? "";
-        tr.dataset.item = record.itemDescription ?? "";
-        tr.dataset.vendor = record.vendorName ?? "";
-        tr.dataset.cost = costText;
-        tr.dataset.costRaw = costValue;
+        for (let i = 0; i < files.length; i++) {
+          const localUrl = URL.createObjectURL(files[i]);
+          currentImageList.push({ id: null, url: localUrl, isMain: false });
+        }
+        currentImageIndex = currentImageList.length - 1;
+        updateBigImageDisplay();
+        renderThumbnails();
+        uploadInput.value = "";
+      });
+    }
 
-        tr.innerHTML = `
-        <td>${record.startDate ?? "-"}</td>
-        <td>${record.itemDescription ?? "-"}</td>
-        <td>${record.vendorName ?? "-"}</td>
-        <td class="erp-col-right">${costText}</td>
+    // ── 整備紀錄：增刪修查與對應 Modal 操作 ──
+    const tbody = document.querySelector("#maintenanceTable tbody");
+
+    function buildRow(record) {
+      const tr = document.createElement("tr");
+      const costValue = Number(record.maintenanceCost) || 0;
+
+      tr.dataset.maintenanceId = record.maintenanceId ?? "";
+
+      tr.innerHTML = `
+        <td>${record.startDate || "-"}</td>
+        <td>${record.itemDescription || "-"}</td>
+        <td>${record.vendorName || "-"}</td>
+        <td class="erp-col-right">${formatCurrency(costValue)}</td>
         <td>
           <span class="erp-badge ${badgeClass(record.maintenanceStatus)}">
             ${maintenanceStatusText(record.maintenanceStatus)}
           </span>
         </td>
-        <td>
-          <div class="erp-table-actions">
-            <button class="erp-btn-table is-sm" type="button" data-view-btn>查看</button>
-            <button class="erp-btn-table is-sm" type="button" data-edit-btn>編輯</button>
-            <button class="erp-btn-sm is-primary" type="button" data-delete-btn>刪除</button>
+        <td class="erp-col-right">
+          <div class="erp-table-actions flex items-center justify-end gap-1.5">
+            <button class="erp-btn-secondary is-sm" type="button" data-action="view">查看</button>
+            <button class="erp-btn-secondary is-sm" type="button" data-action="edit">編輯</button>
+            <button type="button" class="erp-btn-sm is-primary is-sm" data-action="delete">刪除</button>
           </div>
         </td>
       `;
-        return tr;
+
+      // 事件綁定：對應開啟各自的 Modal
+      tr.querySelector('[data-action="view"]').onclick = () => openViewModal(record);
+      tr.querySelector('[data-action="edit"]').onclick = () => openEditModal(record);
+      tr.querySelector('[data-action="delete"]').onclick = () => openDeleteModal(record);
+
+      return tr;
+    }
+
+    function renderMaintenanceRows(records) {
+      if (!tbody) return;
+      tbody.innerHTML = "";
+      (records || []).forEach(record => tbody.appendChild(buildRow(record)));
+      updateTotalAndSuggestedPrice();
+      updatePaginationInfo();
+    }
+
+    function updateTotalAndSuggestedPrice() {
+      let totalCost = 0;
+      if (currentVehicle && currentVehicle.maintenanceRecords) {
+        currentVehicle.maintenanceRecords.forEach(r => {
+          if (String(r.maintenanceStatus).toUpperCase() !== "CANCELLED") {
+            totalCost += Number(r.maintenanceCost) || 0;
+          }
+        });
       }
 
-      function renderMaintenanceRows(records) {
-        if (!tbody) return;
-        tbody.innerHTML = "";
-        (records || []).forEach(record => tbody.appendChild(buildRow(record)));
-        updateTotal();
-        updatePaginationInfo();
+      const totalEl = document.getElementById("maintenance-total");
+      if (totalEl) totalEl.textContent = formatCurrency(totalCost);
+
+      if (currentVehicle) calculateAndRenderPrices(currentVehicle);
+    }
+
+    // 1. 【查】查看 Modal
+    function openViewModal(record) {
+      document.getElementById("view-date").textContent = record.startDate || "-";
+      document.getElementById("view-status").textContent = maintenanceStatusText(record.maintenanceStatus);
+      document.getElementById("view-cost").textContent = formatCurrency(record.maintenanceCost);
+      document.getElementById("view-vendor").textContent = record.vendorName || "-";
+      document.getElementById("view-item").textContent = record.itemDescription || "-";
+
+      openModalById("viewMaintenanceModal");
+    }
+
+    // 2. 【修】編輯 Modal 與儲存
+    let editingRecordId = null;
+    function openEditModal(record) {
+      editingRecordId = record.maintenanceId;
+      document.getElementById("edit-date").value = record.startDate || "";
+      document.getElementById("edit-status").value = record.maintenanceStatus || "PENDING";
+      document.getElementById("edit-item").value = record.itemDescription || "";
+      document.getElementById("edit-cost").value = record.maintenanceCost || "";
+      document.getElementById("edit-vendor").value = record.vendorName || "";
+
+      openModalById("editMaintenanceModal");
+    }
+
+    document.getElementById("edit-save-btn")?.addEventListener("click", async () => {
+      const updatedRecord = {
+        maintenanceId: editingRecordId,
+        vehicleId: vehicleId,
+        startDate: document.getElementById("edit-date").value,
+        maintenanceStatus: document.getElementById("edit-status").value,
+        itemDescription: document.getElementById("edit-item").value,
+        maintenanceCost: Number(document.getElementById("edit-cost").value) || 0,
+        vendorName: document.getElementById("edit-vendor").value
+      };
+
+      const index = currentVehicle.maintenanceRecords.findIndex(r => String(r.maintenanceId) === String(editingRecordId));
+      if (index !== -1) {
+        currentVehicle.maintenanceRecords[index] = updatedRecord;
       }
 
-      function updateTotal() {
-        let total = 0;
-        if (tbody) {
-          Array.from(tbody.rows).forEach(row => {
-            if (String(row.dataset.status || "").toUpperCase() !== "CANCELLED") {
-              total += Number(row.dataset.costRaw || 0);
-            }
-          });
+      renderMaintenanceRows(currentVehicle.maintenanceRecords);
+      closeModalObj(document.getElementById("editMaintenanceModal"));
+
+      try {
+        await fetch(`/api/maintenances/${editingRecordId}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(updatedRecord)
+        });
+      } catch (err) {
+        console.warn("API 尚未對接，資料已在前端更新", err);
+      }
+    });
+
+    // 3. 【增】新增 Modal 與儲存
+    document.querySelectorAll('[data-modal-open="addMaintenanceModal"]').forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("add-date").value = new Date().toISOString().split('T')[0];
+        document.getElementById("add-status").value = "PENDING";
+        document.getElementById("add-item").value = "";
+        document.getElementById("add-cost").value = "";
+        document.getElementById("add-vendor").value = "";
+
+        openModalById("addMaintenanceModal");
+      });
+    });
+
+    document.getElementById("add-save-btn")?.addEventListener("click", async () => {
+      const newRecord = {
+        maintenanceId: "TEMP_" + Date.now(),
+        vehicleId: vehicleId,
+        startDate: document.getElementById("add-date").value,
+        maintenanceStatus: document.getElementById("add-status").value,
+        itemDescription: document.getElementById("add-item").value,
+        maintenanceCost: Number(document.getElementById("add-cost").value) || 0,
+        vendorName: document.getElementById("add-vendor").value
+      };
+
+      if (!currentVehicle.maintenanceRecords) currentVehicle.maintenanceRecords = [];
+      currentVehicle.maintenanceRecords.push(newRecord);
+
+      renderMaintenanceRows(currentVehicle.maintenanceRecords);
+      closeModalObj(document.getElementById("addMaintenanceModal"));
+
+      try {
+        await fetch(`/api/maintenances`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(newRecord)
+        });
+      } catch (err) {
+        console.warn("API 尚未對接，資料已在前端新增", err);
+      }
+    });
+
+    // 4. 【刪】刪除確認 Modal 與確認執行
+    function openDeleteModal(record) {
+      pendingDeleteRecord = record;
+      document.getElementById("delete-item-name").textContent = record.itemDescription || "該項目";
+      openModalById("deleteMaintenanceModal");
+    }
+
+    document.getElementById("delete-confirm-btn")?.addEventListener("click", async () => {
+      if (!pendingDeleteRecord) return;
+      const targetId = pendingDeleteRecord.maintenanceId;
+
+      currentVehicle.maintenanceRecords = currentVehicle.maintenanceRecords.filter(r => String(r.maintenanceId) !== String(targetId));
+
+      renderMaintenanceRows(currentVehicle.maintenanceRecords);
+      closeModalObj(document.getElementById("deleteMaintenanceModal"));
+
+      if (targetId && !String(targetId).startsWith("TEMP_")) {
+        try {
+          await fetch(`/api/maintenances/${targetId}`, { method: 'DELETE' });
+        } catch (err) {
+          console.warn("後端刪除 API 異常", err);
         }
-        const totalEl = document.getElementById("maintenance-total");
-        if (totalEl) totalEl.textContent = formatCurrency(total);
       }
+      pendingDeleteRecord = null;
+    });
 
-      function updatePaginationInfo() {
-        const paginationInfo = document.getElementById("maintenance-pagination-info");
-        if (!paginationInfo || !tbody) return;
-        const count = tbody.rows.length;
-        paginationInfo.textContent = count > 0 ? `顯示 1-${count} 筆，共 ${count} 筆資料` : "顯示 0-0 筆，共 0 筆資料";
-      }
+    function updatePaginationInfo() {
+      const paginationInfo = document.getElementById("maintenance-pagination-info");
+      if (!paginationInfo || !tbody) return;
+      const count = tbody.rows.length;
+      paginationInfo.textContent = count > 0 ? `顯示 1-${count} 筆，共 ${count} 筆資料` : "顯示 0-0 筆，共 0 筆資料";
+    }
 
-      loadVehicleDetail();
-    })();
-  </script>
+    // 初始化載入
+    loadVehicleDetail();
+  })();
+</script>
 </body>
 
 </html>
