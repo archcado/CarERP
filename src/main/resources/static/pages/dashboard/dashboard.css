@@ -5,7 +5,18 @@
 .dashboard-toolbar p { margin-top: 0.2rem; color: #817570; font-size: 0.75rem; }
 .dashboard-period-filter { display: flex; align-items: center; gap: 0.55rem; padding: 0.55rem 0.65rem; border: 1px solid #ebe1d9; border-radius: 0.65rem; background: #ffffff; }
 .dashboard-period-filter label { color: #4f4541; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
-.dashboard-period-filter input { min-height: 34px; padding: 0.35rem 0.55rem; border: 1px solid #d2c3be; border-radius: 0.45rem; background: #fffaf7; color: #1d1b1a; font-size: 0.75rem; }
+.dashboard-month-picker { position: relative; }
+.dashboard-period-trigger { display: flex; min-height: 34px; min-width: 112px; align-items: center; justify-content: space-between; gap: 0.45rem; padding: 0.35rem 0.55rem; border: 1px solid #d2c3be; border-radius: 0.45rem; background: #fffaf7; color: #1d1b1a; font-size: 0.75rem; }
+.dashboard-period-trigger .material-symbols-outlined { font-size: 1rem; }
+.dashboard-period-panel { position: absolute; top: calc(100% + 0.4rem); right: 0; z-index: 60; width: 250px; padding: 0.75rem; border: 1px solid #d2c3be; border-radius: 0.65rem; background: #ffffff; box-shadow: 0 12px 30px rgba(20, 8, 4, 0.16); }
+.dashboard-period-year { display: grid; grid-template-columns: 34px 1fr 34px; align-items: center; margin-bottom: 0.55rem; text-align: center; }
+.dashboard-period-year button { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 0.4rem; }
+.dashboard-period-year button:hover, .dashboard-period-months button:hover { background: #f9f2ef; }
+.dashboard-period-year .material-symbols-outlined { font-size: 1.1rem; }
+.dashboard-period-months { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.25rem; }
+.dashboard-period-months button { padding: 0.5rem 0.25rem; border-radius: 0.4rem; color: #4f4541; font-size: 0.75rem; }
+.dashboard-period-months button[aria-current="true"] { background: #271812; color: #ffffff; }
+.dashboard-period-months button:disabled { cursor: not-allowed; color: #b9aaa4; }
 .dashboard-period-filter button { min-height: 34px; padding: 0.35rem 0.65rem; border: 1px solid #d9a15b; border-radius: 0.45rem; color: #775a19; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
 .dashboard-period-filter button:hover { background: #f9f2ef; }
 

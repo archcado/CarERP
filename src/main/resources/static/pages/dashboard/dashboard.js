@@ -70,6 +70,13 @@
     return String(period || "").replace("-", "/") || "—";
   }
 
+  function setPeriodLabels(period) {
+    const label = formatPeriod(period);
+    ["role-panel-period", "order-panel-period"].forEach((id) => {
+      document.getElementById(id).textContent = label;
+    });
+  }
+
   function setText(id, value) {
     const element = document.getElementById(id);
     if (element) element.textContent = formatNumber(value);
@@ -124,7 +131,6 @@
     document.getElementById("role-panel-icon").textContent = meta.icon;
     document.getElementById("role-panel-title").textContent = meta.title;
     document.getElementById("role-panel-description").textContent = meta.description;
-    document.getElementById("role-panel-period").textContent = "即時";
   }
 
   function renderRoleLayout(role, cards, bodyHtml) {
@@ -220,6 +226,7 @@
   async function loadDashboard(user, period) {
     const role = normalizeRole(user.role);
     const summary = await fetchJson(`${DASHBOARD_API}?period=${period}`);
+    setPeriodLabels(summary.period);
     renderSharedSummary(summary);
 
     try {
@@ -244,14 +251,12 @@
 
   function showLoadError(error) {
     console.error(error);
-    document.getElementById("role-panel-period").textContent = "即時";
     document.getElementById("role-panel-content").innerHTML = `<div class="dashboard-empty-state dashboard-empty-state--error"><span class="material-symbols-outlined">error</span><strong>無法載入儀表板</strong><p>請確認後端服務及資料庫連線後重新整理。</p><button type="button" onclick="window.location.reload()">重新載入</button></div>`;
   }
 
   function showRolePanelError(error) {
     console.error(error);
     window.ErpDashboardCharts?.destroyRoleTrend();
-    document.getElementById("role-panel-period").textContent = "即時";
     document.getElementById("role-panel-content").innerHTML = `<div class="dashboard-empty-state dashboard-empty-state--error"><span class="material-symbols-outlined">error</span><strong>角色摘要暫時無法載入</strong><p>其他營運摘要與車況仍可正常查看，請稍後重試。</p><button type="button" id="role-panel-retry">重新載入此頁</button></div>`;
     document.getElementById("role-panel-retry")?.addEventListener("click", () => window.location.reload());
   }
@@ -263,22 +268,88 @@
   }
   const role = normalizeRole(currentUser.role);
   const periodInput = document.getElementById("dashboard-period");
+  const periodTrigger = document.getElementById("dashboard-period-trigger");
+  const periodLabel = document.getElementById("dashboard-period-label");
+  const periodPanel = document.getElementById("dashboard-period-panel");
+  const periodYearLabel = document.getElementById("dashboard-period-year");
+  const periodMonths = document.getElementById("dashboard-period-months");
   const resetButton = document.getElementById("dashboard-period-reset");
   const now = new Date();
   const currentPeriod = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-  periodInput.max = currentPeriod;
   periodInput.value = currentPeriod;
+  let pickerYear = now.getFullYear();
+
+  function closePeriodPicker() {
+    periodPanel.hidden = true;
+    periodTrigger.setAttribute("aria-expanded", "false");
+  }
+
+  function renderPeriodPicker() {
+    const selectedPeriod = periodInput.value || currentPeriod;
+    periodLabel.textContent = formatPeriod(selectedPeriod);
+    periodYearLabel.textContent = String(pickerYear);
+    periodMonths.innerHTML = Array.from({ length: 12 }, (_, index) => {
+      const month = String(index + 1).padStart(2, "0");
+      const value = `${pickerYear}-${month}`;
+      const disabled = value > currentPeriod;
+      return `<button type="button" data-period="${value}"${disabled ? " disabled" : ""}${value === selectedPeriod ? ' aria-current="true"' : ""}>${index + 1}月</button>`;
+    }).join("");
+    document.getElementById("dashboard-period-next-year").disabled = pickerYear >= now.getFullYear();
+  }
+
+  function selectPeriod(period, forceRefresh = false) {
+    if (!period || period > currentPeriod) {
+      closePeriodPicker();
+      return;
+    }
+    if (period === periodInput.value) {
+      closePeriodPicker();
+      if (forceRefresh) refreshDashboard().catch(showLoadError);
+      return;
+    }
+    periodInput.value = period;
+    renderPeriodPicker();
+    closePeriodPicker();
+    refreshDashboard().catch(showLoadError);
+  }
 
   async function refreshDashboard() {
+    setPeriodLabels(periodInput.value || currentPeriod);
     renderLoading(role);
     await loadDashboard(currentUser, periodInput.value || currentPeriod);
   }
 
   document.getElementById("dashboard-period-form").addEventListener("submit", (event) => event.preventDefault());
-  periodInput.addEventListener("change", () => refreshDashboard().catch(showLoadError));
-  resetButton.addEventListener("click", () => {
-    periodInput.value = currentPeriod;
-    refreshDashboard().catch(showLoadError);
+  periodTrigger.addEventListener("click", () => {
+    periodPanel.hidden = !periodPanel.hidden;
+    periodTrigger.setAttribute("aria-expanded", String(!periodPanel.hidden));
+    if (!periodPanel.hidden) {
+      pickerYear = Number((periodInput.value || currentPeriod).slice(0, 4));
+      renderPeriodPicker();
+    }
   });
+  document.getElementById("dashboard-period-prev-year").addEventListener("click", () => {
+    pickerYear -= 1;
+    renderPeriodPicker();
+  });
+  document.getElementById("dashboard-period-next-year").addEventListener("click", () => {
+    if (pickerYear < now.getFullYear()) {
+      pickerYear += 1;
+      renderPeriodPicker();
+    }
+  });
+  periodMonths.addEventListener("click", (event) => {
+    selectPeriod(event.target.closest("[data-period]")?.dataset.period);
+  });
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest(".dashboard-month-picker")) closePeriodPicker();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closePeriodPicker();
+  });
+  resetButton.addEventListener("click", () => {
+    selectPeriod(currentPeriod, true);
+  });
+  renderPeriodPicker();
   refreshDashboard().catch(showLoadError);
 })();
