@@ -271,6 +271,13 @@
         <!-- Controls Bar (Filter & Sort) -->
         <div
           class="bg-surface-elevated rounded-lg shadow-ambient border border-surface-border p-6 flex flex-wrap items-center gap-3">
+
+          <!-- 🌟 新增：車牌、編號關鍵字搜尋框 -->
+          <div class="w-full sm:w-[280px] erp-search-wrapper erp-header-search-wrapper">
+            <span class="material-symbols-outlined erp-search-icon erp-header-search-icon">search</span>
+            <input id="searchKeyword" class="erp-search erp-header-search" placeholder="搜尋車牌、編號或底盤..." type="text" />
+          </div>
+
           <!-- Year Dropdown -->
           <div class="relative w-full sm:w-auto">
             <select id="yearFilter" class="erp-filter-control w-full sm:w-36 text-on-surface">
@@ -440,12 +447,32 @@
   }
 
   function getSuggestedPrice(vehicle) {
-    const value = Number(
-      vehicle?.suggestedPrice ??
-      vehicle?.price
-    );
+    // 1. 如果後端 DTO 已經算好 suggestedPrice 或 price，優先使用
+    if (vehicle?.suggestedPrice !== undefined && vehicle?.suggestedPrice !== null) {
+      return Number(vehicle.suggestedPrice);
+    }
+    if (vehicle?.price !== undefined && vehicle?.price !== null) {
+      return Number(vehicle.price);
+    }
 
-    return Number.isFinite(value) ? value : null;
+    // 2. 若後端沒有回傳 suggestedPrice，但在列表中有給 purchasePrice 與 maintenanceRecords，則即時動態計算
+    const purchasePrice = Number(vehicle?.purchasePrice) || 0;
+    let maintenanceTotal = 0;
+
+    if (vehicle?.maintenanceRecords && Array.isArray(vehicle.maintenanceRecords)) {
+      vehicle.maintenanceRecords.forEach(r => {
+        if (String(r.maintenanceStatus).toUpperCase() !== "CANCELLED") {
+          maintenanceTotal += Number(r.maintenanceCost) || 0;
+        }
+      });
+    }
+
+    // 只要有進貨價或整備紀錄，就計算 (進貨價 * 1.15 + 整備總成本)
+    if (purchasePrice > 0 || maintenanceTotal > 0) {
+      return Math.round((purchasePrice * 1.15) + maintenanceTotal);
+    }
+
+    return null;
   }
 
   function formatPrice(price) {
