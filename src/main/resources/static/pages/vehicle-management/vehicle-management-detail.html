@@ -13,141 +13,141 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
     rel="stylesheet" />
-<script id="tailwind-config">
-  tailwind.config = {
-    darkMode: "class",
-    theme: {
-      extend: {
-        colors: {
-          // ── 您原本的顏色設定 ──
-          "surface-container-low": "#f9f2ef",
-          tertiary: "#000000",
-          "surface-variant": "#e8e1de",
-          "tertiary-container": "#121d22",
-          "surface-container-high": "#ede7e4",
-          "sidebar-bg": "#140804",
-          outline: "#817570",
-          "on-secondary-container": "#785a19",
-          "secondary-fixed": "#ffdea3",
-          "tertiary-fixed": "#d9e4ec",
-          "on-primary-fixed": "#271812",
-          "on-secondary": "#ffffff",
-          error: "#ba1a1a",
-          "on-tertiary-fixed": "#121d22",
-          "on-error": "#ffffff",
-          "surface-elevated": "#FFFFFF",
-          "on-tertiary": "#ffffff",
-          surface: "#fff8f5",
-          "inverse-on-surface": "#f6efec",
-          "surface-container-highest": "#e8e1de",
-          "secondary-fixed-dim": "#e8c176",
-          "primary-container": "#271812",
-          "on-primary-fixed-variant": "#55433b",
-          "primary-fixed": "#f9ddd2",
-          "surface-container-lowest": "#ffffff",
-          "tertiary-fixed-dim": "#bdc8cf",
-          "on-primary": "#ffffff",
-          "on-primary-container": "#967f76",
-          "on-error-container": "#93000a",
-          "outline-variant": "#d2c3be",
-          "on-background": "#1d1b1a",
-          background: "#fff8f5",
-          "surface-border": "#EBE1D9",
-          "inverse-surface": "#33302e",
-          "surface-container": "#f3ecea",
-          "error-container": "#ffdad6",
-          primary: "#000000",
-          "gold-accent": "#775A19",
-          "inverse-primary": "#dbc1b7",
-          secondary: "#775a19",
-          "on-secondary-fixed": "#261900",
-          "surface-dim": "#dfd9d6",
-          "on-surface-variant": "#4f4541",
-          "surface-tint": "#6e5a52",
-          "surface-bright": "#fff8f5",
-          "primary-fixed-dim": "#dbc1b7",
-          "success-muted": "#8DA399",
-          "on-tertiary-container": "#7a858c",
-          "on-surface": "#1d1b1a",
-          "on-secondary-fixed-variant": "#5c4200",
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            // ── 您原本的顏色設定 ──
+            "surface-container-low": "#f9f2ef",
+            tertiary: "#000000",
+            "surface-variant": "#e8e1de",
+            "tertiary-container": "#121d22",
+            "surface-container-high": "#ede7e4",
+            "sidebar-bg": "#140804",
+            outline: "#817570",
+            "on-secondary-container": "#785a19",
+            "secondary-fixed": "#ffdea3",
+            "tertiary-fixed": "#d9e4ec",
+            "on-primary-fixed": "#271812",
+            "on-secondary": "#ffffff",
+            error: "#ba1a1a",
+            "on-tertiary-fixed": "#121d22",
+            "on-error": "#ffffff",
+            "surface-elevated": "#FFFFFF",
+            "on-tertiary": "#ffffff",
+            surface: "#fff8f5",
+            "inverse-on-surface": "#f6efec",
+            "surface-container-highest": "#e8e1de",
+            "secondary-fixed-dim": "#e8c176",
+            "primary-container": "#271812",
+            "on-primary-fixed-variant": "#55433b",
+            "primary-fixed": "#f9ddd2",
+            "surface-container-lowest": "#ffffff",
+            "tertiary-fixed-dim": "#bdc8cf",
+            "on-primary": "#ffffff",
+            "on-primary-container": "#967f76",
+            "on-error-container": "#93000a",
+            "outline-variant": "#d2c3be",
+            "on-background": "#1d1b1a",
+            background: "#fff8f5",
+            "surface-border": "#EBE1D9",
+            "inverse-surface": "#33302e",
+            "surface-container": "#f3ecea",
+            "error-container": "#ffdad6",
+            primary: "#000000",
+            "gold-accent": "#775A19",
+            "inverse-primary": "#dbc1b7",
+            secondary: "#775a19",
+            "on-secondary-fixed": "#261900",
+            "surface-dim": "#dfd9d6",
+            "on-surface-variant": "#4f4541",
+            "surface-tint": "#6e5a52",
+            "surface-bright": "#fff8f5",
+            "primary-fixed-dim": "#dbc1b7",
+            "success-muted": "#8DA399",
+            "on-tertiary-container": "#7a858c",
+            "on-surface": "#1d1b1a",
+            "on-secondary-fixed-variant": "#5c4200",
 
-          // ── 新增：Toast 狀態提示色彩擴充 ──
-          "success-container": "#e6f4ea",
-          "on-success-container": "#137333",
-          "warning-container": "#fef7e0",
-          "on-warning-container": "#b06000",
-          "info-container": "#e8f0fe",
-          "on-info-container": "#1a73e8",
-        },
-        borderRadius: {
-          DEFAULT: "0.25rem",
-          lg: "0.5rem",
-          xl: "0.75rem",
-          full: "9999px",
-        },
-        spacing: {
-          unit: "4px",
-          "container-max": "1440px",
-          gutter: "24px",
-          "margin-mobile": "16px",
-          "margin-desktop": "48px",
-        },
-        fontFamily: {
-          "label-sm": ["Plus Jakarta Sans"],
-          "body-sm": ["Plus Jakarta Sans"],
-          "body-md": ["Plus Jakarta Sans"],
-          "headline-lg": ["Plus Jakarta Sans"],
-          "headline-md": ["Plus Jakarta Sans"],
-          "label-md": ["Plus Jakarta Sans"],
-          "headline-xl": ["Plus Jakarta Sans"],
-          "headline-lg-mobile": ["Plus Jakarta Sans"],
-          "body-lg": ["Plus Jakarta Sans"],
-        },
-        fontSize: {
-          "label-sm": [
-            "11px",
-            { lineHeight: "14px", letterSpacing: "0.02em", fontWeight: "500" },
-          ],
-          "body-sm": [
-            "14px",
-            { lineHeight: "20px", letterSpacing: "0em", fontWeight: "400" },
-          ],
-          "body-md": [
-            "16px",
-            { lineHeight: "24px", letterSpacing: "0em", fontWeight: "400" },
-          ],
-          "headline-lg": [
-            "32px",
-            { lineHeight: "40px", letterSpacing: "-0.01em", fontWeight: "600" },
-          ],
-          "headline-md": [
-            "24px",
-            { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "600" },
-          ],
-          "label-md": [
-            "13px",
-            { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "600" },
-          ],
-          "headline-xl": [
-            "40px",
-            { lineHeight: "48px", letterSpacing: "-0.02em", fontWeight: "700" },
-          ],
-          "headline-lg-mobile": [
-            "28px",
-            { lineHeight: "34px", letterSpacing: "-0.01em", fontWeight: "600" },
-          ],
-          "body-lg": [
-            "18px",
-            { lineHeight: "28px", letterSpacing: "0em", fontWeight: "400" },
-          ],
+            // ── 新增：Toast 狀態提示色彩擴充 ──
+            "success-container": "#e6f4ea",
+            "on-success-container": "#137333",
+            "warning-container": "#fef7e0",
+            "on-warning-container": "#b06000",
+            "info-container": "#e8f0fe",
+            "on-info-container": "#1a73e8",
+          },
+          borderRadius: {
+            DEFAULT: "0.25rem",
+            lg: "0.5rem",
+            xl: "0.75rem",
+            full: "9999px",
+          },
+          spacing: {
+            unit: "4px",
+            "container-max": "1440px",
+            gutter: "24px",
+            "margin-mobile": "16px",
+            "margin-desktop": "48px",
+          },
+          fontFamily: {
+            "label-sm": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "headline-md": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "headline-xl": ["Plus Jakarta Sans"],
+            "headline-lg-mobile": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+          },
+          fontSize: {
+            "label-sm": [
+              "11px",
+              { lineHeight: "14px", letterSpacing: "0.02em", fontWeight: "500" },
+            ],
+            "body-sm": [
+              "14px",
+              { lineHeight: "20px", letterSpacing: "0em", fontWeight: "400" },
+            ],
+            "body-md": [
+              "16px",
+              { lineHeight: "24px", letterSpacing: "0em", fontWeight: "400" },
+            ],
+            "headline-lg": [
+              "32px",
+              { lineHeight: "40px", letterSpacing: "-0.01em", fontWeight: "600" },
+            ],
+            "headline-md": [
+              "24px",
+              { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "600" },
+            ],
+            "label-md": [
+              "13px",
+              { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "600" },
+            ],
+            "headline-xl": [
+              "40px",
+              { lineHeight: "48px", letterSpacing: "-0.02em", fontWeight: "700" },
+            ],
+            "headline-lg-mobile": [
+              "28px",
+              { lineHeight: "34px", letterSpacing: "-0.01em", fontWeight: "600" },
+            ],
+            "body-lg": [
+              "18px",
+              { lineHeight: "28px", letterSpacing: "0em", fontWeight: "400" },
+            ],
+          },
         },
       },
-    },
-  };
-</script>
+    };
+  </script>
 
-<style type="text/tailwindcss">
-  /* 使用 type="text/tailwindcss" 可讓 CDN 正確處理 theme() 與自訂指令 */
+  <style type="text/tailwindcss">
+    /* 使用 type="text/tailwindcss" 可讓 CDN 正確處理 theme() 與自訂指令 */
   body {
     font-family: "Plus Jakarta Sans", sans-serif;
     background-color: theme("colors.background");
@@ -662,407 +662,499 @@
   </div>
 
   <!-- JavaScript 邏輯區段 -->
-<script>
-  (function () {
-    const API_URL = '/api/vehicles';
-    const DEFAULT_CAR_IMAGE = "/assets/images/default-car.jpg";
+  <script>
+    (function () {
+      const API_URL = '/api/vehicles';
+      const DEFAULT_CAR_IMAGE = "/assets/images/default-car.jpg";
 
-    const urlParams = new URLSearchParams(window.location.search);
-    const vehicleId = urlParams.get("id");
+      const urlParams = new URLSearchParams(window.location.search);
+      const vehicleId = urlParams.get("id");
 
-    let currentVehicle = null;
-    let currentImageList = [];
-    let currentImageIndex = 0;
-    let pendingDeleteRecord = null; // 暫存準備刪除的資料
+      let currentVehicle = null;
+      let currentImageList = [];
+      let currentImageIndex = 0;
+      let pendingDeleteRecord = null; // 暫存準備刪除的資料
 
-    // ==========================================
-    // 通用 Toast 通知系統 (整合至全域 showToast)
-    // ==========================================
-    function showToast(message, type, options) {
-      type = type || "info"; 
-      options = options || {};
-      
-      var region = document.getElementById("toastRegion");
-      if (!region) {
-        // 若頁面未放置 HTML 容器，自動動態建立
-        region = document.createElement("div");
-        region.id = "toastRegion";
-        region.className = "customer-toast-region";
-        region.setAttribute("role", "region");
-        region.setAttribute("aria-label", "操作通知");
-        region.setAttribute("aria-live", "polite");
-        region.setAttribute("aria-atomic", "false");
-        document.body.appendChild(region);
-      }
+      // ==========================================
+      // 通用 Toast 通知系統
+      // ==========================================
+      function showToast(message, type, options) {
+        type = type || "info";
+        options = options || {};
 
-      var cfg = {
-        success: { title: "操作成功", icon: "check_circle", duration: 3200 },
-        error:   { title: "操作失敗", icon: "error", duration: 6500 },
-        warning: { title: "請檢查資料", icon: "warning", duration: 5000 },
-        info:    { title: "系統通知", icon: "info", duration: 4000 }
-      }[type] || { title: "系統通知", icon: "info", duration: 4000 };
-
-      var toast = document.createElement("div");
-      toast.className = "customer-toast is-" + type;
-      toast.setAttribute("role", type === "error" ? "alert" : "status");
-
-      var ico = document.createElement("span");
-      ico.className = "material-symbols-outlined customer-toast-icon";
-      ico.setAttribute("aria-hidden", "true");
-      ico.textContent = cfg.icon;
-
-      var body = document.createElement("div");
-      var ttl = document.createElement("p");
-      ttl.className = "customer-toast-title";
-      ttl.textContent = options.title || cfg.title;
-
-      var msg = document.createElement("p");
-      msg.className = "customer-toast-message";
-      msg.textContent = String(message || "請稍後再試。");
-
-      body.append(ttl, msg);
-
-      var x = document.createElement("button");
-      x.type = "button";
-      x.className = "customer-toast-close";
-      x.setAttribute("aria-label", "關閉通知");
-      x.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">close</span>';
-
-      var tid;
-      var rm = function () {
-        clearTimeout(tid);
-        toast.classList.add("is-leaving");
-        setTimeout(function () {
-          toast.remove();
-        }, 170);
-      };
-
-      x.addEventListener("click", rm);
-      toast.append(ico, body, x);
-      region.appendChild(toast);
-
-      while (region.children.length > 4) {
-        region.firstElementChild.remove();
-      }
-
-      tid = setTimeout(rm, options.duration || cfg.duration);
-    }
-
-    // ── 通用 Modal 控制 ──
-    function openModalById(modalId) {
-      const modal = document.getElementById(modalId);
-      if (modal) {
-        modal.classList.remove("hidden");
-        modal.classList.add("flex");
-      }
-    }
-
-    function closeModalObj(modal) {
-      if (modal) {
-        modal.classList.add("hidden");
-        modal.classList.remove("flex");
-      }
-    }
-
-    // 綁定所有點擊關閉 Modal 按鈕
-    document.querySelectorAll('[data-modal-close]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        closeModalObj(btn.closest('.erp-modal-overlay'));
-      });
-    });
-
-    // 點擊背景遮罩關閉
-    document.querySelectorAll('.erp-modal-overlay').forEach(overlay => {
-      overlay.addEventListener('click', (e) => {
-        if (e.target === overlay) closeModalObj(overlay);
-      });
-    });
-
-    // ── 輔助函式 ──
-    function parseImageUrl(rawUrl) {
-      if (!rawUrl) return "";
-      let url = rawUrl;
-      if (url.startsWith("/images/")) {
-        url = url.replace("/images/", "/assets/images/");
-      }
-      if (url.startsWith("blob:") || url.startsWith("data:")) {
-        return url;
-      }
-      const cacheBuster = `t=${new Date().getTime()}`;
-      return url.includes('?') ? `${url}&${cacheBuster}` : `${url}?${cacheBuster}`;
-    }
-
-    function calculateAndRenderPrices(vehicle) {
-      const purchasePrice = Number(vehicle?.purchasePrice) || 0;
-      let maintenanceTotal = 0;
-      const records = vehicle?.maintenanceRecords || [];
-      records.forEach(r => {
-        if (String(r.maintenanceStatus).toUpperCase() !== "CANCELLED") {
-          maintenanceTotal += Number(r.maintenanceCost) || 0;
+        var region = document.getElementById("toastRegion");
+        if (!region) {
+          // 若頁面未放置 HTML 容器，自動動態建立
+          region = document.createElement("div");
+          region.id = "toastRegion";
+          region.className = "customer-toast-region";
+          region.setAttribute("role", "region");
+          region.setAttribute("aria-label", "操作通知");
+          region.setAttribute("aria-live", "polite");
+          region.setAttribute("aria-atomic", "false");
+          document.body.appendChild(region);
         }
+
+        var cfg = {
+          success: { title: "操作成功", icon: "check_circle", duration: 3200 },
+          error: { title: "操作失敗", icon: "error", duration: 6500 },
+          warning: { title: "請檢查資料", icon: "warning", duration: 5000 },
+          info: { title: "系統通知", icon: "info", duration: 4000 }
+        }[type] || { title: "系統通知", icon: "info", duration: 4000 };
+
+        var toast = document.createElement("div");
+        toast.className = "customer-toast is-" + type;
+        toast.setAttribute("role", type === "error" ? "alert" : "status");
+
+        var ico = document.createElement("span");
+        ico.className = "material-symbols-outlined customer-toast-icon";
+        ico.setAttribute("aria-hidden", "true");
+        ico.textContent = cfg.icon;
+
+        var body = document.createElement("div");
+        var ttl = document.createElement("p");
+        ttl.className = "customer-toast-title";
+        ttl.textContent = options.title || cfg.title;
+
+        var msg = document.createElement("p");
+        msg.className = "customer-toast-message";
+        msg.textContent = String(message || "請稍後再試。");
+
+        body.append(ttl, msg);
+
+        var x = document.createElement("button");
+        x.type = "button";
+        x.className = "customer-toast-close";
+        x.setAttribute("aria-label", "關閉通知");
+        x.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">close</span>';
+
+        var tid;
+        var rm = function () {
+          clearTimeout(tid);
+          toast.classList.add("is-leaving");
+          setTimeout(function () {
+            toast.remove();
+          }, 170);
+        };
+
+        x.addEventListener("click", rm);
+        toast.append(ico, body, x);
+        region.appendChild(toast);
+
+        while (region.children.length > 4) {
+          region.firstElementChild.remove();
+        }
+
+        tid = setTimeout(rm, options.duration || cfg.duration);
+      }
+
+      // ── 通用 Modal 控制 ──
+      function openModalById(modalId) {
+        const modal = document.getElementById(modalId);
+        if (modal) {
+          modal.classList.remove("hidden");
+          modal.classList.add("flex");
+        }
+      }
+
+      function closeModalObj(modal) {
+        if (modal) {
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
+        }
+      }
+
+      // 綁定所有點擊關閉 Modal 按鈕
+      document.querySelectorAll('[data-modal-close]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          closeModalObj(btn.closest('.erp-modal-overlay'));
+        });
       });
 
-      const calculatedSuggested = Math.round((purchasePrice * 1.15) + maintenanceTotal);
+      // 點擊背景遮罩關閉
+      document.querySelectorAll('.erp-modal-overlay').forEach(overlay => {
+        overlay.addEventListener('click', (e) => {
+          if (e.target === overlay) closeModalObj(overlay);
+        });
+      });
 
-      if (vehicle) vehicle.suggestedPrice = calculatedSuggested;
-
-      const kpiSaleEl = document.getElementById("kpi-sale-price");
-      const kpiPurchaseEl = document.getElementById("kpi-purchase-price");
-
-      if (kpiSaleEl) kpiSaleEl.textContent = calculatedSuggested > 0 ? formatMoney(calculatedSuggested) : "NT$ 0";
-      if (kpiPurchaseEl) kpiPurchaseEl.textContent = purchasePrice > 0 ? formatMoney(purchasePrice) : "NT$ 0";
-    }
-
-    function formatMoney(amount) {
-      const value = Number(amount);
-      if (!Number.isFinite(value)) return "NT$ 0";
-      return `NT$ ${(value / 10000).toLocaleString("zh-TW", { maximumFractionDigits: 1 })} 萬`;
-    }
-
-    function formatCurrency(value) {
-      const amount = Number(value);
-      if (!Number.isFinite(amount)) return "NT$ 0";
-      return `NT$ ${amount.toLocaleString("zh-TW")}`;
-    }
-
-    function maintenanceStatusText(status) {
-      switch (status) {
-        case "COMPLETED": return "已完成";
-        case "IN_PROGRESS": return "進行中";
-        case "PENDING": return "待驗收";
-        default: return status || "已完成";
-      }
-    }
-
-    function badgeClass(status) {
-      switch (status) {
-        case "COMPLETED":
-        case "已完成": return "is-success";
-        case "IN_PROGRESS":
-        case "進行中": return "is-warning";
-        default: return "is-neutral";
-      }
-    }
-
-    // ── 自動檢查與同步車輛狀態至資料庫 ──
-    async function checkAndUpdateVehicleStatus() {
-      if (!currentVehicle || !vehicleId) return;
-
-      const records = currentVehicle.maintenanceRecords || [];
-      const currentStatus = currentVehicle.currentStatus || currentVehicle.status;
-
-      const hasRecords = records.length > 0;
-      const isAllCompleted = hasRecords && records.every(r =>
-        r.maintenanceStatus === "COMPLETED" || r.maintenanceStatus === "已完成"
-      );
-
-      let targetStatus = currentStatus;
-
-      if (isAllCompleted) {
-        targetStatus = "STOCK";
-      } else if (!isAllCompleted && records.length > 0) {
-        targetStatus = "PREPARING";
+      // ── 輔助函式 ──
+      function parseImageUrl(rawUrl) {
+        if (!rawUrl) return "";
+        let url = rawUrl;
+        if (url.startsWith("/images/")) {
+          url = url.replace("/images/", "/assets/images/");
+        }
+        if (url.startsWith("blob:") || url.startsWith("data:")) {
+          return url;
+        }
+        const cacheBuster = `t=${new Date().getTime()}`;
+        return url.includes('?') ? `${url}&${cacheBuster}` : `${url}?${cacheBuster}`;
       }
 
-      if (targetStatus !== currentStatus) {
-        currentVehicle.currentStatus = targetStatus;
-        currentVehicle.status = targetStatus;
+      function calculateAndRenderPrices(vehicle) {
+        const purchasePrice = Number(vehicle?.purchasePrice) || 0;
+        let maintenanceTotal = 0;
+        const records = vehicle?.maintenanceRecords || [];
+        records.forEach(r => {
+          if (String(r.maintenanceStatus).toUpperCase() !== "CANCELLED") {
+            maintenanceTotal += Number(r.maintenanceCost) || 0;
+          }
+        });
 
-        updateVehicleStatusUI(targetStatus === "STOCK" ? "在庫中" : "整備中", false);
+        const calculatedSuggested = Math.round((purchasePrice * 1.15) + maintenanceTotal);
+
+        if (vehicle) vehicle.suggestedPrice = calculatedSuggested;
+
+        const kpiSaleEl = document.getElementById("kpi-sale-price");
+        const kpiPurchaseEl = document.getElementById("kpi-purchase-price");
+
+        if (kpiSaleEl) kpiSaleEl.textContent = calculatedSuggested > 0 ? formatMoney(calculatedSuggested) : "NT$ 0";
+        if (kpiPurchaseEl) kpiPurchaseEl.textContent = purchasePrice > 0 ? formatMoney(purchasePrice) : "NT$ 0";
+      }
+
+      function formatMoney(amount) {
+        const value = Number(amount);
+        if (!Number.isFinite(value)) return "NT$ 0";
+        return `NT$ ${(value / 10000).toLocaleString("zh-TW", { maximumFractionDigits: 1 })} 萬`;
+      }
+
+      function formatCurrency(value) {
+        const amount = Number(value);
+        if (!Number.isFinite(amount)) return "NT$ 0";
+        return `NT$ ${amount.toLocaleString("zh-TW")}`;
+      }
+
+      function maintenanceStatusText(status) {
+        switch (status) {
+          case "COMPLETED": return "已完成";
+          case "IN_PROGRESS": return "進行中";
+          case "PENDING": return "待驗收";
+          default: return status || "已完成";
+        }
+      }
+
+      function badgeClass(status) {
+        switch (status) {
+          case "COMPLETED":
+          case "已完成": return "is-success";
+          case "IN_PROGRESS":
+          case "進行中": return "is-warning";
+          default: return "is-neutral";
+        }
+      }
+
+      // ── 自動檢查與同步車輛狀態至資料庫 ──
+      async function checkAndUpdateVehicleStatus() {
+        if (!currentVehicle || !vehicleId) return;
+
+        const records = currentVehicle.maintenanceRecords || [];
+        const currentStatus = currentVehicle.currentStatus || currentVehicle.status;
+
+        const hasRecords = records.length > 0;
+        const isAllCompleted = hasRecords && records.every(r =>
+          r.maintenanceStatus === "COMPLETED" || r.maintenanceStatus === "已完成"
+        );
+
+        let targetStatus = currentStatus;
+
+        if (isAllCompleted) {
+          targetStatus = "STOCK";
+        } else if (!isAllCompleted && records.length > 0) {
+          targetStatus = "PREPARING";
+        }
+
+        if (targetStatus !== currentStatus) {
+          currentVehicle.currentStatus = targetStatus;
+          currentVehicle.status = targetStatus;
+
+          updateVehicleStatusUI(targetStatus === "STOCK" ? "在庫中" : "整備中", false);
+
+          try {
+            const response = await fetch(`${API_URL}/${vehicleId}/status`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ status: targetStatus })
+            });
+
+            if (!response.ok) {
+              console.warn("狀態同步失敗，HTTP Status:", response.status);
+            }
+          } catch (err) {
+            console.error("同步更新車輛狀態失敗:", err);
+          }
+        }
+      }
+
+      function updateVehicleStatusUI(text, isSold) {
+        const statusEl = document.getElementById("info-status");
+        if (statusEl) {
+          statusEl.textContent = text;
+          statusEl.className = "erp-badge " + (isSold ? "is-neutral" : "is-success");
+        }
+      }
+
+      // ── 載入車輛詳細資料 ──
+      async function loadVehicleDetail() {
+        if (!vehicleId) {
+          showToast("未找到車輛識別編號 (ID)。", "error", { title: "載入失敗" });
+          return;
+        }
 
         try {
-          const response = await fetch(`${API_URL}/${vehicleId}/status`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ status: targetStatus })
-          });
+          const response = await fetch(`${API_URL}/${vehicleId}`, { cache: 'no-store' });
+          if (!response.ok) throw new Error(`後端回應 ${response.status}`);
 
-          if (!response.ok) {
-            console.warn("狀態同步失敗，HTTP Status:", response.status);
+          currentVehicle = await response.json();
+          fillVehicleInfo(currentVehicle);
+          renderMaintenanceRows(currentVehicle.maintenanceRecords || []);
+        } catch (error) {
+          console.warn("後端未回應或載入失敗", error);
+          showToast("無法載入車輛詳細資料，請確認網路連線。", "error", { title: "載入失敗" });
+          if (!currentVehicle) {
+            currentVehicle = { vehicleId, purchasePrice: 0, maintenanceRecords: [] };
           }
-        } catch (err) {
-          console.error("同步更新車輛狀態失敗:", err);
         }
       }
-    }
 
-    function updateVehicleStatusUI(text, isSold) {
-      const statusEl = document.getElementById("info-status");
-      if (statusEl) {
-        statusEl.textContent = text;
-        statusEl.className = "erp-badge " + (isSold ? "is-neutral" : "is-success");
-      }
-    }
+      function fillVehicleInfo(vehicle) {
+        if (!vehicle) return;
 
-    // ── 載入車輛詳細資料 ──
-    async function loadVehicleDetail() {
-      if (!vehicleId) {
-        showToast("未找到車輛識別編號 (ID)。", "error", { title: "載入失敗" });
-        return;
-      }
-
-      try {
-        const response = await fetch(`${API_URL}/${vehicleId}`, { cache: 'no-store' });
-        if (!response.ok) throw new Error(`後端回應 ${response.status}`);
-
-        currentVehicle = await response.json();
-        fillVehicleInfo(currentVehicle);
-        renderMaintenanceRows(currentVehicle.maintenanceRecords || []);
-      } catch (error) {
-        console.warn("後端未回應或載入失敗", error);
-        showToast("無法載入車輛詳細資料，請確認網路連線。", "error", { title: "載入失敗" });
-        if (!currentVehicle) {
-          currentVehicle = { vehicleId, purchasePrice: 0, maintenanceRecords: [] };
-        }
-      }
-    }
-
-    function fillVehicleInfo(vehicle) {
-      if (!vehicle) return;
-
-      const pageNameEl = document.getElementById("page-vehicle-name");
-      if (pageNameEl) {
-        pageNameEl.textContent = `${vehicle.brand || ""} ${vehicle.modelName || ""} （${vehicle.licensePlate || "無車牌"}）`;
-      }
-
-      renderVehicleGallery(vehicle);
-
-      if (document.getElementById("info-plate")) document.getElementById("info-plate").textContent = vehicle.licensePlate || "-";
-      if (document.getElementById("info-year")) document.getElementById("info-year").textContent = vehicle.manufactureYear ? `${vehicle.manufactureYear} 年` : "-";
-      if (document.getElementById("info-brand")) document.getElementById("info-brand").textContent = vehicle.brand || "-";
-      if (document.getElementById("info-model")) document.getElementById("info-model").textContent = vehicle.modelName || "-";
-      if (document.getElementById("info-displacement")) document.getElementById("info-displacement").textContent = vehicle.displacement ? `${vehicle.displacement} cc` : "-";
-      if (document.getElementById("info-color")) document.getElementById("info-color").textContent = vehicle.color || "-";
-      if (document.getElementById("info-vin")) document.getElementById("info-vin").textContent = vehicle.vin || "-";
-
-      calculateAndRenderPrices(vehicle);
-
-      let text = "在庫中";
-      let isSold = false;
-      const status = vehicle.currentStatus || vehicle.status;
-      if (status === "SOLD") {
-        text = "已成交";
-        isSold = true;
-      } else if (status === "PREPARING") {
-        text = "整備中";
-      }
-      updateVehicleStatusUI(text, isSold);
-    }
-
-    // ── 照片 Gallery 邏輯 ──
-    function renderVehicleGallery(vehicle) {
-      currentImageList = [];
-
-      if (vehicle.images && Array.isArray(vehicle.images) && vehicle.images.length > 0) {
-        currentImageList = vehicle.images.map(img => {
-          const id = typeof img === 'object' ? (img.imageId || img.id) : null;
-          const rawUrl = typeof img === 'object' ? (img.imageUrl || img.url || img.filePath) : img;
-          const isMain = typeof img === 'object' ? !!img.isMain : false;
-          return { id, url: parseImageUrl(rawUrl), isMain };
-        }).filter(item => item.url !== "");
-      }
-
-      if (currentImageList.length === 0) {
-        const fallbackUrl = parseImageUrl(`/assets/images/vehicles/${vehicle.vehicleId || 'default'}/main.jpg`);
-        currentImageList.push({ id: null, url: fallbackUrl, isMain: true });
-      }
-
-      currentImageList.sort((a, b) => (b.isMain ? 1 : 0) - (a.isMain ? 1 : 0));
-      currentImageIndex = 0;
-      updateBigImageDisplay();
-      renderThumbnails();
-    }
-
-    function updateBigImageDisplay() {
-      const imgElement = document.getElementById("vehicle-image");
-      const counterEl = document.getElementById("image-counter");
-
-      if (!currentImageList || currentImageList.length === 0) {
-        if (imgElement) imgElement.src = DEFAULT_CAR_IMAGE;
-        if (counterEl) counterEl.textContent = "0 / 0";
-        return;
-      }
-
-      if (currentImageIndex < 0) currentImageIndex = 0;
-      if (currentImageIndex >= currentImageList.length) currentImageIndex = currentImageList.length - 1;
-
-      if (imgElement) imgElement.src = currentImageList[currentImageIndex].url;
-      if (counterEl) counterEl.textContent = `${currentImageIndex + 1} / ${currentImageList.length}`;
-    }
-
-    function renderThumbnails() {
-      const galleryBox = document.getElementById("vehicle-gallery");
-      if (!galleryBox) return;
-
-      galleryBox.innerHTML = "";
-
-      currentImageList.forEach((imgObj, index) => {
-        const thumbWrapper = document.createElement("div");
-        thumbWrapper.className = "relative group/thumb w-20 h-16 rounded-lg border-2 cursor-pointer transition-all shrink-0 " +
-          (index === currentImageIndex ? "border-amber-500 scale-105" : "border-transparent opacity-70 hover:opacity-100");
-
-        const thumbImg = document.createElement("img");
-        thumbImg.src = imgObj.url;
-        thumbImg.className = "w-full h-full object-cover rounded-md";
-
-        if (imgObj.isMain) {
-          const mainBadge = document.createElement("span");
-          mainBadge.className = "absolute bottom-1 left-1 bg-amber-500 text-black text-[10px] font-bold px-1 rounded";
-          mainBadge.textContent = "主圖";
-          thumbWrapper.appendChild(mainBadge);
+        const pageNameEl = document.getElementById("page-vehicle-name");
+        if (pageNameEl) {
+          pageNameEl.textContent = `${vehicle.brand || ""} ${vehicle.modelName || ""} （${vehicle.licensePlate || "無車牌"}）`;
         }
 
-        thumbWrapper.onclick = function () {
-          currentImageIndex = index;
-          updateBigImageDisplay();
-        };
+        renderVehicleGallery(vehicle);
 
-        const deleteBtn = document.createElement("button");
-        deleteBtn.type = "button";
-        deleteBtn.className = "absolute -top-2 -right-2 bg-red-600 hover:bg-red-700 text-white rounded-full w-5 h-5 flex items-center justify-center shadow-md transition-transform hover:scale-110 active:scale-95 z-10";
-        deleteBtn.innerHTML = `<span class="material-symbols-outlined text-[14px] leading-none">close</span>`;
+        if (document.getElementById("info-plate")) document.getElementById("info-plate").textContent = vehicle.licensePlate || "-";
+        if (document.getElementById("info-year")) document.getElementById("info-year").textContent = vehicle.manufactureYear ? `${vehicle.manufactureYear} 年` : "-";
+        if (document.getElementById("info-brand")) document.getElementById("info-brand").textContent = vehicle.brand || "-";
+        if (document.getElementById("info-model")) document.getElementById("info-model").textContent = vehicle.modelName || "-";
+        if (document.getElementById("info-displacement")) document.getElementById("info-displacement").textContent = vehicle.displacement ? `${vehicle.displacement} cc` : "-";
+        if (document.getElementById("info-color")) document.getElementById("info-color").textContent = vehicle.color || "-";
+        if (document.getElementById("info-vin")) document.getElementById("info-vin").textContent = vehicle.vin || "-";
 
-        // 刪除照片邏輯
-        deleteBtn.onclick = async function (e) {
-          e.stopPropagation();
-          if (confirm("確定要刪除這張照片嗎？")) {
-            if (imgObj.id) {
-              try {
-                const res = await fetch(`${API_URL}/${vehicleId}/images/${imgObj.id}`, { method: 'DELETE' });
-                if (res.ok) {
-                  showToast("照片已順利刪除。", "success");
-                } else {
-                  showToast("伺服器刪除照片失敗。", "error");
-                }
-              } catch (err) {
-                console.error("照片刪除失敗:", err);
-                showToast("連線失敗，無法刪除照片。", "error");
-              }
+        calculateAndRenderPrices(vehicle);
+
+        let text = "在庫中";
+        let isSold = false;
+        const status = vehicle.currentStatus || vehicle.status;
+        if (status === "SOLD") {
+          text = "已成交";
+          isSold = true;
+        } else if (status === "PREPARING") {
+          text = "整備中";
+        }
+        updateVehicleStatusUI(text, isSold);
+      }
+
+      // ==========================================
+      // 🌟 照片 Gallery、刪除按鈕 (叉叉) 與上傳邏輯
+      // ==========================================
+      function renderVehicleGallery(vehicle) {
+        currentImageList = [];
+
+        if (vehicle.images && Array.isArray(vehicle.images) && vehicle.images.length > 0) {
+          currentImageList = vehicle.images.map(img => {
+            const id = typeof img === 'object' ? (img.imageId || img.id) : null;
+            const rawUrl = typeof img === 'object' ? (img.imageUrl || img.url || img.filePath) : img;
+            const isMain = typeof img === 'object' ? !!img.isMain : false;
+            return { id, url: parseImageUrl(rawUrl), isMain };
+          }).filter(item => item.url !== "");
+        }
+
+        if (currentImageList.length === 0) {
+          const fallbackUrl = parseImageUrl(`/assets/images/vehicles/${vehicle.vehicleId}/main.jpg`);
+          currentImageList.push({ id: null, url: fallbackUrl, isMain: true });
+        }
+
+        const mainIdx = currentImageList.findIndex(img => img.isMain);
+        currentImageIndex = mainIdx >= 0 ? mainIdx : 0;
+
+        updateBigImageDisplay();
+        renderThumbnails();
+      }
+
+      function updateBigImageDisplay() {
+        const imgElement = document.getElementById("vehicle-image");
+        const counterEl = document.getElementById("image-counter");
+
+        if (!currentImageList || currentImageList.length === 0) {
+          if (imgElement) imgElement.src = DEFAULT_CAR_IMAGE;
+          if (counterEl) counterEl.textContent = "0 / 0";
+          return;
+        }
+
+        if (currentImageIndex < 0) currentImageIndex = 0;
+        if (currentImageIndex >= currentImageList.length) currentImageIndex = currentImageList.length - 1;
+
+        if (imgElement) imgElement.src = currentImageList[currentImageIndex].url;
+
+        if (counterEl) {
+          counterEl.textContent = `${currentImageIndex + 1} / ${currentImageList.length}`;
+        }
+
+        const galleryBox = document.getElementById("vehicle-gallery");
+        if (galleryBox) {
+          Array.from(galleryBox.children).forEach((child, index) => {
+            if (index === currentImageIndex) {
+              child.classList.add("border-amber-500", "scale-105");
+              child.classList.remove("border-transparent", "opacity-70");
             } else {
-              showToast("照片已從視圖移除。", "info");
+              child.classList.remove("border-amber-500", "scale-105");
+              child.classList.add("border-transparent", "opacity-70");
             }
-            currentImageList.splice(index, 1);
+          });
+        }
+      }
+
+      // 渲染縮圖（包含右上角刪除 ✖ 按鈕）
+      function renderThumbnails() {
+        const galleryBox = document.getElementById("vehicle-gallery");
+        if (!galleryBox) return;
+
+        galleryBox.innerHTML = "";
+
+        currentImageList.forEach((imgObj, index) => {
+          const thumbWrapper = document.createElement("div");
+          thumbWrapper.className = "relative group/thumb w-20 h-16 rounded-lg border-2 cursor-pointer transition-all shrink-0 " +
+            (index === currentImageIndex ? "border-amber-500 scale-105" : "border-transparent opacity-70 hover:opacity-100");
+
+          const thumbImg = document.createElement("img");
+          thumbImg.src = imgObj.url;
+          thumbImg.className = "w-full h-full object-cover rounded-md";
+          thumbImg.onerror = function () {
+            this.onerror = null;
+            this.src = DEFAULT_CAR_IMAGE;
+          };
+
+          thumbWrapper.onclick = function () {
+            currentImageIndex = index;
+            updateBigImageDisplay();
+          };
+
+          // 右上角小叉叉 (刪除按鈕)
+          const deleteBtn = document.createElement("button");
+          deleteBtn.type = "button";
+          deleteBtn.className = "absolute -top-2 -right-2 bg-red-600 hover:bg-red-700 text-white rounded-full w-5 h-5 flex items-center justify-center shadow-md transition-transform hover:scale-110 active:scale-95 z-10";
+          deleteBtn.innerHTML = `<span class="material-symbols-outlined text-[14px] leading-none">close</span>`;
+          deleteBtn.title = "刪除照片";
+
+          deleteBtn.onclick = async function (e) {
+            e.stopPropagation(); // 阻止點擊圖片預覽
+
+            // 🌟 取消原生 confirm，直接執行刪除邏輯
+            await deleteImage(index, imgObj);
+          };
+
+          thumbWrapper.appendChild(thumbImg);
+          thumbWrapper.appendChild(deleteBtn);
+          galleryBox.appendChild(thumbWrapper);
+        });
+      }
+
+      // 刪除照片邏輯（改用統一的 showToast 格式）
+      async function deleteImage(index, imgObj) {
+        if (imgObj.id && vehicleId) {
+          try {
+            const response = await fetch(`${API_URL}/${vehicleId}/images/${imgObj.id}`, {
+              method: 'DELETE'
+            });
+
+            if (!response.ok) {
+              console.warn("後端刪除 API 回應異常，切換至前端刪除模式");
+              showToast("後端刪除同步失敗，已先從前端移除照片。", "warning", { title: "同步警告" });
+            } else {
+              showToast("車輛照片已成功刪除。", "success", { title: "刪除成功" });
+            }
+          } catch (err) {
+            console.warn("無法連接刪除 API，從前端移除照片:", err);
+            showToast("網路連線失敗，已暫時從本地畫面移除照片。", "warning", { title: "連線異常" });
+          }
+        } else {
+          showToast("照片已從列表中移除。", "info", { title: "照片移除" });
+        }
+
+        // 從前端陣列中移除
+        currentImageList.splice(index, 1);
+
+        if (currentImageIndex >= currentImageList.length) {
+          currentImageIndex = Math.max(0, currentImageList.length - 1);
+        }
+
+        updateBigImageDisplay();
+        renderThumbnails();
+      }
+
+      // 左右切換箭頭
+      document.getElementById("btn-prev-img")?.addEventListener("click", () => {
+        if (currentImageList.length === 0) return;
+        currentImageIndex = (currentImageIndex - 1 + currentImageList.length) % currentImageList.length;
+        updateBigImageDisplay();
+      });
+
+      document.getElementById("btn-next-img")?.addEventListener("click", () => {
+        if (currentImageList.length === 0) return;
+        currentImageIndex = (currentImageIndex + 1) % currentImageList.length;
+        updateBigImageDisplay();
+      });
+
+      // 照片上傳邏輯（改用統一的 showToast 格式）
+      const uploadInput = document.getElementById("upload-image-input");
+      if (uploadInput) {
+        uploadInput.addEventListener("change", async (e) => {
+          const files = e.target.files;
+          if (!files || files.length === 0) return;
+
+          const formData = new FormData();
+          for (let i = 0; i < files.length; i++) {
+            formData.append("files", files[i]);
+          }
+
+          try {
+            const response = await fetch(`${API_URL}/${vehicleId}/images`, {
+              method: "POST",
+              body: formData
+            });
+
+            if (!response.ok) {
+              throw new Error(`HTTP 錯誤狀態: ${response.status}`);
+            }
+
+            showToast("新車輛照片上傳成功！", "success", { title: "上傳成功" });
+
+            uploadInput.value = "";
+            await loadVehicleDetail();
+
+          } catch (error) {
+            console.warn("API 上傳失敗，啟用本地預覽模式:", error);
+
+            showToast("伺服器連線未就緒，已為您切換至本地圖片預覽模式。", "warning", { title: "預覽模式", duration: 5000 });
+
+            // 備用預覽機制
+            for (let i = 0; i < files.length; i++) {
+              const localUrl = URL.createObjectURL(files[i]);
+              currentImageList.push({ id: null, url: localUrl, isMain: false });
+            }
+            currentImageIndex = currentImageList.length - 1;
             updateBigImageDisplay();
             renderThumbnails();
+            uploadInput.value = "";
           }
-        };
+        });
+      }
 
-        thumbWrapper.appendChild(thumbImg);
-        thumbWrapper.appendChild(deleteBtn);
-        galleryBox.appendChild(thumbWrapper);
-      });
-    }
+      // ── 整備紀錄管理 ──
+      const tbody = document.querySelector("#maintenanceTable tbody");
 
-    // ── 整備紀錄管理 ──
-    const tbody = document.querySelector("#maintenanceTable tbody");
+      function buildRow(record) {
+        const tr = document.createElement("tr");
+        const costValue = Number(record.maintenanceCost) || 0;
 
-    function buildRow(record) {
-      const tr = document.createElement("tr");
-      const costValue = Number(record.maintenanceCost) || 0;
+        tr.dataset.maintenanceId = record.maintenanceId ?? "";
 
-      tr.dataset.maintenanceId = record.maintenanceId ?? "";
-
-      tr.innerHTML = `
+        tr.innerHTML = `
         <td>${record.startDate || "-"}</td>
         <td>${record.itemDescription || "-"}</td>
         <td>${record.vendorName || "-"}</td>
@@ -1081,191 +1173,191 @@
         </td>
       `;
 
-      tr.querySelector('[data-action="view"]').onclick = () => openViewModal(record);
-      tr.querySelector('[data-action="edit"]').onclick = () => openEditModal(record);
-      tr.querySelector('[data-action="delete"]').onclick = () => openDeleteModal(record);
+        tr.querySelector('[data-action="view"]').onclick = () => openViewModal(record);
+        tr.querySelector('[data-action="edit"]').onclick = () => openEditModal(record);
+        tr.querySelector('[data-action="delete"]').onclick = () => openDeleteModal(record);
 
-      return tr;
-    }
+        return tr;
+      }
 
-    function renderMaintenanceRows(records) {
-      if (!tbody) return;
-      tbody.innerHTML = "";
-      (records || []).forEach(record => tbody.appendChild(buildRow(record)));
-      updateTotalAndSuggestedPrice();
-      updatePaginationInfo();
-      checkAndUpdateVehicleStatus();
-    }
+      function renderMaintenanceRows(records) {
+        if (!tbody) return;
+        tbody.innerHTML = "";
+        (records || []).forEach(record => tbody.appendChild(buildRow(record)));
+        updateTotalAndSuggestedPrice();
+        updatePaginationInfo();
+        checkAndUpdateVehicleStatus();
+      }
 
-    function updateTotalAndSuggestedPrice() {
-      let totalCost = 0;
-      if (currentVehicle && currentVehicle.maintenanceRecords) {
-        currentVehicle.maintenanceRecords.forEach(r => {
-          if (String(r.maintenanceStatus).toUpperCase() !== "CANCELLED") {
-            totalCost += Number(r.maintenanceCost) || 0;
+      function updateTotalAndSuggestedPrice() {
+        let totalCost = 0;
+        if (currentVehicle && currentVehicle.maintenanceRecords) {
+          currentVehicle.maintenanceRecords.forEach(r => {
+            if (String(r.maintenanceStatus).toUpperCase() !== "CANCELLED") {
+              totalCost += Number(r.maintenanceCost) || 0;
+            }
+          });
+        }
+
+        const totalEl = document.getElementById("maintenance-total");
+        if (totalEl) totalEl.textContent = formatCurrency(totalCost);
+
+        if (currentVehicle) calculateAndRenderPrices(currentVehicle);
+      }
+
+      // 1. 查看 Modal
+      function openViewModal(record) {
+        if (document.getElementById("view-date")) document.getElementById("view-date").textContent = record.startDate || "-";
+        if (document.getElementById("view-status")) document.getElementById("view-status").textContent = maintenanceStatusText(record.maintenanceStatus);
+        if (document.getElementById("view-cost")) document.getElementById("view-cost").textContent = formatCurrency(record.maintenanceCost);
+        if (document.getElementById("view-vendor")) document.getElementById("view-vendor").textContent = record.vendorName || "-";
+        if (document.getElementById("view-item")) document.getElementById("view-item").textContent = record.itemDescription || "-";
+
+        openModalById("viewMaintenanceModal");
+      }
+
+      // 2. 編輯 Modal
+      let editingRecordId = null;
+      function openEditModal(record) {
+        editingRecordId = record.maintenanceId;
+        if (document.getElementById("edit-date")) document.getElementById("edit-date").value = record.startDate || "";
+        if (document.getElementById("edit-status")) document.getElementById("edit-status").value = record.maintenanceStatus || "PENDING";
+        if (document.getElementById("edit-item")) document.getElementById("edit-item").value = record.itemDescription || "";
+        if (document.getElementById("edit-cost")) document.getElementById("edit-cost").value = record.maintenanceCost || "";
+        if (document.getElementById("edit-vendor")) document.getElementById("edit-vendor").value = record.vendorName || "";
+
+        openModalById("editMaintenanceModal");
+      }
+
+      document.getElementById("edit-save-btn")?.addEventListener("click", async () => {
+        const currentStatus = document.getElementById("edit-status").value;
+
+        const updatedRecordPayload = {
+          vendorName: document.getElementById("edit-vendor").value,
+          itemDescription: document.getElementById("edit-item").value,
+          cost: Number(document.getElementById("edit-cost").value) || 0,
+          startDate: document.getElementById("edit-date").value || null,
+          completionDate: currentStatus === "COMPLETED" ? new Date().toISOString().split('T')[0] : null,
+          maintenanceStatus: currentStatus
+        };
+
+        try {
+          const response = await fetch(`${API_URL}/${vehicleId}/maintenance/${editingRecordId}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(updatedRecordPayload)
+          });
+
+          if (!response.ok) {
+            const errorJson = await response.json().catch(() => null);
+            throw new Error(errorJson?.message || `HTTP Error: ${response.status}`);
           }
-        });
-      }
 
-      const totalEl = document.getElementById("maintenance-total");
-      if (totalEl) totalEl.textContent = formatCurrency(totalCost);
+          const updatedVehicleDto = await response.json();
+          currentVehicle = updatedVehicleDto;
 
-      if (currentVehicle) calculateAndRenderPrices(currentVehicle);
-    }
-
-    // 1. 查看 Modal
-    function openViewModal(record) {
-      if (document.getElementById("view-date")) document.getElementById("view-date").textContent = record.startDate || "-";
-      if (document.getElementById("view-status")) document.getElementById("view-status").textContent = maintenanceStatusText(record.maintenanceStatus);
-      if (document.getElementById("view-cost")) document.getElementById("view-cost").textContent = formatCurrency(record.maintenanceCost);
-      if (document.getElementById("view-vendor")) document.getElementById("view-vendor").textContent = record.vendorName || "-";
-      if (document.getElementById("view-item")) document.getElementById("view-item").textContent = record.itemDescription || "-";
-
-      openModalById("viewMaintenanceModal");
-    }
-
-    // 2. 編輯 Modal
-    let editingRecordId = null;
-    function openEditModal(record) {
-      editingRecordId = record.maintenanceId;
-      if (document.getElementById("edit-date")) document.getElementById("edit-date").value = record.startDate || "";
-      if (document.getElementById("edit-status")) document.getElementById("edit-status").value = record.maintenanceStatus || "PENDING";
-      if (document.getElementById("edit-item")) document.getElementById("edit-item").value = record.itemDescription || "";
-      if (document.getElementById("edit-cost")) document.getElementById("edit-cost").value = record.maintenanceCost || "";
-      if (document.getElementById("edit-vendor")) document.getElementById("edit-vendor").value = record.vendorName || "";
-
-      openModalById("editMaintenanceModal");
-    }
-
-    document.getElementById("edit-save-btn")?.addEventListener("click", async () => {
-      const currentStatus = document.getElementById("edit-status").value;
-
-      const updatedRecordPayload = {
-        vendorName: document.getElementById("edit-vendor").value,
-        itemDescription: document.getElementById("edit-item").value,
-        cost: Number(document.getElementById("edit-cost").value) || 0,
-        startDate: document.getElementById("edit-date").value || null,
-        completionDate: currentStatus === "COMPLETED" ? new Date().toISOString().split('T')[0] : null,
-        maintenanceStatus: currentStatus
-      };
-
-      try {
-        const response = await fetch(`${API_URL}/${vehicleId}/maintenance/${editingRecordId}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(updatedRecordPayload)
-        });
-
-        if (!response.ok) {
-          const errorJson = await response.json().catch(() => null);
-          throw new Error(errorJson?.message || `HTTP Error: ${response.status}`);
+          renderMaintenanceRows(currentVehicle.maintenanceRecords || []);
+          closeModalObj(document.getElementById("editMaintenanceModal"));
+          showToast("整備紀錄已成功更新。", "success", { title: "修改成功" });
+        } catch (err) {
+          console.error("編輯整備紀錄失敗:", err);
+          showToast(err.message || "儲存編輯紀錄時發生錯誤。", "error", { title: "修改失敗" });
         }
-
-        const updatedVehicleDto = await response.json();
-        currentVehicle = updatedVehicleDto;
-
-        renderMaintenanceRows(currentVehicle.maintenanceRecords || []);
-        closeModalObj(document.getElementById("editMaintenanceModal"));
-        showToast("整備紀錄已成功更新。", "success", { title: "修改成功" });
-      } catch (err) {
-        console.error("編輯整備紀錄失敗:", err);
-        showToast(err.message || "儲存編輯紀錄時發生錯誤。", "error", { title: "修改失敗" });
-      }
-    });
-
-    // 3. 新增 Modal
-    document.querySelectorAll('[data-modal-open="addMaintenanceModal"]').forEach(btn => {
-      btn.addEventListener("click", () => {
-        if (document.getElementById("add-date")) document.getElementById("add-date").value = new Date().toISOString().split('T')[0];
-        if (document.getElementById("add-status")) document.getElementById("add-status").value = "PENDING";
-        if (document.getElementById("add-item")) document.getElementById("add-item").value = "";
-        if (document.getElementById("add-cost")) document.getElementById("add-cost").value = "";
-        if (document.getElementById("add-vendor")) document.getElementById("add-vendor").value = "";
-
-        openModalById("addMaintenanceModal");
       });
-    });
 
-    document.getElementById("add-save-btn")?.addEventListener("click", async () => {
-      const currentStatus = document.getElementById("add-status").value;
+      // 3. 新增 Modal
+      document.querySelectorAll('[data-modal-open="addMaintenanceModal"]').forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (document.getElementById("add-date")) document.getElementById("add-date").value = new Date().toISOString().split('T')[0];
+          if (document.getElementById("add-status")) document.getElementById("add-status").value = "PENDING";
+          if (document.getElementById("add-item")) document.getElementById("add-item").value = "";
+          if (document.getElementById("add-cost")) document.getElementById("add-cost").value = "";
+          if (document.getElementById("add-vendor")) document.getElementById("add-vendor").value = "";
 
-      const newRecordPayload = {
-        vendorName: document.getElementById("add-vendor").value,
-        itemDescription: document.getElementById("add-item").value,
-        cost: Number(document.getElementById("add-cost").value) || 0,
-        startDate: document.getElementById("add-date").value || null,
-        completionDate: currentStatus === "COMPLETED" ? new Date().toISOString().split('T')[0] : null,
-        maintenanceStatus: currentStatus
-      };
-
-      try {
-        const response = await fetch(`${API_URL}/${vehicleId}/maintenance`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(newRecordPayload)
+          openModalById("addMaintenanceModal");
         });
+      });
 
-        if (!response.ok) {
-          const errorJson = await response.json().catch(() => null);
-          throw new Error(errorJson?.message || `HTTP Error: ${response.status}`);
+      document.getElementById("add-save-btn")?.addEventListener("click", async () => {
+        const currentStatus = document.getElementById("add-status").value;
+
+        const newRecordPayload = {
+          vendorName: document.getElementById("add-vendor").value,
+          itemDescription: document.getElementById("add-item").value,
+          cost: Number(document.getElementById("add-cost").value) || 0,
+          startDate: document.getElementById("add-date").value || null,
+          completionDate: currentStatus === "COMPLETED" ? new Date().toISOString().split('T')[0] : null,
+          maintenanceStatus: currentStatus
+        };
+
+        try {
+          const response = await fetch(`${API_URL}/${vehicleId}/maintenance`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(newRecordPayload)
+          });
+
+          if (!response.ok) {
+            const errorJson = await response.json().catch(() => null);
+            throw new Error(errorJson?.message || `HTTP Error: ${response.status}`);
+          }
+
+          const updatedVehicleDto = await response.json();
+          currentVehicle = updatedVehicleDto;
+
+          renderMaintenanceRows(currentVehicle.maintenanceRecords || []);
+          closeModalObj(document.getElementById("addMaintenanceModal"));
+          showToast("新增整備紀錄成功。", "success", { title: "新增成功" });
+        } catch (err) {
+          console.error("新增整備紀錄失敗:", err);
+          showToast(err.message || "無法新增整備紀錄，請檢查欄位輸入。", "error", { title: "新增失敗" });
         }
+      });
 
-        const updatedVehicleDto = await response.json();
-        currentVehicle = updatedVehicleDto;
-
-        renderMaintenanceRows(currentVehicle.maintenanceRecords || []);
-        closeModalObj(document.getElementById("addMaintenanceModal"));
-        showToast("新增整備紀錄成功。", "success", { title: "新增成功" });
-      } catch (err) {
-        console.error("新增整備紀錄失敗:", err);
-        showToast(err.message || "無法新增整備紀錄，請檢查欄位輸入。", "error", { title: "新增失敗" });
+      // 4. 刪除 Modal
+      function openDeleteModal(record) {
+        pendingDeleteRecord = record;
+        const itemNameEl = document.getElementById("delete-item-name");
+        if (itemNameEl) itemNameEl.textContent = record.itemDescription || "該項目";
+        openModalById("deleteMaintenanceModal");
       }
-    });
 
-    // 4. 刪除 Modal
-    function openDeleteModal(record) {
-      pendingDeleteRecord = record;
-      const itemNameEl = document.getElementById("delete-item-name");
-      if (itemNameEl) itemNameEl.textContent = record.itemDescription || "該項目";
-      openModalById("deleteMaintenanceModal");
-    }
+      document.getElementById("delete-confirm-btn")?.addEventListener("click", async () => {
+        if (!pendingDeleteRecord) return;
+        const targetId = pendingDeleteRecord.maintenanceId;
 
-    document.getElementById("delete-confirm-btn")?.addEventListener("click", async () => {
-      if (!pendingDeleteRecord) return;
-      const targetId = pendingDeleteRecord.maintenanceId;
+        try {
+          const response = await fetch(`${API_URL}/${vehicleId}/maintenance/${targetId}`, {
+            method: 'DELETE'
+          });
 
-      try {
-        const response = await fetch(`${API_URL}/${vehicleId}/maintenance/${targetId}`, {
-          method: 'DELETE'
-        });
+          if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
 
-        if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
+          const updatedVehicleDto = await response.json();
+          currentVehicle = updatedVehicleDto;
 
-        const updatedVehicleDto = await response.json();
-        currentVehicle = updatedVehicleDto;
+          renderMaintenanceRows(currentVehicle.maintenanceRecords || []);
+          closeModalObj(document.getElementById("deleteMaintenanceModal"));
+          showToast("整備紀錄已順利刪除。", "success", { title: "刪除成功" });
+        } catch (err) {
+          console.error("刪除整備紀錄失敗:", err);
+          showToast("刪除失敗，請再試一次。", "error", { title: "刪除失敗" });
+        } finally {
+          pendingDeleteRecord = null;
+        }
+      });
 
-        renderMaintenanceRows(currentVehicle.maintenanceRecords || []);
-        closeModalObj(document.getElementById("deleteMaintenanceModal"));
-        showToast("整備紀錄已順利刪除。", "success");
-      } catch (err) {
-        console.error("刪除整備紀錄失敗:", err);
-        showToast("刪除失敗，請再試一次。", "error");
-      } finally {
-        pendingDeleteRecord = null;
+      function updatePaginationInfo() {
+        const paginationInfo = document.getElementById("maintenance-pagination-info");
+        if (!paginationInfo || !tbody) return;
+        const count = tbody.rows.length;
+        paginationInfo.textContent = count > 0 ? `顯示 1-${count} 筆，共 ${count} 筆資料` : "顯示 0-0 筆，共 0 筆資料";
       }
-    });
 
-    function updatePaginationInfo() {
-      const paginationInfo = document.getElementById("maintenance-pagination-info");
-      if (!paginationInfo || !tbody) return;
-      const count = tbody.rows.length;
-      paginationInfo.textContent = count > 0 ? `顯示 1-${count} 筆，共 ${count} 筆資料` : "顯示 0-0 筆，共 0 筆資料";
-    }
-
-    // 初始化載入
-    loadVehicleDetail();
-  })();
-</script>
+      // 初始化載入
+      loadVehicleDetail();
+    })();
+  </script>
 </body>
 
 </html>
