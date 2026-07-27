@@ -206,6 +206,36 @@
       background-color: #faf8f6;
     }
 
+    /* ── Toast 通知 ── */
+    .customer-toast-region {
+      position: fixed; top: 86px; right: 24px; z-index: 9999;
+      display: flex; width: min(380px, calc(100vw - 32px));
+      flex-direction: column; gap: 10px; pointer-events: none;
+    }
+    .customer-toast {
+      display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: start; gap: 12px; border: 1px solid #d2c3be;
+      border-left-width: 4px; border-radius: 8px; background: #ffffff;
+      padding: 14px 14px 14px 12px; color: #2d1e17;
+      box-shadow: 0 18px 45px -22px rgba(20,8,4,.5);
+      pointer-events: auto; animation: customer-toast-in 180ms ease-out;
+    }
+    .customer-toast.is-success { border-left-color: #2f6b48; }
+    .customer-toast.is-error   { border-left-color: #a24a4a; }
+    .customer-toast.is-warning { border-left-color: #a86b00; }
+    .customer-toast.is-info    { border-left-color: #5d514a; }
+    .customer-toast-icon { font-size: 22px; line-height: 22px; }
+    .customer-toast.is-success .customer-toast-icon { color: #2f6b48; }
+    .customer-toast.is-error   .customer-toast-icon { color: #a24a4a; }
+    .customer-toast.is-warning .customer-toast-icon { color: #a86b00; }
+    .customer-toast.is-info    .customer-toast-icon { color: #5d514a; }
+    .customer-toast-title   { margin:0; font-size:14px; font-weight:700; line-height:20px; }
+    .customer-toast-message { margin:2px 0 0; color:#6f625c; font-size:13px; line-height:19px; overflow-wrap:anywhere; }
+    .customer-toast-close   { display:inline-flex; align-items:center; justify-content:center; border:0; background:transparent; color:#806f67; cursor:pointer; padding:0; }
+    .customer-toast.is-leaving { animation: customer-toast-out 160ms ease-in forwards; }
+    @keyframes customer-toast-in  { from { opacity:0; transform:translateY(-8px); } }
+    @keyframes customer-toast-out { to   { opacity:0; transform:translateY(-8px); } }
+
   </style>
   <link href="../../assets/css/layout.css" rel="stylesheet" />
   <link href="../../assets/css/components.css" rel="stylesheet" />
@@ -469,6 +499,27 @@
 
   </script>
   <script src="../../assets/js/page-transition.js"></script>
+  <div id="toastRegion" class="customer-toast-region" role="region" aria-label="操作通知" aria-live="polite" aria-atomic="false"></div>
+  <script>
+    function showToast(message, type, options) {
+      type = type || "info"; options = options || {};
+      var region = document.getElementById("toastRegion");
+      if (!region) return;
+      var cfg = {success:{title:"操作成功",icon:"check_circle",duration:3200},error:{title:"操作失敗",icon:"error",duration:6500},warning:{title:"請檢查資料",icon:"warning",duration:5000},info:{title:"系統通知",icon:"info",duration:4000}}[type]||{title:"系統通知",icon:"info",duration:4000};
+      var toast=document.createElement("div");toast.className="customer-toast is-"+type;toast.setAttribute("role",type==="error"?"alert":"status");
+      var ico=document.createElement("span");ico.className="material-symbols-outlined customer-toast-icon";ico.setAttribute("aria-hidden","true");ico.textContent=cfg.icon;
+      var body=document.createElement("div");
+      var ttl=document.createElement("p");ttl.className="customer-toast-title";ttl.textContent=options.title||cfg.title;
+      var msg=document.createElement("p");msg.className="customer-toast-message";msg.textContent=String(message||"請稍後再試。");
+      body.append(ttl,msg);
+      var x=document.createElement("button");x.type="button";x.className="customer-toast-close";x.setAttribute("aria-label","關閉通知");
+      x.innerHTML='<span class="material-symbols-outlined" aria-hidden="true">close</span>';
+      var tid;var rm=function(){clearTimeout(tid);toast.classList.add("is-leaving");setTimeout(function(){toast.remove();},170);};
+      x.addEventListener("click",rm);toast.append(ico,body,x);region.appendChild(toast);
+      while(region.children.length>4)region.firstElementChild.remove();
+      tid=setTimeout(rm,options.duration||cfg.duration);
+    }
+  </script>
 </body>
 
 </html>
