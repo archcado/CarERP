@@ -104,16 +104,21 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('pdfTotalAmount').textContent = '總計 NT$ ' + (data.totalAmount || 0).toLocaleString();
 
             if (data.documentId) {
-                currentDocumentId = data.documentId;
                 if (data.saleSign && data.customerSign) {
                     // 兩個簽名均存在：完整簽署狀態，鎖定頁面
+                    currentDocumentId = data.documentId;
                     lockSignedContract();
                     loadSignatureImage('sale', data.documentId);
                     loadSignatureImage('customer', data.documentId);
                 } else {
-                    // 文件存在但尚未完整簽署：顯示已上傳的簽名，保留存檔按鈕供使用者繼續補齊
-                    if (data.saleSign) loadSignatureImage('sale', data.documentId);
-                    if (data.customerSign) loadSignatureImage('customer', data.documentId);
+                    // 合約尚未完整儲存（上次開啟未按「儲存合約」）：將舊資料删除，重新開始空白合約
+                    const cleanupUser = window.CurrentUser?.getCurrentUser?.();
+                    if (cleanupUser?.employeeId) {
+                        fetch(`/api/documents/${encodeURIComponent(data.documentId)}?employeeId=${encodeURIComponent(cleanupUser.employeeId)}`, {
+                            method: 'DELETE'
+                        }).catch(() => {});
+                    }
+                    // currentDocumentId 保持 null，重新開始
                 }
             }
         })
@@ -237,7 +242,10 @@ document.addEventListener('DOMContentLoaded', function () {
     // 離開頁面時若尚未完整儲存，自動清除未完成的合約資料
     window.addEventListener('pagehide', function () {
         if (!isContractFullySaved && currentDocumentId) {
-            fetch(`/api/documents/${currentDocumentId}`, {
+            const user = window.CurrentUser?.getCurrentUser?.();
+            const empId = user?.employeeId;
+            if (!empId) return;
+            fetch(`/api/documents/${currentDocumentId}?employeeId=${encodeURIComponent(empId)}`, {
                 method: 'DELETE',
                 keepalive: true
             }).catch(() => {});
