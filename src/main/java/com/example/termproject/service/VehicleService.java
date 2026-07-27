@@ -248,6 +248,7 @@ public class VehicleService {
                 .color(vehicle.getColor())
                 .manufactureYear(vehicle.getManufactureYear())
                 .licensePlate(vehicle.getLicensePlate())
+                .suggestedPrice(vehicle.getSuggestedPrice())
                 .available(result.isAvailable())
                 .unavailableReason(result.getReason())
                 .build();

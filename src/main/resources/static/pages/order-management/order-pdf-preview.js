@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const orderId = urlParams.get('orderId');
 
     if (!orderId) {
-        alert('缺少訂單編號，無法顯示合約內容！');
+        showToast('缺少訂單編號，無法顯示合約內容！', 'error');
         window.location.href = './order-management.html';
         return;
     }
@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded', function () {
         })
         .catch(error => {
             console.error('讀取合約資料發生錯誤:', error);
-            alert('無法讀取合約資料，請稍後再試！');
+            showToast('無法讀取合約資料，請稍後再試！', 'error');
         });
 
     // 填入民國年月日
@@ -169,7 +169,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 .then(() => lockSignedContract())
                 .catch(err => {
                     console.error('儲存合約失敗:', err);
-                    alert('儲存失敗，請再試一次！');
+                    showToast('儲存失敗，請再試一次！', 'error');
                     btnSave.disabled = false;
                     btnSave.innerHTML = '<span class="material-symbols-outlined text-[18px]">save</span> 儲存合約';
                 });
@@ -221,7 +221,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 .then(() => { loadSignatureImage(signType, currentDocumentId); })
                 .catch(err => {
                     console.error('簽名上傳失敗:', err);
-                    alert('簽名上傳失敗，請再試一次！');
+                    showToast('簽名上傳失敗，請再試一次！', 'error');
                 });
             fileInput.value = '';
         });

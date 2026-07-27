@@ -124,7 +124,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const allowedTypes = ['image/png', 'image/jpeg', 'application/pdf'];
             const allowedExts = /\.(png|jpg|jpeg|pdf)$/i;
             if (!allowedTypes.includes(file.type) && !allowedExts.test(file.name)) {
-                alert('僅支援 PNG、JPG、PDF 格式的檔案！');
+                showToast('僅支援 PNG、JPG、PDF 格式的檔案！', 'warning');
                 return;
             }
             const dt = new DataTransfer();
@@ -329,17 +329,17 @@ document.addEventListener("DOMContentLoaded", function () {
             const file = fileInput.files[0];
 
             if (!selectedOrderId) {
-                alert("請選擇要上傳合約的訂單！");
+                showToast("請選擇要上傳合約的訂單！", 'warning');
                 return;
             }
             if (!file) {
-                alert("請選擇要上傳的檔案！");
+                showToast("請選擇要上傳的檔案！", 'warning');
                 return;
             }
             const allowedTypes = ['image/png', 'image/jpeg', 'application/pdf'];
             const allowedExts = /\.(png|jpg|jpeg|pdf)$/i;
             if (!allowedTypes.includes(file.type) && !allowedExts.test(file.name)) {
-                alert("僅支援 PNG、JPG、PDF 格式的檔案！");
+                showToast("僅支援 PNG、JPG、PDF 格式的檔案！", 'warning');
                 fileInput.value = '';
                 return;
             }
@@ -386,13 +386,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 .then(response => {
                     if (!response.ok) throw new Error('建立合約失敗');
-                    alert('合約已成功建立並存檔！');
+                    showToast('合約已成功建立並存檔！', 'success');
                     document.getElementById('addDocumentModal')?.classList.replace('flex', 'hidden');
                     fetchDocumentList();
                 })
                 .catch(error => {
                     console.error('建立合約時發生錯誤:', error);
-                    alert('系統發生錯誤，無法建立合約！');
+                    showToast('系統發生錯誤，無法建立合約！', 'error');
                 });
         });
     }
@@ -426,7 +426,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     await authorizeDocument(documentId, employeeId);
                     window.open(viewUrl, '_blank', 'noopener,noreferrer');
                 } catch (error) {
-                    alert(error.message);
+                    showToast(error.message, 'warning');
                 }
             });
         });
@@ -448,7 +448,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     modal.classList.remove("hidden");
                     modal.classList.add("flex");
                 } catch (error) {
-                    alert(error.message);
+                    showToast(error.message, 'warning');
                 }
             });
         });
@@ -462,12 +462,12 @@ document.addEventListener("DOMContentLoaded", function () {
             })
                 .then(response => {
                     if (!response.ok) throw new Error('刪除失敗');
-                    alert('文件已刪除！');
+                    showToast('文件已刪除！', 'success');
                     fetchDocumentList();
                 })
                 .catch(error => {
                     console.error('刪除時發生錯誤:', error);
-                    alert('系統發生錯誤，無法刪除文件！');
+                    showToast('系統發生錯誤，無法刪除文件！', 'error');
                 });
         });
     }
