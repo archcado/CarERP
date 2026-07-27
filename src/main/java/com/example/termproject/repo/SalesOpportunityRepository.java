@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
@@ -220,12 +221,75 @@ public class SalesOpportunityRepository {
     }
 
     /**
-     * 將已完成雙方簽署的銷售合約同步為 contractSigned。
+     * 讀取商機前同步合約與交車狀態，讓漏斗反映文件管理內的真實資料。
      *
-     * <p>此更新只處理目前仍為 open 且位於 quotationSent 的商機，
-     * 因此重複執行具備冪等性。</p>
+     * <p>依序執行三個步驟，皆只處理目前仍為 open 的商機，因此重複
+     * 執行具備冪等性：
+     * 1. 已完成雙方簽署但尚未綁定訂單的商機，自動綁定同客戶、同業務
+     *    且未取消的訂單（取代原本要業務手動點擊綁定的步驟）。
+     * 2. 已綁定且雙方簽署完成的訂單，將商機由 quotationSent 推進為
+     *    contractSigned。
+     * 3. 已簽約商機，若綁定訂單的交車日期已到，推進為 dealCompleted
+     *    並標記成交（won）。</p>
      */
     public int syncFullySignedContracts(String salespersonId) {
+        try {
+            autoLinkFullySignedOrders(salespersonId);
+        } catch (DataIntegrityViolationException ex) {
+            // 罕見的重複綁定衝突：略過本次自動綁定，不影響商機列表讀取。
+        }
+
+        int updatedToContractSigned = promoteToContractSigned(salespersonId);
+        promoteToDealCompleted(salespersonId);
+        return updatedToContractSigned;
+    }
+
+    private int autoLinkFullySignedOrders(String salespersonId) {
+        String sql = """
+                INSERT INTO dbo.sales_opportunity_order_links
+                    (opportunity_id, order_id, linked_by_employee_id)
+                SELECT
+                    opportunity.opportunity_id,
+                    order_record.order_id,
+                    (
+                        SELECT TOP (1) signed_document.employee_id
+                        FROM dbo.documents AS signed_document
+                        WHERE signed_document.order_id = order_record.order_id
+                          AND NULLIF(LTRIM(RTRIM(signed_document.customer_sign)), '') IS NOT NULL
+                          AND NULLIF(LTRIM(RTRIM(signed_document.sale_sign)), '') IS NOT NULL
+                        ORDER BY signed_document.updated_at DESC
+                    )
+                FROM dbo.sales_opportunities AS opportunity
+                INNER JOIN dbo.orders AS order_record
+                    ON order_record.customer_id = opportunity.customer_id
+                   AND order_record.salesperson_id = opportunity.salesperson_id
+                WHERE opportunity.status_code = 'open'
+                  AND opportunity.stage_code = 'quotationSent'
+                  AND (? IS NULL OR opportunity.salesperson_id = ?)
+                  AND order_record.order_status <> 'CANCELLED'
+                  AND EXISTS (
+                        SELECT 1
+                        FROM dbo.documents AS signed_document_check
+                        WHERE signed_document_check.order_id = order_record.order_id
+                          AND NULLIF(LTRIM(RTRIM(signed_document_check.customer_sign)), '') IS NOT NULL
+                          AND NULLIF(LTRIM(RTRIM(signed_document_check.sale_sign)), '') IS NOT NULL
+                  )
+                  AND NOT EXISTS (
+                        SELECT 1
+                        FROM dbo.sales_opportunity_order_links AS existing_opportunity_link
+                        WHERE existing_opportunity_link.opportunity_id = opportunity.opportunity_id
+                  )
+                  AND NOT EXISTS (
+                        SELECT 1
+                        FROM dbo.sales_opportunity_order_links AS existing_order_link
+                        WHERE existing_order_link.order_id = order_record.order_id
+                  )
+                """;
+
+        return jdbcTemplate.update(sql, salespersonId, salespersonId);
+    }
+
+    private int promoteToContractSigned(String salespersonId) {
         String sql = """
                 UPDATE opportunity
                 SET stage_code = 'contractSigned',
@@ -240,6 +304,36 @@ public class SalesOpportunityRepository {
                   AND (? IS NULL OR opportunity.salesperson_id = ?)
                   AND NULLIF(LTRIM(RTRIM(document_record.customer_sign)), '') IS NOT NULL
                   AND NULLIF(LTRIM(RTRIM(document_record.sale_sign)), '') IS NOT NULL
+                """;
+
+        return jdbcTemplate.update(sql, salespersonId, salespersonId);
+    }
+
+    /**
+     * 已簽約商機的綁定訂單交車日期已到，推進為 dealCompleted 並標記成交。
+     *
+     * <p>以 orders.delivery_date 作為「車輛交付」的代理指標——系統目前
+     * 沒有獨立的交車確認事件，此欄位只是下單當下填寫的交車日期，
+     * 不保證等同實際交車時間。</p>
+     */
+    private int promoteToDealCompleted(String salespersonId) {
+        String sql = """
+                UPDATE opportunity
+                SET stage_code = 'dealCompleted',
+                    status_code = 'won',
+                    completed_at = SYSUTCDATETIME(),
+                    closed_at = SYSUTCDATETIME(),
+                    updated_at = SYSUTCDATETIME()
+                FROM dbo.sales_opportunities AS opportunity
+                INNER JOIN dbo.sales_opportunity_order_links AS opportunity_order
+                    ON opportunity_order.opportunity_id = opportunity.opportunity_id
+                INNER JOIN dbo.orders AS order_record
+                    ON order_record.order_id = opportunity_order.order_id
+                WHERE opportunity.status_code = 'open'
+                  AND opportunity.stage_code = 'contractSigned'
+                  AND (? IS NULL OR opportunity.salesperson_id = ?)
+                  AND order_record.delivery_date IS NOT NULL
+                  AND order_record.delivery_date <= CAST(GETDATE() AS DATE)
                 """;
 
         return jdbcTemplate.update(sql, salespersonId, salespersonId);
