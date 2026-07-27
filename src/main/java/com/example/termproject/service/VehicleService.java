@@ -310,7 +310,8 @@ public class VehicleService {
             boolean hasMain = vehicle.getImages().stream().anyMatch(img -> Boolean.TRUE.equals(img.getIsMain()));
 
             for (MultipartFile file : files) {
-                if (file.isEmpty()) continue;
+                if (file.isEmpty())
+                    continue;
 
                 String imageUrl = saveUploadedFile(file, vehicleId);
 
@@ -410,9 +411,18 @@ public class VehicleService {
 
         maintenanceRepo.saveAndFlush(newRecord);
 
-        refreshSuggestedPrice(vehicle);
-        Vehicles savedVehicle = vehicleRepo.saveAndFlush(vehicle);
+        // 🌟 1. 重新更新車輛內部的 maintenanceRecords 列表以獲得最新狀態
+        // (如果雙向關聯沒有自動同步，可手動加進 list 中)
+        if (vehicle.getMaintenanceRecords() == null) {
+            vehicle.setMaintenanceRecords(new ArrayList<>());
+        }
+        vehicle.getMaintenanceRecords().add(newRecord);
 
+        // 🌟 2. 觸發自動切換車輛狀態與重新計算價格
+        autoUpdateVehicleStatus(vehicle);
+        refreshSuggestedPrice(vehicle);
+
+        Vehicles savedVehicle = vehicleRepo.saveAndFlush(vehicle);
         entityManager.refresh(savedVehicle);
 
         return convertToDetailDTO(savedVehicle);
@@ -438,12 +448,13 @@ public class VehicleService {
         record.setCompletionDate(request.getCompletionDate());
         record.setMaintenanceStatus(request.getMaintenanceStatus());
 
+        // 🌟 觸發自動切換車輛狀態與重新計算價格
+        autoUpdateVehicleStatus(vehicle);
+        refreshSuggestedPrice(vehicle);
+
         Vehicles updatedVehicle = vehicleRepo.saveAndFlush(vehicle);
-
-        refreshSuggestedPrice(updatedVehicle);
-
-        updatedVehicle = vehicleRepo.saveAndFlush(updatedVehicle);
         entityManager.refresh(updatedVehicle);
+
         return convertToDetailDTO(updatedVehicle);
     }
 
@@ -466,16 +477,15 @@ public class VehicleService {
         maintenanceRepo.delete(record);
         maintenanceRepo.flush();
 
+        // 🌟 刪除整備紀錄後，同樣觸發自動切換車輛狀態與重新計算價格
+        autoUpdateVehicleStatus(vehicle);
+        refreshSuggestedPrice(vehicle);
+
         Vehicles updatedVehicle = vehicleRepo.saveAndFlush(vehicle);
-
-        refreshSuggestedPrice(updatedVehicle);
-
-        updatedVehicle = vehicleRepo.saveAndFlush(updatedVehicle);
         entityManager.refresh(updatedVehicle);
 
         return convertToDetailDTO(updatedVehicle);
     }
-
     // ── 內部私有輔助類別與方法 ──
 
     /**
@@ -504,7 +514,7 @@ public class VehicleService {
             String newFilename = "main" + extension;
 
             File destFile = new File(dir, newFilename);
-            
+
             // 🌟 3. 如果檔案已存在，先刪除舊圖 (確保徹底覆蓋)
             if (destFile.exists()) {
                 destFile.delete();
@@ -518,7 +528,6 @@ public class VehicleService {
             throw new RuntimeException("圖片檔案儲存失敗：" + e.getMessage(), e);
         }
     }
-    
 
     private static class AvailabilityResult {
         private final boolean available;
@@ -529,8 +538,13 @@ public class VehicleService {
             this.reason = reason;
         }
 
-        public boolean isAvailable() { return available; }
-        public String getReason() { return reason; }
+        public boolean isAvailable() {
+            return available;
+        }
+
+        public String getReason() {
+            return reason;
+        }
     }
 
     private AvailabilityResult checkVehicleAvailability(Vehicles vehicle) {
@@ -641,4 +655,31 @@ public class VehicleService {
 
         vehicle.setSuggestedPrice(suggestedPrice);
     }
+
+    /**
+     * 💡 自動檢查並更新車輛狀態：
+     * 如果車輛目前為「整備中(PREPARING)」，且所有整備紀錄皆為「已完成(COMPLETED)」，
+     * 自動將車輛狀態更新為「販售中(STOCK)」。
+     */
+    private void autoUpdateVehicleStatus(Vehicles vehicle) {
+        if (vehicle == null)
+            return;
+
+        List<VehicleMaintenance> records = vehicle.getMaintenanceRecords();
+
+        // 只有當「有整備紀錄」且「每一筆狀態都是 COMPLETED (不區分大小寫)」時才符合完成條件
+        boolean isAllCompleted = records != null && !records.isEmpty() &&
+                records.stream().allMatch(m -> "COMPLETED".equalsIgnoreCase(m.getMaintenanceStatus()));
+
+        // 情境 A：當前是「整備中」，且所有紀錄都已完成 -> 自動切換為「販售中 (STOCK)」
+        if (vehicle.getCurrentStatus() == VehicleStatus.PREPARING && isAllCompleted) {
+            vehicle.setCurrentStatus(VehicleStatus.STOCK);
+        }
+        // 情境 B (可選/視業務需求)：如果原本是「販售中」，但又被新增/修改了尚未完成的整備紀錄 -> 自動改回「整備中 (PREPARING)」
+        else if (vehicle.getCurrentStatus() == VehicleStatus.STOCK && !isAllCompleted && records != null
+                && !records.isEmpty()) {
+            vehicle.setCurrentStatus(VehicleStatus.PREPARING);
+        }
+    }
+
 }
