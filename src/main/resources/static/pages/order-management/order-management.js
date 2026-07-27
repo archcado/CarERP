@@ -660,7 +660,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     return response.json();
                 })
                 .then(updatedOrder => {
-                    alert(`✅ 訂單更新成功！`);
+                    alert(`訂單更新成功！`);
                     fetchOrderList(); // 重新整理列表
                 })
                 .catch(error => {
@@ -719,6 +719,13 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         } else if (openid === "deleteOrderModal") {
             let orderId = btn.getAttribute("data-order-id");
+            const currentOrder = orderData?.[orderId];
+            if (currentOrder && isCompletedOrderStatus(currentOrder.orderStatus)) {
+                result.classList.remove("flex");
+                result.classList.add("hidden");
+                alert('已成交的訂單不可刪除。');
+                return;
+            }
             currentDeleteOrderId = orderId;
             document.getElementById("deleteModalRecordId").textContent = orderId.replace("ORD", "ORD-");
         } else if (openid === "viewOrderModal") {

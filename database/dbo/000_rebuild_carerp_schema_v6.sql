@@ -5,7 +5,7 @@
    1. dbo.vehicles.price 正式更名為 dbo.vehicles.suggested_price。
    2. suggested_price 為 DECIMAL(12,0) NOT NULL，並限制不得小於 0。
    3. 所有新台幣金額欄位統一使用 DECIMAL(12,0)，不保留小數。
-   4. 維持 32 張資料表與 10 個 View，不將 Demo Seed 混入 Schema DDL。
+   4. 維持 33 張資料表與 10 個 View，不將 Demo Seed 混入 Schema DDL。
    5. 已依 010_sales_demo_seed.sql 的 INSERT 欄位進行相容性檢查。
    6. 建議執行順序：
       - 000_rebuild_carerp_schema_v6.sql
@@ -207,6 +207,23 @@ CREATE TABLE [dbo].[user_accounts] (
     CONSTRAINT [fk_user_accounts_employee] FOREIGN KEY ([employee_id]) REFERENCES [dbo].[employees]([employee_id]),
     CONSTRAINT [fk_user_accounts_role] FOREIGN KEY ([role_id]) REFERENCES [dbo].[roles]([role_id])
 );
+GO
+
+CREATE TABLE [dbo].[password_reset_codes] (
+    [reset_id] BIGINT IDENTITY(1,1) NOT NULL,
+    [user_id] BIGINT NOT NULL,
+    [code_hash] VARCHAR(255) NOT NULL,
+    [expires_at] DATETIME2(0) NOT NULL,
+    [attempt_count] INT NOT NULL CONSTRAINT [df_password_reset_codes_attempt_count] DEFAULT ((0)),
+    [last_sent_at] DATETIME2(0) NOT NULL,
+    [used_at] DATETIME2(0) NULL,
+    [created_at] DATETIME2(0) NOT NULL CONSTRAINT [df_password_reset_codes_created_at] DEFAULT (SYSDATETIME()),
+    CONSTRAINT [pk_password_reset_codes] PRIMARY KEY CLUSTERED ([reset_id]),
+    CONSTRAINT [fk_password_reset_codes_user] FOREIGN KEY ([user_id]) REFERENCES [dbo].[user_accounts]([user_id]),
+    CONSTRAINT [ck_password_reset_codes_attempt_count] CHECK ([attempt_count] >= 0)
+);
+CREATE INDEX [ix_password_reset_codes_user_latest]
+    ON [dbo].[password_reset_codes] ([user_id], [reset_id] DESC);
 GO
 
 
@@ -1883,7 +1900,43 @@ EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'預計交�
 GO
 
 
-/* ==================== 15_procurement ==================== */
+/* ==================== 15_sales_opportunity_order_links ==================== */
+-- 業務模組反向保存銷售商機與既有訂單的一對一關聯。
+-- 此表不修改 dbo.orders 結構，並供合約雙方簽署後同步 contractSigned。
+CREATE TABLE [dbo].[sales_opportunity_order_links] (
+    [opportunity_id]        VARCHAR(6)   NOT NULL,
+    [order_id]              VARCHAR(6)   NOT NULL,
+    [linked_by_employee_id] VARCHAR(6)   NOT NULL,
+    [linked_at]             DATETIME2(0) NOT NULL
+        CONSTRAINT [df_sales_opportunity_order_links_linked_at]
+            DEFAULT (SYSDATETIME()),
+
+    CONSTRAINT [pk_sales_opportunity_order_links]
+        PRIMARY KEY CLUSTERED ([opportunity_id] ASC),
+
+    CONSTRAINT [uq_sales_opportunity_order_links_order]
+        UNIQUE ([order_id]),
+
+    CONSTRAINT [fk_sales_opportunity_order_links_opportunity]
+        FOREIGN KEY ([opportunity_id])
+        REFERENCES [dbo].[sales_opportunities] ([opportunity_id]),
+
+    CONSTRAINT [fk_sales_opportunity_order_links_order]
+        FOREIGN KEY ([order_id])
+        REFERENCES [dbo].[orders] ([order_id]),
+
+    CONSTRAINT [fk_sales_opportunity_order_links_employee]
+        FOREIGN KEY ([linked_by_employee_id])
+        REFERENCES [dbo].[employees] ([employee_id])
+);
+GO
+
+CREATE INDEX [ix_sales_opportunity_order_links_linked_at]
+ON [dbo].[sales_opportunity_order_links] ([linked_at] DESC);
+GO
+
+
+/* ==================== 16_procurement ==================== */
 -- =====================================================================
 -- 檔案：120_create_procurement_tables_v3.sql
 -- 版本：Schema v3（帳務、訂單、採購與驗證整合版本）
@@ -2901,7 +2954,7 @@ FROM [purchase_base] pb;
 GO
 
 /* ============================================================================
-   業務查詢 View（依目前 32 張表結構調整的相容版本）
+   業務查詢 View（依目前 33 張表結構調整的相容版本）
    ============================================================================ */
 
 CREATE OR ALTER VIEW [dbo].[vw_sales_employees_frontend]
@@ -3074,7 +3127,7 @@ GO
 
 /* ============================================================
    建置結果確認
-   預期資料表數量：32
+   預期資料表數量：33
    預期 View 數量：10
    ============================================================ */
 SELECT COUNT(*) AS [table_count]
@@ -3111,9 +3164,9 @@ USE [CarERP];
 GO
 
 -- 1. 物件數量必須符合整併規格。
-IF (SELECT COUNT(*) FROM sys.tables WHERE [is_ms_shipped] = 0) <> 32
+IF (SELECT COUNT(*) FROM sys.tables WHERE [is_ms_shipped] = 0) <> 33
 BEGIN
-    THROW 51001, N'V6 驗證失敗：資料表數量不是 32。', 1;
+    THROW 51001, N'V6 驗證失敗：資料表數量不是 33。', 1;
 END;
 GO
 
@@ -3189,6 +3242,7 @@ GO
 IF OBJECT_ID(N'dbo.salespersons', N'U') IS NULL
  OR OBJECT_ID(N'dbo.customer_assignments', N'U') IS NULL
  OR OBJECT_ID(N'dbo.sales_opportunities', N'U') IS NULL
+ OR OBJECT_ID(N'dbo.sales_opportunity_order_links', N'U') IS NULL
  OR OBJECT_ID(N'dbo.sales_activities', N'U') IS NULL
  OR OBJECT_ID(N'dbo.customer_follow_ups', N'U') IS NULL
  OR OBJECT_ID(N'dbo.procurements', N'U') IS NULL

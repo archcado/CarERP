@@ -50,34 +50,50 @@ public class CustomerService {
             }
         }
 
+        // 客戶主檔狀態不再由客戶管理頁控制；銷售狀態由分配、商機及訂單推導。
         Integer statusId = 1;
-        if (data.get("customer_status_id") != null) {
-            String statusStr = data.get("customer_status_id").toString().trim();
-            if ("需求已確認".equals(statusStr))
-                statusId = 2;
-            else if ("已到店體驗".equals(statusStr))
-                statusId = 3;
-            else if ("報價已送出".equals(statusStr))
-                statusId = 4;
-            else if ("合約已簽署".equals(statusStr))
-                statusId = 5;
-            else if ("交易已完成".equals(statusStr))
-                statusId = 6;
-        }
 
+        // String sourceStr = data.get("source_id") != null ?
+        // data.get("source_id").toString().trim() : "";
+        // Integer sourceId = 1;
+        // if ("汽車論壇".equals(sourceStr))
+        // sourceId = 2;
+        // else if ("網路訊息".equals(sourceStr))
+        // sourceId = 3;
+        // else if ("親友介紹".equals(sourceStr))
+        // sourceId = 4;
+        // else if ("車主介紹".equals(sourceStr))
+        // sourceId = 5;
+        // else if ("其他".equals(sourceStr))
+        // sourceId = 6;
+        // 265
         String sourceStr = data.get("source_id") != null ? data.get("source_id").toString().trim() : "";
-        Integer sourceId = 1;
-        if ("汽車論壇".equals(sourceStr))
+        Integer sourceId = 1; // 官方網站（預設）
+        if ("Google 搜尋".equals(sourceStr))
             sourceId = 2;
-        else if ("網路訊息".equals(sourceStr))
+        else if ("Facebook".equals(sourceStr))
             sourceId = 3;
-        else if ("親友介紹".equals(sourceStr))
+        else if ("Instagram".equals(sourceStr))
             sourceId = 4;
-        else if ("車主介紹".equals(sourceStr))
+        else if ("LINE 官方帳號".equals(sourceStr))
             sourceId = 5;
-        else if ("其他".equals(sourceStr))
+        else if ("門市來客".equals(sourceStr))
             sourceId = 6;
-
+        else if ("客戶轉介".equals(sourceStr))
+            sourceId = 7;
+        else if ("活動名單".equals(sourceStr))
+            sourceId = 8;
+        else if ("其他".equals(sourceStr))
+            sourceId = 9;
+        else if ("8891 汽車平台".equals(sourceStr))
+            sourceId = 10;
+        else if ("SUM 汽車平台".equals(sourceStr))
+            sourceId = 11;
+        else if ("HOT 大聯盟".equals(sourceStr))
+            sourceId = 12;
+        else if ("電話來詢".equals(sourceStr))
+            sourceId = 13;
+// /265
         Object rawLoan = data.get("customer_loan_assistance_required");
         Object rawTrade = data.get("customer_trade_in_required");
         Boolean loanBit = rawLoan != null
@@ -128,7 +144,18 @@ public class CustomerService {
         customer.setCustomer_name((String) data.get("customer_name"));
         customer.setCustomer_email((String) data.get("customer_email"));
         customer.setCustomer_phone((String) data.get("customer_phone"));
-        customer.setCustomer_national_id((String) data.get("customer_national_id"));
+        String nationalId = data.get("customer_national_id") == null
+                ? null
+                : data.get("customer_national_id").toString().trim().toUpperCase();
+        boolean existingCustomer = customerRepository.existsById(customerId);
+        if (existingCustomer && (nationalId == null || nationalId.isBlank() || nationalId.contains("*"))) {
+            // 編輯既有客戶時，遮蔽值不得覆蓋資料庫中的完整身分證字號。
+            nationalId = null;
+        } else if (nationalId != null && !nationalId.isBlank()
+                && !nationalId.matches("^[A-Z][12][0-9]{8}$")) {
+            return "{\"status\": \"error\", \"message\": \"身分證字號格式不正確，請輸入 1 個英文字母與 9 位數字。\"}";
+        }
+        customer.setCustomer_national_id(nationalId);
         customer.setCustomer_type((String) data.get("customer_type"));
         customer.setCustomer_preferred_model((String) data.get("customer_preferred_model"));
         customer.setCustomer_budget_min(budgetMin);
@@ -143,7 +170,7 @@ public class CustomerService {
         customer.setCustomer_note((String) data.get("customer_note"));
 
         try {
-            if (customerRepository.existsById(customerId)) {
+            if (existingCustomer) {
                 System.out.println("檢查結果：編號已存在，執行新表 UPDATE 流程。");
                 customerRepository.updateCustomer(customer);
                 return "{\"status\": \"success\", \"message\": \"客戶新資料已成功更新！\"}";
@@ -168,6 +195,10 @@ public class CustomerService {
 
     public List<Customer> getCustomerList(String keyword, String status, String startDate, String endDate) {
         return customerRepository.findList(keyword, status, startDate, endDate);
+    }
+
+    public String getFullNationalIdForEdit(String customerId) {
+        return customerRepository.findFullNationalIdByCustomerId(customerId);
     }
 
     public String softDeleteCustomer(String id) {

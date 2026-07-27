@@ -200,7 +200,7 @@ BEGIN TRY
             N'系統管理員',
             'A100000001',
             '0900000101',
-            'admin@carerp.test',
+            'x732542@gmail.com',
             N'系統管理員',
             N'Local authentication demo administrator'
         ),
@@ -299,7 +299,7 @@ BEGIN TRY
         FROM [dbo].[employees]
         WHERE [employee_email] IN
         (
-            'admin@carerp.test',
+            'x732542@gmail.com',
             'procurement.demo@carerp.test',
             'finance.demo@carerp.test'
         )
@@ -329,7 +329,7 @@ BEGIN TRY
     )
     VALUES
         (
-            'admin@carerp.test',
+            'x732542@gmail.com',
             'admin',
             '$2a$10$NbHoQiFZBLG/N6G3hcqz/uV0fxvRc/KC1g1YmjXj4XaATXujzwXWq',
             'ADMIN'
@@ -504,7 +504,7 @@ BEGIN TRY
             FROM [dbo].[employees]
             WHERE [employee_email] IN
             (
-                'admin@carerp.test',
+                'x732542@gmail.com',
                 'procurement.demo@carerp.test',
                 'finance.demo@carerp.test'
             )

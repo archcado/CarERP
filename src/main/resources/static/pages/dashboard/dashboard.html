@@ -262,7 +262,21 @@
           </div>
           <form id="dashboard-period-form" class="dashboard-period-filter" aria-label="統計時間篩選">
             <label for="dashboard-period">統計月份</label>
-            <input id="dashboard-period" name="period" type="month" />
+            <div class="dashboard-month-picker">
+              <input id="dashboard-period" name="period" type="hidden" />
+              <button id="dashboard-period-trigger" class="dashboard-period-trigger" type="button" aria-haspopup="dialog" aria-expanded="false">
+                <span id="dashboard-period-label"></span>
+                <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
+              </button>
+              <div id="dashboard-period-panel" class="dashboard-period-panel" role="dialog" aria-label="選擇統計月份" hidden>
+                <div class="dashboard-period-year">
+                  <button id="dashboard-period-prev-year" type="button" aria-label="上一年"><span class="material-symbols-outlined">chevron_left</span></button>
+                  <strong id="dashboard-period-year"></strong>
+                  <button id="dashboard-period-next-year" type="button" aria-label="下一年"><span class="material-symbols-outlined">chevron_right</span></button>
+                </div>
+                <div id="dashboard-period-months" class="dashboard-period-months"></div>
+              </div>
+            </div>
             <button id="dashboard-period-reset" type="button">回到本月</button>
           </form>
         </div>
@@ -389,6 +403,7 @@
                   <h3 class="font-headline-md text-headline-md">成交訂單概覽</h3>
                 </div>
                 <span
+                  id="order-panel-period"
                   class="bg-success-muted/10 text-success-muted font-label-sm text-label-sm px-2 py-1 rounded whitespace-nowrap"
                   title="即時更新資料"
                   >即時</span

@@ -14,6 +14,7 @@ import com.example.termproject.dto.FollowUpListResponse;
 import com.example.termproject.dto.FollowUpResponse;
 import com.example.termproject.dto.UpdateFollowUpRequest;
 import com.example.termproject.repo.FollowUpRepository;
+import com.example.termproject.repo.FollowUpRepository.OpportunityStageSnapshot;
 
 @Service
 public class FollowUpService {
@@ -223,6 +224,14 @@ public class FollowUpService {
                         SUMMARY_MAX_LENGTH);
         String note =
                 optionalText(request.note(), "note", NOTE_MAX_LENGTH);
+        String nextStageCode = mapResultToStageCode(result);
+
+        if (nextStageCode != null) {
+            advanceOpportunityStage(
+                    existing,
+                    normalizedSalespersonId,
+                    nextStageCode);
+        }
 
         int updatedRows = followUpRepository.complete(
                 normalizedSalespersonId,
@@ -243,6 +252,73 @@ public class FollowUpService {
         return getRequiredFollowUp(
                 normalizedFollowUpId,
                 normalizedSalespersonId);
+    }
+
+    /**
+     * 將工作台「聯絡結果」下拉選單的值映射為銷售階段。
+     *
+     * <p>未接聽、稍後回覆與客戶拒絕只記錄聯絡結果，不推進銷售漏斗。
+     * 交易完成仍由正式訂單流程處理。</p>
+     */
+    static String mapResultToStageCode(String result) {
+        return switch (result) {
+            case "已聯絡" -> "requirementConfirmed";
+            case "已安排到店" -> "storeExperienceCompleted";
+            case "已送出報價" -> "quotationSent";
+            default -> null;
+        };
+    }
+
+    private void advanceOpportunityStage(
+            FollowUpResponse followUp,
+            String salespersonId,
+            String nextStageCode) {
+
+        if (followUp.opportunityId() == null) {
+            throw badRequest(
+                    "stageCode cannot be updated because this follow-up "
+                            + "is not linked to a sales opportunity");
+        }
+
+        OpportunityStageSnapshot current = followUpRepository
+                .findOpportunityStage(
+                        followUp.opportunityId(),
+                        followUp.customerId(),
+                        salespersonId)
+                .orElseThrow(() -> badRequest(
+                        "The follow-up sales opportunity was not found "
+                                + "in the current salesperson scope"));
+
+        if (!"open".equalsIgnoreCase(current.statusCode())) {
+            throw conflict(
+                    "Only open sales opportunities can change stage; "
+                            + "current status is "
+                            + current.statusCode());
+        }
+
+        int nextSortOrder = followUpRepository
+                .findActiveStageSortOrder(nextStageCode)
+                .orElseThrow(() -> badRequest(
+                        "Unknown or inactive stageCode: " + nextStageCode));
+
+        // 聯絡結果只能推進漏斗。若客戶已在較後階段，仍可完成聯絡紀錄，
+        // 但不會因較一般的聯絡結果而把銷售階段倒退。
+        if (nextSortOrder <= current.sortOrder()) {
+            return;
+        }
+
+        int updatedRows = followUpRepository.advanceOpportunityStage(
+                followUp.opportunityId(),
+                followUp.customerId(),
+                salespersonId,
+                current.stageCode(),
+                nextStageCode);
+
+        if (updatedRows != 1) {
+            throw conflict(
+                    "The sales opportunity stage changed before this "
+                            + "request was completed");
+        }
     }
 
     @Transactional

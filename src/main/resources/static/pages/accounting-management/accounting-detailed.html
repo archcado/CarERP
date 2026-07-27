@@ -404,17 +404,103 @@
         color: #1a7d3a;
       }
 
-      /* 表格捲動區：表頭與總計列固定，僅內容列可捲動 */
-      .ledger-table-scroll {
-        max-height: 480px;
-        overflow-y: auto;
+      /* 帳務流水：桌面完整顯示，窄螢幕僅在表格區域水平捲動 */
+      .ledger-section {
+        min-width: 0;
+      }
+
+      .ledger-section-header {
+        padding: 20px 24px;
+      }
+
+      .ledger-table-scroll.erp-table-container {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        max-height: none;
+        overflow-x: auto;
+        overflow-y: hidden;
+        overscroll-behavior-x: contain;
+        scrollbar-gutter: auto;
+        scrollbar-width: thin;
+        scrollbar-color: #b6a7a0 transparent;
+        background: #ffffff;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .ledger-table-scroll::-webkit-scrollbar {
+        width: 0;
+        height: 7px;
+      }
+
+      .ledger-table-scroll::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .ledger-table-scroll::-webkit-scrollbar-thumb {
+        background: #b6a7a0;
+        border: 0;
+        border-radius: 999px;
+      }
+
+      .ledger-table {
+        width: 100%;
+        min-width: 1060px;
+        table-layout: fixed;
+      }
+
+      .ledger-table th,
+      .ledger-table td {
+        box-sizing: border-box;
+      }
+
+      .ledger-table tbody td {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .ledger-table th:nth-child(1),
+      .ledger-table td:nth-child(1) {
+        width: 120px;
+      }
+
+      .ledger-table th:nth-child(2),
+      .ledger-table td:nth-child(2) {
+        width: 180px;
+      }
+
+      .ledger-table th:nth-child(3),
+      .ledger-table td:nth-child(3),
+      .ledger-table th:nth-child(4),
+      .ledger-table td:nth-child(4),
+      .ledger-table th:nth-child(5),
+      .ledger-table td:nth-child(5) {
+        width: 145px;
+      }
+
+      .ledger-table th:nth-child(6),
+      .ledger-table td:nth-child(6) {
+        width: 150px;
+      }
+
+      .ledger-table th:nth-child(7),
+      .ledger-table td:nth-child(7) {
+        width: 260px;
+      }
+
+      .ledger-table tbody td:nth-child(7) {
+        min-width: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        line-height: 1.45;
       }
 
       .ledger-table-scroll thead th {
         position: sticky;
         top: 0;
-        z-index: 2;
+        z-index: 3;
         background: #f3ecea;
+        box-shadow: inset 0 -1px 0 #e4d8d1;
       }
 
       .ledger-table-scroll tfoot td {
@@ -422,6 +508,43 @@
         bottom: 0;
         z-index: 2;
         background: #f9f2ef;
+        box-shadow: inset 0 1px 0 #271812;
+      }
+
+      @media (max-width: 767px) {
+        .ledger-section-header {
+          padding: 16px;
+        }
+
+        .ledger-section-header h2 {
+          font-size: 20px;
+          line-height: 28px;
+        }
+
+        .ledger-table-scroll.erp-table-container {
+          max-height: none;
+          overflow-y: hidden;
+        }
+
+        .ledger-table {
+          min-width: 940px;
+        }
+
+        .ledger-table th,
+        .ledger-table td {
+          padding-left: 12px;
+          padding-right: 12px;
+        }
+
+        .ledger-table th:nth-child(2),
+        .ledger-table td:nth-child(2) {
+          width: 155px;
+        }
+
+        .ledger-table th:nth-child(7),
+        .ledger-table td:nth-child(7) {
+          width: 220px;
+        }
       }
 
 
@@ -946,15 +1069,12 @@
           </div>
 
           <!-- 明細與總計 -->
-          <section class="bg-surface-elevated rounded-xl ambient-shadow border border-surface-border overflow-hidden" data-detail-content hidden>
-            <div class="px-6 py-5 border-b border-surface-border">
+          <section class="ledger-section bg-surface-elevated rounded-xl ambient-shadow border border-surface-border overflow-hidden" data-detail-content hidden>
+            <div class="ledger-section-header border-b border-surface-border">
               <h2 class="font-headline-md text-headline-md text-primary">帳務流水</h2>
-              <p class="font-body-sm text-body-sm text-on-surface-variant">
-                直接顯示 accounting_sales_entries 的收入認列與現金異動，金額單位：NT$
-              </p>
             </div>
-            <div class="erp-table-responsive erp-table-container ledger-table-scroll">
-              <table class="w-full text-left border-collapse erp-table">
+            <div class="erp-table-responsive erp-table-container ledger-table-scroll" tabindex="0" aria-label="帳務流水表格，可左右捲動查看完整欄位">
+              <table class="ledger-table w-full text-left border-collapse erp-table">
                 <thead>
                   <tr class="border-b border-surface-border erp-table-header">
                     <th class="py-3 px-4 font-label-md text-label-md text-primary whitespace-nowrap">日期</th>

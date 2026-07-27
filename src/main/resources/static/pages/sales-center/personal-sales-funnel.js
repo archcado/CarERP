@@ -51,6 +51,10 @@ const state = {
 };
 
 let salespersonTableEventsBound = false;
+let funnelVisibilityRefreshBound = false;
+let funnelRefreshInProgress = false;
+let lastFunnelRefreshAt = 0;
+const FUNNEL_REFRESH_DEBOUNCE_MS = 800;
 
 function setText(id, value) {
   const element = document.getElementById(id);
@@ -744,6 +748,49 @@ async function loadFunnelData() {
   }
 }
 
+function renderCurrentFunnelScope() {
+  renderSalespersonFunnelTable();
+  applyFunnelScopePresentation();
+  updateSelectedSalespersonRows();
+  loadFunnelViewState(state.scope);
+}
+
+async function refreshFunnelWhenVisible() {
+  if (document.visibilityState !== "visible") return;
+  if (state.isDataLoading || funnelRefreshInProgress) return;
+
+  const now = Date.now();
+  if (now - lastFunnelRefreshAt < FUNNEL_REFRESH_DEBOUNCE_MS) return;
+
+  funnelRefreshInProgress = true;
+  try {
+    await loadFunnelData();
+    renderCurrentFunnelScope();
+    lastFunnelRefreshAt = Date.now();
+  } catch (error) {
+    console.error("[personal-sales-funnel] 重新整理失敗", error);
+    showDataLoadError();
+  } finally {
+    funnelRefreshInProgress = false;
+  }
+}
+
+function bindFunnelVisibilityRefresh() {
+  if (funnelVisibilityRefreshBound) return;
+
+  window.addEventListener("focus", () => {
+    void refreshFunnelWhenVisible();
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      void refreshFunnelWhenVisible();
+    }
+  });
+
+  funnelVisibilityRefreshBound = true;
+}
+
 function showDataLoadError() {
   const errorViewState = {
     ...createBaseViewState(),
@@ -759,9 +806,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     state.analysisPeriod = setSalesRangeInUrl(state.analysisPeriod);
     initializeFunnelView();
     bindSalespersonFunnelEvents();
+    bindFunnelVisibilityRefresh();
 
     // 平行載入員工和商機資料
     await Promise.all([loadSalespersons(), loadFunnelData()]);
+    lastFunnelRefreshAt = Date.now();
 
     // 呈現員工表格
     renderSalespersonFunnelTable();

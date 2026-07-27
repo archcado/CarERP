@@ -5,6 +5,7 @@ import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -69,7 +70,7 @@ public class CustomerController {
             String startDate = requestParams.get("startDate") != null ? requestParams.get("startDate").trim() : "";
             String endDate = requestParams.get("endDate") != null ? requestParams.get("endDate").trim() : "";
 
-            if ("客戶狀態".equals(status)) {
+            if ("客戶狀態".equals(status) || "銷售狀態".equals(status)) {
                 status = "";
             }
             return customerService.getCustomerList(keyword, status, startDate, endDate);
@@ -184,26 +185,89 @@ public class CustomerController {
         response.setHeader("Content-Disposition", "attachment; filename=customer_export.xlsx");
 
         // === 與 /list 完全同步的查詢邏輯，確保匯出結果跟畫面表格一致 ===
+        // 261
+        // StringBuilder sql = new StringBuilder(
+        // "SELECT c.* " +
+        // "FROM customers c " +
+        // "LEFT JOIN ( " +
+        // " SELECT customer_id, order_status, " +
+        // " ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC) AS rn
+        // " +
+        // " FROM orders " +
+        // " WHERE order_status <> 'CANCELLED' " +
+        // ") o ON o.customer_id = c.customer_id AND o.rn = 1 " +
+        // "LEFT JOIN ( " +
+        // " SELECT customer_id, stage_code, " +
+        // " ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC) AS rn
+        // " +
+        // " FROM sales_opportunities " +
+        // ") so ON so.customer_id = c.customer_id AND so.rn = 1 " +
+        // "WHERE c.customer_is_deleted = 0 " +
+        // " AND ( " +
+        // " o.order_status IS NOT NULL " +
+        // " OR so.stage_code IN
+        // ('assignedCustomer','requirementConfirmed','storeExperienceCompleted','quotationSent')
+        // "
+        // +
+        // " ) ");
+
+        // List<Object> params = new java.util.ArrayList<>();
+
+        // if (keyword != null && !keyword.trim().isEmpty()) {
+        // sql.append("AND (c.customer_name LIKE ? OR c.customer_phone LIKE ?) ");
+        // params.add("%" + keyword.trim() + "%");
+        // params.add("%" + keyword.trim() + "%");
+        // }
+
+        // if (startDate != null && !startDate.trim().isEmpty()
+        // && endDate != null && !endDate.trim().isEmpty()) {
+        // sql.append("AND c.customer_created_at BETWEEN ? AND ? ");
+        // params.add(startDate.trim() + " 00:00:00");
+        // params.add(endDate.trim() + " 23:59:59");
+        // }
+
+        // if (status != null && !status.trim().isEmpty() &&
+        // !"客戶狀態".equals(status.trim())) {
+        // Integer statusIdFilter = null;
+        // String s = status.trim();
+        // if ("待分配業務".equals(s))
+        // statusIdFilter = 1;
+        // else if ("需求已確認".equals(s))
+        // statusIdFilter = 2;
+        // else if ("已到店體驗".equals(s))
+        // statusIdFilter = 3;
+        // else if ("報價已送出".equals(s))
+        // statusIdFilter = 4;
+        // else if ("合約已簽署".equals(s))
+        // statusIdFilter = 5;
+        // else if ("交易已完成".equals(s))
+        // statusIdFilter = 6;
+
+        // if (statusIdFilter != null) {
+        // sql.append("AND c.customer_status_id = ? ");
+        // params.add(statusIdFilter);
+        // }
+        // }
         StringBuilder sql = new StringBuilder(
-                "SELECT c.* " +
+                        "SELECT c.*, " +
+                        "  CASE " +
+                        "    WHEN EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id) THEN N'進入合約程序' " +
+                        "    WHEN so.stage_code IN ('contractSigned', 'dealCompleted') THEN N'進入合約程序' " +
+                        "    WHEN so.stage_code = 'requirementConfirmed' THEN N'需求已確認' " +
+                        "    WHEN so.stage_code = 'storeExperienceCompleted' THEN N'已到店體驗' " +
+                        "    WHEN so.stage_code = 'quotationSent' THEN N'報價已送出' " +
+                        "    WHEN so.stage_code = 'assignedCustomer' THEN N'已分配客戶' " +
+                        "    WHEN EXISTS (SELECT 1 FROM customer_assignments ca WHERE ca.customer_id = c.customer_id AND ca.is_current = 1) " +
+                        "      OR c.assigned_salesperson_id IS NOT NULL THEN N'已分配客戶' " +
+                        "    ELSE N'待分配業務' " +
+                        "  END AS display_status " +
                         "FROM customers c " +
-                        "LEFT JOIN ( " +
-                        "    SELECT customer_id, order_status, " +
-                        "           ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC) AS rn " +
-                        "    FROM orders " +
-                        "    WHERE order_status <> 'CANCELLED' " +
-                        ") o ON o.customer_id = c.customer_id AND o.rn = 1 " +
                         "LEFT JOIN ( " +
                         "    SELECT customer_id, stage_code, " +
                         "           ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC) AS rn " +
                         "    FROM sales_opportunities " +
                         ") so ON so.customer_id = c.customer_id AND so.rn = 1 " +
-                        "WHERE c.customer_is_deleted = 0 " +
-                        "  AND ( " +
-                        "        o.order_status IS NOT NULL " +
-                        "        OR so.stage_code IN ('assignedCustomer','requirementConfirmed','storeExperienceCompleted','quotationSent') "
-                        +
-                        "      ) ");
+                        "WHERE c.customer_is_deleted = 0 ");
 
         List<Object> params = new java.util.ArrayList<>();
 
@@ -220,28 +284,23 @@ public class CustomerController {
             params.add(endDate.trim() + " 23:59:59");
         }
 
-        if (status != null && !status.trim().isEmpty() && !"客戶狀態".equals(status.trim())) {
-            Integer statusIdFilter = null;
-            String s = status.trim();
-            if ("待分配業務".equals(s))
-                statusIdFilter = 1;
-            else if ("需求已確認".equals(s))
-                statusIdFilter = 2;
-            else if ("已到店體驗".equals(s))
-                statusIdFilter = 3;
-            else if ("報價已送出".equals(s))
-                statusIdFilter = 4;
-            else if ("合約已簽署".equals(s))
-                statusIdFilter = 5;
-            else if ("交易已完成".equals(s))
-                statusIdFilter = 6;
-
-            if (statusIdFilter != null) {
-                sql.append("AND c.customer_status_id = ? ");
-                params.add(statusIdFilter);
-            }
+        if (status != null && !status.trim().isEmpty()
+                && !"客戶狀態".equals(status.trim()) && !"銷售狀態".equals(status.trim())) {
+            sql.append("AND ( CASE " +
+                    "    WHEN EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id) THEN N'進入合約程序' " +
+                    "    WHEN so.stage_code IN ('contractSigned', 'dealCompleted') THEN N'進入合約程序' " +
+                    "    WHEN so.stage_code = 'requirementConfirmed' THEN N'需求已確認' " +
+                    "    WHEN so.stage_code = 'storeExperienceCompleted' THEN N'已到店體驗' " +
+                    "    WHEN so.stage_code = 'quotationSent' THEN N'報價已送出' " +
+                    "    WHEN so.stage_code = 'assignedCustomer' THEN N'已分配客戶' " +
+                    "    WHEN EXISTS (SELECT 1 FROM customer_assignments ca WHERE ca.customer_id = c.customer_id AND ca.is_current = 1) " +
+                    "      OR c.assigned_salesperson_id IS NOT NULL THEN N'已分配客戶' " +
+                    "    ELSE N'待分配業務' " +
+                    "  END = ? ) ");
+            params.add(status.trim());
         }
 
+        // /261
         sql.append("ORDER BY c.customer_id ASC");
 
         List<Map<String, Object>> list = jdbcTemplate.queryForList(sql.toString(), params.toArray());
@@ -254,7 +313,7 @@ public class CustomerController {
                 "客戶編號", "建立日期", "客戶姓名", "電子信箱", "聯絡電話", "身分證字號",
                 "偏好車型", "預算區間", "出廠年份區間", "顏色偏好",
                 "偏好付款方式", "貸款協助需求", "是否需要舊換新", "客源管道", "備註",
-                "客戶狀態"
+                "銷售狀態"
         };
 
         org.apache.poi.ss.usermodel.Row headerRow = sheet.createRow(0);
@@ -277,16 +336,16 @@ public class CustomerController {
         sourceMap.put(11, "SUM 汽車平台");
         sourceMap.put(12, "HOT 大聯盟");
         sourceMap.put(13, "電話來詢");
-
-        // 客戶狀態 id -> 中文名稱 對照表(跟前端 renderPagedTable 一致)
-        Map<Integer, String> statusMap = new java.util.HashMap<>();
-        statusMap.put(1, "待分配業務");
-        statusMap.put(2, "需求已確認");
-        statusMap.put(3, "已到店體驗");
-        statusMap.put(4, "報價已送出");
-        statusMap.put(5, "合約已簽署");
-        statusMap.put(6, "交易已完成");
-
+        // 262
+        // // 客戶狀態 id -> 中文名稱 對照表(跟前端 renderPagedTable 一致)
+        // Map<Integer, String> statusMap = new java.util.HashMap<>();
+        // statusMap.put(1, "待分配業務");
+        // statusMap.put(2, "需求已確認");
+        // statusMap.put(3, "已到店體驗");
+        // statusMap.put(4, "報價已送出");
+        // statusMap.put(5, "合約已簽署");
+        // statusMap.put(6, "交易已完成");
+        // /262
         int rowNum = 1;
         for (Map<String, Object> rowData : list) {
             org.apache.poi.ss.usermodel.Row row = sheet.createRow(rowNum++);
@@ -297,7 +356,7 @@ public class CustomerController {
             row.createCell(col++).setCellValue(str(rowData.get("customer_name")));
             row.createCell(col++).setCellValue(str(rowData.get("customer_email")));
             row.createCell(col++).setCellValue(str(rowData.get("customer_phone")));
-            row.createCell(col++).setCellValue(str(rowData.get("customer_national_id")));
+            row.createCell(col++).setCellValue(maskNationalId(str(rowData.get("customer_national_id"))));
             row.createCell(col++).setCellValue(str(rowData.get("customer_preferred_model")));
 
             // 預算區間合併
@@ -324,8 +383,12 @@ public class CustomerController {
             row.createCell(col++).setCellValue(str(rowData.get("customer_note")));
 
             // 客戶狀態轉中文(放在最後一欄)
-            Object statusIdObj = rowData.get("customer_status_id");
-            row.createCell(col++).setCellValue(mapIdToText(statusIdObj, statusMap, "未設定"));
+            // 263
+            // Object statusIdObj = rowData.get("customer_status_id");
+            // row.createCell(col++).setCellValue(mapIdToText(statusIdObj, statusMap,
+            // "未設定"));
+            row.createCell(col++).setCellValue(str(rowData.get("display_status")));
+            // /263
         }
 
         for (int i = 0; i < headers.length; i++) {
@@ -336,6 +399,29 @@ public class CustomerController {
 
         workbook.write(response.getOutputStream());
         workbook.close();
+    }
+
+    /**
+     * 完整身分證字號只提供給實際編輯流程；清單與查看 API 一律維持遮蔽。
+     */
+    @GetMapping("/{id}/edit-national-id")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SALES')")
+    public Map<String, String> getNationalIdForEdit(@PathVariable String id) {
+        String nationalId = customerService.getFullNationalIdForEdit(id);
+        return Map.of("nationalId", nationalId == null ? "" : nationalId);
+    }
+
+    private String maskNationalId(String nationalId) {
+        if (nationalId == null || nationalId.isBlank()) {
+            return "";
+        }
+        String value = nationalId.trim().toUpperCase();
+        if (value.length() <= 5) {
+            return "*".repeat(value.length());
+        }
+        return value.substring(0, 1)
+                + "*".repeat(value.length() - 5)
+                + value.substring(value.length() - 4);
     }
 
     // === 輔助方法：安全轉字串，null 轉空字串 ===

@@ -20,6 +20,12 @@ import com.example.termproject.dto.UpdateFollowUpRequest;
 @Repository
 public class FollowUpRepository {
 
+    public record OpportunityStageSnapshot(
+            String stageCode,
+            int sortOrder,
+            String statusCode) {
+    }
+
     private static final String BASE_SELECT = """
             SELECT
                 f.follow_up_id,
@@ -238,6 +244,75 @@ public class FollowUpRepository {
                 salespersonId);
 
         return count != null && count > 0;
+    }
+
+    public Optional<OpportunityStageSnapshot> findOpportunityStage(
+            String opportunityId,
+            String customerId,
+            String salespersonId) {
+
+        List<OpportunityStageSnapshot> results = jdbcTemplate.query(
+                """
+                SELECT
+                    opportunity.stage_code,
+                    stage.sort_order,
+                    opportunity.status_code
+                FROM dbo.sales_opportunities AS opportunity
+                INNER JOIN dbo.sales_stages AS stage
+                    ON stage.stage_code = opportunity.stage_code
+                WHERE opportunity.opportunity_id = ?
+                  AND opportunity.customer_id = ?
+                  AND opportunity.salesperson_id = ?
+                """,
+                (resultSet, rowNumber) -> new OpportunityStageSnapshot(
+                        resultSet.getString("stage_code"),
+                        resultSet.getInt("sort_order"),
+                        resultSet.getString("status_code")),
+                opportunityId,
+                customerId,
+                salespersonId);
+
+        return results.stream().findFirst();
+    }
+
+    public Optional<Integer> findActiveStageSortOrder(String stageCode) {
+        List<Integer> results = jdbcTemplate.query(
+                """
+                SELECT sort_order
+                FROM dbo.sales_stages
+                WHERE stage_code = ?
+                  AND is_active = 1
+                """,
+                (resultSet, rowNumber) -> resultSet.getInt("sort_order"),
+                stageCode);
+
+        return results.stream().findFirst();
+    }
+
+    public int advanceOpportunityStage(
+            String opportunityId,
+            String customerId,
+            String salespersonId,
+            String currentStageCode,
+            String nextStageCode) {
+
+        return jdbcTemplate.update(
+                """
+                UPDATE dbo.sales_opportunities
+                SET
+                    stage_code = ?,
+                    updated_at = GETDATE()
+                WHERE opportunity_id = ?
+                  AND customer_id = ?
+                  AND salesperson_id = ?
+                  AND stage_code = ?
+                  AND status_code = 'open'
+                """,
+                nextStageCode,
+                opportunityId,
+                customerId,
+                salespersonId,
+                currentStageCode);
     }
 
     public boolean activityTypeExists(String activityTypeCode) {

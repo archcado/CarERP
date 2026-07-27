@@ -71,7 +71,9 @@ public class SecurityConfig {
                     HttpMethod.POST,
                     "/api/auth/login",
                     "/api/auth/quick-login",
-                    "/api/auth/forgot-password"
+                    "/api/auth/forgot-password",
+                    "/api/auth/forgot-password/send-code",
+                    "/api/auth/forgot-password/verify-code"
                 )
                     .permitAll()
 

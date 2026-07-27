@@ -37,3 +37,7 @@ build/
 
 ### uploads\documents ###
 uploads/documents/
+
+### Local environment secrets ###
+.env
+.env.ps1

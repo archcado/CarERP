@@ -1,0 +1,217 @@
+/* ============================================================
+   Sales module responsive layout
+   The desktop sidebar reduces the usable page width by 250px, so the
+   sales pages must not rely only on Tailwind's viewport breakpoints.
+   ============================================================ */
+
+.sales-center-page,
+.customer-distribute-page,
+.sales-funnel-page,
+.salesperson-customers-page {
+  min-width: 0;
+}
+
+.sales-center-page .erp-page-container,
+.customer-distribute-page .erp-page-container,
+.sales-funnel-page .erp-page-container,
+.salesperson-customers-page .salesperson-page-container {
+  min-width: 0;
+}
+
+/* Date-range headers shared by the sales overview and funnel pages. */
+.sales-range-header {
+  display: grid !important;
+  grid-template-columns: minmax(180px, 1fr) auto;
+  align-items: end;
+  gap: 24px;
+}
+
+.sales-range-panel {
+  min-width: 0;
+  justify-self: end;
+}
+
+.sales-range-form {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(170px, 212px)) auto;
+  align-items: end;
+  gap: 8px;
+}
+
+.sales-date-field,
+.sales-date-input {
+  min-width: 0;
+  width: 100%;
+}
+
+.sales-range-status {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* Sales overview KPI cards. */
+.sales-summary-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.sales-summary-grid > .erp-kpi-card,
+.sales-summary-grid .erp-kpi-value-row {
+  min-width: 0;
+}
+
+.sales-summary-card--amount {
+  /* Use the card width—not the browser width—to size long currency values. */
+  container-type: inline-size;
+}
+
+.sales-summary-card--amount .erp-kpi-value-row {
+  display: block;
+  max-width: 100%;
+  overflow: visible;
+  padding-bottom: 3px;
+}
+
+/* More specific than the shared .erp-kpi-value rule loaded earlier. */
+.sales-summary-card--amount .erp-kpi-value-amount {
+  display: inline-block;
+  max-width: 100%;
+  font-size: 2rem;
+  font-size: clamp(1.75rem, 10cqi, 2.625rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Customer assignment KPI cards should wrap by available content width. */
+.sales-distribution-kpi-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+}
+
+.sales-distribution-kpi-grid > .erp-kpi-card {
+  min-width: 0;
+}
+
+/* Funnel summary cards use two columns while the desktop sidebar is present. */
+.sales-funnel-page .funnel-kpi-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.sales-funnel-page .funnel-kpi-card,
+.sales-funnel-page .funnel-kpi-content,
+.sales-funnel-page .funnel-kpi-value-row {
+  min-width: 0;
+}
+
+/* Salesperson workspace KPI cards. */
+.sales-work-kpi-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.sales-work-kpi-grid > .customer-kpi-filter-card {
+  min-width: 0;
+}
+
+/* Tables and calendar remain readable by scrolling inside their cards only. */
+.sales-center-page .erp-table-responsive,
+.customer-distribute-page .erp-table-responsive,
+.sales-funnel-page .erp-table-responsive,
+.salesperson-customers-page .erp-table-responsive,
+.salesperson-customers-page .calendar-viewport {
+  max-width: 100%;
+  overscroll-behavior-inline: contain;
+  scrollbar-gutter: stable;
+}
+
+@media (max-width: 1279px) {
+  .sales-range-header {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .sales-range-panel {
+    width: min(100%, 560px);
+    justify-self: end;
+  }
+
+  .sales-funnel-page .funnel-kpi-grid,
+  .sales-work-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) and (max-width: 1399px) {
+  .sales-funnel-page .funnel-kpi-grid,
+  .sales-work-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 959px) {
+  .sales-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .sales-summary-card--amount {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 767px) {
+  .sales-range-header {
+    gap: 18px;
+  }
+
+  .sales-range-panel {
+    width: 100%;
+    justify-self: stretch;
+  }
+
+  .sales-range-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sales-range-form .erp-btn-primary {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .sales-summary-grid,
+  .sales-funnel-page .funnel-kpi-grid,
+  .sales-work-kpi-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sales-summary-card--amount {
+    grid-column: auto;
+  }
+
+  .sales-summary-card--amount .erp-kpi-value-amount {
+    font-size: 2rem;
+    font-size: clamp(1.75rem, 10cqi, 2.5rem);
+  }
+
+  .sales-distribution-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .sales-range-form,
+  .sales-distribution-kpi-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sales-range-form .erp-btn-primary {
+    grid-column: auto;
+  }
+}
