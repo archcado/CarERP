@@ -99,6 +99,7 @@ public class OrderService {
         dto.setDisplacement(vehicle.getDisplacement());
         dto.setVin(vehicle.getVin());
         dto.setBrand(vehicle.getBrand());
+        dto.setSuggestedPrice(vehicle.getSuggestedPrice());
         
 
 
