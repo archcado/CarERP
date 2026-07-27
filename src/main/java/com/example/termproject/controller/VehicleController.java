@@ -126,13 +126,12 @@ public class VehicleController {
     }
 
     // =========================================================================
-    // 🌟 新增：車輛照片獨立管理 API (對應 VehicleImage Entity)
+    // 車輛照片獨立管理 API (對應 VehicleImage Entity)
     // =========================================================================
 
     /**
      * 11. 單獨上傳/批次新增車輛照片
      * POST http://localhost:8080/api/vehicles/VEH002/images
-     * Content-Type: multipart/form-data (欄位名稱: files)
      */
     @PostMapping(value = "/{vehicleId}/images", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<VehicleDetailDTO> uploadVehicleImages(
@@ -153,6 +152,50 @@ public class VehicleController {
             @PathVariable Long imageId) {
 
         VehicleDetailDTO updatedVehicle = vehicleService.deleteImage(vehicleId, imageId);
+        return ResponseEntity.ok(updatedVehicle);
+    }
+
+    // =========================================================================
+    // 🌟 補上：車輛整備紀錄管理 API (對應 VehicleMaintenance Entity)
+    // =========================================================================
+
+    /**
+     * 13. 新增整備紀錄
+     * POST http://localhost:8080/api/vehicles/VEH002/maintenance
+     */
+    @PostMapping("/{vehicleId}/maintenance")
+    public ResponseEntity<VehicleDetailDTO> addMaintenance(
+            @PathVariable String vehicleId,
+            @Valid @RequestBody VehicleMaintenanceRequestDTO request) {
+
+        VehicleDetailDTO updatedVehicle = vehicleService.addMaintenance(vehicleId, request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(updatedVehicle);
+    }
+
+    /**
+     * 14. 修改整備紀錄
+     * PUT http://localhost:8080/api/vehicles/VEH002/maintenance/MNT000000052
+     */
+    @PutMapping("/{vehicleId}/maintenance/{maintenanceId}")
+    public ResponseEntity<VehicleDetailDTO> updateMaintenance(
+            @PathVariable String vehicleId,
+            @PathVariable String maintenanceId,
+            @Valid @RequestBody VehicleMaintenanceRequestDTO request) {
+
+        VehicleDetailDTO updatedVehicle = vehicleService.updateMaintenance(vehicleId, maintenanceId, request);
+        return ResponseEntity.ok(updatedVehicle);
+    }
+
+    /**
+     * 15. 刪除整備紀錄
+     * DELETE http://localhost:8080/api/vehicles/VEH002/maintenance/MNT000000052
+     */
+    @DeleteMapping("/{vehicleId}/maintenance/{maintenanceId}")
+    public ResponseEntity<VehicleDetailDTO> deleteMaintenance(
+            @PathVariable String vehicleId,
+            @PathVariable String maintenanceId) {
+
+        VehicleDetailDTO updatedVehicle = vehicleService.deleteMaintenance(vehicleId, maintenanceId);
         return ResponseEntity.ok(updatedVehicle);
     }
 }

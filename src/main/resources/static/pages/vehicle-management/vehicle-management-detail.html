@@ -13,189 +13,279 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
     rel="stylesheet" />
-  <script id="tailwind-config">
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          colors: {
-            "surface-container-low": "#f9f2ef",
-            tertiary: "#000000",
-            "surface-variant": "#e8e1de",
-            "tertiary-container": "#121d22",
-            "surface-container-high": "#ede7e4",
-            "sidebar-bg": "#140804",
-            outline: "#817570",
-            "on-secondary-container": "#785a19",
-            "secondary-fixed": "#ffdea3",
-            "tertiary-fixed": "#d9e4ec",
-            "on-primary-fixed": "#271812",
-            "on-secondary": "#ffffff",
-            error: "#ba1a1a",
-            "on-tertiary-fixed": "#121d22",
-            "on-error": "#ffffff",
-            "surface-elevated": "#FFFFFF",
-            "on-tertiary": "#ffffff",
-            surface: "#fff8f5",
-            "inverse-on-surface": "#f6efec",
-            "surface-container-highest": "#e8e1de",
-            "secondary-fixed-dim": "#e8c176",
-            "primary-container": "#271812",
-            "on-primary-fixed-variant": "#55433b",
-            "primary-fixed": "#f9ddd2",
-            "surface-container-lowest": "#ffffff",
-            "tertiary-fixed-dim": "#bdc8cf",
-            "on-primary": "#ffffff",
-            "on-primary-container": "#967f76",
-            "on-error-container": "#93000a",
-            "outline-variant": "#d2c3be",
-            "on-background": "#1d1b1a",
-            background: "#fff8f5",
-            "surface-border": "#EBE1D9",
-            "inverse-surface": "#33302e",
-            "surface-container": "#f3ecea",
-            "error-container": "#ffdad6",
-            primary: "#000000",
-            "gold-accent": "#775A19",
-            "inverse-primary": "#dbc1b7",
-            secondary: "#775a19",
-            "on-secondary-fixed": "#261900",
-            "surface-dim": "#dfd9d6",
-            "on-surface-variant": "#4f4541",
-            "surface-tint": "#6e5a52",
-            "surface-bright": "#fff8f5",
-            "primary-fixed-dim": "#dbc1b7",
-            "success-muted": "#8DA399",
-            "on-tertiary-container": "#7a858c",
-            "on-surface": "#1d1b1a",
-            "on-secondary-fixed-variant": "#5c4200",
-          },
-          borderRadius: {
-            DEFAULT: "0.25rem",
-            lg: "0.5rem",
-            xl: "0.75rem",
-            full: "9999px",
-          },
-          spacing: {
-            unit: "4px",
-            "container-max": "1440px",
-            gutter: "24px",
-            "margin-mobile": "16px",
-            "margin-desktop": "48px",
-          },
-          fontFamily: {
-            "label-sm": ["Plus Jakarta Sans"],
-            "body-sm": ["Plus Jakarta Sans"],
-            "body-md": ["Plus Jakarta Sans"],
-            "headline-lg": ["Plus Jakarta Sans"],
-            "headline-md": ["Plus Jakarta Sans"],
-            "label-md": ["Plus Jakarta Sans"],
-            "headline-xl": ["Plus Jakarta Sans"],
-            "headline-lg-mobile": ["Plus Jakarta Sans"],
-            "body-lg": ["Plus Jakarta Sans"],
-          },
-          fontSize: {
-            "label-sm": [
-              "11px",
-              {
-                lineHeight: "14px",
-                letterSpacing: "0.02em",
-                fontWeight: "500",
-              },
-            ],
-            "body-sm": [
-              "14px",
-              { lineHeight: "20px", letterSpacing: "0em", fontWeight: "400" },
-            ],
-            "body-md": [
-              "16px",
-              { lineHeight: "24px", letterSpacing: "0em", fontWeight: "400" },
-            ],
-            "headline-lg": [
-              "32px",
-              {
-                lineHeight: "40px",
-                letterSpacing: "-0.01em",
-                fontWeight: "600",
-              },
-            ],
-            "headline-md": [
-              "24px",
-              {
-                lineHeight: "32px",
-                letterSpacing: "-0.01em",
-                fontWeight: "600",
-              },
-            ],
-            "label-md": [
-              "13px",
-              {
-                lineHeight: "16px",
-                letterSpacing: "0.05em",
-                fontWeight: "600",
-              },
-            ],
-            "headline-xl": [
-              "40px",
-              {
-                lineHeight: "48px",
-                letterSpacing: "-0.02em",
-                fontWeight: "700",
-              },
-            ],
-            "headline-lg-mobile": [
-              "28px",
-              {
-                lineHeight: "34px",
-                letterSpacing: "-0.01em",
-                fontWeight: "600",
-              },
-            ],
-            "body-lg": [
-              "18px",
-              { lineHeight: "28px", letterSpacing: "0em", fontWeight: "400" },
-            ],
-          },
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          // ── 您原本的顏色設定 ──
+          "surface-container-low": "#f9f2ef",
+          tertiary: "#000000",
+          "surface-variant": "#e8e1de",
+          "tertiary-container": "#121d22",
+          "surface-container-high": "#ede7e4",
+          "sidebar-bg": "#140804",
+          outline: "#817570",
+          "on-secondary-container": "#785a19",
+          "secondary-fixed": "#ffdea3",
+          "tertiary-fixed": "#d9e4ec",
+          "on-primary-fixed": "#271812",
+          "on-secondary": "#ffffff",
+          error: "#ba1a1a",
+          "on-tertiary-fixed": "#121d22",
+          "on-error": "#ffffff",
+          "surface-elevated": "#FFFFFF",
+          "on-tertiary": "#ffffff",
+          surface: "#fff8f5",
+          "inverse-on-surface": "#f6efec",
+          "surface-container-highest": "#e8e1de",
+          "secondary-fixed-dim": "#e8c176",
+          "primary-container": "#271812",
+          "on-primary-fixed-variant": "#55433b",
+          "primary-fixed": "#f9ddd2",
+          "surface-container-lowest": "#ffffff",
+          "tertiary-fixed-dim": "#bdc8cf",
+          "on-primary": "#ffffff",
+          "on-primary-container": "#967f76",
+          "on-error-container": "#93000a",
+          "outline-variant": "#d2c3be",
+          "on-background": "#1d1b1a",
+          background: "#fff8f5",
+          "surface-border": "#EBE1D9",
+          "inverse-surface": "#33302e",
+          "surface-container": "#f3ecea",
+          "error-container": "#ffdad6",
+          primary: "#000000",
+          "gold-accent": "#775A19",
+          "inverse-primary": "#dbc1b7",
+          secondary: "#775a19",
+          "on-secondary-fixed": "#261900",
+          "surface-dim": "#dfd9d6",
+          "on-surface-variant": "#4f4541",
+          "surface-tint": "#6e5a52",
+          "surface-bright": "#fff8f5",
+          "primary-fixed-dim": "#dbc1b7",
+          "success-muted": "#8DA399",
+          "on-tertiary-container": "#7a858c",
+          "on-surface": "#1d1b1a",
+          "on-secondary-fixed-variant": "#5c4200",
+
+          // ── 新增：Toast 狀態提示色彩擴充 ──
+          "success-container": "#e6f4ea",
+          "on-success-container": "#137333",
+          "warning-container": "#fef7e0",
+          "on-warning-container": "#b06000",
+          "info-container": "#e8f0fe",
+          "on-info-container": "#1a73e8",
+        },
+        borderRadius: {
+          DEFAULT: "0.25rem",
+          lg: "0.5rem",
+          xl: "0.75rem",
+          full: "9999px",
+        },
+        spacing: {
+          unit: "4px",
+          "container-max": "1440px",
+          gutter: "24px",
+          "margin-mobile": "16px",
+          "margin-desktop": "48px",
+        },
+        fontFamily: {
+          "label-sm": ["Plus Jakarta Sans"],
+          "body-sm": ["Plus Jakarta Sans"],
+          "body-md": ["Plus Jakarta Sans"],
+          "headline-lg": ["Plus Jakarta Sans"],
+          "headline-md": ["Plus Jakarta Sans"],
+          "label-md": ["Plus Jakarta Sans"],
+          "headline-xl": ["Plus Jakarta Sans"],
+          "headline-lg-mobile": ["Plus Jakarta Sans"],
+          "body-lg": ["Plus Jakarta Sans"],
+        },
+        fontSize: {
+          "label-sm": [
+            "11px",
+            { lineHeight: "14px", letterSpacing: "0.02em", fontWeight: "500" },
+          ],
+          "body-sm": [
+            "14px",
+            { lineHeight: "20px", letterSpacing: "0em", fontWeight: "400" },
+          ],
+          "body-md": [
+            "16px",
+            { lineHeight: "24px", letterSpacing: "0em", fontWeight: "400" },
+          ],
+          "headline-lg": [
+            "32px",
+            { lineHeight: "40px", letterSpacing: "-0.01em", fontWeight: "600" },
+          ],
+          "headline-md": [
+            "24px",
+            { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "600" },
+          ],
+          "label-md": [
+            "13px",
+            { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "600" },
+          ],
+          "headline-xl": [
+            "40px",
+            { lineHeight: "48px", letterSpacing: "-0.02em", fontWeight: "700" },
+          ],
+          "headline-lg-mobile": [
+            "28px",
+            { lineHeight: "34px", letterSpacing: "-0.01em", fontWeight: "600" },
+          ],
+          "body-lg": [
+            "18px",
+            { lineHeight: "28px", letterSpacing: "0em", fontWeight: "400" },
+          ],
         },
       },
-    };
-  </script>
-  <style>
-    body {
-      font-family: "Plus Jakarta Sans", sans-serif;
-      background-color: theme("colors.background");
-      color: theme("colors.on-background");
-    }
+    },
+  };
+</script>
 
-    .ambient-shadow {
-      box-shadow: 0 16px 32px -12px rgba(20, 8, 4, 0.08);
-    }
+<style type="text/tailwindcss">
+  /* 使用 type="text/tailwindcss" 可讓 CDN 正確處理 theme() 與自訂指令 */
+  body {
+    font-family: "Plus Jakarta Sans", sans-serif;
+    background-color: theme("colors.background");
+    color: theme("colors.on-background");
+  }
 
-    .erp-modal-overlay {
-      background: rgba(20, 8, 4, 0.55);
-      backdrop-filter: blur(3px);
-    }
+  .ambient-shadow {
+    box-shadow: 0 16px 32px -12px rgba(20, 8, 4, 0.08);
+  }
 
-    .erp-modal-panel {
-      box-shadow: 0 30px 70px -30px rgba(20, 8, 4, 0.45);
-    }
+  .erp-modal-overlay {
+    background: rgba(20, 8, 4, 0.55);
+    backdrop-filter: blur(3px);
+  }
 
-    .erp-modal-input {
-      width: 100%;
-      height: 44px;
-      border: 1px solid #e4d8d1;
-      border-radius: 12px;
-      padding: 0 12px;
-      font-size: 14px;
-      color: #2b140a;
-      background: #ffffff;
-      outline: none;
-    }
+  .erp-modal-panel {
+    box-shadow: 0 30px 70px -30px rgba(20, 8, 4, 0.45);
+  }
 
-    .erp-modal-input:focus {
-      border-color: #c8b6ab;
+  .erp-modal-input {
+    width: 100%;
+    height: 44px;
+    border: 1px solid #e4d8d1;
+    border-radius: 12px;
+    padding: 0 12px;
+    font-size: 14px;
+    color: #2b140a;
+    background: #ffffff;
+    outline: none;
+  }
+
+  .erp-modal-input:focus {
+    border-color: #c8b6ab;
+  }
+
+  /* ── 新增：Toast 提示框的專屬 CSS 樣式 ── */
+  .customer-toast-region {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 380px;
+    width: calc(100vw - 48px);
+    pointer-events: none;
+  }
+
+  .customer-toast {
+    pointer-events: auto;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px -5px rgba(20, 8, 4, 0.15);
+    background: #ffffff;
+    border: 1px solid #ebe1d9;
+    transition: all 0.2s ease-in-out;
+    animation: toastSlideIn 0.25s cubic-bezier(0, 0, 0.2, 1);
+  }
+
+  .customer-toast.is-leaving {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.95);
+  }
+
+  /* 各狀態的色彩配置 */
+  .customer-toast.is-success {
+    background-color: #e6f4ea;
+    border-color: #b7e1cd;
+    color: #137333;
+  }
+  .customer-toast.is-error {
+    background-color: #fce8e6;
+    border-color: #f5c2c7;
+    color: #c5221f;
+  }
+  .customer-toast.is-warning {
+    background-color: #fef7e0;
+    border-color: #fce8b2;
+    color: #b06000;
+  }
+  .customer-toast.is-info {
+    background-color: #e8f0fe;
+    border-color: #aecbfa;
+    color: #1a73e8;
+  }
+
+  .customer-toast-icon {
+    font-size: 20px;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  .customer-toast-title {
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 20px;
+    margin: 0;
+  }
+
+  .customer-toast-message {
+    font-size: 13px;
+    line-height: 18px;
+    margin-top: 2px;
+    opacity: 0.9;
+  }
+
+  .customer-toast-close {
+    margin-left: auto;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    opacity: 0.6;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: inherit;
+  }
+
+  .customer-toast-close:hover {
+    opacity: 1;
+  }
+
+  @keyframes toastSlideIn {
+    from {
+      opacity: 0;
+      transform: translateY(-12px) scale(0.96);
     }
-  </style>
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+</style>
   <link href="../../assets/css/layout.css" rel="stylesheet" />
   <link href="../../assets/css/components.css" rel="stylesheet" />
 </head>
@@ -218,8 +308,7 @@
         <span class="font-label-md text-label-md text-on-primary whitespace-nowrap">智富車庫 ERP</span>
       </div>
       <div class="ml-auto flex items-center justify-end gap-4" data-user-settings>
-        <button
-          type="button" class="text-on-primary-container hover:text-gold-accent transition-colors p-2"
+        <button type="button" class="text-on-primary-container hover:text-gold-accent transition-colors p-2"
           data-topbar-notification hidden aria-label="通知"> <span class="material-symbols-outlined">notifications</span>
         </button> <button type="button" class="text-on-primary-container hover:text-gold-accent transition-colors p-2"
           data-user-settings-trigger="gear" aria-label="個人設定"> <span class="material-symbols-outlined">settings</span>
@@ -271,10 +360,13 @@
 
         <!-- 🌟 車輛照片展示與上傳區 -->
         <section class="space-y-3">
-          <div class="relative w-full aspect-[21/9] rounded-xl overflow-hidden ambient-shadow border border-surface-border group bg-surface-container-low">
+          <div
+            class="relative w-full aspect-[21/9] rounded-xl overflow-hidden ambient-shadow border border-surface-border group bg-surface-container-low">
             <!-- 主圖 -->
             <img id="vehicle-image" alt="車輛照片" class="w-full h-full object-cover transition-all duration-300" src="" />
-            <div class="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none"></div>
+            <div
+              class="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none">
+            </div>
 
             <!-- 左切換箭頭 -->
             <button id="btn-prev-img" type="button" aria-label="上一張照片"
@@ -289,7 +381,8 @@
             </button>
 
             <!-- 頁數指示器 -->
-            <div id="image-counter" class="absolute bottom-3 right-3 bg-black/60 text-white font-label-sm text-label-sm px-3 py-1 rounded-full backdrop-blur-sm pointer-events-none">
+            <div id="image-counter"
+              class="absolute bottom-3 right-3 bg-black/60 text-white font-label-sm text-label-sm px-3 py-1 rounded-full backdrop-blur-sm pointer-events-none">
               0 / 0
             </div>
           </div>
@@ -298,7 +391,8 @@
           <div class="flex items-center gap-3">
             <div id="vehicle-gallery" class="flex items-center gap-3 overflow-x-auto py-2 flex-1"></div>
 
-            <label class="cursor-pointer bg-primary-container/20 hover:bg-primary-container/40 text-on-surface border border-primary-container/40 rounded-xl h-16 px-4 flex flex-col items-center justify-center shrink-0 transition-all active:scale-95">
+            <label
+              class="cursor-pointer bg-primary-container/20 hover:bg-primary-container/40 text-on-surface border border-primary-container/40 rounded-xl h-16 px-4 flex flex-col items-center justify-center shrink-0 transition-all active:scale-95">
               <span class="material-symbols-outlined text-primary text-[22px]">add_a_photo</span>
               <span class="font-label-sm text-label-sm mt-0.5 text-on-surface-variant">上傳照片</span>
               <input type="file" id="upload-image-input" accept="image/*" class="hidden" multiple />
@@ -366,8 +460,8 @@
                   class="material-symbols-outlined text-[18px]">add</span> 新增整備項目
               </button>
             </div>
-            <div class="erp-table-responsive">
-              <table class="erp-table" id="maintenanceTable">
+            <div class="erp-table-responsive overflow-x-auto w-full">
+              <table class="erp-table min-w-[850px] w-full whitespace-nowrap" id="maintenanceTable">
                 <thead>
                   <tr class="erp-table-header">
                     <th class="erp-col-date">日期</th>
@@ -380,7 +474,8 @@
                 </thead>
                 <tbody></tbody>
                 <tfoot id="maintenanceTfoot">
-                  <tr class="bg-surface-container-low border-t-2 border-primary-container font-body-sm text-body-sm text-on-surface">
+                  <tr
+                    class="bg-surface-container-low border-t-2 border-primary-container font-body-sm text-body-sm text-on-surface">
                     <td class="py-3 px-4 text-right font-semibold" colspan="3">整備總計：</td>
                     <td class="py-3 px-4 text-right font-semibold whitespace-nowrap" id="maintenance-total">NT$ 0</td>
                     <td class="py-3 px-4" colspan="2"></td>
@@ -399,7 +494,7 @@
       </main>
     </div>
   </div>
-<!-- 查看整備項目 Modal -->
+  <!-- 查看整備項目 Modal -->
   <div id="viewMaintenanceModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 erp-modal-overlay">
     <div
       class="erp-modal-panel bg-surface-elevated w-full max-w-[720px] rounded-xl border border-surface-border overflow-hidden">
@@ -580,6 +675,79 @@
     let currentImageIndex = 0;
     let pendingDeleteRecord = null; // 暫存準備刪除的資料
 
+    // ==========================================
+    // 通用 Toast 通知系統 (整合至全域 showToast)
+    // ==========================================
+    function showToast(message, type, options) {
+      type = type || "info"; 
+      options = options || {};
+      
+      var region = document.getElementById("toastRegion");
+      if (!region) {
+        // 若頁面未放置 HTML 容器，自動動態建立
+        region = document.createElement("div");
+        region.id = "toastRegion";
+        region.className = "customer-toast-region";
+        region.setAttribute("role", "region");
+        region.setAttribute("aria-label", "操作通知");
+        region.setAttribute("aria-live", "polite");
+        region.setAttribute("aria-atomic", "false");
+        document.body.appendChild(region);
+      }
+
+      var cfg = {
+        success: { title: "操作成功", icon: "check_circle", duration: 3200 },
+        error:   { title: "操作失敗", icon: "error", duration: 6500 },
+        warning: { title: "請檢查資料", icon: "warning", duration: 5000 },
+        info:    { title: "系統通知", icon: "info", duration: 4000 }
+      }[type] || { title: "系統通知", icon: "info", duration: 4000 };
+
+      var toast = document.createElement("div");
+      toast.className = "customer-toast is-" + type;
+      toast.setAttribute("role", type === "error" ? "alert" : "status");
+
+      var ico = document.createElement("span");
+      ico.className = "material-symbols-outlined customer-toast-icon";
+      ico.setAttribute("aria-hidden", "true");
+      ico.textContent = cfg.icon;
+
+      var body = document.createElement("div");
+      var ttl = document.createElement("p");
+      ttl.className = "customer-toast-title";
+      ttl.textContent = options.title || cfg.title;
+
+      var msg = document.createElement("p");
+      msg.className = "customer-toast-message";
+      msg.textContent = String(message || "請稍後再試。");
+
+      body.append(ttl, msg);
+
+      var x = document.createElement("button");
+      x.type = "button";
+      x.className = "customer-toast-close";
+      x.setAttribute("aria-label", "關閉通知");
+      x.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">close</span>';
+
+      var tid;
+      var rm = function () {
+        clearTimeout(tid);
+        toast.classList.add("is-leaving");
+        setTimeout(function () {
+          toast.remove();
+        }, 170);
+      };
+
+      x.addEventListener("click", rm);
+      toast.append(ico, body, x);
+      region.appendChild(toast);
+
+      while (region.children.length > 4) {
+        region.firstElementChild.remove();
+      }
+
+      tid = setTimeout(rm, options.duration || cfg.duration);
+    }
+
     // ── 通用 Modal 控制 ──
     function openModalById(modalId) {
       const modal = document.getElementById(modalId);
@@ -596,7 +764,7 @@
       }
     }
 
-    // 綁定所有點擊關閉 Modal 按鈕 (data-modal-close 屬性)
+    // 綁定所有點擊關閉 Modal 按鈕
     document.querySelectorAll('[data-modal-close]').forEach(btn => {
       btn.addEventListener('click', () => {
         closeModalObj(btn.closest('.erp-modal-overlay'));
@@ -676,9 +844,62 @@
       }
     }
 
+    // ── 自動檢查與同步車輛狀態至資料庫 ──
+    async function checkAndUpdateVehicleStatus() {
+      if (!currentVehicle || !vehicleId) return;
+
+      const records = currentVehicle.maintenanceRecords || [];
+      const currentStatus = currentVehicle.currentStatus || currentVehicle.status;
+
+      const hasRecords = records.length > 0;
+      const isAllCompleted = hasRecords && records.every(r =>
+        r.maintenanceStatus === "COMPLETED" || r.maintenanceStatus === "已完成"
+      );
+
+      let targetStatus = currentStatus;
+
+      if (isAllCompleted) {
+        targetStatus = "STOCK";
+      } else if (!isAllCompleted && records.length > 0) {
+        targetStatus = "PREPARING";
+      }
+
+      if (targetStatus !== currentStatus) {
+        currentVehicle.currentStatus = targetStatus;
+        currentVehicle.status = targetStatus;
+
+        updateVehicleStatusUI(targetStatus === "STOCK" ? "在庫中" : "整備中", false);
+
+        try {
+          const response = await fetch(`${API_URL}/${vehicleId}/status`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status: targetStatus })
+          });
+
+          if (!response.ok) {
+            console.warn("狀態同步失敗，HTTP Status:", response.status);
+          }
+        } catch (err) {
+          console.error("同步更新車輛狀態失敗:", err);
+        }
+      }
+    }
+
+    function updateVehicleStatusUI(text, isSold) {
+      const statusEl = document.getElementById("info-status");
+      if (statusEl) {
+        statusEl.textContent = text;
+        statusEl.className = "erp-badge " + (isSold ? "is-neutral" : "is-success");
+      }
+    }
+
     // ── 載入車輛詳細資料 ──
     async function loadVehicleDetail() {
-      if (!vehicleId) return;
+      if (!vehicleId) {
+        showToast("未找到車輛識別編號 (ID)。", "error", { title: "載入失敗" });
+        return;
+      }
 
       try {
         const response = await fetch(`${API_URL}/${vehicleId}`, { cache: 'no-store' });
@@ -688,8 +909,9 @@
         fillVehicleInfo(currentVehicle);
         renderMaintenanceRows(currentVehicle.maintenanceRecords || []);
       } catch (error) {
-        console.warn("後端未回應，以預設狀態載入", error);
-        if(!currentVehicle) {
+        console.warn("後端未回應或載入失敗", error);
+        showToast("無法載入車輛詳細資料，請確認網路連線。", "error", { title: "載入失敗" });
+        if (!currentVehicle) {
           currentVehicle = { vehicleId, purchasePrice: 0, maintenanceRecords: [] };
         }
       }
@@ -705,29 +927,26 @@
 
       renderVehicleGallery(vehicle);
 
-      document.getElementById("info-plate").textContent = vehicle.licensePlate || "-";
-      document.getElementById("info-year").textContent = vehicle.manufactureYear ? `${vehicle.manufactureYear} 年` : "-";
-      document.getElementById("info-brand").textContent = vehicle.brand || "-";
-      document.getElementById("info-model").textContent = vehicle.modelName || "-";
-      document.getElementById("info-displacement").textContent = vehicle.displacement ? `${vehicle.displacement} cc` : "-";
-      document.getElementById("info-color").textContent = vehicle.color || "-";
-      document.getElementById("info-vin").textContent = vehicle.vin || "-";
+      if (document.getElementById("info-plate")) document.getElementById("info-plate").textContent = vehicle.licensePlate || "-";
+      if (document.getElementById("info-year")) document.getElementById("info-year").textContent = vehicle.manufactureYear ? `${vehicle.manufactureYear} 年` : "-";
+      if (document.getElementById("info-brand")) document.getElementById("info-brand").textContent = vehicle.brand || "-";
+      if (document.getElementById("info-model")) document.getElementById("info-model").textContent = vehicle.modelName || "-";
+      if (document.getElementById("info-displacement")) document.getElementById("info-displacement").textContent = vehicle.displacement ? `${vehicle.displacement} cc` : "-";
+      if (document.getElementById("info-color")) document.getElementById("info-color").textContent = vehicle.color || "-";
+      if (document.getElementById("info-vin")) document.getElementById("info-vin").textContent = vehicle.vin || "-";
 
       calculateAndRenderPrices(vehicle);
 
-      const statusEl = document.getElementById("info-status");
-      if (statusEl) {
-        let text = "在庫中";
-        let isSold = false;
-        if (vehicle.currentStatus === "SOLD" || vehicle.status === "SOLD") {
-          text = "已成交";
-          isSold = true;
-        } else if (vehicle.currentStatus === "PREPARING" || vehicle.status === "PREPARING") {
-          text = "整備中";
-        }
-        statusEl.textContent = text;
-        statusEl.className = "erp-badge " + (isSold ? "is-neutral" : "is-success");
+      let text = "在庫中";
+      let isSold = false;
+      const status = vehicle.currentStatus || vehicle.status;
+      if (status === "SOLD") {
+        text = "已成交";
+        isSold = true;
+      } else if (status === "PREPARING") {
+        text = "整備中";
       }
+      updateVehicleStatusUI(text, isSold);
     }
 
     // ── 照片 Gallery 邏輯 ──
@@ -803,9 +1022,25 @@
         deleteBtn.className = "absolute -top-2 -right-2 bg-red-600 hover:bg-red-700 text-white rounded-full w-5 h-5 flex items-center justify-center shadow-md transition-transform hover:scale-110 active:scale-95 z-10";
         deleteBtn.innerHTML = `<span class="material-symbols-outlined text-[14px] leading-none">close</span>`;
 
-        deleteBtn.onclick = function (e) {
+        // 刪除照片邏輯
+        deleteBtn.onclick = async function (e) {
           e.stopPropagation();
           if (confirm("確定要刪除這張照片嗎？")) {
+            if (imgObj.id) {
+              try {
+                const res = await fetch(`${API_URL}/${vehicleId}/images/${imgObj.id}`, { method: 'DELETE' });
+                if (res.ok) {
+                  showToast("照片已順利刪除。", "success");
+                } else {
+                  showToast("伺服器刪除照片失敗。", "error");
+                }
+              } catch (err) {
+                console.error("照片刪除失敗:", err);
+                showToast("連線失敗，無法刪除照片。", "error");
+              }
+            } else {
+              showToast("照片已從視圖移除。", "info");
+            }
             currentImageList.splice(index, 1);
             updateBigImageDisplay();
             renderThumbnails();
@@ -818,24 +1053,7 @@
       });
     }
 
-    const uploadInput = document.getElementById("upload-image-input");
-    if (uploadInput) {
-      uploadInput.addEventListener("change", (e) => {
-        const files = e.target.files;
-        if (!files || files.length === 0) return;
-
-        for (let i = 0; i < files.length; i++) {
-          const localUrl = URL.createObjectURL(files[i]);
-          currentImageList.push({ id: null, url: localUrl, isMain: false });
-        }
-        currentImageIndex = currentImageList.length - 1;
-        updateBigImageDisplay();
-        renderThumbnails();
-        uploadInput.value = "";
-      });
-    }
-
-    // ── 整備紀錄：增刪修查與對應 Modal 操作 ──
+    // ── 整備紀錄管理 ──
     const tbody = document.querySelector("#maintenanceTable tbody");
 
     function buildRow(record) {
@@ -863,7 +1081,6 @@
         </td>
       `;
 
-      // 事件綁定：對應開啟各自的 Modal
       tr.querySelector('[data-action="view"]').onclick = () => openViewModal(record);
       tr.querySelector('[data-action="edit"]').onclick = () => openEditModal(record);
       tr.querySelector('[data-action="delete"]').onclick = () => openDeleteModal(record);
@@ -877,6 +1094,7 @@
       (records || []).forEach(record => tbody.appendChild(buildRow(record)));
       updateTotalAndSuggestedPrice();
       updatePaginationInfo();
+      checkAndUpdateVehicleStatus();
     }
 
     function updateTotalAndSuggestedPrice() {
@@ -895,105 +1113,120 @@
       if (currentVehicle) calculateAndRenderPrices(currentVehicle);
     }
 
-    // 1. 【查】查看 Modal
+    // 1. 查看 Modal
     function openViewModal(record) {
-      document.getElementById("view-date").textContent = record.startDate || "-";
-      document.getElementById("view-status").textContent = maintenanceStatusText(record.maintenanceStatus);
-      document.getElementById("view-cost").textContent = formatCurrency(record.maintenanceCost);
-      document.getElementById("view-vendor").textContent = record.vendorName || "-";
-      document.getElementById("view-item").textContent = record.itemDescription || "-";
+      if (document.getElementById("view-date")) document.getElementById("view-date").textContent = record.startDate || "-";
+      if (document.getElementById("view-status")) document.getElementById("view-status").textContent = maintenanceStatusText(record.maintenanceStatus);
+      if (document.getElementById("view-cost")) document.getElementById("view-cost").textContent = formatCurrency(record.maintenanceCost);
+      if (document.getElementById("view-vendor")) document.getElementById("view-vendor").textContent = record.vendorName || "-";
+      if (document.getElementById("view-item")) document.getElementById("view-item").textContent = record.itemDescription || "-";
 
       openModalById("viewMaintenanceModal");
     }
 
-    // 2. 【修】編輯 Modal 與儲存
+    // 2. 編輯 Modal
     let editingRecordId = null;
     function openEditModal(record) {
       editingRecordId = record.maintenanceId;
-      document.getElementById("edit-date").value = record.startDate || "";
-      document.getElementById("edit-status").value = record.maintenanceStatus || "PENDING";
-      document.getElementById("edit-item").value = record.itemDescription || "";
-      document.getElementById("edit-cost").value = record.maintenanceCost || "";
-      document.getElementById("edit-vendor").value = record.vendorName || "";
+      if (document.getElementById("edit-date")) document.getElementById("edit-date").value = record.startDate || "";
+      if (document.getElementById("edit-status")) document.getElementById("edit-status").value = record.maintenanceStatus || "PENDING";
+      if (document.getElementById("edit-item")) document.getElementById("edit-item").value = record.itemDescription || "";
+      if (document.getElementById("edit-cost")) document.getElementById("edit-cost").value = record.maintenanceCost || "";
+      if (document.getElementById("edit-vendor")) document.getElementById("edit-vendor").value = record.vendorName || "";
 
       openModalById("editMaintenanceModal");
     }
 
     document.getElementById("edit-save-btn")?.addEventListener("click", async () => {
-      const updatedRecord = {
-        maintenanceId: editingRecordId,
-        vehicleId: vehicleId,
-        startDate: document.getElementById("edit-date").value,
-        maintenanceStatus: document.getElementById("edit-status").value,
+      const currentStatus = document.getElementById("edit-status").value;
+
+      const updatedRecordPayload = {
+        vendorName: document.getElementById("edit-vendor").value,
         itemDescription: document.getElementById("edit-item").value,
-        maintenanceCost: Number(document.getElementById("edit-cost").value) || 0,
-        vendorName: document.getElementById("edit-vendor").value
+        cost: Number(document.getElementById("edit-cost").value) || 0,
+        startDate: document.getElementById("edit-date").value || null,
+        completionDate: currentStatus === "COMPLETED" ? new Date().toISOString().split('T')[0] : null,
+        maintenanceStatus: currentStatus
       };
 
-      const index = currentVehicle.maintenanceRecords.findIndex(r => String(r.maintenanceId) === String(editingRecordId));
-      if (index !== -1) {
-        currentVehicle.maintenanceRecords[index] = updatedRecord;
-      }
-
-      renderMaintenanceRows(currentVehicle.maintenanceRecords);
-      closeModalObj(document.getElementById("editMaintenanceModal"));
-
       try {
-        await fetch(`/api/maintenances/${editingRecordId}`, {
+        const response = await fetch(`${API_URL}/${vehicleId}/maintenance/${editingRecordId}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(updatedRecord)
+          body: JSON.stringify(updatedRecordPayload)
         });
+
+        if (!response.ok) {
+          const errorJson = await response.json().catch(() => null);
+          throw new Error(errorJson?.message || `HTTP Error: ${response.status}`);
+        }
+
+        const updatedVehicleDto = await response.json();
+        currentVehicle = updatedVehicleDto;
+
+        renderMaintenanceRows(currentVehicle.maintenanceRecords || []);
+        closeModalObj(document.getElementById("editMaintenanceModal"));
+        showToast("整備紀錄已成功更新。", "success", { title: "修改成功" });
       } catch (err) {
-        console.warn("API 尚未對接，資料已在前端更新", err);
+        console.error("編輯整備紀錄失敗:", err);
+        showToast(err.message || "儲存編輯紀錄時發生錯誤。", "error", { title: "修改失敗" });
       }
     });
 
-    // 3. 【增】新增 Modal 與儲存
+    // 3. 新增 Modal
     document.querySelectorAll('[data-modal-open="addMaintenanceModal"]').forEach(btn => {
       btn.addEventListener("click", () => {
-        document.getElementById("add-date").value = new Date().toISOString().split('T')[0];
-        document.getElementById("add-status").value = "PENDING";
-        document.getElementById("add-item").value = "";
-        document.getElementById("add-cost").value = "";
-        document.getElementById("add-vendor").value = "";
+        if (document.getElementById("add-date")) document.getElementById("add-date").value = new Date().toISOString().split('T')[0];
+        if (document.getElementById("add-status")) document.getElementById("add-status").value = "PENDING";
+        if (document.getElementById("add-item")) document.getElementById("add-item").value = "";
+        if (document.getElementById("add-cost")) document.getElementById("add-cost").value = "";
+        if (document.getElementById("add-vendor")) document.getElementById("add-vendor").value = "";
 
         openModalById("addMaintenanceModal");
       });
     });
 
     document.getElementById("add-save-btn")?.addEventListener("click", async () => {
-      const newRecord = {
-        maintenanceId: "TEMP_" + Date.now(),
-        vehicleId: vehicleId,
-        startDate: document.getElementById("add-date").value,
-        maintenanceStatus: document.getElementById("add-status").value,
+      const currentStatus = document.getElementById("add-status").value;
+
+      const newRecordPayload = {
+        vendorName: document.getElementById("add-vendor").value,
         itemDescription: document.getElementById("add-item").value,
-        maintenanceCost: Number(document.getElementById("add-cost").value) || 0,
-        vendorName: document.getElementById("add-vendor").value
+        cost: Number(document.getElementById("add-cost").value) || 0,
+        startDate: document.getElementById("add-date").value || null,
+        completionDate: currentStatus === "COMPLETED" ? new Date().toISOString().split('T')[0] : null,
+        maintenanceStatus: currentStatus
       };
 
-      if (!currentVehicle.maintenanceRecords) currentVehicle.maintenanceRecords = [];
-      currentVehicle.maintenanceRecords.push(newRecord);
-
-      renderMaintenanceRows(currentVehicle.maintenanceRecords);
-      closeModalObj(document.getElementById("addMaintenanceModal"));
-
       try {
-        await fetch(`/api/maintenances`, {
+        const response = await fetch(`${API_URL}/${vehicleId}/maintenance`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(newRecord)
+          body: JSON.stringify(newRecordPayload)
         });
+
+        if (!response.ok) {
+          const errorJson = await response.json().catch(() => null);
+          throw new Error(errorJson?.message || `HTTP Error: ${response.status}`);
+        }
+
+        const updatedVehicleDto = await response.json();
+        currentVehicle = updatedVehicleDto;
+
+        renderMaintenanceRows(currentVehicle.maintenanceRecords || []);
+        closeModalObj(document.getElementById("addMaintenanceModal"));
+        showToast("新增整備紀錄成功。", "success", { title: "新增成功" });
       } catch (err) {
-        console.warn("API 尚未對接，資料已在前端新增", err);
+        console.error("新增整備紀錄失敗:", err);
+        showToast(err.message || "無法新增整備紀錄，請檢查欄位輸入。", "error", { title: "新增失敗" });
       }
     });
 
-    // 4. 【刪】刪除確認 Modal 與確認執行
+    // 4. 刪除 Modal
     function openDeleteModal(record) {
       pendingDeleteRecord = record;
-      document.getElementById("delete-item-name").textContent = record.itemDescription || "該項目";
+      const itemNameEl = document.getElementById("delete-item-name");
+      if (itemNameEl) itemNameEl.textContent = record.itemDescription || "該項目";
       openModalById("deleteMaintenanceModal");
     }
 
@@ -1001,19 +1234,25 @@
       if (!pendingDeleteRecord) return;
       const targetId = pendingDeleteRecord.maintenanceId;
 
-      currentVehicle.maintenanceRecords = currentVehicle.maintenanceRecords.filter(r => String(r.maintenanceId) !== String(targetId));
+      try {
+        const response = await fetch(`${API_URL}/${vehicleId}/maintenance/${targetId}`, {
+          method: 'DELETE'
+        });
 
-      renderMaintenanceRows(currentVehicle.maintenanceRecords);
-      closeModalObj(document.getElementById("deleteMaintenanceModal"));
+        if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
 
-      if (targetId && !String(targetId).startsWith("TEMP_")) {
-        try {
-          await fetch(`/api/maintenances/${targetId}`, { method: 'DELETE' });
-        } catch (err) {
-          console.warn("後端刪除 API 異常", err);
-        }
+        const updatedVehicleDto = await response.json();
+        currentVehicle = updatedVehicleDto;
+
+        renderMaintenanceRows(currentVehicle.maintenanceRecords || []);
+        closeModalObj(document.getElementById("deleteMaintenanceModal"));
+        showToast("整備紀錄已順利刪除。", "success");
+      } catch (err) {
+        console.error("刪除整備紀錄失敗:", err);
+        showToast("刪除失敗，請再試一次。", "error");
+      } finally {
+        pendingDeleteRecord = null;
       }
-      pendingDeleteRecord = null;
     });
 
     function updatePaginationInfo() {
