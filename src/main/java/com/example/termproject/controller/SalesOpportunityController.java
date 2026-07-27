@@ -73,6 +73,21 @@ public class SalesOpportunityController {
         return salesOpportunityService.updateStage(opportunityId, request);
     }
 
+    @PostMapping("/customers/{customerId}/stage")
+    public ResponseEntity<SalesOpportunityItemResponse> advanceAssignedCustomer(
+            @PathVariable String customerId,
+            @RequestBody UpdateSalesOpportunityStageRequest request,
+            Authentication authentication) {
+
+        assertSalespersonScope(
+                request == null ? null : request.salespersonId(),
+                authentication);
+
+        SalesOpportunityItemResponse opportunity =
+                salesOpportunityService.advanceAssignedCustomer(customerId, request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(opportunity);
+    }
+
     @GetMapping("/{opportunityId}/eligible-orders")
     public List<EligibleOrderResponse> getEligibleOrders(
             @PathVariable String opportunityId,

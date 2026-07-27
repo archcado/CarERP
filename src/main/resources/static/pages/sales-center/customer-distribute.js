@@ -757,7 +757,7 @@ function createStatusBadge(row) {
   const span = document.createElement("span");
   if (!row.isAssigned) {
     span.className = "erp-badge is-neutral";
-    span.textContent = "未分配";
+    span.textContent = "待分配";
     return span;
   }
 

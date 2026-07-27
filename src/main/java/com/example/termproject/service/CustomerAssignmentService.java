@@ -72,6 +72,7 @@ public class CustomerAssignmentService {
         try {
             String assignmentId = customerAssignmentRepository.insert(
                     customerId, salespersonId, source, note);
+            synchronizeAssignedCustomer(customerId, salespersonId);
             return findAssignment(assignmentId);
         } catch (DataIntegrityViolationException ex) {
             throw conflict("Assignment could not be created because the data changed concurrently");
@@ -112,9 +113,21 @@ public class CustomerAssignmentService {
             String newAssignmentId = customerAssignmentRepository.insert(
                     current.customerId(), newSalespersonId, reassignmentSource,
                     reason == null ? "重新分配" : "重新分配：" + reason);
+            synchronizeAssignedCustomer(current.customerId(), newSalespersonId);
             return findAssignment(newAssignmentId);
         } catch (DataIntegrityViolationException ex) {
             throw conflict("Reassignment could not be completed because the data changed concurrently");
+        }
+    }
+
+    private void synchronizeAssignedCustomer(
+            String customerId,
+            String salespersonId) {
+        int updatedCustomers = customerAssignmentRepository.updateCustomerAssignee(
+                customerId,
+                salespersonId);
+        if (updatedCustomers != 1) {
+            throw conflict("Customer assignment could not be synchronized");
         }
     }
 

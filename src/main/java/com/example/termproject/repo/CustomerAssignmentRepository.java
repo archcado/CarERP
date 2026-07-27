@@ -198,6 +198,19 @@ public class CustomerAssignmentRepository {
                 note);
     }
 
+    /**
+     * 將目前分配同步到客戶主檔，避免客戶管理仍顯示「待分配業務」。
+     */
+    public int updateCustomerAssignee(String customerId, String salespersonId) {
+        return jdbcTemplate.update("""
+                UPDATE dbo.customers
+                SET assigned_salesperson_id = ?,
+                    updated_at = SYSUTCDATETIME()
+                WHERE customer_id = ?
+                  AND customer_is_deleted = 0
+                """, salespersonId, customerId);
+    }
+
     public int endCurrentAssignment(String assignmentId, String reason) {
         return jdbcTemplate.update("""
                 UPDATE dbo.customer_assignments

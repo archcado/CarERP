@@ -123,6 +123,78 @@ public class SalesOpportunityRepository {
                 .findFirst();
     }
 
+    public Optional<SalesOpportunityItemResponse> findOpenByCustomerAndSalesperson(
+            String customerId,
+            String salespersonId) {
+
+        String sql = """
+                SELECT TOP (1)
+                    opportunity.opportunity_id,
+                    opportunity.customer_id,
+                    opportunity.salesperson_id,
+                    opportunity.stage_code,
+                    opportunity.status_code,
+                    opportunity.expected_amount,
+                    opportunity.quoted_amount,
+                    opportunity.probability,
+                    opportunity.expected_close_date,
+                    opportunity.completed_at,
+                    opportunity.lost_at,
+                    opportunity.lost_stage_code,
+                    opportunity.closed_at,
+                    opportunity.lost_reason_code,
+                    opportunity.note,
+                    opportunity.created_at
+                FROM dbo.sales_opportunities AS opportunity
+                WHERE opportunity.customer_id = ?
+                  AND opportunity.salesperson_id = ?
+                  AND opportunity.status_code = 'open'
+                ORDER BY opportunity.created_at DESC, opportunity.opportunity_id DESC
+                """;
+
+        return jdbcTemplate.query(
+                        sql,
+                        new SalesOpportunityRowMapper(),
+                        customerId,
+                        salespersonId)
+                .stream()
+                .findFirst();
+    }
+
+    public int insertForAssignedCustomer(
+            String customerId,
+            String salespersonId,
+            String stageCode) {
+
+        String sql = """
+                INSERT INTO dbo.sales_opportunities (
+                    customer_id, salesperson_id, stage_code, status_code,
+                    probability, created_at, updated_at
+                )
+                SELECT ?, ?, ?, 'open', 0, SYSDATETIME(), SYSDATETIME()
+                WHERE EXISTS (
+                    SELECT 1
+                    FROM dbo.customer_assignments AS assignment
+                    WHERE assignment.customer_id = ?
+                      AND assignment.salesperson_id = ?
+                      AND assignment.is_current = 1
+                )
+                  AND NOT EXISTS (
+                    SELECT 1
+                    FROM dbo.sales_opportunities AS opportunity
+                    WHERE opportunity.customer_id = ?
+                      AND opportunity.salesperson_id = ?
+                      AND opportunity.status_code = 'open'
+                )
+                """;
+
+        return jdbcTemplate.update(
+                sql,
+                customerId, salespersonId, stageCode,
+                customerId, salespersonId,
+                customerId, salespersonId);
+    }
+
     public int updateStage(
             String opportunityId,
             String salespersonId,

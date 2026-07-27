@@ -148,6 +148,54 @@ public class SalesOpportunityService {
                 normalizedSalespersonId);
     }
 
+    @Transactional
+    public SalesOpportunityItemResponse advanceAssignedCustomer(
+            String customerId,
+            UpdateSalesOpportunityStageRequest request) {
+
+        if (request == null) {
+            throw badRequest("request body is required");
+        }
+
+        String normalizedCustomerId =
+                normalizeRequiredId(customerId, "customerId").toUpperCase(Locale.ROOT);
+        if (!normalizedCustomerId.matches("^C\\d{3}$")) {
+            throw badRequest("customerId must match ^C\\d{3}$");
+        }
+        String normalizedSalespersonId =
+                normalizeRequiredSalespersonId(request.salespersonId());
+        String normalizedStage = normalizeEditableStage(request.stage());
+        if (!"requirementConfirmed".equals(normalizedStage)) {
+            throw badRequest("已分配客戶第一次只能推進至需求已確認");
+        }
+
+        Optional<SalesOpportunityItemResponse> existing =
+                salesOpportunityRepository.findOpenByCustomerAndSalesperson(
+                        normalizedCustomerId,
+                        normalizedSalespersonId);
+        if (existing.isPresent()) {
+            return updateStage(existing.get().opportunityId(), request);
+        }
+
+        int insertedRows = salesOpportunityRepository.insertForAssignedCustomer(
+                normalizedCustomerId,
+                normalizedSalespersonId,
+                normalizedStage);
+        if (insertedRows != 1) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "客戶尚未分配給目前業務，請重新整理後再試");
+        }
+
+        return salesOpportunityRepository
+                .findOpenByCustomerAndSalesperson(
+                        normalizedCustomerId,
+                        normalizedSalespersonId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "銷售階段建立失敗，請重新整理後再試"));
+    }
+
     public List<EligibleOrderResponse> getEligibleOrders(
             String opportunityId,
             String salespersonId) {
