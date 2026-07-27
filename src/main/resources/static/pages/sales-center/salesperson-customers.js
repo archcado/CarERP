@@ -825,7 +825,7 @@ function buildCustomerViewModel({
       return (dateB?.getTime() || 0) - (dateA?.getTime() || 0);
     })[0] || null;
 
-  const stageCode = primaryOpportunity?.stage || null;
+  const stageCode = primaryOpportunity?.stage || "assignedCustomer";
   const stageLabel = stageCode
     ? state.stageLabelMap.get(stageCode) || stageCode
     : null;
@@ -2004,7 +2004,11 @@ function configureCustomerStageAdvanceControls(customer) {
   const nextStageCode = getNextSalespersonStageCode(customer?.stage);
   const hasOpenOpportunity =
     Boolean(customer?.opportunityId) && customer?.opportunityStatus === "open";
-  const canAdvance = hasOpenOpportunity && Boolean(nextStageCode);
+  const isAssignedWithoutOpportunity =
+    !customer?.opportunityId && customer?.stage === "assignedCustomer";
+  const canAdvance =
+    (hasOpenOpportunity || isAssignedWithoutOpportunity) &&
+    Boolean(nextStageCode);
 
   if (canAdvance) {
     setLockedNextStageOption(
@@ -2770,10 +2774,7 @@ function closeStageAdvanceConfirmModal({ cancelled = false } = {}) {
 function saveActiveCustomerStage() {
   if (state.isSavingStage) return;
   const customer = getCustomerById(state.activeCustomerId);
-  if (!customer?.opportunityId) {
-    window.alert("此客戶尚無可修改的銷售商機。");
-    return;
-  }
+  if (!customer) return;
 
   const message = document.getElementById("modalCustomerStageMessage");
   const nextStageSelect = document.getElementById("modalNextCustomerStage");
@@ -2822,10 +2823,13 @@ async function confirmActiveCustomerStageAdvance() {
   message.textContent = "";
 
   try {
+    const endpoint = customer.opportunityId
+      ? `/api/sales/opportunities/${encodeURIComponent(customer.opportunityId)}/stage`
+      : `/api/sales/opportunities/customers/${encodeURIComponent(customer.customerId)}/stage`;
     await requestJson(
-      `/api/sales/opportunities/${encodeURIComponent(customer.opportunityId)}/stage`,
+      endpoint,
       {
-        method: "PATCH",
+        method: customer.opportunityId ? "PATCH" : "POST",
         body: JSON.stringify({
           salespersonId: state.salespersonId,
           stage: pending.nextStageCode,
@@ -3012,7 +3016,14 @@ async function linkActiveCustomerOrder() {
 
   const customer = getCustomerById(state.activeCustomerId);
   if (!customer?.opportunityId) {
-    window.alert("此客戶尚無可綁定訂單的銷售商機。");
+    setText(
+      "modalOpportunityOrderLinkStatus",
+      "商機資料尚未完成同步",
+    );
+    setText(
+      "modalOpportunityOrderLinkMessage",
+      "請重新整理工作台後再試；若問題持續發生，請確認客戶分配是否已成功儲存。",
+    );
     return;
   }
 
