@@ -15,6 +15,7 @@ document.addEventListener('DOMContentLoaded', function () {
     let orderData = {};
     let saleSignUploaded = false;
     let customerSignUploaded = false;
+    let isContractFullySaved = false;
 
     // ==========================================
     // 儲存完成後的 UI 狀態
@@ -32,6 +33,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // 合約簽署完成，鎖定整個頁面為唯讀
     // ==========================================
     function lockSignedContract() {
+        isContractFullySaved = true;
         // 勾選並禁用兩項聲明核受框
         ['chk1', 'chk2'].forEach(function (id) {
             const chk = document.getElementById(id);
@@ -109,8 +111,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     loadSignatureImage('sale', data.documentId);
                     loadSignatureImage('customer', data.documentId);
                 } else {
-                    // 文件存在但尚未完整簽署
-                    setDocumentSaved();
+                    // 文件存在但尚未完整簽署：顯示已上傳的簽名，保留存檔按鈕供使用者繼續補齊
                     if (data.saleSign) loadSignatureImage('sale', data.documentId);
                     if (data.customerSign) loadSignatureImage('customer', data.documentId);
                 }
@@ -181,7 +182,8 @@ document.addEventListener('DOMContentLoaded', function () {
     // ==========================================
     function loadSignatureImage(type, docId) {
         const imgEl = document.getElementById(type === 'sale' ? 'saleSignImg' : 'customerSignImg');
-        const uploadArea = document.getElementById(type === 'sale' ? 'saleSignUploadArea' : 'customerSignUploadArea');
+        const btn = document.getElementById(type === 'sale' ? 'btnUploadSaleSign' : 'btnUploadCustomerSign');
+        const statusEl = document.getElementById(type === 'sale' ? 'saleSignStatus' : 'customerSignStatus');
 
         fetch(`/api/documents/${docId}/${type}-sign/image`)
             .then(res => { if (!res.ok) return null; return res.blob(); })
@@ -189,7 +191,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (!blob) return;
                 imgEl.src = URL.createObjectURL(blob);
                 imgEl.classList.remove('hidden');
-                uploadArea.classList.add('hidden');
+                // 保留更換按鈕，不隐藏上傳區
+                if (btn && !btn.disabled) btn.textContent = '更換簽名';
+                if (statusEl) statusEl.textContent = '（已上傳）';
                 if (type === 'sale') saleSignUploaded = true;
                 else customerSignUploaded = true;
             })
@@ -229,4 +233,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
     bindSignatureUpload('btnUploadSaleSign', 'saleSignFile', 'sale');
     bindSignatureUpload('btnUploadCustomerSign', 'customerSignFile', 'customer');
+
+    // 離開頁面時若尚未完整儲存，自動清除未完成的合約資料
+    window.addEventListener('pagehide', function () {
+        if (!isContractFullySaved && currentDocumentId) {
+            fetch(`/api/documents/${currentDocumentId}`, {
+                method: 'DELETE',
+                keepalive: true
+            }).catch(() => {});
+        }
+    });
 });

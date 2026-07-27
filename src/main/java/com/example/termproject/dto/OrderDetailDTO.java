@@ -46,6 +46,7 @@ public class OrderDetailDTO {
     private Integer displacement;
     private String vin;
     private String brand;
+    private java.math.BigDecimal suggestedPrice;
 
     // 合約文件資訊
     private String documentId;

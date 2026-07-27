@@ -7,6 +7,8 @@ let currentEditVehicleId = null;
 let currentDeleteOrderId = null;
 let currentAddCustomerId = null;
 let currentAddVehicleId = null;
+let currentAddSuggestedPrice = null;
+let currentEditSuggestedPrice = null;
 let currentOrderSortDirection = 'desc';
 let currentFilteredOrders = [];
 
@@ -63,6 +65,19 @@ async function openAuthorizedContract(button) {
     }
 
     window.open(button.dataset.contractUrl, '_blank', 'noopener,noreferrer');
+}
+
+function checkPriceLowWarning(priceInputId, warningId, suggestedPrice) {
+    const warning = document.getElementById(warningId);
+    if (!warning) return;
+    if (suggestedPrice == null) { warning.classList.add('hidden'); return; }
+    const input = document.getElementById(priceInputId);
+    const val = input ? parseFloat(input.value.replace(/,/g, '').trim()) : NaN;
+    if (!isNaN(val) && val > 0 && val < Number(suggestedPrice)) {
+        warning.classList.remove('hidden');
+    } else {
+        warning.classList.add('hidden');
+    }
 }
 
 document.addEventListener('click', function (event) {
@@ -685,6 +700,9 @@ document.addEventListener("DOMContentLoaded", function () {
                     document.getElementById("vehicleEmptyState").classList.remove("hidden");
                     currentAddCustomerId = null;
                     currentAddVehicleId = null;
+                    currentAddSuggestedPrice = null;
+                    const _addW = document.getElementById('addPriceLowWarning');
+                    if (_addW) _addW.classList.add('hidden');
                 })
                 .catch(error => {
                     console.error('儲存時發生錯誤:', error);
@@ -713,6 +731,14 @@ document.addEventListener("DOMContentLoaded", function () {
                 if (errMsg && errMsg.classList.contains('add-order-err')) errMsg.remove();
             });
         });
+    });
+
+    // 成交價格低於建議售價即時提示
+    document.getElementById('addOrderPrice')?.addEventListener('input', function() {
+        checkPriceLowWarning('addOrderPrice', 'addPriceLowWarning', currentAddSuggestedPrice);
+    });
+    document.getElementById('editPrice')?.addEventListener('input', function() {
+        checkPriceLowWarning('editPrice', 'editPriceLowWarning', currentEditSuggestedPrice);
     });
 
     const btnSubmitEditOrder = document.getElementById("btnSubmitEditOrder");
@@ -1034,10 +1060,15 @@ document.addEventListener("DOMContentLoaded", function () {
                     document.getElementById("editPlateInput").value = detailData.licensePlate;
                     document.getElementById("editVehicleTitle").textContent = (detailData.brand || '') + ' ' + (detailData.modelName || '');
                     document.getElementById("editVehicleColor").textContent = "車色：" + detailData.color;
-                    document.getElementById("editVehicleModel").textContent = "年份 / 型號：" + detailData.manufactureYear + " / " + detailData.modelName;
+                    const editSuggestedPriceText = detailData.suggestedPrice != null
+                        ? "建議售價：NT$ " + Number(detailData.suggestedPrice).toLocaleString()
+                        : "建議售價：-";
+                    document.getElementById("editVehicleModel").textContent = editSuggestedPriceText;
+                    currentEditSuggestedPrice = detailData.suggestedPrice != null ? Number(detailData.suggestedPrice) : null;
 
                     // 成交資訊
                     document.getElementById("editPrice").value = detailData.totalAmount;
+                    checkPriceLowWarning('editPrice', 'editPriceLowWarning', currentEditSuggestedPrice);
                     document.getElementById("editDeposit").value = detailData.depositAmount;
                     document.getElementById("editPayment").value = detailData.paymentMethod;
                     document.getElementById("editDeliveryDate").value = detailData.deliveryDate;
@@ -1252,6 +1283,9 @@ window.orderModalFillVehicle = function () {
     }
 
     currentAddVehicleId = null;
+    currentAddSuggestedPrice = null;
+    const _addPriceWarn = document.getElementById('addPriceLowWarning');
+    if (_addPriceWarn) _addPriceWarn.classList.add('hidden');
 
     fetch(`/api/vehicles/search-by-plate?plate=${encodeURIComponent(inputValue)}`)
         .then(response => {
@@ -1291,6 +1325,8 @@ window.orderModalFillVehicle = function () {
             }
 
             currentAddVehicleId = data.vehicleId;
+            currentAddSuggestedPrice = data.suggestedPrice != null ? Number(data.suggestedPrice) : null;
+            checkPriceLowWarning('addOrderPrice', 'addPriceLowWarning', currentAddSuggestedPrice);
             // 清除車輛欄位錯誤提示
             const pi = document.getElementById('orderModalPlateInput');
             const vc = document.getElementById('orderModalVehicleCard');
@@ -1319,6 +1355,9 @@ window.editModalFillVehicle = function () {
     }
 
     currentEditVehicleId = null;
+    currentEditSuggestedPrice = null;
+    const _editPriceWarn = document.getElementById('editPriceLowWarning');
+    if (_editPriceWarn) _editPriceWarn.classList.add('hidden');
 
     fetch(`/api/vehicles/search-by-plate?plate=${encodeURIComponent(inputValue)}`)
         .then(response => {
@@ -1339,7 +1378,12 @@ window.editModalFillVehicle = function () {
             currentEditVehicleId = data.vehicleId;
             document.getElementById("editVehicleTitle").textContent = (data.brand || '') + ' ' + (data.modelName || '');
             document.getElementById("editVehicleColor").textContent = "車色：" + (data.color || '-');
-            document.getElementById("editVehicleModel").textContent = "年份 / 型號：" + (data.manufactureYear || '-') + ' / ' + (data.modelName || '-');
+            const editPlateSuggestedPriceText = data.suggestedPrice != null
+                ? "建議售價：NT$ " + Number(data.suggestedPrice).toLocaleString()
+                : "建議售價：-";
+            document.getElementById("editVehicleModel").textContent = editPlateSuggestedPriceText;
+            currentEditSuggestedPrice = data.suggestedPrice != null ? Number(data.suggestedPrice) : null;
+            checkPriceLowWarning('editPrice', 'editPriceLowWarning', currentEditSuggestedPrice);
         })
         .catch(error => {
             console.error('查詢車輛失敗:', error);
