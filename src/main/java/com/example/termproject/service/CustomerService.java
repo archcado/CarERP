@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import com.example.termproject.entity.Customer;
 import com.example.termproject.repo.CustomerRepository;
+import com.example.termproject.repo.SalesOpportunityRepository;
 
 /**
  * 商業邏輯層：驗證、中文轉代碼、資料組裝，全部從原本的 Controller 搬過來，
@@ -19,6 +20,9 @@ public class CustomerService {
 
     @Autowired
     private CustomerRepository customerRepository;
+
+    @Autowired
+    private SalesOpportunityRepository salesOpportunityRepository;
 
     public String saveCustomer(Map<String, Object> data) {
 
@@ -194,7 +198,13 @@ public class CustomerService {
     }
 
     public List<Customer> getCustomerList(String keyword, String status, String startDate, String endDate) {
+        // 客戶管理與業務工作台、銷售漏斗共用同一份商機終態。
+        // 此處只觸發業務模組既有同步；訂單是否可檢視仍由商機－訂單關聯決定。
         return customerRepository.findList(keyword, status, startDate, endDate);
+    }
+
+    public void synchronizeSalesStages() {
+        salesOpportunityRepository.syncFullySignedContracts(null);
     }
 
     public String getFullNationalIdForEdit(String customerId) {
