@@ -43,8 +43,13 @@ public class SalesPerformanceRepository {
                 SELECT
                     o.salesperson_id,
                     COUNT(1) AS monthly_won_opportunity_count,
-                    COALESCE(CAST(SUM(COALESCE(o.quoted_amount, 0)) AS BIGINT), 0) AS monthly_won_opportunity_amount
+                    COALESCE(CAST(SUM(COALESCE(linked_order.total_amount, o.quoted_amount, 0)) AS BIGINT), 0)
+                        AS monthly_won_opportunity_amount
                 FROM dbo.sales_opportunities o
+                LEFT JOIN dbo.sales_opportunity_order_links opportunity_order
+                    ON opportunity_order.opportunity_id = o.opportunity_id
+                LEFT JOIN dbo.orders linked_order
+                    ON linked_order.order_id = opportunity_order.order_id
                 WHERE o.status_code = 'won'
                   AND o.completed_at >= ?
                   AND o.completed_at < ?

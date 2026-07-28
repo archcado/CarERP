@@ -83,6 +83,24 @@ const SALES_STAGE_CODE_SET = new Set(
   SALES_STAGE_DEFINITIONS.map((stage) => stage.code),
 );
 
+const WORKBENCH_STAGE_FILTER_DEFINITIONS = Object.freeze([
+  ...SALES_STAGE_DEFINITIONS.slice(0, 4),
+  Object.freeze({
+    code: "contractProcess",
+    label: "進入合約程序",
+    order: 5,
+  }),
+]);
+
+const WORKBENCH_STAGE_FILTER_CODE_SET = new Set(
+  WORKBENCH_STAGE_FILTER_DEFINITIONS.map((stage) => stage.code),
+);
+
+const CONTRACT_PROCESS_STAGE_CODE_SET = new Set([
+  "contractSigned",
+  "dealCompleted",
+]);
+
 const SALESPERSON_NEXT_STAGE_CODE_MAP = Object.freeze({
   assignedCustomer: "requirementConfirmed",
   requirementConfirmed: "storeExperienceCompleted",
@@ -138,6 +156,48 @@ const state = {
   isActivityLoading: false,
   activityLoadError: null,
 };
+
+let workspaceConfirmationResolve = null;
+
+function closeWorkspaceConfirmation(confirmed = false) {
+  const modal = document.getElementById("workspaceConfirmModal");
+  if (!modal?.classList.contains("is-open")) return;
+
+  modal.classList.remove("is-open");
+  modal.setAttribute("aria-hidden", "true");
+  syncBodyModalState();
+
+  const resolve = workspaceConfirmationResolve;
+  workspaceConfirmationResolve = null;
+  resolve?.(confirmed);
+}
+
+function requestWorkspaceConfirmation({
+  title = "確認操作",
+  message,
+  confirmLabel = "確認",
+} = {}) {
+  if (workspaceConfirmationResolve) {
+    return Promise.resolve(false);
+  }
+
+  setText("workspaceConfirmTitle", title);
+  setText("workspaceConfirmMessage", message || "確定要執行這項操作嗎？");
+  setText("workspaceConfirmSubmitButton", confirmLabel);
+
+  const modal = document.getElementById("workspaceConfirmModal");
+  modal.classList.add("is-open");
+  modal.setAttribute("aria-hidden", "false");
+  syncBodyModalState();
+
+  window.setTimeout(() => {
+    document.getElementById("workspaceConfirmSubmitButton")?.focus();
+  }, 0);
+
+  return new Promise((resolve) => {
+    workspaceConfirmationResolve = resolve;
+  });
+}
 
 async function requestJson(url, options = {}) {
   const response = await fetch(url, {
@@ -196,6 +256,49 @@ function getApiErrorMessage(error, fallback) {
   }
 
   return fallback;
+}
+
+function showCustomerToast(message, type = "info", options = {}) {
+  const region = document.getElementById("customerToastRegion");
+  if (!region) return;
+  const definitions = {
+    success: { title: "操作成功", icon: "check_circle", duration: 3200 },
+    error: { title: "操作失敗", icon: "error", duration: 5200 },
+    warning: { title: "請注意", icon: "warning", duration: 4200 },
+    info: { title: "系統提示", icon: "info", duration: 3600 },
+  };
+  const config = definitions[type] || definitions.info;
+  const toast = document.createElement("div");
+  toast.className = `customer-toast is-${type}`;
+  toast.setAttribute("role", type === "error" ? "alert" : "status");
+  const icon = document.createElement("span");
+  icon.className = "material-symbols-outlined customer-toast-icon";
+  icon.setAttribute("aria-hidden", "true");
+  icon.textContent = config.icon;
+  const content = document.createElement("div");
+  const title = document.createElement("p");
+  title.className = "customer-toast-title";
+  title.textContent = options.title || config.title;
+  const detail = document.createElement("p");
+  detail.className = "customer-toast-message";
+  detail.textContent = String(message || "請稍後再試。");
+  content.append(title, detail);
+  const closeButton = document.createElement("button");
+  closeButton.type = "button";
+  closeButton.className = "customer-toast-close";
+  closeButton.setAttribute("aria-label", "關閉通知");
+  closeButton.innerHTML =
+    '<span class="material-symbols-outlined" aria-hidden="true">close</span>';
+  let timerId;
+  const removeToast = () => {
+    window.clearTimeout(timerId);
+    toast.classList.add("is-leaving");
+    window.setTimeout(() => toast.remove(), 170);
+  };
+  closeButton.addEventListener("click", removeToast);
+  toast.append(icon, content, closeButton);
+  region.appendChild(toast);
+  timerId = window.setTimeout(removeToast, options.duration || config.duration);
 }
 
 function normalizeSalespersonDetail(item) {
@@ -1189,7 +1292,7 @@ function populateStageFilterOptions(stageItems) {
       .map((item) => [item.code, item]),
   );
 
-  for (const definition of SALES_STAGE_DEFINITIONS) {
+  for (const definition of WORKBENCH_STAGE_FILTER_DEFINITIONS) {
     const stage = stageItemMap.get(definition.code) || definition;
     const option = document.createElement("option");
     option.value = definition.code;
@@ -1742,7 +1845,7 @@ function createCalendarWorkRow(item) {
       : "尚無互動紀錄";
     purpose.textContent = "尚未建立下一次追蹤安排";
     meta.append(
-      createCalendarListChip(buildStageText(customer?.stage)),
+      createCalendarListChip(buildWorkbenchStageText(customer)),
       createCalendarListChip("尚未安排"),
     );
 
@@ -1769,7 +1872,7 @@ function createCalendarWorkRow(item) {
     purpose.textContent = followUp.purpose || "未填寫追蹤目的";
     meta.append(
       createCalendarListChip(getActivityTypeLabel(followUp.followUpType)),
-      createCalendarListChip(buildStageText(customer?.stage)),
+      createCalendarListChip(buildWorkbenchStageText(customer)),
       createCalendarListChip(getCalendarStatusLabel(statusCode)),
     );
     if (followUp.priority === "high") {
@@ -1960,20 +2063,40 @@ function buildStageText(stageCode) {
   if (!stageCode) {
     return "尚無商機";
   }
+  if (
+    stageCode === "contractProcess" ||
+    CONTRACT_PROCESS_STAGE_CODE_SET.has(stageCode)
+  ) {
+    return "進入合約程序";
+  }
   return state.stageLabelMap.get(stageCode) || stageCode;
+}
+
+function isContractProcessCustomer(customer) {
+  return Boolean(
+    customer &&
+      (CONTRACT_PROCESS_STAGE_CODE_SET.has(customer.stage) ||
+        (customer.stage === "quotationSent" && customer.hasLinkedOrder)),
+  );
+}
+
+function buildWorkbenchStageText(customer) {
+  return isContractProcessCustomer(customer)
+    ? "進入合約程序"
+    : buildStageText(customer?.stage);
 }
 
 function getNextSalespersonStageCode(stageCode) {
   return SALESPERSON_NEXT_STAGE_CODE_MAP[stageCode] || null;
 }
 
-function setLockedCurrentStageOption(stageCode) {
+function setLockedCurrentStageOption(customer) {
   const select = document.getElementById("modalCurrentCustomerStage");
   select.innerHTML = "";
 
   const option = document.createElement("option");
-  option.value = stageCode || "";
-  option.textContent = buildStageText(stageCode);
+  option.value = customer?.stage || "";
+  option.textContent = buildWorkbenchStageText(customer);
   option.selected = true;
   select.appendChild(option);
 
@@ -1995,7 +2118,7 @@ function setLockedNextStageOption(stageCode, label) {
 }
 
 function configureCustomerStageAdvanceControls(customer) {
-  setLockedCurrentStageOption(customer?.stage || "");
+  setLockedCurrentStageOption(customer);
 
   const advanceButton = document.getElementById(
     "modalSaveCustomerStageButton",
@@ -2036,25 +2159,28 @@ function configureCustomerStageAdvanceControls(customer) {
     return;
   }
   if (customer.stage === "quotationSent") {
-    setLockedNextStageOption(
-      "contractSigned",
-      "下一階段：合約已簽署（系統同步）",
-    );
-    message.textContent =
-      "完成訂單關聯與雙方簽署後，系統會自動推進至合約已簽署。";
+    if (customer.hasLinkedOrder) {
+      setLockedNextStageOption("", "已進入合約程序");
+      message.textContent =
+        "已建立訂單關聯；合約簽署與成交階段由系統自動維護。";
+    } else {
+      setLockedNextStageOption("", "建立訂單後由系統同步");
+      message.textContent =
+        "報價已送出後不可手動推進；建立或關聯訂單後，工作台會顯示進入合約程序。";
+    }
     return;
   }
   if (customer.stage === "contractSigned") {
     setLockedNextStageOption(
       "dealCompleted",
-      "下一階段：交易已完成（尚未開放）",
+      "目前狀態：進入合約程序",
     );
-    message.textContent = "合約已簽署由訂單關聯與雙方簽署結果自動更新";
+    message.textContent = "合約與交車進度由訂單流程自動維護";
     return;
   }
   if (customer.stage === "dealCompleted") {
-    setLockedNextStageOption("", "已達最終階段");
-    message.textContent = "交易完成階段由付款與交車流程維護";
+    setLockedNextStageOption("", "目前狀態：進入合約程序");
+    message.textContent = "合約與交車進度由訂單流程自動維護";
     return;
   }
 
@@ -2072,7 +2198,7 @@ function buildOpportunityStatusText(statusCode) {
 function getAppliedFilterDescription() {
   const conditions = [];
   const keyword = state.searchKeyword.trim();
-  const selectedStage = SALES_STAGE_CODE_SET.has(state.stage)
+  const selectedStage = WORKBENCH_STAGE_FILTER_CODE_SET.has(state.stage)
     ? state.stage
     : "";
 
@@ -2364,7 +2490,7 @@ function renderCustomerRows() {
     stageCell.className = "py-4 px-5 text-center whitespace-nowrap";
     const stageBadge = document.createElement("span");
     stageBadge.className = getStageBadgeClass(customer.stage);
-    stageBadge.textContent = buildStageText(customer.stage);
+    stageBadge.textContent = buildWorkbenchStageText(customer);
     stageCell.appendChild(stageBadge);
 
     const activityCell = createRecentActivityCell(customer);
@@ -2553,7 +2679,7 @@ function applyFilters() {
   }
 
   const keyword = toSafeLowerCase(state.searchKeyword.trim());
-  const selectedStage = SALES_STAGE_CODE_SET.has(state.stage)
+  const selectedStage = WORKBENCH_STAGE_FILTER_CODE_SET.has(state.stage)
     ? state.stage
     : "";
   const selectedFollowUpStatus = FOLLOW_UP_FILTER_CODE_SET.has(
@@ -2566,7 +2692,7 @@ function applyFilters() {
     : "";
 
   state.filteredCustomers = state.customers.filter((customer) => {
-    const stageLabel = buildStageText(customer.stage);
+    const stageLabel = buildWorkbenchStageText(customer);
     const searchableText = [
       customer.customerId,
       customer.name,
@@ -2586,7 +2712,10 @@ function applyFilters() {
 
     const matchesKeyword = !keyword || searchableText.includes(keyword);
     const matchesStage =
-      !selectedStage || customer.opportunityStageCode === selectedStage;
+      !selectedStage ||
+      (selectedStage === "contractProcess"
+        ? isContractProcessCustomer(customer)
+        : customer.opportunityStageCode === selectedStage);
     const matchesFollowUp =
       !selectedFollowUpStatus ||
       customer.followUpStatusCode === selectedFollowUpStatus;
@@ -2719,7 +2848,7 @@ function openCustomerDetail(customerId) {
   );
 
   const stageElement = document.getElementById("modalCustomerStage");
-  stageElement.textContent = buildStageText(customer.stage);
+  stageElement.textContent = buildWorkbenchStageText(customer);
   stageElement.className = getStageBadgeClass(customer.stage);
 
   configureCustomerStageAdvanceControls(customer);
@@ -2744,7 +2873,7 @@ function openStageAdvanceConfirmModal(customer, nextStageCode) {
     nextStageCode,
   };
 
-  setText("stageAdvanceConfirmCurrent", buildStageText(customer.stage));
+  setText("stageAdvanceConfirmCurrent", buildWorkbenchStageText(customer));
   setText("stageAdvanceConfirmNext", buildStageText(nextStageCode));
 
   const modal = document.getElementById("stageAdvanceConfirmModal");
@@ -2777,6 +2906,12 @@ function saveActiveCustomerStage() {
   if (!customer) return;
 
   const message = document.getElementById("modalCustomerStageMessage");
+  if (customer.stage === "quotationSent" || customer.hasLinkedOrder) {
+    message.textContent =
+      "報價已送出後不可手動推進；建立或關聯訂單後由系統更新顯示。";
+    return;
+  }
+
   const nextStageSelect = document.getElementById("modalNextCustomerStage");
   const selectedStage = nextStageSelect.dataset.nextStageCode || "";
   const expectedNextStage = getNextSalespersonStageCode(customer.stage);
@@ -2784,7 +2919,7 @@ function saveActiveCustomerStage() {
   if (!selectedStage || selectedStage !== expectedNextStage) {
     message.textContent =
       customer.stage === "quotationSent"
-        ? "下一階段由合約雙方簽署流程自動更新。"
+        ? "報價已送出後不可手動推進；建立或關聯訂單後由系統更新顯示。"
         : "目前階段不可由業務工作台推進。";
     return;
   }
@@ -2802,6 +2937,14 @@ async function confirmActiveCustomerStageAdvance() {
   const confirmButton = document.getElementById(
     "stageAdvanceConfirmSubmitButton",
   );
+
+  if (customer?.stage === "quotationSent" || customer?.hasLinkedOrder) {
+    closeStageAdvanceConfirmModal();
+    state.pendingStageAdvance = null;
+    message.textContent =
+      "報價已送出後不可由工作台手動推進，未送出階段更新請求。";
+    return;
+  }
 
   if (
     !customer ||
@@ -2826,7 +2969,7 @@ async function confirmActiveCustomerStageAdvance() {
     const endpoint = customer.opportunityId
       ? `/api/sales/opportunities/${encodeURIComponent(customer.opportunityId)}/stage`
       : `/api/sales/opportunities/customers/${encodeURIComponent(customer.customerId)}/stage`;
-    await requestJson(
+    const updatedOpportunity = await requestJson(
       endpoint,
       {
         method: customer.opportunityId ? "PATCH" : "POST",
@@ -2839,7 +2982,25 @@ async function confirmActiveCustomerStageAdvance() {
 
     closeStageAdvanceConfirmModal();
     state.pendingStageAdvance = null;
-    await reloadWorkspaceData();
+    const localOpportunity = state.opportunities.find(
+      (item) => item.opportunityId === updatedOpportunity?.opportunityId,
+    );
+    if (localOpportunity) {
+      localOpportunity.stage = updatedOpportunity.stage;
+      localOpportunity.status = updatedOpportunity.status;
+    } else if (updatedOpportunity?.opportunityId) {
+      state.opportunities.push({
+        opportunityId: updatedOpportunity.opportunityId,
+        customerId: updatedOpportunity.customerId,
+        ownerSalespersonId: updatedOpportunity.salespersonId,
+        stage: updatedOpportunity.stage,
+        status: updatedOpportunity.status,
+        expectedAmount: updatedOpportunity.expectedAmount,
+        quotedAmount: updatedOpportunity.quotedAmount,
+      });
+    }
+    rebuildCustomerViewModels();
+    applyFilters();
     const refreshedCustomer = getCustomerById(customer.customerId);
     if (refreshedCustomer) {
       state.activeCustomerId = refreshedCustomer.customerId;
@@ -2847,13 +3008,28 @@ async function confirmActiveCustomerStageAdvance() {
       document.getElementById("modalCustomerStageMessage").textContent =
         "銷售階段已更新";
     }
-    updatePageMessage("客戶銷售階段已同步更新。", "info");
+    showCustomerToast(
+      `已推進至「${buildStageText(updatedOpportunity.stage)}」。`,
+      "success",
+    );
+    try {
+      await reloadWorkspaceData();
+    } catch (reloadError) {
+      console.warn("階段已更新，但重新讀取工作台資料失敗", reloadError);
+      showCustomerToast(
+        "階段已成功更新，但部分工作台資料尚未重新整理。",
+        "warning",
+      );
+    }
   } catch (error) {
     console.error("更新銷售階段失敗", error);
     message.textContent = getApiErrorMessage(
       error,
       "更新失敗，請稍後再試。",
     );
+    showCustomerToast(message.textContent, "error", {
+      title: "階段推進失敗",
+    });
   } finally {
     state.isSavingStage = false;
     confirmButton.disabled = false;
@@ -2885,6 +3061,11 @@ function resetOrderLinkPanel() {
   const button = document.getElementById("modalLinkOrderButton");
   button.disabled = false;
   button.textContent = "綁定訂單";
+  const viewOrderButton = document.getElementById(
+    "modalViewLinkedOrderButton",
+  );
+  viewOrderButton.classList.add("hidden");
+  viewOrderButton.removeAttribute("href");
   setOrderLinkControlsVisible(false);
 }
 
@@ -2930,6 +3111,15 @@ async function loadActiveCustomerOrderLink(customer) {
     if (state.activeCustomerId !== requestedCustomerId) return;
 
     if (link) {
+      customer.hasLinkedOrder = true;
+      customer.linkedOrderId = link.orderId;
+      const stageElement = document.getElementById("modalCustomerStage");
+      stageElement.textContent = buildWorkbenchStageText(customer);
+      stageElement.className = getStageBadgeClass(
+        customer.stage === "quotationSent" ? "contractSigned" : customer.stage,
+      );
+      configureCustomerStageAdvanceControls(customer);
+      applyFilters();
       setText(
         "modalOpportunityOrderLinkStatus",
         [
@@ -2941,9 +3131,15 @@ async function loadActiveCustomerOrderLink(customer) {
       setText(
         "modalOpportunityOrderLinkMessage",
         link.fullySigned
-          ? "雙方簽署完成後，銷售階段會由系統同步為合約已簽署。"
-          : "完成客戶與業務雙方簽署後，系統會在下次讀取工作台時同步階段。",
+          ? "雙方已完成簽署；後續成交階段由系統自動維護。"
+          : "訂單已建立關聯，工作台目前統一顯示為進入合約程序。",
       );
+      const viewOrderButton = document.getElementById(
+        "modalViewLinkedOrderButton",
+      );
+      viewOrderButton.href =
+        `/pages/order-management/order-pdf-preview.html?orderId=${encodeURIComponent(link.orderId)}`;
+      viewOrderButton.classList.remove("hidden");
       return;
     }
 
@@ -2956,9 +3152,9 @@ async function loadActiveCustomerOrderLink(customer) {
       setText(
         "modalOpportunityOrderLinkStatus",
         customer.stage === "contractSigned"
-          ? "此商機已進入合約已簽署；既有資料未建立訂單關聯"
+          ? "此商機已進入合約程序；既有資料未建立訂單關聯"
           : customer.stage === "dealCompleted"
-            ? "此商機已完成交易；既有資料未建立訂單關聯"
+            ? "此商機已進入合約程序；既有資料未建立訂單關聯"
             : "商機進入報價已送出後，才可綁定既有訂單",
       );
       return;
@@ -3096,7 +3292,7 @@ function escapeCsvValue(value) {
 
 function exportFilteredCustomers() {
   if (state.filteredCustomers.length === 0) {
-    window.alert("目前沒有可匯出的客戶資料。");
+    showCustomerToast("目前沒有可匯出的客戶資料。", "warning");
     return;
   }
 
@@ -3137,7 +3333,7 @@ function exportFilteredCustomers() {
     state.sourceLabelMap.get(customer.customerSource) ||
       customer.customerSource,
     customer.opportunityId ?? "",
-    buildStageText(customer.stage),
+    buildWorkbenchStageText(customer),
     buildOpportunityStatusText(customer.opportunityStatus),
     customer.expectedAmount ?? "",
     customer.quotedAmount ?? "",
@@ -3208,7 +3404,7 @@ function populateFollowUpCustomerSelect(
     .forEach((customer) => {
       const option = document.createElement("option");
       option.value = customer.customerId;
-      option.textContent = `${customer.name}｜${customer.customerId}｜${buildStageText(customer.stage)}`;
+      option.textContent = `${customer.name}｜${customer.customerId}｜${buildWorkbenchStageText(customer)}`;
       select.appendChild(option);
     });
 
@@ -3269,7 +3465,7 @@ function openFollowUpModal(
   setText(
     "followUpCustomerName",
     customer
-      ? `${customer.name}｜${customer.customerId}｜${buildStageText(customer.stage)}`
+      ? `${customer.name}｜${customer.customerId}｜${buildWorkbenchStageText(customer)}`
       : "請選擇本次要追蹤的客戶",
   );
 
@@ -3337,15 +3533,15 @@ function openFollowUpModal(
   }, 0);
 }
 
-function closeFollowUpModal({ force = false } = {}) {
+async function closeFollowUpModal({ force = false } = {}) {
   const modal = document.getElementById("followUpModal");
   if (!modal.classList.contains("is-open")) return true;
 
-  if (
-    !force &&
-    isFollowUpFormDirty() &&
-    !window.confirm("追蹤安排尚未儲存，確定要關閉嗎？")
-  ) {
+  if (!force && isFollowUpFormDirty() && !(await requestWorkspaceConfirmation({
+    title: "捨棄尚未儲存的變更？",
+    message: "追蹤安排尚未儲存，關閉後本次輸入內容將不會保留。",
+    confirmLabel: "捨棄並關閉",
+  }))) {
     return false;
   }
 
@@ -3366,7 +3562,7 @@ async function saveFollowUpFromForm(event) {
     state.activeCustomerId;
   const customer = getCustomerById(selectedCustomerId);
   if (!customer) {
-    window.alert("請先選擇追蹤客戶。");
+    showCustomerToast("請先選擇追蹤客戶。", "warning");
     document.getElementById("followUpCustomerSelect").focus();
     return;
   }
@@ -3380,7 +3576,7 @@ async function saveFollowUpFromForm(event) {
     document.getElementById("followUpTime").value,
   );
   if (!scheduledAt) {
-    window.alert("請輸入有效的追蹤日期與時間。");
+    showCustomerToast("請輸入有效的追蹤日期與時間。", "warning");
     return;
   }
 
@@ -3393,8 +3589,9 @@ async function saveFollowUpFromForm(event) {
       item.status === "scheduled",
   );
   if (!existingFollowUp && duplicateScheduledFollowUp) {
-    window.alert(
+    showCustomerToast(
       "此客戶已有進行中的追蹤安排，請從客戶表格或行事曆管理既有排程。",
+      "warning",
     );
     return;
   }
@@ -3438,13 +3635,14 @@ async function saveFollowUpFromForm(event) {
     );
   } catch (error) {
     console.error("儲存追蹤安排失敗", error);
-    window.alert(
+    showCustomerToast(
       getApiErrorMessage(
         error,
         existingFollowUp
           ? "更新追蹤安排失敗，請稍後再試。"
           : "建立追蹤安排失敗，請稍後再試。",
       ),
+      "error",
     );
   } finally {
     setFollowUpMutationPending(false);
@@ -3459,12 +3657,12 @@ async function completeActiveFollowUp() {
   const result = document.getElementById("followUpResult").value;
   const summary = document.getElementById("followUpSummary").value.trim();
   if (!result) {
-    window.alert("請先選擇本次聯絡結果。");
+    showCustomerToast("請先選擇本次聯絡結果。", "warning");
     document.getElementById("followUpResult").focus();
     return;
   }
   if (!summary) {
-    window.alert("請填寫本次聯絡摘要。");
+    showCustomerToast("請填寫本次聯絡摘要。", "warning");
     document.getElementById("followUpSummary").focus();
     return;
   }
@@ -3488,8 +3686,9 @@ async function completeActiveFollowUp() {
     updatePageMessage("追蹤已完成，最近互動紀錄已同步更新。", "info");
   } catch (error) {
     console.error("完成追蹤失敗", error);
-    window.alert(
+    showCustomerToast(
       getApiErrorMessage(error, "完成追蹤失敗，請稍後再試。"),
+      "error",
     );
   } finally {
     setFollowUpMutationPending(false);
@@ -3500,7 +3699,11 @@ async function cancelFollowUpById(followUpId, { confirmFirst = true } = {}) {
   if (state.isSavingFollowUp) return false;
   const followUp = getActiveFollowUpById(followUpId);
   if (!followUp || followUp.status !== "scheduled") return false;
-  if (confirmFirst && !window.confirm("確定要取消這筆追蹤安排嗎？")) {
+  if (confirmFirst && !(await requestWorkspaceConfirmation({
+    title: "取消追蹤安排？",
+    message: "取消後，這筆安排將不再列入待追蹤清單。",
+    confirmLabel: "確認取消",
+  }))) {
     return false;
   }
 
@@ -3517,8 +3720,9 @@ async function cancelFollowUpById(followUpId, { confirmFirst = true } = {}) {
     return true;
   } catch (error) {
     console.error("取消追蹤失敗", error);
-    window.alert(
+    showCustomerToast(
       getApiErrorMessage(error, "取消追蹤安排失敗，請稍後再試。"),
+      "error",
     );
     return false;
   } finally {
@@ -3547,7 +3751,7 @@ function openCalendarEventModal(followUpId) {
   setText("calendarEventDateTime", formatDateTime(followUp.scheduledAt));
   setText("calendarEventType", getActivityTypeLabel(followUp.followUpType));
   setText("calendarEventPriority", getPriorityLabel(followUp.priority));
-  setText("calendarEventStage", buildStageText(customer?.stage));
+  setText("calendarEventStage", buildWorkbenchStageText(customer));
   setText("calendarEventPurpose", followUp.purpose || "未填寫追蹤目的");
   setText("calendarEventNote", followUp.note || "—");
 
@@ -3699,7 +3903,9 @@ function bindEvents() {
 
   document.getElementById("stageFilter").addEventListener("change", (event) => {
     const selectedStage = event.target.value;
-    state.stage = SALES_STAGE_CODE_SET.has(selectedStage) ? selectedStage : "";
+    state.stage = WORKBENCH_STAGE_FILTER_CODE_SET.has(selectedStage)
+      ? selectedStage
+      : "";
     applyFilters();
   });
 
@@ -3734,6 +3940,17 @@ function bindEvents() {
   document
     .getElementById("modalLinkOrderButton")
     .addEventListener("click", linkActiveCustomerOrder);
+
+  document
+    .getElementById("workspaceConfirmSubmitButton")
+    .addEventListener("click", () => closeWorkspaceConfirmation(true));
+  document
+    .querySelectorAll("[data-workspace-confirm-cancel]")
+    .forEach((element) => {
+      element.addEventListener("click", () => {
+        closeWorkspaceConfirmation(false);
+      });
+    });
 
   document.querySelectorAll("[data-kpi-filter]").forEach((button) => {
     button.addEventListener("click", () => {
@@ -3943,7 +4160,7 @@ function bindEvents() {
       setText(
         "followUpCustomerName",
         customer
-          ? `${customer.name}｜${customer.customerId}｜${buildStageText(customer.stage)}`
+          ? `${customer.name}｜${customer.customerId}｜${buildWorkbenchStageText(customer)}`
           : "請選擇本次要追蹤的客戶",
       );
     });
@@ -3981,6 +4198,13 @@ function bindEvents() {
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
+      const workspaceConfirmModal = document.getElementById(
+        "workspaceConfirmModal",
+      );
+      if (workspaceConfirmModal.classList.contains("is-open")) {
+        closeWorkspaceConfirmation(false);
+        return;
+      }
       const stageAdvanceConfirmModal = document.getElementById(
         "stageAdvanceConfirmModal",
       );

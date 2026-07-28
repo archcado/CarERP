@@ -159,8 +159,8 @@ public class SalesOpportunityService {
 
         String normalizedCustomerId =
                 normalizeRequiredId(customerId, "customerId").toUpperCase(Locale.ROOT);
-        if (!normalizedCustomerId.matches("^C\\d{3}$")) {
-            throw badRequest("customerId must match ^C\\d{3}$");
+        if (!normalizedCustomerId.matches("^CUS\\d{3}$")) {
+            throw badRequest("customerId must match ^CUS\\d{3}$");
         }
         String normalizedSalespersonId =
                 normalizeRequiredSalespersonId(request.salespersonId());

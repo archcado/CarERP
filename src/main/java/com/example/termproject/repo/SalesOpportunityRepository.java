@@ -299,9 +299,17 @@ public class SalesOpportunityRepository {
                     ON opportunity_order.opportunity_id = opportunity.opportunity_id
                 INNER JOIN dbo.documents AS document_record
                     ON document_record.order_id = opportunity_order.order_id
+                INNER JOIN dbo.orders AS order_record
+                    ON order_record.order_id = opportunity_order.order_id
                 WHERE opportunity.status_code = 'open'
-                  AND opportunity.stage_code = 'quotationSent'
+                  AND opportunity.stage_code IN (
+                        'assignedCustomer',
+                        'requirementConfirmed',
+                        'storeExperienceCompleted',
+                        'quotationSent'
+                  )
                   AND (? IS NULL OR opportunity.salesperson_id = ?)
+                  AND order_record.order_status <> 'CANCELLED'
                   AND NULLIF(LTRIM(RTRIM(document_record.customer_sign)), '') IS NOT NULL
                   AND NULLIF(LTRIM(RTRIM(document_record.sale_sign)), '') IS NOT NULL
                 """;
@@ -332,6 +340,7 @@ public class SalesOpportunityRepository {
                 WHERE opportunity.status_code = 'open'
                   AND opportunity.stage_code = 'contractSigned'
                   AND (? IS NULL OR opportunity.salesperson_id = ?)
+                  AND order_record.order_status <> 'CANCELLED'
                   AND order_record.delivery_date IS NOT NULL
                   AND order_record.delivery_date <= CAST(GETDATE() AS DATE)
                 """;
@@ -349,9 +358,17 @@ public class SalesOpportunityRepository {
                     ON opportunity_order.opportunity_id = opportunity.opportunity_id
                 INNER JOIN dbo.documents AS document_record
                     ON document_record.order_id = opportunity_order.order_id
+                INNER JOIN dbo.orders AS order_record
+                    ON order_record.order_id = opportunity_order.order_id
                 WHERE opportunity.opportunity_id = ?
                   AND opportunity.status_code = 'open'
-                  AND opportunity.stage_code = 'quotationSent'
+                  AND opportunity.stage_code IN (
+                        'assignedCustomer',
+                        'requirementConfirmed',
+                        'storeExperienceCompleted',
+                        'quotationSent'
+                  )
+                  AND order_record.order_status <> 'CANCELLED'
                   AND NULLIF(LTRIM(RTRIM(document_record.customer_sign)), '') IS NOT NULL
                   AND NULLIF(LTRIM(RTRIM(document_record.sale_sign)), '') IS NOT NULL
                 """;
@@ -376,7 +393,12 @@ public class SalesOpportunityRepository {
                     ON opportunity.opportunity_id = ?
                    AND opportunity.salesperson_id = ?
                 WHERE opportunity.status_code = 'open'
-                  AND opportunity.stage_code = 'quotationSent'
+                  AND opportunity.stage_code IN (
+                        'assignedCustomer',
+                        'requirementConfirmed',
+                        'storeExperienceCompleted',
+                        'quotationSent'
+                  )
                   AND order_record.customer_id = opportunity.customer_id
                   AND order_record.salesperson_id = opportunity.salesperson_id
                   AND order_record.order_status <> 'CANCELLED'
