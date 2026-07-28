@@ -1242,11 +1242,54 @@
           grid-column: auto;
         }
       }
+      .customer-toast-region {
+        position: fixed; top: 20px; right: 20px; z-index: 200;
+        display: grid; width: min(380px, calc(100vw - 32px)); gap: 10px;
+        pointer-events: none;
+      }
+      .customer-toast {
+        display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: start; gap: 12px; padding: 14px 14px 14px 16px;
+        border: 1px solid #ebe1d9; border-left: 4px solid #5d514a;
+        border-radius: 10px; background: #fff;
+        box-shadow: 0 16px 38px rgba(20, 8, 4, 0.18);
+        color: #271812; pointer-events: auto;
+        animation: customer-toast-in 180ms ease-out;
+      }
+      .customer-toast.is-success { border-left-color: #2f6b48; }
+      .customer-toast.is-error { border-left-color: #a24a4a; }
+      .customer-toast.is-warning { border-left-color: #a86b00; }
+      .customer-toast.is-info { border-left-color: #5d514a; }
+      .customer-toast.is-success .customer-toast-icon { color: #2f6b48; }
+      .customer-toast.is-error .customer-toast-icon { color: #a24a4a; }
+      .customer-toast.is-warning .customer-toast-icon { color: #a86b00; }
+      .customer-toast.is-info .customer-toast-icon { color: #5d514a; }
+      .customer-toast-icon { margin-top: 1px; font-size: 21px; }
+      .customer-toast-title { margin: 0; font-size: 14px; font-weight: 700; line-height: 20px; }
+      .customer-toast-message {
+        margin: 2px 0 0; color: #6f625c; font-size: 13px; line-height: 19px;
+        overflow-wrap: anywhere;
+      }
+      .customer-toast-close {
+        display: grid; width: 28px; height: 28px; place-items: center;
+        border: 0; border-radius: 50%; background: transparent;
+        color: #6f625c; cursor: pointer;
+      }
+      .customer-toast-close:hover { background: #f3ecea; }
+      .customer-toast.is-leaving { animation: customer-toast-out 160ms ease-in forwards; }
+      @keyframes customer-toast-in {
+        from { opacity: 0; transform: translateY(-8px); }
+      }
+      @keyframes customer-toast-out {
+        to { opacity: 0; transform: translateY(-8px); }
+      }
     </style>
     <link href="../../assets/css/sales-responsive.css?v=20260724-2" rel="stylesheet" />
   </head>
 
   <body class="salesperson-customers-page bg-surface-bright h-screen overflow-hidden text-on-surface flex">
+    <div id="customerToastRegion" class="customer-toast-region" role="region"
+      aria-label="操作通知" aria-live="polite" aria-atomic="false"></div>
     <!-- 共用側邊欄 -->
     <script>
       window.currentPage = "sales";
@@ -1692,7 +1735,7 @@
                   <select
                     id="stageFilter"
                     class="table-toolbar-input w-full sm:w-auto min-w-[136px] rounded-lg border-surface-border bg-surface px-3 py-2 text-sm focus:border-gold-accent focus:ring-gold-accent"
-                    aria-label="依六個正式銷售階段篩選"
+                    aria-label="依工作台銷售狀態篩選"
                   >
                     <option value="">全部階段</option>
                   </select>
@@ -2069,6 +2112,15 @@
                   class="text-sm text-on-surface-variant"
                   aria-live="polite"
                 ></p>
+                <a
+                  id="modalViewLinkedOrderButton"
+                  class="erp-btn-secondary is-sm hidden w-fit"
+                  href="#"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  檢視成交訂單
+                </a>
               </dd>
             </div>
             <div class="customer-detail-item md:col-span-2">
@@ -2540,7 +2592,40 @@
       </section>
     </div>
 
-    <script type="module" src="./salesperson-customers.js?v=20260714-2008"></script>
+    <!-- 共用操作確認 Modal：取代瀏覽器原生 confirm -->
+    <div
+      id="workspaceConfirmModal"
+      class="erp-modal-shell fixed inset-0 z-[130] flex items-center justify-center p-4"
+      aria-hidden="true"
+    >
+      <div
+        class="absolute inset-0 bg-sidebar-bg/55 backdrop-blur-sm"
+        data-workspace-confirm-cancel
+      ></div>
+      <section
+        class="erp-modal-panel relative z-10 w-full max-w-[520px] overflow-hidden rounded-xl border border-surface-border bg-surface-elevated shadow-[0_28px_80px_rgba(20,8,4,0.30)]"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="workspaceConfirmTitle"
+        aria-describedby="workspaceConfirmMessage"
+      >
+        <header class="border-b border-surface-border bg-surface-container-lowest px-6 py-5">
+          <p class="mb-1 font-label-sm text-label-sm text-on-surface-variant">操作確認</p>
+          <h2 id="workspaceConfirmTitle" class="font-headline-md text-headline-md text-sidebar-bg">
+            確認操作
+          </h2>
+        </header>
+        <div class="px-6 py-6">
+          <p id="workspaceConfirmMessage" class="text-sm leading-6 text-on-surface-variant"></p>
+        </div>
+        <footer class="flex items-center justify-end gap-3 border-t border-surface-border bg-surface-container-low px-6 py-5">
+          <button type="button" class="erp-btn-secondary is-md" data-workspace-confirm-cancel>取消</button>
+          <button id="workspaceConfirmSubmitButton" type="button" class="erp-btn-primary is-md">確認</button>
+        </footer>
+      </section>
+    </div>
+
+    <script type="module" src="./salesperson-customers.js?v=20260729-order-funnel-confirm-fix"></script>
     <script src="../../assets/js/page-transition.js"></script>
   </body>
 </html>

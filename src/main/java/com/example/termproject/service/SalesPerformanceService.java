@@ -10,25 +10,34 @@ import com.example.termproject.dto.SalesPerformanceSummaryResponse;
 import com.example.termproject.dto.SalespersonPerformanceResponse;
 import com.example.termproject.repo.SalesPerformanceRepository;
 import com.example.termproject.repo.SalesPerformanceRepository.SalespersonPerformanceRow;
+import com.example.termproject.repo.SalesOpportunityRepository;
 
 @Service
 @Transactional(readOnly = true)
 public class SalesPerformanceService {
 
     private final SalesPerformanceRepository salesPerformanceRepository;
+    private final SalesOpportunityRepository salesOpportunityRepository;
 
     public SalesPerformanceService(
-            SalesPerformanceRepository salesPerformanceRepository) {
+            SalesPerformanceRepository salesPerformanceRepository,
+            SalesOpportunityRepository salesOpportunityRepository) {
 
         this.salesPerformanceRepository = salesPerformanceRepository;
+        this.salesOpportunityRepository = salesOpportunityRepository;
     }
 
+    @Transactional
     public SalesPerformanceSummaryResponse getPerformanceSummary(
             String period,
             String from,
             String to) {
 
         SalesDateRange range = SalesDateRange.required(period, from, to);
+
+        // 業務清單與漏斗都必須先執行同一套合約／交車轉換，
+        // 避免先開啟哪一個頁面就看到不同的成交數據。
+        salesOpportunityRepository.syncFullySignedContracts(null);
 
         List<SalespersonPerformanceRow> rows =
                 salesPerformanceRepository.findSalespersonPerformance(

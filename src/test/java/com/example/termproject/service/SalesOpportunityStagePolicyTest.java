@@ -62,6 +62,35 @@ class SalesOpportunityStagePolicyTest {
     }
 
     @Test
+    void assignedCustomerWithoutOpportunityCanStartWithDatabaseCustomerId() {
+        SalesOpportunityItemResponse created = opportunity(
+                "OPP081",
+                "CUS081",
+                "S002",
+                "requirementConfirmed");
+        when(repository.findOpenByCustomerAndSalesperson("CUS081", "S002"))
+                .thenReturn(Optional.empty(), Optional.of(created));
+        when(repository.insertForAssignedCustomer(
+                "CUS081",
+                "S002",
+                "requirementConfirmed"))
+                .thenReturn(1);
+
+        SalesOpportunityItemResponse result = service.advanceAssignedCustomer(
+                "cus081",
+                new UpdateSalesOpportunityStageRequest(
+                        "S002",
+                        "requirementConfirmed"));
+
+        assertEquals("CUS081", result.customerId());
+        assertEquals("requirementConfirmed", result.stage());
+        verify(repository).insertForAssignedCustomer(
+                "CUS081",
+                "S002",
+                "requirementConfirmed");
+    }
+
+    @Test
     void salespersonCannotSkipStage() {
         when(repository.findByIdAndSalespersonId("OPP001", "S001"))
                 .thenReturn(Optional.of(opportunity("assignedCustomer")));
@@ -160,10 +189,18 @@ class SalesOpportunityStagePolicyTest {
     }
 
     private SalesOpportunityItemResponse opportunity(String stage) {
+        return opportunity("OPP001", "CUS001", "S001", stage);
+    }
+
+    private SalesOpportunityItemResponse opportunity(
+            String opportunityId,
+            String customerId,
+            String salespersonId,
+            String stage) {
         return new SalesOpportunityItemResponse(
-                "OPP001",
-                "CUS001",
-                "S001",
+                opportunityId,
+                customerId,
+                salespersonId,
                 stage,
                 "open",
                 null,
